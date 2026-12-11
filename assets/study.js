@@ -248,16 +248,28 @@
   function drawReader(l, cur) {
     var ex = document.querySelector('.slide-explanation'); if (!ex) return;
     var hit = cardFor(l, cur), old = ex.querySelector(':scope > .lread');
-    if (!hit) { if (old) old.remove(); if (ex.hasAttribute('data-study')) ex.removeAttribute('data-study'); return; }
-    var key = l + '|' + hit.from + '|' + cur;
+    var pg = CACHE[l] && CACHE[l].pages[cur], fig = pg && pg.figure;
+    if (!hit && !fig) { if (old) old.remove(); if (ex.hasAttribute('data-study')) ex.removeAttribute('data-study'); if (ex.hasAttribute('data-fig')) ex.removeAttribute('data-fig'); return; }
+    var key = l + '|' + (hit ? hit.from : 'f') + '|' + cur;
     if (old && old.getAttribute('data-k') === key) return;
     if (old) old.remove();
+    var figBlk = fig ? '<div class="blk b-fig"><i>🖼 图和公式怎么读</i><p>' + md(fig) + '</p><small>图和公式原样保留在课件图里，点课件可放大对照着看。</small></div>' : '';
+    if (!hit) {
+      var nf = document.createElement('div'); nf.className = 'lread lfig'; nf.setAttribute('data-k', key); nf.innerHTML = figBlk;
+      var mt = ex.querySelector(':scope > .slide-explanation-meta');
+      if (mt && mt.nextSibling) ex.insertBefore(nf, mt.nextSibling); else ex.insertBefore(nf, ex.firstChild);
+      if (ex.hasAttribute('data-study')) ex.removeAttribute('data-study');
+      if (!ex.hasAttribute('data-fig')) ex.setAttribute('data-fig', '');
+      spotApply(); return;
+    }
+    if (ex.hasAttribute('data-fig')) ex.removeAttribute('data-fig');
     var c = hit.c, h = '';
     h += '<div class="lread-h"><b>本页讲解</b><span>' + (hit.to > hit.from ? 'pp. ' + hit.from + '–' + hit.to + ' 合并讲 · 你在第 ' + (cur + 1) + ' 页' : '第 ' + (cur + 1) + ' 页') + '</span></div>';
     h += '<div class="blk b-one"><i>👀 一句话说人话</i><p>' + md(c.one) + '</p></div>';
     if (c.keys && c.keys.length) h += '<div class="blk b-keys"><i>📌 这页只记这 ' + c.keys.length + ' 件事</i><ol>' + c.keys.map(function (k) { return '<li>' + md(k) + '</li>'; }).join('') + '</ol></div>';
     if (c.cmp) h += '<div class="blk b-cmp"><i>⚖️ 易混对比</i><div>' + c.cmp.map(function (x, i) { return '<section class="s' + i + '"><b>' + md(x[0]) + '</b><p>' + md(x[1]) + '</p></section>'; }).join('') + '</div></div>';
     if (c.pit) h += '<div class="blk b-pit"><i>⚠️ 考场坑</i><p>' + md(c.pit) + '</p></div>';
+    h += figBlk;
     h += '<p class="lread-f">🔍 想核对英文原句？下面的“原页文字逐段翻译”就是逐行对照，点开即可。</p>';
     var n = document.createElement('div'); n.className = 'lread'; n.setAttribute('data-k', key); n.innerHTML = h;
     var meta = ex.querySelector(':scope > .slide-explanation-meta');
@@ -357,9 +369,10 @@
       (hit.c.keys || []).forEach(function (k, i) { parts.push('第' + (i + 1) + '点：' + plain(k)); });
       (hit.c.cmp || []).forEach(function (x) { parts.push(plain(x[0]) + '：' + plain(x[1])); });
       if (hit.c.pit) parts.push('考场坑：' + plain(hit.c.pit));
+      var pf = CACHE[l] && CACHE[l].pages[cur]; if (pf && pf.figure) parts.push('图和公式怎么读：' + pf.figure);
     } else {
       var pg = CACHE[l] && CACHE[l].pages[cur];
-      if (pg) parts.push(pg.plain || '', String(pg.translation || '').replace(/\n+/g, '。'));
+      if (pg) parts.push(pg.figure ? '图和公式怎么读：' + pg.figure : '', pg.plain || '', String(pg.translation || '').replace(/\n+/g, '。'));
     }
     var qz = document.querySelector('.lquiz');
     if (qz) c.quiz.forEach(function (id, n) { var x = BY[id]; if (x && !A.ans[id]) parts.push('第' + (n + 1) + '题：' + (x.qz || x.q), x.oz ? x.oz.map(function (o, k) { return L[k] + '，' + o; }).join('。') : ''); });
