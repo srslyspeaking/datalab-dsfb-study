@@ -44,7 +44,8 @@
   "text": "Week Date Class Assignments\n1 22/09/2025 Course outline\n2 29/09/2025 Foundations - Chapter 2. Preprocessing\n3 06/10/2025 Foundations - Chapter 2. Preprocessing\n3 07/10/2025 Foundations - Chapter 3. Predictive Analytics - Decision Trees\n4 13/10/2025 Applications - Chapter 1. Credit Risk Analytics - Basel and IFRS9\n4 14/10/2025 Applications - Chapter 1. Credit Risk Analytics - Basel and IFRS9 (ctd.)\nApplications - Chapter 2. Credit Risk Analytics - PD, LGD & EAD Modeling\n5 20/10/2025 Applications - Chapter 2. Credit Risk Analytics - PD, LGD & EAD Modeling (ctd.) + Q&A\nPractical session #1: Getting started with Python, ChatGPT & Google Colab (Daan Caljon) Assignment 1\n5 21/10/2025 Foundations - Chapter 4. Postprocessing\n6 27/10/2025 Practical session #2: Support for Assignment 1 (Daan Caljon)\n7 03/11/2025 Foundations - Chapter 5. Predictive Analytics - Nearest Neighbors and Ensembles\n7 04/11/2025 Foundations - Chapter 6. Predictive Analytics - Artificial Neural Networks\n8 10/11/2025 Foundations - Chapter 7. Predictive Analytics - Forecasting - Guest lecture by Jente Van Belle (KU Leuven) Report 1\n9 17/11/2025 Foundations - Chapter 8. Descriptive Analytics - Clustering, Association and Sequence Analysis\n9 18/11/2025 Applications - Guest lecture by Félix Vandervorst (Allianz) - Presence expected\n10 24/11/2025 Foundations - Chapter 9. Prescriptive Analytics - Uplift Modeling and Causal Machine Learning Assignment 2\n10 25/11/2025 Foundations - Chapter 9. Prescriptive Analytics - Uplift Modeling and Causal Machine Learning\nP ractical session #3: Feedback Assignment 1 and Introduction Assignment 2 (Daan Caljon)\n11 01/12/2025 Applications - Guest lecture by Toon Vanderschueren (Telenet) - Presence expected\n11 02/12/2025 Practical session #4: Support for Assignment 2 (Daan Caljon)\n12 08/12/2025 Foundations - Chapter 10. Prescriptive Analytics - Cost-Sensitive Learning, Evaluation and Decision-Making\n12 09/12/2025 Applications - Chapter 3. Fraud Analytics\n13 15/12/2025 Foundations - Chapter 11. Prescriptive Analytics - Multi-armed bandits and reinforcement learning\n13 16/12/2025 Applications - Guest lecture by Véronique Van Vlasselaer (SAS) - Presence expected Report 2",
   "image": "/slide-pages/dsfb-09/page-003.webp",
   "translation": "一周日期类任务\n课程大纲\n2 29/09/2025 基金会-第二章 预处理\n3 06/10/2025 基金会-第二章 预处理\n3 07/10/2025 基金会-第三章 预测分析-决定树\n4/10/2025 申请----第一章 信用风险分析----巴塞尔和《国际财务报告准则》9\n14/10/2025 应用----第一章 信用风险分析----巴塞尔和IFRS9(ctd.)\n应用 - 第二章 信用风险分析 - PD, LGD & EAD 建模\n5 20/10/2025 应用 - 第二章 信用风险分析 - PD, LGD & EAD 建模(ctd.)+ QQA\n实践会话 #1: 开始 Python, ChatGPT & Google Colab (Daan Caljon) 任务 1\n5 21/10/2025 基金会-第四章 后处理\n6 27/10/2025 实践会议2:支持转让1(达安卡尔琼)\n7 03/11/2025 基金会 - 第五章 预测分析 - 近邻和群\n7 04/11/2025 基金会-第六章 预测分析-人工神经网络\n8 10/11/2025 基金会 -- -- 第7章 预测分析 -- -- 预测 -- -- Jente Van Belle(KU Leuven)的客座演讲\n9 17/11/2025 基金会 -- -- 第8章 描述分析 -- -- 分组、协会和序列分析\n9 18/11/2025 申请 - Félix Vandervorst(Allianz)的客座演讲 - 预期出席\n10 24/11/2025 基金会 -- -- 第9章 说明性分析 -- -- 提升模型和因果机器学习任务2\n10 25/11/2025 基础-第9章 说明性分析-提升模型和因果机器学习\n实践会议3:反馈任务1和导言任务2(Daan Caljon)\n申请-Ton Vanderschueren(电信网)的嘉宾演讲-预期出席\n实务会议4:支持转让2(Daan Caljon)\n12 08/12/2025 基础-第10章 说明性分析-成本敏感学习、评价和决策\n12 09/12/2025 申请 - 第3章 欺诈分析\n13 15/12/2025 基金会 - 第11章. 说明性分析 - 多武装强盗与增援学习\n16/12/2025 申请 -- -- Véronique Van Vlasselaer(SAS)的客座演讲 -- -- 预期出席情况报告2",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "整门课的日程表，红框标出本章「第 9 章 · 规范性分析：增益建模与因果机器学习」所在的两次课。只用来定位，不考。"
  },
  {
   "number": 4,
@@ -111,7 +112,8 @@
   "text": "Customer churn: outflow of customers from the customer base\nLosing customers leads to a direct revenue loss\nAttracting new customers: 5 to 6 times more expensive than keeping\nexisting clients satisfied through retention campaigns\nAdvertisement\nAppealing conditions/offer (U.S.: 500$ to generate 50$/month client)\nCase: customer churn\n[Figure / formula — kept as-is in the slide image]\ncustomers\nOutflow\nCustomer\nbase\n(size N)\nInflow\nColgate, M. R., & Danaher, P. J. (2000). Implementing a customer relationship strategy: The asymmetric impact of poor versus excellent\nexecution. Journal of the Academy of Marketing Science, 28(3), 375-387.\nAnalytics to the rescue?\nDescriptive analytics?\nPredictive analytics?",
   "image": "/slide-pages/dsfb-09/page-007.webp",
   "translation": "客户群:客户群外流\n失去客户导致直接收入损失\n吸引新顾客:比保留贵5至6倍\n通过留用活动使现有客户满意\n广告\n上诉条件/报价(美国:500美元,每月生成50美元客户)\n案件:客户\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n客户\n外流\n客户\n基础\n(尺寸 N)\n流入量\nColgate, M.R., & Danaher, P.J.(2000年)。 执行客户关系战略:贫穷与优秀的不对称影响\n《营销科学学院学报》,第28(3)、375-387页。\n对救援的分析?\n描述分析?\n预测分析?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "客户流失的流程示意：左边「流入」是新客户，中间是客户群（规模 N），右边「流出」是流失客户。要点：流失直接造成收入损失；拉一个新客户的成本是留住老客户的 5–6 倍。右上问题：描述性分析和预测性分析能不能解决这个问题？"
  },
  {
   "number": 8,
@@ -163,7 +165,8 @@
   "text": "Two issues with traditional predictive modeling solution design:\n1. Correct target variable?\nInstead of predicting what will happen …\n… predicting what will happen depending on what we do\n[Figure / formula — kept as-is in the slide image]\nCase: Customer churn\nSleeping\nDogs\nLost Causes\nSure Things\nChurn when targeted\nChurn\nwhen not\ntargeted\nCustomers – Patients – Employees – Machines – …\nChurn/response – Death – Turnover – Failure – …",
   "image": "/slide-pages/dsfb-09/page-010.webp",
   "translation": "传统预测模型化解决方案设计的两个问题:\n1. 正确的目标变量?\n而不是预测会发生什么...\n...预测会发生什么 取决于我们做什么\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n案件:客户\n睡觉\n狗头\n丧失原因\n当然\n击中目标时\n陈\n当不是时\n目标\n客户 - 病人 - 雇员 - 机器 - ...\n楚恩/回应 – 死亡 – 转折 – 失败 –.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "四象限图（本章最重要的图之一）。纵轴：不干预时会不会流失；横轴：干预后会不会流失。四类客户：可说服者（不干预会流失、干预后不流失）——只有他们值得干预；无可救药（干预不干预都流失）；稳拿型（干预不干预都不流失）；沉睡的狗（本来不流失，一干预反而流失）。结论：不要只预测「会发生什么」，要预测「我们采取行动后会发生什么」。"
  },
  {
   "number": 11,
@@ -198,7 +201,8 @@
   "text": "Two issues with traditional predictive modeling solution design:\n2. Feedback loop(s): using a predictive model\n… alters customer behavior!\n[Figure / formula — kept as-is in the slide image]\nCase: Customer churn\nCustomer\nBase\nTime\nM1 M2 M3 M4 M5 M6 M7 M8 M9\nmodel\nY’: recorded outcome in M6\nY’ = churn\nTargeted?\nNot targeted?\nY’ = no churn\nTargeted?\nLost cause!\nUnpredictable?\nTargeted\nCounter-\nfactual\nchurn\nchurn\nchurn\nConclusion: it is NOT meaningful to predict Y’\nBiased data – violation of i.i.d. assumption – due to feedback loops\nCustomer Age Duration Outcome\nPieter 41 5Y churn\nWouter 37 1Y no churn\nEddy 55 24Y churn\nmodel’\nCounterfactual: the outcome that would have occurred\nif the other action had been applied (target or not)\nCustomer\nBase\nCustomer\nBase",
   "image": "/slide-pages/dsfb-09/page-012.webp",
   "translation": "传统预测模型化解决方案设计的两个问题:\n2. 反馈循环:使用预测模型\n...改变顾客的行为!\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n案件:客户\n客户\n基础\n时间\nM1 M2 M3 M4 M5 M6 M7 M8 M9 (英语).\n模式\nY ' : M6记录的结果\nY ' = urn\n目标?\n没有目标?\nY ' = 无\n目标?\n输了!\n无法预测?\n目标\n反\n事实\n转动\n转动\n转动\n结论:预测Y毫无意义。\n偏差数据 - 违反i.d.假设 - 由于反馈循环\n客户年龄期限结果\n彼得 41 5 Y urn\n沃特 37 1Y 无弦\nEddy 55 24Y 转弯\n模式\n反事实:本来会发生的结果\n(目标与否)\n客户\n基础\n客户\n基础",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "反馈循环图。时间轴 M1–M9：用 X、Y 训练流失模型 CCP，然后用它挑客户做挽留（干预 T），之后再收集数据 X′、Y′ 训练新模型 CCP′（红圈）。右表：Pieter 被干预后仍流失（Y′ = churn）——白费了；Wouter 被干预后没流失——可能是可说服者；Eddy 没被干预且流失——没法判断。Counterfactual（反事实）列是「如果做了另一种选择会怎样」，我们永远看不到。结论：直接预测 Y′ 没意义，因为数据已经被模型自己的干预改变了（有偏、不满足独立同分布）。"
  },
  {
   "number": 13,
@@ -216,7 +220,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\n1. By using machine learning\nsystems to impact the world\n2. … you do have an impact on\nthe world …\n3. … invalidating your machine\nlearning system or creating\nproblems for maintaining the\nsystem\nChurn prediction\nCredit scoring: rejects\nOther examples?\nSculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., ... & Dennison, D. (2015). Hidden technical debt in\nmachine learning systems. Advances in neural information processing systems, 28.",
   "image": "/slide-pages/dsfb-09/page-013.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n1. 利用机器学习\n影响世界的系统\n2. ...你确实对\n这个世界...\n3.... 无效您的机器\n学习系统或创建\nB. 与维护人权有关的问题\n系统\n楚恩预测\n信用评分:拒绝\n其他例子?\nSculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., & Dennison, D. (2015年). 隐蔽的技术债务\n机器学习系统 神经信息处理系统的进步 28.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "Google 论文《机器学习系统中的隐性技术债务》的摘要截图，黄色标出 feedback loops（反馈循环）。右边说明：用机器学习去影响世界 → 你确实改变了世界 → 反过来让模型失效或难以维护。例子：流失预测、信用评分（被拒的客户你永远看不到他会不会违约）。"
  },
  {
   "number": 14,
@@ -353,7 +358,8 @@
   "text": "Causal inference\nLearning causal effects from data is challenging\nCorrelation ≠ causation!\nBut then, what if we want to estimate causal relations?\nIn machine learning, this question popped up rather recently\nIn other fields, researchers have been investigating causality since long:\n[Figure / formula — kept as-is in the slide image]\nStatisticians\nBut: with somewhat different objectives!\nThere’s causal inference and there’s causal inference …",
   "image": "/slide-pages/dsfb-09/page-022.webp",
   "translation": "因果推断\n从数据中学习因果关系具有挑战性\n因果关系!\n但如果我们想估计因果关系呢?\n在机器学习中,这个问题最近才出现\n在其他领域,研究人员长期以来一直在调查因果关系:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n统计员\n但是:目标有些不同!\n有因果关系推论,也有因果关系推论.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这页没有复杂图：因果推断的难点——相关不等于因果。机器学习界最近才开始关心这个问题，计量经济学家、统计学家早就在研究，但目标有所不同。"
  },
  {
   "number": 23,
@@ -386,7 +392,8 @@
   "text": "Causal inference: DAG\n25 https://towardsdatascience.com/use-causal-graphs-4e3af630cf64\nDistance Flights\nPrice\n[Figure / formula — kept as-is in the slide image]\nDirect effect (Distance → Flights):\nNegative perception of customer to distance\nIndirect effect (Distance → Price → Flights):\nIncrease in distance, forces companies to\nreduce the price and that produces an\nincrement of flights\nEffect of distance on # Flights?\nCausal graph – airport case\nStructural Equation Models (SEM) 𝐹𝑙𝑖𝑔ℎ𝑡𝑠 ≔ +5 ∙ 𝐷𝑖𝑠𝑡𝑎𝑛𝑐𝑒+ 𝜀\nConclude from model: maximize distance?",
   "image": "/slide-pages/dsfb-09/page-024.webp",
   "translation": "因果关系推论:DAG\n25 https://towardsdatascience.com/use-causal-graphs-4e3af630cf64 (英语).\n远程飞行\n价格\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n直接影响(飞行):\n客户对距离的负面看法\n间接影响(区别) 价格 飞行:\n增加距离,迫使连队\n降低价格并产生\n航班递增\n距离对飞行的影响?\n原因图 - 机场案例\n结构方程式模型飞行 +5 * 距离 + ε\n从模型中得出结论:最大距离?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "因果图（DAG）例子：机场案例。三个节点：距离、价格、航班数。箭头上的数字是效应大小：距离 → 航班数 −10（直接效应：太远客户不喜欢）；距离 → 价格 −3，价格 → 航班数 −5（间接效应：远了只能降价，降价又带来航班）。右下的结构方程：航班 = −10·距离 − 5·价格 + ε，价格 = −3·距离 + ε，代入得航班 = −10·距离 − 5·(−3·距离) = +5·距离。所以只看总效应会得出「距离越远航班越多」的错误结论——右上红字反问：难道要把机场建得越远越好？"
  },
  {
   "number": 25,
@@ -471,7 +478,8 @@
   "text": "Sleeping\nDogs\nLost Causes\nSure Things\n[Figure / formula — kept as-is in the slide image]\nOutcome if treated\nNo churn\nNo churn\nChurn\nif not\ntreated\nCausal inference: PO\nITE = difference between the potential outcomes\nE.g., net effect of retention offer on churn outcome:\n𝑌 = 1 : No churn\n𝑌 = 0 : Churn\nITE = 1\nITE = 0\nITE = -1\nWith probabilistic estimates of the outcome:\nProbability No churn\nif treated\nProbability No churn\nif not treated\nOutcome if treated Outcome if not treated\n: lost causes or sure things\n: sleeping dogs\n𝐶𝐴𝑇𝐸: Conditional Average Treatment Effect\nPotential outcomes: the outcome that will\nhappen for each possible action\nCounterfactual: the outcome that would\nhave occurred if the other action had been\napplied (target or not)\nDOES NOT ALIGN WITH CF MATRIX",
   "image": "/slide-pages/dsfb-09/page-029.webp",
   "translation": "睡觉\n狗头\n丧失原因\n当然\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n处理结果\n没有\n没有\n陈\n如果没有\n治疗\n因果关系推论:PO\nITE = 潜在结果之间的差异\n例如,保留提议对结果的净影响:\nY=1:无\nY=0:丘恩语\n信息技术=1\n信息技术=0\n信息技术=-1\n对结果的概率估计:\n概率( N)\n如果治疗\n概率( N)\n未接受治疗者\n未经处理的结果\n: 失去的原因或肯定的东西\n: 睡觉的狗\nCATE:有条件的平均治疗效果\n可能的成果:将取得的成果\n每个可能的行动都会发生\n反事实:结果\n如果其他行动是\n适用(目标或非目标)\n与CF MATRIX不相适应",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "潜在结果框架。个体处理效应 ITE = Y(T = 1) − Y(T = 0)：干预时的结果减去不干预时的结果。以挽留优惠为例（Y = 1 表示不流失）：ITE = 1 是可说服者，ITE = 0 是无可救药或稳拿型，ITE = −1 是沉睡的狗。右边四象限和第 10 页一样，但坐标是「干预后」和「不干预」时的结果。红字提醒：这里 Y = 1 表示不流失，和第 4、10 章混淆矩阵的正负定义不一样。下方用概率估计时：CATE = P(Y = 1 | X, T = 1) − P(Y = 1 | X, T = 0)，即条件平均处理效应。"
  },
  {
   "number": 30,
@@ -522,7 +530,8 @@
   "text": "Prescriptive analytics\nObjective of analytics: optimizing operational decisions\nOperations research (OR) – Prescriptive analytics\nUsing mathematical modeling for developing\nsimulation models to optimize decision variables\nwww.orbel.be - www.euro-online.org\nPredictive analytics\nUsing data and machine learning for developing\npredictive models\nBridge? Prescriptive data analytics?\nCan data tell us what the optimal decision is?\n[Figure / formula — kept as-is in the slide image]\nArgmax is an operation that finds the argument that\ngives the maximum value from a target function",
   "image": "/slide-pages/dsfb-09/page-032.webp",
   "translation": "处方分析\n分析的目标:优化业务决定\n业务研究(OR) - 说明性分析\n利用数学模型开发\n优化决策变量的模拟模型\nwww.euro-online.org 互联网档案馆的存檔,存档日期2011-07-02.\n预测分析\n利用数据和机器学习开发\n预测模型\n桥?\n数据能告诉我们什么是最佳决定吗?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nargmax是一种发现以下论点的行动:\n从目标函数给出最大值",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右上金字塔：战略 / 战术 / 运营，规范性分析主要优化运营决策。右边三行公式对比三种分析：运筹学 Y = f(T)，T* = argmax(Y)——专家建模型，找使结果最好的决策；预测性分析 Y = f(X)——从数据学习预测；两者结合的「规范性数据分析」Y = f(X, T)，T* = argmax(Y | X)：从数据学到决策对结果的影响，再为每个客户选最优决策。红圈标出关键都在那个 f。小字：argmax 就是找让目标函数最大的那个自变量。"
  },
  {
   "number": 33,
@@ -537,7 +546,8 @@
   "text": "Prescriptive analytics\n[Figure / formula — kept as-is in the slide image]\nArgmax is an operation that finds the argument that\ngives the maximum value from a target function\nObjective of analytics: optimizing operational decisions\nModel (simulation, classification, regression, …),\nprogram, function, equation (SEM), …\nIf the result of mathematical modeling by expert:\noperations research\nIf learned by an algorithm from data:\nmachine learning, statistics, …",
   "image": "/slide-pages/dsfb-09/page-033.webp",
   "translation": "处方分析\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nargmax是一种发现以下论点的行动:\n从目标函数给出最大值\n分析的目标:优化业务决定\n模型(模拟、分类、回归、.),\n程序、功能、方程式(SEM),...\n如果专家数学建模的结果:\n业务研究\n如果从数据中学习到一个算法:\n机器学习,统计,...",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同上页的金字塔和三行公式，这次强调 f 是怎么来的：可以是模拟、分类、回归模型，也可以是程序或方程（如结构方程）；如果由专家用数学建模得到，就是运筹学；如果由算法从数据中学到，就是机器学习、统计。"
  },
  {
   "number": 34,
@@ -654,7 +664,8 @@
   "text": "Solution (for treatment effect learning, not for causal discovery)\nControl group vs. treatment group: randomized controlled trials (RCT)\n‘…all else equal…’: to isolate the (average) effect of the treatment from confounders\n[Figure / formula — kept as-is in the slide image]\nChallenges\nTraditional scientific approach for learning\nabout cause and effect:\nA/B testing\nClinical trials\nUplift modeling\nPersonalized medicine\nChallenge: obtaining RCT data!\n→ Experimental design + modeling\nChallenge: RCT for continuous treatment?",
   "image": "/slide-pages/dsfb-09/page-040.webp",
   "translation": "溶剂(用于治疗效果学习,而非因果发现)\n控制组对处理组:随机控制试验(RCT)\n`......所有其他平等. ':将治疗的(平均)效果与混乱者隔离开来。\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n挑战\n传统的学习科学方法\n关于因果关系:\nA/B测试\n临床试验\n提升建模\n个性化药品\n挑战:获取RCT数据!\n+ 实验设计+建模\n挑战:持续治疗的RCT?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "左下是 A/B 测试示意图：访客随机分成两半，一半看版本 A（转化率 15%），一半看版本 B（转化率 30%）。解决办法：随机对照试验（RCT），对照组 vs. 处理组，「其他条件都相同」，从而排除混杂因素，得到平均处理效应。右边：学习因果的传统方法——ATE 用 A/B 测试、临床试验；ITE 用增益建模、个性化医疗。红字挑战：拿到 RCT 数据很难；处理是连续变量（比如价格）时怎么做 RCT？"
  },
  {
   "number": 41,
@@ -671,7 +682,8 @@
   "text": "Suppose you are given the following two data sets from two marketing campaigns:\nBoth Treatment (T) and Control (C) groups contain 500 customers (𝑛𝑇 = 𝑛𝐶 = 500)\n[Figure / formula — kept as-is in the slide image]\nWhat if we cannot obtain RCT data?\nATE POPULATION = 50% - 10% = 40%\nGROUP Resp. # Resp. %\nGROUP Resp. # Resp. %\nATE POPULATION = 68% - 10% = 58%\nResp. % in Treatment Resp. % in Control\nWith 𝑦 = 1 for a positive outcome\nand 𝑦 = 0 for a negative outcome\nCampaign 1 Campaign 2\nConclusion?",
   "image": "/slide-pages/dsfb-09/page-041.webp",
   "translation": "假设您从两次营销活动中得到以下两套数据:\n治疗(T)组和控制(C)组都包含500名客户(nT=nC=500)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n如果我们无法获得RCT数据呢?\n人口 = 50% - 10% = 40%\n组重播 # 重播%\n组重播 # 重播%\n人口 = 68% - 10% - 58%\n治疗 % 控制 %\n以Y=1表示积极成果\ny=0=负结果\n运动1 运动2\n结论?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两次营销活动，处理组和对照组各 500 人。活动 1：处理组 250 人响应（50%），对照组 50 人（10%），ATE = 50% − 10% = 40%。活动 2：处理组 340 人（68%），对照组 50 人（10%），ATE = 68% − 10% = 58%。公式 ATE = 处理组的平均结果 − 对照组的平均结果（y = 1 表示正面结果）。右上问题：能下结论说活动 2 更好吗？——下一页揭晓。"
  },
  {
   "number": 42,
@@ -687,7 +699,8 @@
   "text": "GROUP # Resp. # Resp. %\nTREATMENT MEN 400 320 80%\n[Figure / formula — kept as-is in the slide image]\nCONTROL MEN 100 10 10%\nWhat if we cannot obtain RCT data?\nGROUP # Resp. # Resp. %\nTREATMENT MEN 250 200 80%\nCONTROL MEN 250 25 10%\nRandomized Controlled Trial (RCT) data\nATE POPULATION = 50% - 10% = 40%\nGROUP Resp. # Resp. %\nGROUP Resp. # Resp. %\nATE POPULATION = 68% - 10% = 58%\nObservational data\nObservational data is not representative! May lead to a biased causal model or effect estimates, i.e., confounding bias!",
   "image": "/slide-pages/dsfb-09/page-042.webp",
   "translation": "组 号 号 号\n治疗 男400 320 80%\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n控制人员100-10-10%\n如果我们无法获得RCT数据呢?\n组 号 号 号\n待遇 250 200 80%\n男子 250 25 10%\n随机控制的审判数据\n人口 = 50% - 10% = 40%\n组重播 # 重播%\n组重播 # 重播%\n人口 = 68% - 10% - 58%\n观测数据\n观察数据不具有代表性! 可能导致有偏见的因果模型或效应估计, 即混淆偏差 !",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "左边是 RCT 数据（活动 1），右边是观察数据（活动 2），下表按性别拆开。RCT：处理组和对照组男女各 250 人，分布一样。观察数据：处理组 400 男 100 女，对照组 100 男 400 女——男性被更多地分到了处理组，而男性本来响应率就高。所以活动 2 的 58% 被划掉：它不代表总体，是混杂偏差导致的。"
  },
  {
   "number": 43,
@@ -705,7 +718,8 @@
   "text": "GROUP MEN Resp. % WOMEN Resp. %\nTREATMENT 80% 20%\nCONTROL 10% 10%\nData sets were sampled from a population:\nwith 50% men and 50% women\nwith expected response rates:\nATE POPULATION = average ATE across the subgroups\n[Figure / formula — kept as-is in the slide image]\nWhat if we cannot obtain RCT data?\nGROUND TRUTH\nUNKNOWN IN REALITY\nTHAT’S WHY WE USE SAMPLES\nCHALLENGE:\nLEARN CORRECTLY FROM SAMPLES\n→ NOTE: can be induced from observational data samples!",
   "image": "/slide-pages/dsfb-09/page-043.webp",
   "translation": "组 员 员 员 员\n治疗 80% 20%\n控制 10% 10%\n从人口中抽取了数据集:\n男子50%,妇女50%\n预期答复率:\nATE 人口=各分组的平均ATE\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n如果我们无法获得RCT数据呢?\n地面真相\n在现实中不知道\n这就是为什么我们使用样本\n挑战:\n从样本中校正\n注:可以从观测数据样本中诱导!",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "真实情况（现实中未知）：总体男女各半，处理组男性响应 80%、女性 20%，对照组男女都是 10%。所以各组 ATE：男性 70%、女性 10%；总体 ATE = (70% + 10%) / 2 = 40%。右上两张小表就是前两次活动的数据。结论：只要按性别分组计算再加权平均，从观察数据也能还原出正确的 40%；难点是学会从样本中正确地学习。"
  },
  {
   "number": 44,
@@ -935,7 +949,8 @@
   "text": "Two-model learner\n[Figure / formula — kept as-is in the slide image]\nT-learner\nControl group\nTreatment group\nNote: continuous outcome, binary treatment case",
   "image": "/slide-pages/dsfb-09/page-058.webp",
   "translation": "双模式学习者\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nT 学习器\n控制组\n治疗组\n注:连续结果,二进制治疗病例",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "T-learner（双模型学习器）：用处理组数据拟合一条回归线 Y^{T=1} = β₀^{T=1} + β₁^{T=1}·X（绿），用对照组数据拟合另一条 Y^{T=0} = β₀^{T=0} + β₁^{T=0}·X（红）。图中蓝色竖箭头是同一个 X 下两条线的差距，就是处理效应：τ̂(x) = 绿线 − 红线。（课件公式里最后一项的符号印成了 +，按定义应为减去整条红线。）"
  },
  {
   "number": 59,
@@ -967,7 +982,8 @@
   "text": "S-learner\n[Figure / formula — kept as-is in the slide image]\nModel becomes a simulation model!\nCan be applied with any predictive modeling technique (RF, ANN, …)\nA.k.a. treatment dummy approach\nCustomer Age Income … Treatment 𝑡 Target 𝑦\nJosephine 23 1,720 … 0 0\nInteraction effects ATE\nSingle-model learner\nPearl’s do-operator: P(Y|X,do(T))",
   "image": "/slide-pages/dsfb-09/page-060.webp",
   "translation": "S 学习器\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n模型变成模拟模型!\n可用任何预测模型技术(RF、ANN、.)加以应用。\nA.k.a. 治疗假方法\n客户年龄收入 治疗t\n约瑟芬 23 1 720 0\n相互作用效应\n单一模式学习者\n珍珠的操作者:P(Y),do(T)",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "S-learner（单模型学习器）：右上表把是否干预 Treatment t（红框）当作普通特征，和年龄、收入一起放进一个模型。下面的逻辑回归：p(y = 1 | x₁…x_k, t) = 1 / (1 + e^−(β₀ + β₁x₁ + … + β_k x_k + β_{k+1} x₁t + … + β_{k+k} x_k t + β_{k+k+1} t))，其中 x·t 这些交互项让不同客户的效应不同，单独的 t 项相当于平均效应。预测时把 t 分别设成 1 和 0，两次预测相减就是效应，所以模型变成了「模拟模型」。也叫处理虚拟变量法。"
  },
  {
   "number": 61,
@@ -1026,7 +1042,8 @@
   "text": "Deep learning\nMLP as base learner in meta-learner\nE.g., S-Learner (treatment dummy)\n[Figure / formula — kept as-is in the slide image]\nINPUT LAYER HIDDEN LAYER 1 HIDDEN LAYER 2 OUTPUT LAYER\n“A particularly challenging aspect of training neural\nnetworks for counterfactual inference is that the\ninfluence of the treatment indicator variable t may\nbe lost in high-dimensional hidden representations”\n(Schwab et al., 2020)\nSchwab, P., Linhardt, L., Bauer, S., Buhmann, J. M., & Karlen, W. (2020, April). Learning counterfactual representations for estimating individual\ndose-response curves. In Proceedings of the AAAI Conference on Artificial Intelligence (Vol. 34, No. 04, pp. 5612-5619).65",
   "image": "/slide-pages/dsfb-09/page-064.webp",
   "translation": "深入学习\nMLP 作为元学习器\n例如,S-Learner(治疗假人)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n莱尔・海德・莱尔 一 莱尔・海德・海德・海德・海德・海德・海尔\n“培训神经元的一个特别具有挑战性的方面\n反事实推断的网络是:\n处理指标变量t的影响\n在高维隐藏的表示中丢失”\n(Schwab等人,2020年)\nSchwab, P., Linhardt, L., Bauer, S., Buhmann, J. M., & Karleen, W. (2020年,4月). 学习反事实陈述以估计个人\n剂量反应曲线,载于AAAI人工智能会议记录(第34卷,第04号,第5612-5619页)。",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "神经网络作 S-learner：输入层把 X 和处理变量 T（黄色）一起送进去，经过隐藏层 H1、H2（权重 W₁、W₂、W₃）输出 Y。ITE = Y(T = 1) − Y(T = 0)。引文的意思：T 只是很多输入中的一个，在高维隐藏层里它的影响可能被淹没。"
  },
  {
   "number": 65,
@@ -1044,7 +1061,8 @@
   "text": "Deep learning\nTARNET architecture uses a shared base\nnetwork and separate head networks for both\ntreatment options\nMLP-specific approach: “Y-net”\nMulti-task learning\nHybrid two-model architecture\nFor binary treatment or multi-treatment\nObservations of the treatment group for learning\n(partial updates) 𝑊1 and 𝑊2𝑇 and 𝑊3𝑇\nObservations of the control group for learning\n(partial updates) 𝑊1 and 𝑊2𝐶 and 𝑊3𝐶\nINPUT LAYER HIDDEN LAYER(S) TASK-SPECIFIC\nHIDDEN LAYER(S)\nOUTPUT LAYER\n[Figure / formula — kept as-is in the slide image]\nShalit, U., Johansson, F. D., & Sontag, D. (2017, July). Estimating individual treatment effect: generalization bounds and algorithms.\nIn: International Conference on Machine Learning (pp. 3076-3085). PMLR.66",
   "image": "/slide-pages/dsfb-09/page-065.webp",
   "translation": "深入学习\nTARNET 架构使用共享基础\n网络和单独的头网\n治疗方案\n具体多边方案办法:“Y-net”\n多任务学习\n混合双型建筑\n二进制或多种处理\n学习治疗小组的意见\n(部分更新) W1和W2T和W3T\n学习控制小组的意见\n(部分更新) W1和W2C和W3C\n莱尔·海登·莱尔(S)\n希登·莱耶尔(s)\n出去的莱尔\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nShalit, U., Johansson, F. D., & Sontag, D. (2017, 7月). 估计个人处理效果: 概括界限和算法.\n载于:国际机器学习会议(第3076-3085页). PMLR.66",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "TARNet 结构：X 先经过共享的隐藏层 H1（权重 W₁），然后分成两个各自的头：上面一支（W₂T、W₃T）输出处理组的结果 Y_T，下面一支（W₂C、W₃C）输出对照组的结果 Y_C。处理组的观测只更新 W₁ 和上面那支（蓝圈），对照组的观测只更新 W₁ 和下面那支（红圈）。这是一种多任务、混合双模型结构，也可推广到多种处理。"
  },
  {
   "number": 66,
@@ -1060,7 +1078,8 @@
   "text": "3.3 Deep learning with balancing\nGROUP # Resp. # Resp. %\nTREATMENT MEN 400 320 80%\n[Figure / formula — kept as-is in the slide image]\nCONTROL MEN 100 10 10%\nGROUP # Resp. # Resp. %\nTREATMENT MEN 250 200 80%\nCONTROL MEN 250 25 10%",
   "image": "/slide-pages/dsfb-09/page-066.webp",
   "translation": "3.3 深入学习与平衡\n组 号 号 号\n治疗 男400 320 80%\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n控制人员100-10-10%\n组 号 号 号\n待遇 250 200 80%\n男子 250 25 10%",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这是小节标题页「3.3 带平衡的深度学习」，上方两张表沿用前面男女分组的例子：左边 RCT 数据里处理组和对照组的男女比例一样，右边观察数据里不一样——这种分配偏差就是本节要用「平衡」来解决的问题。"
  },
  {
   "number": 67,
@@ -1111,7 +1130,8 @@
   "text": "Idea! Learn bias-free representation by minimizing\ndistributional distance\nHow?\nStep 1: Measure amount of bias: Maximum Mean Discrepancy (MMD)\nStep 2: Extend loss function to minimize bias in H1:\n[Figure / formula — kept as-is in the slide image]\nDeep learning with balancing\n𝓛𝑩𝑪𝑬 : Binary cross-entropy loss (log-likelihood)\n𝓛𝑴𝑴𝑫 : Maximum mean discrepancy\nRegularization scheme to\naddress assignment bias𝓛𝑴𝑴𝑫𝜶 ∙+",
   "image": "/slide-pages/dsfb-09/page-069.webp",
   "translation": "思想! 通过最小化来学习无偏见的表达\n分布距离\n怎么会?\n第1步:衡量偏差的程度:最大平均差值\n第2步: 扩展损失函数以尽量减少H1中的偏差:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n深入学习与平衡\nLBCE : 二进制交叉损耗(类似日志)\nLMMD : 最大平均值差异\n正规化计划\n地址分配偏差 LMMDα QQ",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右上网络图：X 经过 H1、H2 输出预测，算二元交叉熵损失 L_BCE（绿）；同时从 H1 引出一支，比较处理组和对照组在 H1 上的表示差异，算 L_MMD（红）。总损失 Loss = L_BCE + α·L_MMD，α 是超参数。MMD（最大均值差异）= 处理组在隐藏层的平均表示与对照组平均表示之差。思路：让两组在隐藏层看起来分布相同，相当于在表示层面消除分配偏差（一种正则化）。"
  },
  {
   "number": 70,
@@ -1191,7 +1211,8 @@
   "text": "Uplift curve\nFor binary target\nEvaluation by comparing\noutcomes for similar groups\nUplift model allows to score\nand rank all instances\nUplift-curve: increase in\npositive outcome rate\nE.g., per decile\nNote: observational data …\n[Figure / formula — kept as-is in the slide image]\nChurn rate = 10%\nChurn rate = 20%\nUplift = 10%\nControl group\nTreatment group",
   "image": "/slide-pages/dsfb-09/page-074.webp",
   "translation": "提升曲线\n对于二进制目标\n比较评价\n类似群体的成果\n提升模式允许得分\n并排列所有实例\n上升曲线:增加\n积极结果率\n例如,每十分位数\n注:观测数据.\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n中率=10%\n中率=20%\n提升=10%\n控制组\n治疗组",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "增益曲线图：按模型预测的增益把客户从高到低排、分成 10 个十分位。上：处理组的流失率（第一组 10%、第二组 8%…最后 5%）；中：对照组的流失率（20%、15%…1%）；下：增益 = 对照组流失率 − 处理组流失率（10%、7%…），最后一组是 −4%（红圈）：干预反而让他们更容易流失——沉睡的狗。每条横线上的红绿点代表各组内的个体客户。"
  },
  {
   "number": 75,
@@ -1263,7 +1284,8 @@
   "text": "Visual evaluation approaches\n[Figure / formula — kept as-is in the slide image]\nCumulative incremental gains\nModel A Model B Baseline model\nY: Increase in positive\noutcome rate (%)\nX: Treatment rate (%)\nof test sample ranked\nwith model from large to\nsmall estimated uplift\nBaseline (random) model: 40% treated → 0.7% increase\nModel A: 40% treated → 2.9% increase\nModel B: 40% treated → 3.3% increase\nCumulative incremental gains or Qini curve (cf. Gini curve)\nLink with ATE?",
   "image": "/slide-pages/dsfb-09/page-079.webp",
   "translation": "视觉评价办法\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n累计增量收益\n模型A 模型B 基线模型\nY:正数增加\n结果率(%)\nX:治疗率(%)\n测试样本\n从大到大的模型\n小型估计提升\n基线(随机)模型:40%经过处理 − 0.7%增加\n模式A:40%得到治疗 − 2.9%。\n型号B:40%得到处理——增加3.3%。\n累计增益或基尼曲线(参见基尼曲线)\n和ATE联系?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "累计增量收益曲线（Qini 曲线，类似 Gini 曲线）。横轴：按模型预测增益从大到小排后，处理了前百分之多少的客户；纵轴：正面结果率的提升（%）。虚线是随机模型，深色是模型 B，浅色是模型 A。比如都处理 40% 客户：随机 0.7%，模型 A 2.9%，模型 B 3.3%，所以 B 最好。曲线终点三者重合（红圈）：全部处理时谁排序都一样，那个点就是总体 ATE。"
  },
  {
   "number": 80,
@@ -1312,7 +1334,8 @@
   "text": "Challenges: post-processing\nRemember: feedback loop\nIntegrate virtuous continuous feedback loop in model deployment!\nIterative learning and improving or optimizing\n[Figure / formula — kept as-is in the slide image]\nExploration\nExploitation\nActive learning\nReinforcement learning",
   "image": "/slide-pages/dsfb-09/page-082.webp",
   "translation": "挑战:处理后\n记住:反馈循环\n将良性连续反馈循环纳入模型部署!\n长期学习、改进或优化\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n勘探\n剥削\n积极学习\n加强学习",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "增益建模的完整部署流程（反馈循环）：客户群 → 开发样本分成对照组和处理组（数据收集）→ 训练集 / 测试集建增益模型 → 活动阶段把客户再分成随机组（绿框，随机抽样后再分对照 / 处理）和模型组（红框，按模型选人后再分对照 / 处理）→ 结果再回到客户群，形成良性循环。右边：这就是持续做 RCT；要在「探索」（随机）和「利用」（按模型）之间平衡，可以用主动学习或强化学习。"
  },
  {
   "number": 83,
@@ -1329,7 +1352,8 @@
   "text": "Treatment Group Control Group Treatment - Control\n[Figure / formula — kept as-is in the slide image]\nRandom Base 2.1% 0.8% 1.3%\nModel - Random 3.2% 0.4% 2.8%\nBacktesting operational uplift model\nCampaign effectiveness and model performance measurement with true lift\nEffect of\nusing the\nmodel\nEffect of the\nmodel +\ncampaign\nBaseline effect\nof the campaign\nWhat if we find the baseline\neffect of the campaign to be\nclose to zero?\n= ATE\n= ATE",
   "image": "/slide-pages/dsfb-09/page-083.webp",
   "translation": "治疗小组控制小组 治疗-控制\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n随机基数2.1% 0.8% 1.3%\n型号 - 随机3.2% 0.4% 2.8%\n备份测试操作提升模型\n运动成效和真正提升的绩效模型衡量\n效力\n使用\n模式\n国际刑事法院的效力\n型号+\n运动\n基线效应\n竞选活动\n如果我们找到基线\n运动的影响\n接近零吗?\n=ATE 数据\n=ATE 数据",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "回测：右表对比两组的响应率。模型组：处理 5.3%、对照 1.2%，差 4.1%；随机组：处理 2.1%、对照 0.8%，差 1.3%（= 活动本身的 ATE）。真实增益 True Lift = (5.3% − 1.2%) − (2.1% − 0.8%) = 4.1% − 1.3% = 2.8%：用模型挑人比随机挑人多带来的效果。左小图是上页流程图的缩略版。右下问题：如果活动本身的基线效应接近 0 呢？"
  },
  {
   "number": 84,
@@ -1545,7 +1569,8 @@
   "text": "1. Predict overhauls 𝑜𝑖 𝑡𝑖 and failures 𝑓𝑖 𝑡𝑖 as a function of the preventive\nmaintenance frequency 𝑡𝑖 using observational data\n[Figure / formula — kept as-is in the slide image]\n2. Decide on optimal PM frequency 𝑡𝑖\n∗ to minimize expected total cost:\nMethodology\nBica, I., Jordon, J., & van der Schaar, M. (2020). Estimating the effects of continuous-valued interventions using generative adversarial networks. Advances in\nNeural Information Processing Systems, 33, 16434-16445.",
   "image": "/slide-pages/dsfb-09/page-097.webp",
   "translation": "1. 作为预防职能的一项职能,对 \" oi ti \" 和 \" fails fi ti \" 进行预估性检修\n利用观测数据维护频率 ti\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n2. 决定最佳PM频率 ti\n* 尽量减少预期总费用:\n方法\nBica, I., Jordon, J., & van der Schaar, M. (2020年). 利用基因对抗网络估计持续价值干预的影响。\n神经信息处理系统,33,16434-16445.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "预测性维护的方法：第 1 步，用观察数据预测每台机器在维护频率 tᵢ 下的大修次数 oᵢ(tᵢ) 和故障次数 fᵢ(tᵢ)（用 SCIGAN）；第 2 步，选让总成本最小的维护频率：c(tᵢ) = c_t·tᵢ + c_o·oᵢ(tᵢ) + c_f·fᵢ(tᵢ)，即维护成本 + 大修成本 + 故障成本。下方散点图：横轴维护次数，纵轴故障次数。新机器（绿）、成熟机器（黄）、旧机器（红）各成一团；把所有点混在一起看（灰色虚线「总体效应」）会以为维护越多故障越多——其实是旧机器既维护得多又故障多，混杂了。"
  },
  {
   "number": 98,
@@ -1606,7 +1631,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nBica, I., Jordon, J., & van der Schaar, M. (2020). Estimating the effects of continuous-valued interventions using generative adversarial\nnetworks. Advances in Neural Information Processing Systems, 33, 16434-16445.",
   "image": "/slide-pages/dsfb-09/page-101.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nBica, I., Jordon, J., & van der Schaar, M. (2020). 利用基因对抗法估计持续价值干预的效果\n神经信息处理系统的进步,33,16434-16445.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "SCIGAN 论文的模型图。左边绿圈是生成器 G：输入特征 X、实际处理 w_f、实际剂量 d_f、实际结果 y_f、噪声 Z，为每个处理和剂量生成反事实结果 ỹ。右边红圈是判别器：每个处理有一个剂量判别器 D_w，再由处理判别器 D_W 合起来成为 D_H，负责分辨哪个是真实观测、哪个是生成的；它的反馈用来训练生成器。考试只需知道思路：用对抗生成网络补齐看不到的反事实结果。"
  },
  {
   "number": 102,
@@ -1621,7 +1647,8 @@
   "text": "1. Predict potential outcomes 𝑜𝑖 𝑡𝑖 and 𝑓𝑖 𝑡𝑖 with SCIGAN (Bica et al., 2020)\n[Figure / formula — kept as-is in the slide image]\n1.1 Generate potential outcomes using a GAN\nLearn potential outcomes\n1.2 Supervised learning\nFailure rate\nPreventive maintenance\nOriginal\nobservation\nGenerated\nobservations\nBica, I., Jordon, J., & van der Schaar, M. (2020). Estimating the effects of continuous-valued interventions using generative adversarial\nnetworks. Advances in Neural Information Processing Systems, 33, 16434-16445.",
   "image": "/slide-pages/dsfb-09/page-102.webp",
   "translation": "1. 预测SCIGAN的潜在结果(Bica等人,2020年)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n1.1 利用全球网络生成潜在结果\n学习潜在成果\n1.2 监督学习\n失败率\n预防性维修\n原文\n观察\n已生成\n意见\nBica, I., Jordon, J., & van der Schaar, M. (2020). 利用基因对抗法估计持续价值干预的效果\n神经信息处理系统的进步,33,16434-16445.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "SCIGAN 两步：1.1 用 GAN 生成潜在结果——左图横轴维护次数、纵轴故障率，绿点是真实观测，其他虚线上的点是生成的「如果维护次数不同」的结果；1.2 再用这些完整数据做监督学习，学出对所有机器 i、所有维护频率 t 的潜在结果 (xᵢ, tᵢ, fᵢ(tᵢ)) 和 (xᵢ, tᵢ, oᵢ(tᵢ))。"
  },
  {
   "number": 103,
@@ -1654,7 +1681,8 @@
   "text": "Causal approach leads to more accurate predictions and better decisions\n[Figure / formula — kept as-is in the slide image]\nPrescriptive machine maintenance\nPrediction error\nSupervised Causal\nDecision error\nSupervised Causal\nDecision cost\nSupervised Causal",
   "image": "/slide-pages/dsfb-09/page-104.webp",
   "translation": "因果关系办法导致更准确的预测和更好的决定\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n法定机器维修\n预测错误\n监督的因果关系\n决定错误\n监督的因果关系\n决定费用\n监督的因果关系",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "三组柱状图比较普通监督学习（蓝）和因果方法（黄）：预测误差约 10 vs. 7.5，决策误差约 4.4 vs. 2.4，决策成本约 1.11 vs. 1.07——因果方法在三项上都更低。结论：因果方法预测更准，决策也更好。"
  },
  {
   "number": 105,
@@ -1700,7 +1728,8 @@
   "text": "We want an individual price elasticity model\nwhich for any combination of price,\ncustomer and product characteristics,\na probability for the customer to accept is\nto be predicted\nwhich allows to set the optimal price\nso as to maximize expected returns\nNote: price is a continuous treatment\nMethods?\n[Figure / formula — kept as-is in the slide image]\nCase: acceptance risk modeling\nInputs:\n[Age], [Job], [Income] [Duration] Price: 3.5% p.a. Accepted\n[Age], [Job], [Income] [Duration] Price: 5.5% p.a. Not accepted\n[Age], [Job], [Income] [Duration] Price: 2.5% p.a. Accepted\nFor a certain customer\nPrice: 4.0% p.a. Not accepted\nDesired model:\nProb(Accept)\nPrice [%]\n[Age], [Job], [Income] [Duration]\nMaximize expected returns:\nCost-sensitive decision-making\n(cf. Chapter 11)",
   "image": "/slide-pages/dsfb-09/page-107.webp",
   "translation": "我们想要个价格弹性模型\n任何价格组合,\n客户和产品特性,\n客户接受的可能性是:\n待预测\n能够设定最佳价格\n以便最大限度地实现预期回报\n说明:价格是一种连续治疗\n方法吗?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n案例:接受风险模型\n输入 :\n[年龄]、[工作]、[收入][期限]价格:3.5% p.a. 接受\n[年龄]、[就业]、[收入][期限]价格:5.5%p.a。\n[年龄]、[工作]、[收入][期限]价格:2.5% p.a. 接受\n对某个顾客来说\n价格:4.0%,未接受\n理想模式:\nProb( 接受)\n价格(%)\n[年龄]、[工作]、[收入][期限]\n最大化预期返回 :\n成本敏感决策\n(见第11章)",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "定价案例：想要一个个体价格弹性模型——对任意价格、客户和产品特征组合，预测客户接受贷款报价的概率，从而定出让期望收益最大的价格。右上：输入数据是客户特征 + 报价利率 + 是否接受；右下：想要的结果是每个客户一条「接受概率随价格下降」的曲线。注意：价格是连续的处理变量。"
  },
  {
   "number": 108,
@@ -1716,7 +1745,8 @@
   "text": "We want to understand the response of a customer to a loan offer (the “bid”)\n[Figure / formula — kept as-is in the slide image]\nCase: acceptance risk modeling\nCustomer and product\ncharacteristics\nThe “bid”, i.e., the loan\nprice offered to the\ncustomer\nThe probability that the\ncustomer accepts the\nbid B\nThe observed outcome\nof the loan pricing and\nsales process\n→ Consider the following DAG",
   "image": "/slide-pages/dsfb-09/page-108.webp",
   "translation": "我们想知道客户对贷款报价的反应(“投标”)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n案例:接受风险模型\n客户和产品\n特性\n“有价”即贷款\n价格\n客户\n可能性\n客户接受\n投标B\n观察到的结果\n贷款定价和\n销售过程\n- 考虑以下DAG",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "定价案例的因果图：X 是客户和产品特征，B 是报价（贷款利率），P 是客户接受报价的概率，Y 是观察到的结果（接受与否）。X → B（报价是根据客户特征定的），X → P，B → P，P — Y。"
  },
  {
   "number": 109,
@@ -1732,7 +1762,8 @@
   "text": "Three issues in learning a bid response from observational data:\n[Figure / formula — kept as-is in the slide image]\nCase: acceptance risk modeling\nWe are interested in P, but only\nobserve Y ~ Bernoulli(P)\nNot all customer groups\nmight be equally present\nin the training data\nThe bid assignment\nmechanism is partially\nunknown*2\n* This mechanism is driven by several factors: first, the established base price policy, e.g., a pricing grid; second, a customized price component determined\nby a bank clerk. This second component is driven by corporate incentive schemes, but also by the bank clerk, which is not known ex-ante and must be\nestimated.",
   "image": "/slide-pages/dsfb-09/page-109.webp",
   "translation": "在从观察数据中了解投标答复方面存在三个问题:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n案例:接受风险模型\n我们对P感兴趣,但只是\n观察 Y ~ Bernoulli( P)\n并非所有客户群体\n可能同样存在\n培训数据\n投标任务\n机制为部分\n不详*2\n* 这一机制由若干因素驱动:第一,既定的基本价格政策,例如定价网格;第二,确定定制价格部分。\n第二部分是由公司奖励计划推动的,但也是由银行办事员推动的。\n估计。",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同一张 DAG 标出从观察数据学习的三个问题：① 训练数据里各类客户不一定同样多（X 的分布）；② 报价是怎么分配的部分未知（X → B 这条线，含银行职员的自主调价）；③ 我们关心的是概率 P，但只能观察到 0/1 结果 Y ~ Bernoulli(P)。"
  },
  {
   "number": 110,
@@ -1765,7 +1796,8 @@
   "text": "1. Doses as observed in the original dataset\nResults show adverse effects of selection bias with\nbeneficial performance of causal methods\nLog. Regression\nRandom Forest\n[Figure / formula — kept as-is in the slide image]\nMethod 0.0\nMISE over different levels of selection bias\nBias strength\nWhen data is unbiased, simple Neural\nNetwork (MLP) achieves best\nperformance\nWhen bias increases, MLP and other\nnon-causal methods adversely affected\nDRNet shows best performance when\nbias increases\nGPS and VCNet similarly affected by\nbias, not outperforming non-causal\nbenchmarks",
   "image": "/slide-pages/dsfb-09/page-111.webp",
   "translation": "1. 原始数据集观察到的剂量\n结果显示选择偏差的不利影响\n因果关系方法的有益表现\n日志。 递归\n随机森林\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n方法 0.0\nMISE 克服不同级别的选择偏差\n偏执力\n当数据没有偏见时,简单的神经元\n网络( MLP) 成绩最好\n业绩\n当偏差增加时, MLP 和其他\n非致病方法受到不利影响\nDRNet 在\n偏差增加\nGPS和VCNet同样受到\n偏见,而不是表现优异的不因果\n基准",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "实验结果表：不同方法在不同选择偏差强度（0、5、10、20，以及原始数据 OG）下的 MISE（误差，越小越好）。没有偏差时简单的 MLP 最好（0.059）；偏差变大后 MLP 等非因果方法变差，因果方法 DRNet 表现最好（偏差 20 时 0.109，原始数据 0.103）；GPS、VCNet 也受偏差影响，并没有赢过非因果基准。"
  },
  {
   "number": 112,
@@ -1810,7 +1842,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nConcluding remarks\n“Everything should be made as simple as possible, but no simpler.”\nAlbert Einstein\nDisadvantages:\nInvestment costs: data, knowledge, …\nMore complexity\n“It can scarcely be denied that the supreme goal of all theory is to make the irreducible basic\nelements as simple and as few as possible without having to surrender the adequate\nrepresentation of a single datum of experience.”\nAdvantages:\nHigher returns: measurable\nMore power (… to do more harm?)\nInherently conceptually sound\nInherently more interpretable (?)",
   "image": "/slide-pages/dsfb-09/page-114.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n结论意见\n“一切应尽量简单,但不应简单。”\n阿尔伯特·爱因斯坦\n缺点:\n投资成本:数据,知识,.\n更为复杂\n“几乎不能否认的是,所有理论的最高目标是使不可减少的理论成为基本理论。\n尽可能简单和少的元素,而不必交出足够的\n代表单一的经验。”\n优点:\n高回报:可计量\n更强力(.\n固有的概念性声音\n固有地更可解释(?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这页没有复杂图：总结——优点：收益更高且可衡量、能力更强（也可能造成更大伤害）、概念上更站得住、可能更好解释；缺点：投入成本（数据、知识）、更复杂。最后两句引言讲「尽量简单，但不能过度简化」。"
  },
  {
   "number": 115,

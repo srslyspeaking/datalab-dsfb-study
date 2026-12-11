@@ -44,7 +44,8 @@
   "text": "Week Date Class Assignments\n1 22/09/2025 Course outline\n2 29/09/2025 Foundations - Chapter 2. Preprocessing\n3 06/10/2025 Foundations - Chapter 2. Preprocessing\n3 07/10/2025 Foundations - Chapter 3. Predictive Analytics - Decision Trees\n4 13/10/2025 Applications - Chapter 1. Credit Risk Analytics - Basel and IFRS9\n4 14/10/2025 Applications - Chapter 1. Credit Risk Analytics - Basel and IFRS9 (ctd.)\nApplications - Chapter 2. Credit Risk Analytics - PD, LGD & EAD Modeling\n5 20/10/2025 Applications - Chapter 2. Credit Risk Analytics - PD, LGD & EAD Modeling (ctd.) + Q&A\nPractical session #1: Getting started with Python, ChatGPT & Google Colab (Daan Caljon) Assignment 1\n5 21/10/2025 Foundations - Chapter 4. Postprocessing\n6 27/10/2025 Practical session #2: Support for Assignment 1 (Daan Caljon)\n7 03/11/2025 Foundations - Chapter 5. Predictive Analytics - Nearest Neighbors and Ensembles\n7 04/11/2025 Foundations - Chapter 6. Predictive Analytics - Regression and Artificial Neural Networks\n8 10/11/2025 Foundations - Chapter 7. Predictive Analytics - Forecasting - Guest lecture by Jente Van Belle (KU Leuven) Report 1\n9 17/11/2025 Foundations - Chapter 8. Descriptive Analytics - Clustering, Association and Sequence Analysis\n9 18/11/2025 Applications - Guest lecture by Félix Vandervorst (Allianz) - Presence expected\n10 24/11/2025 Foundations - Chapter 9. Prescriptive Analytics - Uplift Modeling and Causal Machine Learning Assignment 2\n10 25/11/2025 Foundations - Chapter 9. Prescriptive Analytics - Uplift Modeling and Causal Machine Learning\n11 01/12/2025 Applications - Guest lecture by Toon Vanderschueren (Telenet) - Presence expected\n11 02/12/2025 Practical session #3: Support for Assignment 2 (Daan Caljon)\n12 08/12/2025 Foundations - Chapter 10. Prescriptive Analytics - Cost-Sensitive Learning, Evaluation and Decision -Making\n12 09/12/2025 Applications - Chapter 3. Fraud Analytics\n13 15/12/2025 Foundations - Chapter 11. Prescriptive Analytics - Multi-armed bandits and reinforcement learning\n13 16/12/2025 Applications - Guest lecture by Véronique Van Vlasselaer (SAS) - Presence expected Report 2",
   "image": "/slide-pages/dsfb-05/page-003.webp",
   "translation": "一周日期类任务\n课程大纲\n2 29/09/2025 基金会-第二章 预处理\n3 06/10/2025 基金会-第二章 预处理\n3 07/10/2025 基金会-第三章 预测分析-决定树\n4/10/2025 申请----第一章 信用风险分析----巴塞尔和《国际财务报告准则》9\n14/10/2025 应用----第一章 信用风险分析----巴塞尔和IFRS9(ctd.)\n应用 - 第二章 信用风险分析 - PD, LGD & EAD 建模\n5 20/10/2025 应用 - 第二章 信用风险分析 - PD, LGD & EAD 建模(ctd.)+ QQA\n实践会话 #1: 开始 Python, ChatGPT & Google Colab (Daan Caljon) 任务 1\n5 21/10/2025 基金会-第四章 后处理\n6 27/10/2025 实践会议2:支持转让1(达安卡尔琼)\n7 03/11/2025 基金会 - 第五章 预测分析 - 近邻和群\n7 04/11/2025 基金会 - 第六章 预测分析 - 回归与人工神经网络\n8 10/11/2025 基金会 -- -- 第7章 预测分析 -- -- 预测 -- -- Jente Van Belle(KU Leuven)的客座演讲\n9 17/11/2025 基金会 -- -- 第8章 描述分析 -- -- 分组、协会和序列分析\n9 18/11/2025 申请 - Félix Vandervorst(Allianz)的客座演讲 - 预期出席\n10 24/11/2025 基金会 -- -- 第9章 说明性分析 -- -- 提升模型和因果机器学习任务2\n10 25/11/2025 基础-第9章 说明性分析-提升模型和因果机器学习\n申请-Ton Vanderschueren(电信网)的嘉宾演讲-预期出席\n实务会议3:支持转让2(Daan Caljon)\n12 08/12/2025 基金会-第十章 说明性分析-成本敏感学习、评价和决策-决策\n12 09/12/2025 申请 - 第3章 欺诈分析\n13 15/12/2025 基金会 - 第11章. 说明性分析 - 多武装强盗与增援学习\n16/12/2025 申请 -- -- Véronique Van Vlasselaer(SAS)的客座演讲 -- -- 预期出席情况报告2",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "整门课的日程表，红框标出本章「第 5 章 · 近邻与集成」所在的那次课。只用来定位，不考。"
  },
  {
   "number": 4,
@@ -123,7 +124,8 @@
   "text": "K-Nearest Neighbors\nSimilarity\nEntities (e.g., customers) described by a vector of variables (e.g., age,\namount) have a position in the attribute (input, variable or feature) space\nID Age Income Duration … Default\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-05/page-008.webp",
   "translation": "近邻\n相似性\n由变量的矢量描述的实体(如客户)(如年龄,\n数量)在属性(输入、变量或特征)空间中具有位置\nID 年龄收入期限.默认\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "左表是信用数据（年龄 Age、收入 Income 被红框圈出），右边把每个客户画成散点：横轴年龄、纵轴收入，绿点是好客户、红点是坏客户。意思是：每个客户都可以看成「变量空间」里的一个点，位置由它的变量值决定。"
  },
  {
   "number": 9,
@@ -135,7 +137,8 @@
   "text": "ID Age Income Duration … Default\n[Figure / formula — kept as-is in the slide image]\nK-Nearest Neighbors\nSimilarity\nThe distance between two objects in variable space can be measured\nE.g.: by means of Euclidean distance",
   "image": "/slide-pages/dsfb-05/page-009.webp",
   "translation": "ID 年龄收入期限.默认\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n近邻\n相似性\n可变空间中两个物体之间的距离可以测量\n例如:通过欧几利得距离",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "表里标出两个客户：A（ID 31008，32 岁，收入 1800）和 B（ID 12580，42 岁，收入 2400）。右边散点图里也标出了 A、B 两个点，中间连了一条线——这条线的长度就是两人之间的距离，可以用欧氏距离来量。"
  },
  {
   "number": 10,
@@ -147,7 +150,8 @@
   "text": "ID Age Income Duration … Default\n[Figure / formula — kept as-is in the slide image]\nK-Nearest Neighbors\nSimilarity\nThe distance between two objects in variable space can be measured\nE.g.: by means of Euclidean distance\nProvost, F., & Fawcett, T. (2013). Data Science for Business: What you need to know about data mining and data-analytic\nthinking. O'Reilly Media, Inc., pp.308-311\nOr, including duration in 3-D space:\nOr, including n variables in n-D space:\nDistance(A,B) = σ𝑖=1",
   "image": "/slide-pages/dsfb-05/page-010.webp",
   "translation": "ID 年龄收入期限.默认\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n近邻\n相似性\n可变空间中两个物体之间的距离可以测量\n例如:通过欧几利得距离\nProvost, F., & Fawcett, T. (2013). 商业数据科学:关于数据挖掘和数据分析的知识\nO'Reilly Media股份有限公司,第308-311页\n或者,包括在三维空间中的持续时间:\n或者,包括在n-D空间中的n变量:\n距离(A,B)=\\i=1",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "欧氏距离的算法图：A 点坐标 (X_A, Y_A)，B 点 (X_B, Y_B)，横向差 X_B − X_A，纵向差 Y_B − Y_A，斜边就是距离 = √[(X_B − X_A)² + (Y_B − Y_A)²]。代入：√[(42 − 32)² + (2400 − 1800)²] = 600.08。右上：加上第三个变量 Duration 就在根号里再加一项 (22 − 6)²；n 个变量就把 n 项平方差都加起来再开根号。注意这里收入的量级远大于年龄，距离几乎全由收入决定——所以要先标准化。"
  },
  {
   "number": 11,
@@ -165,7 +169,8 @@
   "text": "K-Nearest Neighbors\nSimilarity\nThe distance between two objects in variable space can be measured\nE.g.: by means of Euclidean distance\nThe smaller the distance, the more similar two objects\nDistance from:\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-05/page-011.webp",
   "translation": "近邻\n相似性\n可变空间中两个物体之间的距离可以测量\n例如:通过欧几利得距离\n距离越小,两个物体越相似\n距离:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "距离矩阵：每格是行客户和列客户之间的欧氏距离（只用年龄、收入、时长），颜色从绿（近）到红（远）。例如 42440 和 58922 只差 5.00，非常相似；12580 和 42882 相差 1300 多。距离越小，两个客户越相似。"
  },
  {
   "number": 12,
@@ -180,7 +185,8 @@
   "text": "K-Nearest Neighbors\nClassifying unseen instances?\nID Age Income Duration … Default\n[Figure / formula — kept as-is in the slide image]\nUnseen instance",
   "image": "/slide-pages/dsfb-05/page-012.webp",
   "translation": "近邻\n将未见实例分类?\nID 年龄收入期限.默认\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n未见实例",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "表格最下面黄色那行是一个新客户（ID 46890，30 岁，收入 2000，时长 6），Default 是问号——我们要预测他是好是坏。右边散点图里黄色箭头指的就是这个新点。KNN 的做法：找离他最近的 k 个老客户，看这些邻居多数是好还是坏。"
  },
  {
   "number": 13,
@@ -214,7 +220,8 @@
   "text": "K-Nearest Neighbors\nHow many nearest neighbors?\n[Figure / formula — kept as-is in the slide image]\nRelated to size data set?\nOdd number for breaking ties\n(with majority voting)\n→ k-nearest neighbors (kNN)\n→ hyperparameter that can be tuned\nNote: no model is trained or learned!\nModel IS the historical data\nFor regression: similar approach\nE.g., use average observed outcome",
   "image": "/slide-pages/dsfb-05/page-014.webp",
   "translation": "近邻\n有多少最近的邻居?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n与大小数据集有关?\n断开连接的奇数\n(以多数票表决)\n- 近邻(kNN)\n+ 超参数可调谐\n注意:没有模式训练或学习!\n模型是历史数据\n回归:类似办法\n例如,使用平均观测结果",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "散点图里黄色新点周围画了几圈同心圆：圈越大，包含的邻居越多（k 越大）。要点：k 取多少（1、3、10…）是需要调的超参数，常取奇数避免平票；KNN 不训练模型——历史数据本身就是模型；做回归时取邻居结果的平均值。"
  },
  {
   "number": 15,
@@ -226,7 +233,8 @@
   "text": "Distance from:\n[Figure / formula — kept as-is in the slide image]\nSimilarity ranking: 9 1 4 3 6 8 2 5 7\nClass: Bad Bad Bad Bad Good Good Good Good Good Votes GOOD Votes BAD PRED.\n1 Bad 0 1 BAD\n2 Bad Good 1 1 PAR\n3 Bad Bad Good 1 2 BAD\n4 Bad Bad Bad Good 1 3 BAD\n5 Bad Bad Bad Good Good 2 3 BAD\n6 Bad Bad Bad Good Good Good 3 3 PAR\n7 Bad Bad Bad Good Good Good Good 4 3 GOOD\n8 Bad Bad Bad Good Good Good Good Good 5 3 GOOD\n9 Bad Bad Bad Bad Good Good Good Good Good 5 3 GOOD\nUnseen instance\nmajority voting\nCredit data set\nK-Nearest Neighbors\nHigher k eventually leads to GOOD …\nbecause there’s more goods in the dataset!",
   "image": "/slide-pages/dsfb-05/page-015.webp",
   "translation": "距离:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n相似程度排名: 9 1 4 3 6 8 2 5 7\n班级:坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏\n1坏0坏1坏\n2坏好 1 1 PAR\n3 坏坏坏坏 1 2 坏坏\n4 坏坏坏坏坏坏坏坏 13 坏坏\n5 坏坏坏好坏 2 3 坏坏\n6 坏坏坏好坏好坏 3 PAR\n7坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏\n坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏\n坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏的坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏坏\n未见实例\n多数投票\n信用数据集\n近邻\n更高的k最终导致Good...\n因为数据集有更多商品!",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "把新客户到每个老客户的距离排名（Similarity ranking：1 是最近），下方表格列出 k = 1 到 9 时纳入了哪些邻居、好坏各几票、最后预测（BAD / GOOD / PAR 平票）。k 小时预测为 BAD，k 变大后逐渐变成 GOOD。右上红字：k 越大最后越会判成 GOOD，只因为数据里好客户本来就多。"
  },
  {
   "number": 16,
@@ -240,7 +248,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\n1/D and 1/D²\nK-Nearest Neighbors\nEvery neighbour as much impact in voting/classifying?\nSimilarity/distance may be used for weighting the votes:\nE.g., weight: reciprocal of the square of the distance\nE.g., contribution: proportional to the weight, but adding up to one\nID Age Income Duration … Default Distance Reciprocal D^2 Contribution\nSum contrib. of bad instances: 0,74\n46890 30 2000 6 … ? Sum contrib. of good instances: 0,26\nClassify unseen instance as BAD\nUnseen instance\nCredit data set Weighted voting\n→ Reciprocal of D² = 1/D²\n→ Then you get a score in [0,1]",
   "image": "/slide-pages/dsfb-05/page-016.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n1/D和1/D2 导弹\n近邻\n每个邻居对投票/分类的影响同样大?\n类似/距离可用于加权表决:\n例如,权重:距离的平方对等\n例如,贡献:与重量成正比,但加在一起\nID 年龄收入期限... 默认距离对等 D^2 贡献\n坏事总数: 0 74\n46890 30 2000 6 . .\n将未见实例分类为 BAD\n未见实例\n信用数据集\n− D2对称=1/D2\n~ 然后你在[0] 得到一个分数 ~",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "加权投票：右上曲线比较权重 1/D（蓝）和 1/D²（黑）随距离下降的速度，1/D² 降得更快——越远的邻居影响越小。下表对新客户算每个邻居的距离 D、权重 1/D²，再把权重归一化成贡献（加起来 = 1）。坏客户的贡献合计 0.74，好客户 0.26，所以判为 BAD。这种方法还能给出 0–1 之间的分数。"
  },
  {
   "number": 17,
@@ -305,7 +314,8 @@
   "text": "Two-stage model\n[Figure / formula — kept as-is in the slide image]\nCustomer Age Income Gender … Response\nEmma 28 1000 F No\nWill 44 1500 M Yes\nDan 30 1200 M No\nBob 58 2400 M Yes\nCustomer Age Income Gender … Response\nClassification\ntree output\nCustomer Age Income Gender … Response\nClassification\ntree output Error\nCustomer Age Income Gender …\nClassification\ntree output\noutput\nFinal\noutput\nStep 1: Start from the original data.\nStep 2: Build a classification tree model.\nStep 3: Calculate errors from the classification tree model.\nStep 4: Build neural network predicting the errors from the\nclassification tree.\nStep 5: Score new observations by adding classification\ntree and NN scores.",
   "image": "/slide-pages/dsfb-05/page-020.webp",
   "translation": "两级模式\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n客户年龄收入\nEmma 28 1000 F 编号\n意志441500M 是\nDan 30 1200 M 编号\n鲍勃 58 24 M 是\n客户年龄收入\n分类\n树输出\n客户年龄收入\n分类\n树形输出出错\n客户年龄收入性别.\n分类\n树输出\n产出\n最终\n产出\n第1步:从原始数据开始.\n第二步:构建分类树模型.\n第3步:计算分类树模型的错误.\n步骤4:建立神经网络,预测来自\n分类树。\n步骤5:通过增加分类获得新评分\n树和NN得分。",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两阶段模型示例（四个小表从上到下）：① 原始数据：客户 Emma、Will、Dan、Bob 的年龄、收入、性别和是否响应；② 先建分类树，得到树的输出分数（0.44、0.76…）；③ 算树的误差 = 实际（0/1）− 树的分数（如 Emma −0.44）；④ 再训练神经网络去预测这个误差；⑤ 给新客户 Bart 打分：树输出 0.68 + 神经网络输出 −0.32 = 最终 0.36。用第二个模型修正第一个模型的错误。"
  },
  {
   "number": 21,
@@ -369,7 +379,8 @@
   "text": "Ensembles\nHow to generate models that ‘extract different relations and patterns from the data’?\nEnsemble methods = meta-learning schemes\nCan be combined with ‘any’ base learner\nMost popular: decision tree\n[Figure / formula — kept as-is in the slide image]\nOriginal data\nTree1\nTree2\nTreen\nS2 Classification = f(Tree1,Tree2,..., Treen)\nSampling\nHow to generate samples?\nHow to learn trees?\nHow to combine estimates?\nTree induction",
   "image": "/slide-pages/dsfb-05/page-024.webp",
   "translation": "组合\n如何生成“从数据中提取不同关系和模式”的模型?\n组合方法=元学习计划\n与 \" 任何 \" 基础学习者相结合\n最受欢迎:决定树\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n原始数据\n树形1\n树2\n树\nS2分类=f(Tree1,Tree2,......,树).\n抽样\n如何生成样品?\n如何学树.\n如何合并估计数?\n树苗介绍",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "集成方法流程：从原始数据中抽出多份样本 S₁、S₂ … Sₙ（抽样），每份样本各训练一棵树 Tree₁ … Treeₙ（建树），最后把所有树的结果组合起来：分类 = f(Tree₁, Tree₂, …, Treeₙ)。红字三个问题：怎么抽样？怎么建树？怎么组合？"
  },
  {
   "number": 25,
@@ -387,7 +398,8 @@
   "text": "Generating samples\nTo obtain various models, the samples used to develop these models should be as different as possible:\n‘Cross-validation’ > folds mwah\nRandom subsample mwah\nBootstrapping: sampling with replacement yes!\nNote:\nEnsemble learning ‘requires’ unstable base-classifier!\nDecision trees, decision stumps (one-level DT), and ANN most popular\nStable classifiers are less useful as base classifier (e.g., logistic regression, kNN, SVM)\n[Figure / formula — kept as-is in the slide image]\nC5 C3 C5 C3 C2C2\nC1 C1 C4 C1C2\nBootstrap 1\nBootstrap 2\nWhy?",
   "image": "/slide-pages/dsfb-05/page-025.webp",
   "translation": "生成样本\n为了获得各种模型,用于开发这些模型的样品应尽可能不同:\n`交叉验证 ' > 折叠 mwah\n随机子样本 mwah\n(原始内容存档于2018-09-21). Bootstrapping: samping with explace yes!\n说明:\n校对:Soup\n决策树、决策立木(一级DT)和ANN最受欢迎\n稳定分类器作为基础分类器(如后勤回归、kNN、SVM)的用处较小。\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nC5 C3 C5 C3 C2C2 C2 C3 C3 C3 C2 C2 C2 C2 C2 C2 C2C2 C2C2 C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C3C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C3C2C2C2C2C2C2C2C2C2C2C2C2C2CC2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2C2CC2C2C2CC2C2CC2C2C2C2C2CCCC2C2CC2CC2C2CCCCCC2CCCCCC\nC1 C1 C4 C1C2 (英语).\n诱饵1\n鞋带2\n为什么?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "自助抽样（bootstrapping）示意：原始数据有 5 个观测 C1–C5，有放回地抽 5 次，得到 Bootstrap 1 = C3 C2 C5 C3 C2（C3、C2 重复出现，C1、C4 没被抽到），Bootstrap 2 = C1 C2 C1 C4 C1。这样每份样本都不一样。下面的要点：集成需要「不稳定」的基学习器（决策树、ANN），换一份样本结果变化大，组合起来才有好处；逻辑回归、kNN、SVM 这类稳定的方法帮助不大。"
  },
  {
   "number": 26,
@@ -578,7 +590,8 @@
   "text": "AdaBoost (Freund and Schapire, 1999)\nGiven: (x1,y1), ..., (xN, yN) where xi is the attribute vector and yi {1,-1}\nInitialize W1(i) = 1/N, i = 1, …,N\n[Figure / formula — kept as-is in the slide image]\nTrain weak classifier (for example, decision tree) using weights Wt\nGet weak classifier Ct with classification error εt\nChoose\nUpdate\nwhere Zt is a normalization factor such that\nOutput the final ensemble model\nI.e.: a weighted voting scheme is used!",
   "image": "/slide-pages/dsfb-05/page-037.webp",
   "translation": "阿达博斯特(Freund and Schapire,1999年)\n鉴于:(x1,y1),.,(xN,yN)其中xi是属性矢量和yi{1,-1}\n初始化 W1(i)=1/N,i=1,...,N\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n使用权重的列弱分类器( 如决定树) Wt\n用分类错误获取弱分类器 Ct 与 QQt\n选择\n更新\n其中Zt是一个正常化因素,\n输出最终的综艺模式\n即:采用加权投票办法!",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "AdaBoost 算法步骤。给定 N 个观测，标签 y ∈ {1, −1}；一开始每个观测权重相同 W₁(i) = 1/N。每一轮 t：用当前权重训练一个弱分类器 Cₜ，算出它的错误率 εₜ；它的发言权 αₜ = ½ ln[(1 − εₜ)/εₜ]（错得越少 α 越大）；更新权重：分对的观测乘 e^−αₜ（变轻），分错的乘 e^αₜ（变重），再除以 Zₜ 使总和为 1。最终模型 E(x) = sign(Σ αₜ Cₜ(x))：各分类器按 α 加权投票。"
  },
  {
   "number": 38,

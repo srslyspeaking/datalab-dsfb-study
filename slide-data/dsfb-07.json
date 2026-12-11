@@ -583,7 +583,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nDifferent flavors of auto.arima() or ets() + lm(residual ~ xreg)\nUseful if limited number of xreg, e.g., promotion dummy variable\nIf xreg contains many variables (potentially due to unknown lag order)\nNeed for variable selection, e.g., hybrid stepwise approach\nWe end up in p >> n scenario rather quickly\nLimited historical data in proportion to potential leading indicators + unknown lag order\nAdd TS features to xreg\n(AR terms, trend, seasonal dummies)\nUsing external variables (xreg)\nunknown lag order",
   "image": "/slide-pages/dsfb-07/page-042.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n自动动画( ) 或 ets( ) + lm( 剩余 ~ xreg) 的不同口味\n如果 xreg 数量有限, 有用, 例如, 促销假变量\n如果 xreg 包含许多变量( 可能是由于未知的滞后顺序)\n需要选择可变因素,例如采用混合的渐进方法\n我们最终在p \\ n的情景相当快\n与潜在主要指标成比例的有限历史数据+未知滞后顺序\n添加 TS 特性到 xreg\n(中文(简体) ).\n使用外部变量( xreg)\n未知的时滞顺序",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右下角小框解释「滞后阶数未知」：x₁ = 上个月的广告投入，x₂ = 两个月前的广告投入……xₘ = m 个月前的广告投入。我们不知道广告要过几个月才起作用，只好把很多个滞后都放进外部变量 xreg，于是变量数 p 很快就远超观测数 n（p ≫ n），需要做变量筛选。"
  },
  {
   "number": 43,
@@ -674,7 +675,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nEnter the M4 competition\n- Forecast accuracy\n- Forecast uncertainty → 95% PI\n- Forecast accuracy",
   "image": "/slide-pages/dsfb-07/page-048.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n输入 M4 比赛\n- 预测准确性\n- 预测不确定性——95%\n- 预测准确性",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两张论文里的表，分别是 M3 和 M4 预测竞赛的数据构成：按类型（人口、金融、工业、宏观、微观、其他）和频率（年、季、月、周、日、小时）统计时间序列数量。红框是总数：M3 有 3,003 条序列，M4 扩大到 100,000 条。M3 只比预测准确度；M4 还要求给出预测不确定性（95% 预测区间）。"
  },
  {
   "number": 49,
@@ -932,7 +934,8 @@
   "text": "N-BEATS-S: improving forecast stability\nN-BEATS-S\n[Figure / formula — kept as-is in the slide image]\nN-BEATS\nadding forecast instability component to\nloss function to optimize forecasts from\nboth\n(1) traditional forecast accuracy\n(2) forecast stability perspective",
   "image": "/slide-pages/dsfb-07/page-064.webp",
   "translation": "N-BEATS-S:改善预测稳定性\nN -BEATS -S (英语)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nN -BEATS (英语)\n增加预测不稳定部分\n损失函数以优化预测\n两者\n(1) 传统的预测准确性\n(2) 预测稳定性视角",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "N-BEATS-S 结构图。上半部分：同一条时间序列，左边以 t−1 为预测起点（滞后的回看窗口 + 滞后的预测期），右边以 t 为起点（回看窗口 + 预测期 h）。下半部分：两个起点各用同一个 N-BEATS 模型做预测，然后比较两次预测在重叠时段的差异——这就是「预测不稳定性」。N-BEATS-S 把这个不稳定性加进损失函数，让模型同时追求准确和稳定（相邻两次预测不要来回大幅变动）。"
  },
  {
   "number": 65,
