@@ -34,12 +34,17 @@ function qCard(el,q,opt){opt=opt||{};var ord=order(q),L4='ABCD',sel=null,first=t
   ord.forEach(function(oi,k){var c='';if(sel!==null&&sel!=='skip'){if(oi===q.a)c=' ok';else if(oi===sel)c=' bad'}h+='<button class="opt'+c+'" data-o="'+oi+'"><span class="l">'+L4[k]+'</span><span>'+md(q.o[oi])+'</span></button>'});
   if(opt.skip&&sel===null)h+='<div class="qrow"><button class="skip" data-skip>🤷 考场先跳过（记 0 分）</button></div>';
   if(sel!==null){var ok=sel===q.a,cls=sel==='skip'?'skip':ok?'ok':'bad',ci=ord.indexOf(q.a);
-   h+='<div class="exp '+cls+'"><b class="v">'+(sel==='skip'?'跳过：0 分。正确答案是 '+L4[ci]:ok?'答对了 +1':'答错了 −⅓，正确答案是 '+L4[ci])+'</b>'+md(exText(q))+(q.p&&!opt.noLink?' <a href="#learn-'+q.l+'-'+q.p+'">📖 看课件第 '+q.p+' 页</a>':'')+'</div>'}
+   h+='<div class="exp '+cls+'"><b class="v">'+(sel==='skip'?'跳过：0 分。正确答案是 '+L4[ci]:ok?'答对了 +1':'答错了 −⅓，正确答案是 '+L4[ci])+'</b><span class="one">一句话：</span>'+md(exText(q))+'</div>'+acad(q)}
   el.innerHTML=h+'</div>';
   $$('.opt',el).forEach(function(b){b.onclick=function(){var v=+b.dataset.o;sel=v;if(first){record(q,v===q.a);first=false;opt.onAnswer&&opt.onAnswer(v===q.a?1:-1)}draw()}});
   var sk=$('[data-skip]',el);if(sk)sk.onclick=function(){sel='skip';first=false;opt.onAnswer&&opt.onAnswer(0);draw()}}
  draw()}
 
+function acad(q){var an=P.an&&P.an[q.id];if(!an)return q.p?'<div class="refs"><a class="ref" href="#learn-'+q.l+'-'+q.p+'">📖 '+esc(lname(L[q.l]))+' · p.'+q.p+'</a></div>':'';
+ var seen={},refs=[];(q.p?[[q.l,q.p]]:[]).concat(an.r||[]).forEach(function(r){var k=r[0]+'-'+r[1];if(!seen[k]&&L[r[0]]){seen[k]=1;refs.push(r)}});
+ var T=P.titles||{};
+ return '<div class="acad"><div class="t">📚 学术解析</div>'+an.t.split('\n').map(function(x){return '<p>'+md(x)+'</p>'}).join('')+'</div>'+
+  (refs.length?'<div class="refs"><div class="t">🔗 回到关联课件（点击跳到原页）</div>'+refs.map(function(r,i){var tt=T[r[0]]&&T[r[0]][r[1]];return '<a class="ref'+(i===0&&q.p?' main':'')+'" href="#learn-'+r[0]+'-'+r[1]+'"><b>'+esc(lname(L[r[0]]))+' · p.'+r[1]+'</b>'+(tt?'<small>'+esc(tt)+'</small>':'')+'</a>'}).join('')+'</div>':'')}
 /* ---------- home ---------- */
 function home(m){var tr=totalRead(),done=Object.keys(S.ans).length,cor=0,att=0;for(var k in S.ans){att+=S.ans[k].n;cor+=S.ans[k].c}
  var last=S.last&&L[S.last.l]?S.last:{l:'ch01',p:1};
