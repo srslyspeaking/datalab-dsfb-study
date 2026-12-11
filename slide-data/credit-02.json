@@ -152,7 +152,8 @@
   "text": "Scorecard: logistic regression\nCustomer Age Income Gender … Good\nJohn 30 1200 M No\nSarah 25 800 F Yes\nSophie 52 2200 F Yes\nDavid 48 2000 M No\nPeter 34 1800 M Yes\nHistorical Data\nCustomer Age Income Gender … Credit score\n[Figure / formula — kept as-is in the slide image]\nNew Data\n“z-score” > scale\nOther methods?\n➢ If allowed by regulator\n➢ Depending on purpose",
   "image": "/slide-pages/credit-02/page-010.webp",
   "translation": "记分卡:后勤回归\n客户年龄收入\n约翰 30 1200 M 否\n萨拉 25 800 F 是\n苏菲 52 2200 F 是\nDavid 48 2000 M 编号\n彼得 34 1800米 是\n历史数据\n性别. 信用分数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n新建数据\n“z-分数” > 比额表\n其他方法吗?\n* 如果监管机构允许\n* 视目的而定",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "评分卡的建立流程：上表是历史数据（客户的年龄、收入、性别和是否为好客户），用 Python / SAS / R 拟合逻辑回归，得到 P(好客户 | 年龄, 收入, 性别) = 1 / (1 + e^−(0.34 + 0.22·年龄 + 0.088·收入 − 2.4·性别))。括号里的线性部分（z 分数）经过缩放就变成右边的分数评分卡。下表是新客户：把特征代入模型，得到各自的信用分（如 Emma 0.44、Bob 0.88）。右上：如果监管允许、视用途而定，也可以用其他方法。"
  },
  {
   "number": 11,
@@ -231,7 +232,8 @@
   "text": "Defining ratings\nExponential risk evolution: define ratings such that default rates double per\nrating decrease\n[Figure / formula — kept as-is in the slide image]\nAverage DR",
   "image": "/slide-pages/credit-02/page-015.webp",
   "translation": "界定评级\n指数风险演进: 定义默认率翻一番的评级\n评级减少\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n平均医生",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "定义评级等级：让违约率随评级每下降一级就大约翻倍（指数增长）。柱状图横轴是评级 1–11，纵轴是平均违约率：前几级几乎为 0，到第 9 级约 8%、第 10 级约 13.5%、第 11 级约 25%。"
  },
  {
   "number": 16,
@@ -317,7 +319,8 @@
   "text": "PD calibration\nApproaches:\nAverage (?)\nMaximum (?)\nUpper percentile (which?)\nUse binomial confidence interval to account for sample variability:\n[Figure / formula — kept as-is in the slide image]\nUsing time series model (cf. next slide)",
   "image": "/slide-pages/credit-02/page-020.webp",
   "translation": "PD 校准\n办法:\n平均(?)\n最大 (?) (中文(简体) ).\n上百分数( 哪个 ?)\n使用二元置信间隔来计算样本的可变性 :\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n使用时间序列模型( 参见下一张幻灯片)",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "PD 校准的几种做法：取各期违约率的平均、最大值或某个高分位；或者考虑样本波动，用二项分布的置信区间：DR̂ ± N⁻¹(α) · √(DR̂(1 − DR̂) / N_obs)，N_obs 是观测数，样本越少区间越宽；也可以用时间序列模型（下一页）。"
  },
  {
   "number": 21,
@@ -380,7 +383,8 @@
   "text": "Ways of measuring LGD\nWorkout LGD (for corporate & consumer credit risk)\nDiscount cash flows from workout/collection process\nDirect and indirect costs (e.g., operating costs of workout department)\nMost often used!\nDefault\n[Figure / formula — kept as-is in the slide image]\ntime\nRecovered=70\ndiscount factor i\nWorkout period",
   "image": "/slide-pages/credit-02/page-024.webp",
   "translation": "衡量LGD的方法\n解决LGD(针对公司和消费者信用风险)\n解决/收取过程的贴现现金流量\n直接和间接费用(如解决部门的业务费用)\n经常使用!\n默认\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n时间\n恢复=70\n贴现系数i\n劳动期",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "回收型 LGD（workout LGD）时间轴：违约时 EAD = 100。之后在催收期间有现金流：−5（成本）、+20（回收）、−5（成本）、+70（回收）。把这些现金流都用折现因子折现回违约时点，净回收 70，所以回收率 RR = 70%，LGD = 1 − 70% = 30%。这是公司和个人信贷最常用的 LGD 计算方法，要算上直接和间接成本（如催收部门的运营费用）。"
  },
  {
   "number": 25,
@@ -564,7 +568,8 @@
   "text": "Regression trees Recovery rate\nAverage: 0,4210\n[Figure / formula — kept as-is in the slide image]\nAverage: 0,4331\n(1): Mortgage: Y\nAverage: 0,4933\nMortgage: N\nAverage: 0,4116\n(2): Residential status:\nTenants and others\nAverage: 0,3647\n(3): Residential status:\nOwners and with parents\nAverage: 0,4395\nAverage: 0,3538\nZhang,Thomas, 2012",
   "image": "/slide-pages/credit-02/page-035.webp",
   "translation": "回收率\n平均数:0 4210\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n平均数:0 4331\n(1) 抵押:Y\n平均数:0 4933\n抵押贷款: N\n平均数:0 4116\n(2) 居民身份:\n租户和其他\n平均数:0 3647\n(3) 居民身份:\n拥有者和父母\n平均数:0 4395\n平均数:0 3538\n张, 托马斯, 2012",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两棵回归树。左：先按抵押品分（房产 / 现金 / 无担保），无担保直接是损失 72%；房产再按地区分（美国 30%、欧洲 18%）；现金再按是否老客户分（43% / 55%）。右：预测回收率，根节点平均 0.421（18,972 笔）；先按贷款额 6325 分开（小额 0.433、大额 0.354）；小额再看是否有房贷（有 0.493、无 0.412）；无房贷再按居住状况（租房等 0.365、自有或与父母同住 0.440）。"
  },
  {
   "number": 36,
@@ -580,7 +585,8 @@
   "text": "Linear regression\nModel recovery rate or LGD as a linear function of loss drivers\n[Figure / formula — kept as-is in the slide image]\nExample\nwith SU=senior unsecured (0/1); JS=junior subordinated (0/1); USDR(t-1): US default rate\nfrom previous year (Loterman et al., 2014)\nProblems\nOutput not bounded between 0 and 1\nCan be remedied by using sigmoid transformation\nLGD not normally distributed (skewed or bimodal), whereas regression assumes\nerrors normally distributed",
   "image": "/slide-pages/credit-02/page-036.webp",
   "translation": "线性回归\n模型回收率或LGD作为损失驱动因素的线性函数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n示例\nSU=高级无担保(0/1);JS=初级从属(0/1);USDR(t-1):美国违约率\n自上一年起(Loterman等人,2014年)\n问题\n不在 0 至 1 之间的输出\n可以通过使用 sigmoid 转换来补救\nLGD通常不分布(分离或双模式),而回归假设\n通常分布的错误",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这页没有复杂图：用线性回归建 LGD：LGD = β₀ + β₁x₁ + … + βₙxₙ。例子 LGD = 0.74 − 0.15·SU + 0.18·JS + 0.02·USDR(t−1)（SU 优先无担保、JS 次级、USDR 上一年美国违约率）。问题：结果不在 0–1 之间（可用 sigmoid 变换修正）；LGD 分布偏斜或双峰，不符合回归的正态误差假设。"
  },
  {
   "number": 37,
@@ -598,7 +604,8 @@
   "text": "Linear regression\nData Set Type Inputs Total\nSize\nTraining\nSize\nTest\nSize\nBANK1 Personal\nloans\n[Figure / formula — kept as-is in the slide image]\nBANK2 Mortgage\nloans\nBANK3 Mortgage\nloans\nBANK4 Revolving\ncredit\nBANK5 Mortgage\nloans\nBANK6 Corporate\nloans\nLoterman G., Brown I., Martens D., Mues C., Baesens B,\nBenchmarking regression algorithms for loss given default modeling, International Journal of Forecasting, 28 (1), 161-170,",
   "image": "/slide-pages/credit-02/page-037.webp",
   "translation": "线性回归\n数据集类型输入共计\n大小\n培训\n大小\n测试\n大小\nBANK1个人\n贷款\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nBank2 抵押贷款\n贷款\nBank3 抵押贷款\n贷款\nBank4 循环\n信贷\n银行5 抵押贷款\n贷款\nBANK6 企业\n贷款\n(原始内容存档于2019-09-21). Loterman G., Brown I., Martens D., Mues C., Baesens B.\n设定损失回归算法基准,默认建模,《国际预测期刊》,28(1)、161-170,201239",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "左表是 6 家银行的 LGD 数据集（个人贷款、房贷、循环信贷、公司贷款，变量数、样本量和训练 / 测试划分）。右边 6 张直方图是各银行 LGD 的分布：很多都集中在 0 附近，有的在 0 和 1 两头都有尖峰（双峰），完全不像正态分布——这正是线性回归不适合的原因。"
  },
  {
   "number": 38,
@@ -630,7 +637,8 @@
   "text": "Beta regression\nBounded between 0 and 1!\nα and β allow to model wide variety of distributions\nα and β estimated using, e.g., method of moments:\n[Figure / formula — kept as-is in the slide image]\nΓ(𝛼)Γ(𝛽) 𝑥𝛼−1(1 − 𝑥)𝛽−1, with Γ(x) Euler′s gamma function",
   "image": "/slide-pages/credit-02/page-039.webp",
   "translation": "Beta 回归\n在0到1之间\nα和β可以模拟多种分布\nα和β估计使用瞬间方法:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nΓ(α) Γ(β) xα−1(1−x) β−1,具有 (x)欧拉伽马功能.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "Beta 分布密度：f(x; α, β) = Γ(α + β) / (Γ(α)Γ(β)) · x^{α−1}(1 − x)^{β−1}，Γ 是伽马函数。均值 μ = α / (α + β)，标准差 σ = √[αβ / ((α + β)²(1 + α + β))]。优点：取值天然在 0 和 1 之间，α、β 不同能画出各种形状（单峰、U 形、偏斜），很适合 LGD。用矩估计法从均值和标准差反推：α = μ²(1 − μ)/σ² − μ，β = α(1/μ − 1)。"
  },
  {
   "number": 40,
@@ -644,7 +652,8 @@
   "text": "Beta regression\n[Figure / formula — kept as-is in the slide image]\nCollateral LTV ... LGD\nDefault1 16%\nDefault2 72%\nDefault10000 34%",
   "image": "/slide-pages/credit-02/page-040.webp",
   "translation": "Beta 回归\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n有限责任LTV.LGD\n默认1 16%\n默认 2 72%\n默认值10,000 34%",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "矩估计的例子：1 万笔违约，LGD 分别是 16%、72%……34%，平均 μ = 44%，标准差 σ = 8%。代入：μ²(1 − μ)/σ² = 0.44² × 0.56 / 0.08² ≈ 16.94；课件写 α = 16.94，β = α(1/μ − 1) = 16.94 × (1/0.44 − 1) ≈ 21.56。（严格按公式还要再减 μ，α ≈ 16.50、β ≈ 21.0；考试按课件的步骤即可，要会代数。）"
  },
  {
   "number": 41,
@@ -693,7 +702,8 @@
   "text": "Logistic Regression\nStep 1: convert continuous LGD into binary variable with weights\nOr: replicate observations\nStep 2: perform WOE binning and select variables using IV\nAccount Behavioral Score LTV … LGD\n[Figure / formula — kept as-is in the slide image]\nAccount Behavioral Score LTV … Binary LGD Weight\nVan Berkel, Siddiqi,",
   "image": "/slide-pages/credit-02/page-043.webp",
   "translation": "逻辑回归\n第1步:将连续的LGD转换成带有权重的二进制变量\n或: 复制观测\n步骤2:使用 IV 执行 WOE 并选择变量\n账户行为记分LTV.LGD\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n账户行为分数 LTV... 二进制 LGD 重量\nVan Berkel, Siddiqi, 201245 商业数据科学",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "用逻辑回归建 LGD 的第 1 步：把连续的 LGD 变成带权重的二元变量。账户 123456 的 LGD = 25%，就复制成两行：一行标「坏」，权重 25%；一行标「好」，权重 75%。第 2 步再做 WOE 分箱，用 IV 筛选变量。"
  },
  {
   "number": 44,
@@ -710,7 +720,8 @@
   "text": "Logistic regression\nStep 3: build models using logistic regression and represent as scorecard\nLGD!\nVariable Attribute Score Bad Rate\nCurrent Net Worth CSCRNTWT < 32828, _MISSING_ 2 60.34\n[Figure / formula — kept as-is in the slide image]\nNumber of Times\n60 Days Past Due\nin Past\n12 Months\nNumber of Active Trades\nwith Utilization ≥ 90 %\nActv_util_ge90_nbr < 2 7 49.1\n2 ≤ Actv_util_ge90_nbr < 3 6 55.61\n3 ≤ Actv_util_ge90_nbr < 4 4 60.16\n4 ≤ Actv_util_ge90_nbr < 5 3 63.81\n5 ≤ Actv_util_ge90_nbr,_MISSING_ 1 70.38",
   "image": "/slide-pages/credit-02/page-044.webp",
   "translation": "逻辑回归\n步骤3:利用后勤回归建立模型,并作为记分卡\nLGD(英语:LGD)!\n可变属性评分差率\n现值净值 < 32828, MISSING 2 60.34\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n时间数\n逾期60天\n过去\n12个月\n活跃行业数目\n利用率 90%\nActv util ge90 nbr < 2 7 49.1\n2 Actv util ge90 nbr < 3 6 55.61\n3 • Actv util ge90 nbr < 4 4 60.16\n4 • Actv util ge90 nbr < 5 3 63.81\n5 — Actv util ge90 nbr, MISSING 1 70.38",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "第 3 步：用逻辑回归建模，并做成评分卡。表中每个变量（如当前净资产、过去 12 个月逾期 60 天以上的次数、使用率超过 90% 的活跃账户数）按区间给分，最右列 Bad Rate（圈出）就是该组的平均 LGD——分数越低，坏账率（LGD）越高。"
  },
  {
   "number": 45,
@@ -823,7 +834,8 @@
   "text": "Need 2 time points\nEAD measured at time of default\nDrawn balance and risk factors measured at Δt before default\nCan then back out CCF as follows\nProblem is how to determine Δt?\nEAD development sample\n[Figure / formula — kept as-is in the slide image]\nDefault\nRisk Factors\nDrawn",
   "image": "/slide-pages/credit-02/page-051.webp",
   "translation": "需要两个时间点\n默认时测量的 EAD\n预设前以 QQt 计量的余额和风险因素\n然后可以退出CCF如下\n问题是如何确定 ?\nEAD 开发样本\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n默认\n风险因素\n绘图",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "EAD 开发样本需要两个时间点：违约时的 EAD，以及违约前 Δt 时的已用额度（Drawn）和风险因子。然后反推信用转换因子 CCF = (EAD − Drawn) / (Limit − Drawn)：违约前还没用的额度里，到违约时又被用掉了多少比例。难点是 Δt 取多长。"
  },
  {
   "number": 52,
@@ -902,7 +914,8 @@
   "text": "Independent validation:\nvalidation team\n(~auditing)\nReview of estimates:\n[Figure / formula — kept as-is in the slide image]\nBenchmarking\nCredit risk model lifecycle\n1. Model development\n(incl. data\npreparation)\n2. Calibration\n4. Supervisory\napproval\n3. Independent\nvalidation\n7. Review of\nestimates\n5. Implementation in\ninternal processes\n6. Application of risk\nparameters",
   "image": "/slide-pages/credit-02/page-056.webp",
   "translation": "独立验证 :\n审定小组\n(~审计)\n审查估计数:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n基准制定\n信用风险模型生命周期\n1. 模型开发\n(包括数据)\n筹备)\n2. 校准\n4. 监督\n核准\n3. 独立\n验证\n7. 审查\n估计数\n5. 《公约》的执行情况\n内部进程\n6. 风险的运用\n参数",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "信用风险模型生命周期（EBA 指引）：1 模型开发（含数据准备）→ 2 校准 → 3 独立验证 → 4 监管审批 → 5 在内部流程中实施 → 6 使用风险参数 → 7 复核估计值，再回到 1（或直接回到校准、验证）。独立验证由单独的验证团队做（类似审计）；复核包括回测和基准比较。"
  },
  {
   "number": 57,

@@ -110,7 +110,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\nGIGA INTERNET\nThe largest gigabit\nnetwork in Europe\n[Figure / formula — kept as-is in the slide image]\nfiber\ncoax loops\nmonitoring\n1 Gbit/s\ndownload speed\nContinual\ninvestment\nfixed\nnetwork",
   "image": "/slide-pages/guest-04/page-007.webp",
   "translation": "更多信息,请联系数据加速部落\nGIGA 互联网\n最大的千兆塔车\n欧洲网络\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n纤维\ncoax 循环\n监测\n1格比特/秒\n下载速度\n连续\n投资\n固定\n网络",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "Telenet 公司介绍页：12,000 公里光纤、68,000 公里同轴电缆、全天候监控、1 Gbit/s 下载速度、持续投资，号称欧洲最大的千兆网络。背景信息，不考。"
  },
  {
   "number": 8,
@@ -175,7 +176,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\n[Figure / formula — kept as-is in the slide image]\nemployees\nnationalities\nAverage\nage of 38\n36% female\n64% male\nCommitted\nemployees",
   "image": "/slide-pages/guest-04/page-011.webp",
   "translation": "更多信息,请联系数据加速部落\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n雇员\n国籍\n平均数\n38岁\n女性占36%\n男性占64%\n承诺\n雇员",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "Telenet 员工概况：3,600 名员工、平均年龄 38 岁、37 个国籍；右边性别图示 64% 男性、36% 女性。背景信息，不考。"
  },
  {
   "number": 12,
@@ -251,7 +253,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\nWITH HOW MANY DIFFERENT\nDATA JOB PROFILES DO WE\nWORK?\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/guest-04/page-016.webp",
   "translation": "更多信息,请联系数据加速部落\n与多少不同\n数据工作说明我们\n工作吗?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "课堂小问答：我们公司有多少种不同的数据岗位？选项 A 3 种、B 8 种、C 14 种。下一页给出岗位全景。"
  },
  {
   "number": 17,
@@ -269,7 +272,8 @@
   "text": "For more information, please reach out to Data Acceleration TribeFor more information, please reach out to Data Acceleration Tribe\n[Figure / formula — kept as-is in the slide image]\nData Engineering\nTurn raw data into valuable data\nassets & capabilities and provide\nfit-for-purpose data tools\nInsights &\nReporting\nTranslate data into actionable\nbusiness insights\nCRM* &\nMarket Research\nTranslate insights into\npersonalized experiences and\nleverage research data for\nactionable insights\nData Science\nApply Statistical and Machine\nLearning methods to provide\nbusiness insights and foresights\nArchitecture &\nGovernance\nTransform business to adopt\nData-First thinking\nData Strategy\nDrive the data strategy, boost\ntransformative value cases with\nanalytics, and act as an internal\nanalytics consultancy\nBig Data Engineer\nBI Engineer (analyst)\nInsights analyst\nReporting analyst\nFunctional analyst\nCRM expert\nMR expert\nData scientist\nMLops Engineer\nData architect\nData gov. expert\nData strategist\n*CRM = Customer Relationship Management",
   "image": "/slide-pages/guest-04/page-017.webp",
   "translation": "更多信息,请联系数据加速部落 更多信息,请联系数据加速部落\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n数据工程\n将原始数据转化为有价值的数据\n资产和能力及提供\n适合目的的数据工具\n透视( I)\n报告\n将数据转换为可操作\n商业见解\n客户关系管理*和\n市场研究\n将见解翻译为:\n个人化经历和\n利用研究数据促进\n可采取行动的见解\n数据科学\n应用统计和机器\n提供学习方法\n商业见解和展望\n结构( I)\n治理\n转换业务以采用\n数据第一思维\n数据战略\n驱动数据策略,助推\n转型价值案例\n分析,并发挥内部\n分析咨询\n大数据工程师\nBI 工程师(分析师)\n透视分析师\n报告分析员\n职能分析员\n客户关系管理专家\n管理专家\n数据科学家\nMLops 工程师\n数据建筑师\n数据政府专家\n数据战略家\n*客户关系管理=客户关系管理",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "数据岗位全景：六大类，每类左边的小数字是人数——数据工程（70+，大数据工程师、BI 工程师）、洞察与报表（60+，洞察分析师、报表分析师、职能分析师）、数据科学（25+，数据科学家、MLOps 工程师）、CRM 与市场研究（25+）、架构与治理（10+，数据架构师、数据治理专家）、数据战略（10+，数据战略师）。中间一列是各类的职责。"
  },
  {
   "number": 18,
@@ -330,7 +334,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\nWHY CAUSAL THINKING IS IMPORTANT\n[Figure / formula — kept as-is in the slide image]\nINTRO\nIn the 1970s Berkeley university was sued for gender\ndiscrimination over admissions in graduate school.\nmale applicants\n44% admitted\nfemale applicants\n35% admitted\nHypothesis:\nGender Admission rate",
   "image": "/slide-pages/guest-04/page-021.webp",
   "translation": "更多信息,请联系数据加速部落\n为什么卡塞尔认为很重要\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n印度\n1970年代,伯克利大学因性别原因被起诉\n对研究生入学的歧视。\n男性申请人\n44%被录取\n女性申请人\n收治35%\n假说:\n性别入学率",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "伯克利录取案（经典的辛普森悖论）：1970 年代伯克利被告研究生录取性别歧视。8,442 名男性申请者录取 44%，4,351 名女性录取 35%，p 值 < 0.0001，看起来差异显著。假设：性别 → 录取率。但后来按院系拆开看，大多数院系女性录取率并不低——女性更多申请了录取率本来就低的院系。院系选择是混杂因素。"
  },
  {
   "number": 22,
@@ -630,7 +635,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\nWHAT IS THE EFFECT OF TAKING A WIFI POD ON CHURN?\n[Figure / formula — kept as-is in the slide image]\nA smart wifi pod allows for better\nwifi coverage inside your home\nQuestion: Are customers with a wifi pod more\nsatisfied customers?\nLet’s compare data for customers with and without pods…\nusers\nOther\nusers\nAge HouseSatisfaction Income\nVery high\nHigh\nDid the pod make these customers happier, or\nare they intrinsically “easier” customers?",
   "image": "/slide-pages/guest-04/page-039.webp",
   "translation": "更多信息,请联系数据加速部落\n在丘恩带一具尸体有什么影响?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n一个聪明的网球舱可以更好的\n家里的网易报道\n问:有Wifi舱的顾客多吗?\n满意的顾客?\n将客户数据与无舱数据进行比较。\n用户\n其他人员\n用户\n家庭保险收入\n甚高楼\n高级\n舱让这些顾客更快乐,或者\n他们本质上是“比较容易”的顾客吗?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "Wifi 小盒子（pod）对流失的影响：对比有 pod 和没 pod 的客户——有 pod 的满意度非常高、平均 40 岁、住独栋、收入高；没 pod 的满意度高、70 岁、住公寓、收入较低。问题：是 pod 让客户更满意，还是这些客户本来就是「更容易满意」的那群人？两组在年龄、住房、收入上差别很大，直接比较会混淆因果。"
  },
  {
   "number": 40,
@@ -664,7 +670,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\nWHAT IS THE EFFECT OF TAKING A WIFI EXTENDER ON CHURN?\n[Figure / formula — kept as-is in the slide image]\nA smart wifi pod allows for better\nwifi coverage inside your home\nQuestion: Are customers with an extender more\nsatisfied customers?\nLet’s compare data for customers with and without pods…\nusers\nOther\nusers\nAge HouseSatisfaction Income\nVery high\nHigh\nDid the pod make these customers happier, or\nare they intrinsically “easier” customers?",
   "image": "/slide-pages/guest-04/page-041.webp",
   "translation": "更多信息,请联系数据加速部落\n在查恩带一具尸体有什么影响?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n一个聪明的网球舱可以更好的\n家里的网易报道\n问题:是否有更多的客户拥有扩展器?\n满意的顾客?\n将客户数据与无舱数据进行比较。\n用户\n其他人员\n用户\n家庭保险收入\n甚高楼\n高级\n舱让这些顾客更快乐,或者\n他们本质上是“比较容易”的顾客吗?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同样的问题换成 wifi 扩展器：这次有扩展器的客户 50 岁、住独栋、高收入，没有的 30 岁、住公寓、收入较低。满意度差异同样可能来自客户本身的差别，而不是设备本身。"
  },
  {
   "number": 42,
@@ -713,7 +720,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\nEXAMPLE PROJECT │ HOW OFTEN DO CUSTOMERS CHURN AFTER THEY\nCALL TO INQUIRE ABOUT MOVING?\n[Figure / formula — kept as-is in the slide image]\nCustomer “survival”\nHow many customers are still with us after X days?\nTime\nAll customers\nCustomers after\na move call",
   "image": "/slide-pages/guest-04/page-044.webp",
   "translation": "更多信息,请联系数据加速部落\n示范项目 如何在他们之后 做顾客\n打电话问关于移动?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n客户“生存”\nX天后有多少客户还在我们身边?\n时间\n所有顾客\n客户后\n移动调用",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "生存曲线：横轴时间，纵轴还留下来的客户比例。灰色虚线是全部客户，棕色实线是打电话咨询搬家的客户——他们流失得快得多。项目问题：咨询搬家的客户流失有多频繁？"
  },
  {
   "number": 45,
@@ -731,7 +739,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\n[Figure / formula — kept as-is in the slide image]\nTime\nAll customers\nCustomers after\na move call\nBut wait! Customers who move\nare more often younger, single,\nearn more, …\nEXAMPLE PROJECT │ HOW OFTEN DO CUSTOMERS CHURN AFTER THEY\nCALL TO INQUIRE ABOUT MOVING?\nCustomer “survival”\nHow many customers are still with us after X days?",
   "image": "/slide-pages/guest-04/page-045.webp",
   "translation": "更多信息,请联系数据加速部落\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n时间\n所有顾客\n客户后\n移动调用\n等一等 动的客人\n更年轻,单身,\n赚得更多...\n示范项目 如何在他们之后 做顾客\n打电话问关于移动?\n客户“生存”\nX天后有多少客户还在我们身边?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同一张生存曲线，加了提醒：等等！会搬家的客户往往更年轻、单身、收入更高……这些特征本身就和流失有关，所以不能直接说「搬家电话导致流失」。"
  },
  {
   "number": 46,
@@ -749,7 +758,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\n[Figure / formula — kept as-is in the slide image]\nTime\nCustomers after\na move call\nSimilar customers\nEXAMPLE PROJECT │ HOW OFTEN DO CUSTOMERS CHURN AFTER THEY\nCALL TO INQUIRE ABOUT MOVING?\nBut wait! Customers who move\nare more often younger, single,\nearn more, …\nCustomer “survival”\nHow many customers are still with us after X days?",
   "image": "/slide-pages/guest-04/page-046.webp",
   "translation": "更多信息,请联系数据加速部落\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n时间\n客户后\n移动调用\n类似客户\n示范项目 如何在他们之后 做顾客\n打电话问关于移动?\n等一等 动的客人\n更年轻,单身,\n赚得更多...\n客户“生存”\nX天后有多少客户还在我们身边?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "加了第三条蓝色虚线「相似客户」：找一批在年龄、婚姻、收入等方面和搬家客户相似、但没打搬家电话的客户作比较。搬家客户和相似客户之间的差距，才更接近搬家电话本身的效应——比和全体客户比要小。"
  },
  {
   "number": 47,
@@ -878,7 +888,8 @@
   "text": "For more information, please reach out to Data Acceleration Tribe\n[Figure / formula — kept as-is in the slide image]\nCAN WE USE MACHINE LEARNING FOR CAUSAL INFERENCE?\nSpecialized tools and methods",
   "image": "/slide-pages/guest-04/page-054.webp",
   "translation": "更多信息,请联系数据加速部落\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n我们能用机器学习 加州的洞穴?\n专门工具和方法",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "做因果推断的专用开源工具：DoubleML（双重机器学习）、微软的 EconML、Uber 的 CausalML、Booking.com 的 UpliftML。"
  },
  {
   "number": 55,

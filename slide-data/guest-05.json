@@ -190,7 +190,8 @@
   "text": "Model\nDevelopment\nMODEL\nEXPLORE\nPREPARE DATA\nUPDATE MONITOR\nDEPLOY\nDECISIONS\nRULES\nModel\nDeployment\nThe Analytics Lifecycle\nGeneral Overview",
   "image": "/slide-pages/guest-05/page-013.webp",
   "translation": "型号\n联合国\n民主运动\n爆炸\n资料\n最新监测\n残疾\n决定\n规 则\n型号\n部署\n分析周期\n概览",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "SAS 的分析生命周期「无穷大 ∞」图：左环是模型开发（探索 → 准备数据 → 建模 → 注册），中间是模型部署（部署 → 监控 → 更新），右环是决策（规则 → 决策 → 行动 → 结果）。底部贯穿的箭头 ModelOps 表示整个过程的运维管理。"
  },
  {
   "number": 14,
@@ -208,7 +209,8 @@
   "text": "Model\nDevelopment\nMODEL\nEXPLORE\nPREPARE DATA\nUPDATE MONITOR\nDEPLOY\nDECISIONS\nRULES\nModel\nDeployment\nThe Analytics Lifecycle\nGeneral Overview",
   "image": "/slide-pages/guest-05/page-014.webp",
   "translation": "型号\n联合国\n民主运动\n爆炸\n资料\n最新监测\n残疾\n决定\n规 则\n型号\n部署\n分析周期\n概览",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同一张生命周期图，橙色圈和「你在这里」标记出当前讲的部分：左环「模型开发」（探索、准备数据、建模）。"
  },
  {
   "number": 15,
@@ -553,7 +555,8 @@
   "text": "Model\nDevelopment\nMODEL\nEXPLORE\nPREPARE DATA\nUPDATE MONITOR\nDEPLOY\nDECISIONS\nRULES\nModel\nDeployment\nThe Analytics Lifecycle\nGeneral Overview",
   "image": "/slide-pages/guest-05/page-035.webp",
   "translation": "型号\n联合国\n民主运动\n爆炸\n资料\n最新监测\n残疾\n决定\n规 则\n型号\n部署\n分析周期\n概览",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同一张生命周期图，这次圈出的是「更新 – 监控」：模型部署后要持续监控表现，必要时更新。"
  },
  {
   "number": 36,
@@ -631,7 +634,8 @@
   "text": "Model\nDevelopment\nMODEL\nEXPLORE\nPREPARE DATA\nUPDATE MONITOR\nDEPLOY\nDECISIONS\nRULES\nModel\nDeployment\nThe Analytics Lifecycle\nGeneral Overview",
   "image": "/slide-pages/guest-05/page-040.webp",
   "translation": "型号\n联合国\n民主运动\n爆炸\n资料\n最新监测\n残疾\n决定\n规 则\n型号\n部署\n分析周期\n概览",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同一张生命周期图，圈出右环「决策」：把模型输出通过规则变成决策、采取行动、收集结果，再反馈回来。"
  },
  {
   "number": 41,
@@ -645,7 +649,8 @@
   "text": "What to expect from an analytical model?\nProbabilities vs. Decisions\n[Figure / formula — kept as-is in the slide image]\nOrigin = Cayman Islands Special governmental\napproval on declaration\nforms",
   "image": "/slide-pages/guest-05/page-041.webp",
   "translation": "分析模型有什么预期?\n概率与决定\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n来源=开曼群岛\n对声明的核准\n表单",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "模型给的是概率，不是决策。三个包裹的可疑概率：0.5%（但原产地是开曼群岛）、51%、99%（但报关单上有特殊政府审批）。意思是：光看概率阈值不够，还要结合业务规则和背景信息才能决定查不查。"
  },
  {
   "number": 42,
@@ -730,7 +735,8 @@
   "text": "Model\nDevelopment\nMODEL\nEXPLORE\nPREPARE DATA\nUPDATE MONITOR\nDEPLOY\nDECISIONS\nRULES\nModel\nDeployment\nThe Analytics Lifecycle\nGeneral Overview",
   "image": "/slide-pages/guest-05/page-046.webp",
   "translation": "型号\n联合国\n民主运动\n爆炸\n资料\n最新监测\n残疾\n决定\n规 则\n型号\n部署\n分析周期\n概览",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "生命周期图的总结页（没有圈出特定部分）：模型开发 → 模型部署 → 决策，三者由 ModelOps 串成循环。"
  },
  {
   "number": 47,

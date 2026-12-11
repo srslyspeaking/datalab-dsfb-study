@@ -44,7 +44,8 @@
   "text": "Week Date Class Assignments\n1 22/09/2025 Course outline\n2 29/09/2025 Foundations - Chapter 2. Preprocessing\n3 06/10/2025 Foundations - Chapter 2. Preprocessing\n3 07/10/2025 Foundations - Chapter 3. Predictive Analytics - Decision Trees\n4 13/10/2025 Applications - Chapter 1. Credit Risk Analytics - Basel and IFRS9\n4 14/10/2025 Applications - Chapter 1. Credit Risk Analytics - Basel and IFRS9 (ctd.)\nApplications - Chapter 2. Credit Risk Analytics - PD, LGD & EAD Modeling\n5 20/10/2025 Applications - Chapter 2. Credit Risk Analytics - PD, LGD & EAD Modeling (ctd.) + Q&A\nPractical session #1: Getting started with Python, ChatGPT & Google Colab (Daan Caljon) Assignment 1\n5 21/10/2025 Foundations - Chapter 4. Postprocessing\n6 27/10/2025 Practical session #2: Support for Assignment 1 (Daan Caljon)\n7 03/11/2025 Foundations - Chapter 5. Predictive Analytics - Nearest Neighbors and Ensembles\n7 04/11/2025 Foundations - Chapter 6. Predictive Analytics - Artificial Neural Networks\n8 10/11/2025 Foundations - Chapter 7. Predictive Analytics - Forecasting - Guest lecture by Jente Van Belle (KU Leuven) Report 1\n9 17/11/2025 Foundations - Chapter 8. Descriptive Analytics - Clustering, Association and Sequence Analysis\n9 18/11/2025 Applications - Guest lecture by Félix Vandervorst (Allianz) - Presence expected\n10 24/11/2025 Foundations - Chapter 9. Prescriptive Analytics - Uplift Modeling and Causal Machine Learning Assignment 2\n10 25/11/2025 Foundations - Chapter 9. Prescriptive Analytics - Uplift Modeling and Causal Machine Learning\n11 01/12/2025 Applications - Guest lecture by Toon Vanderschueren (Telenet) - Presence expected\n11 02/12/2025 Practical session #3: Feedback Assignment 1 and Introduction Assignment 2 (Daan Caljon)\n12 08/12/2025 Foundations - Chapter 9. Prescriptive Analytics - Uplift Modeling and Causal Machine Learning\nFoundations - Chapter 10. Prescriptive Analytics - Cost-Sensitive Learning, Evaluation and Decision -Making\n12 09/12/2025 Foundations - Chapter 10. Prescriptive Analytics - Cost-Sensitive Learning, Evaluation and Decision -Making\nPractical session #4: Support for Assignment 2 (Daan Caljon)\n13 15/12/2025 Foundations - Chapter 10. Prescriptive Analytics - Cost-Sensitive Learning, Evaluation and Decision -Making\n13 16/12/2025 Applications - Guest lecture by Véronique Van Vlasselaer (SAS) - Presence expected Report 2",
   "image": "/slide-pages/dsfb-10/page-003.webp",
   "translation": "一周日期类任务\n课程大纲\n2 29/09/2025 基金会-第二章 预处理\n3 06/10/2025 基金会-第二章 预处理\n3 07/10/2025 基金会-第三章 预测分析-决定树\n4/10/2025 申请----第一章 信用风险分析----巴塞尔和《国际财务报告准则》9\n14/10/2025 应用----第一章 信用风险分析----巴塞尔和IFRS9(ctd.)\n应用 - 第二章 信用风险分析 - PD, LGD & EAD 建模\n5 20/10/2025 应用 - 第二章 信用风险分析 - PD, LGD & EAD 建模(ctd.)+ QQA\n实践会话 #1: 开始 Python, ChatGPT & Google Colab (Daan Caljon) 任务 1\n5 21/10/2025 基金会-第四章 后处理\n6 27/10/2025 实践会议2:支持转让1(达安卡尔琼)\n7 03/11/2025 基金会 - 第五章 预测分析 - 近邻和群\n7 04/11/2025 基金会-第六章 预测分析-人工神经网络\n8 10/11/2025 基金会 -- -- 第7章 预测分析 -- -- 预测 -- -- Jente Van Belle(KU Leuven)的客座演讲\n9 17/11/2025 基金会 -- -- 第8章 描述分析 -- -- 分组、协会和序列分析\n9 18/11/2025 申请 - Félix Vandervorst(Allianz)的客座演讲 - 预期出席\n10 24/11/2025 基金会 -- -- 第9章 说明性分析 -- -- 提升模型和因果机器学习任务2\n10 25/11/2025 基础-第9章 说明性分析-提升模型和因果机器学习\n申请-Ton Vanderschueren(电信网)的嘉宾演讲-预期出席\n实务会议3:反馈任务1和导言任务2(达安卡尔琼)\n12 08/12/2025 基金会-第9章 说明性分析-提升模型和因果机器学习\n基础 -- -- 第10章. 说明性分析 -- -- 成本敏感学习、评价和决策\n12 09/12/2025 基金会-第10章 说明性分析-成本敏感性学习、评价和决策-决策\n实务会议第4期:支持转让2(Daan Caljon)\n13 15/12/2025 基础 -- -- 第10章. 说明性分析 -- -- 成本敏感性学习、评价和决策 -- -- 制定\n16/12/2025 申请 -- -- Véronique Van Vlasselaer(SAS)的客座演讲 -- -- 预期出席情况报告2",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "整门课的日程表，红框标出本章「第 10 章 · 成本敏感学习、评估与决策」所在的那次课。只用来定位，不考。"
  },
  {
   "number": 4,
@@ -109,7 +110,8 @@
   "text": "Confusion matrix\nThe Confusion (CF) matrix:\nNegative: 0\nGood, no churn, no fraud,…\nPositive: 1\nBad, churn, fraud, …\nMeaning: matter of convention\nOr: the transposed matrix\nMatter of convention\n[Figure / formula — kept as-is in the slide image]\nRows predicted class\nColumns actual class\nOr: with the rows switched\n7 Elkan, C. (2001, August). The foundations of cost-sensitive learning. In International joint conference on artificial\nintelligence (Vol. 17, No. 1, pp. 973-978). Lawrence Erlbaum Associates Ltd.\nCF Predicted class\nActual\nclass\nNegative Positive\nNegative True Negative\nFalse Positive\nPositive False Negative\nTrue Positive\nCf. Chapter 4: Postprocessing\nCF Actual class\nclass\nNegative Positive\nNegative True Negative\nFalse Negative\nPositive False Positive\nTrue Positive",
   "image": "/slide-pages/dsfb-10/page-007.webp",
   "translation": "混淆矩阵\n混淆矩阵:\n负数: 0\n很好,没有鸡,没有欺诈,\n正数:1\n糟透了 骗人...\n含义:公约事项\n或: 移植矩阵\n公约事项\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n预测的行类\n实际类别\n或者: 换行\n7 Elkan, C.(2001年,8月),对成本敏感的学习的基础。\n情报(第17卷,第1期,第973-978页),劳伦斯·埃尔鲍姆联营有限公司.\nCF 预测类\n实际数\n类\n负正数\n负真负\n假阳性\n正假负数\n真正数\n第4章:后处理\nCF 实际类别\n类\n负正数\n负真负\n假负数\n正反正\n真正数",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两种排法的混淆矩阵（同第 4 章）：上表列是实际、行是预测；下表是转置（Elkan 2001：行实际、列预测）。约定负类 = 0（好客户、不流失、非欺诈），正类 = 1（坏客户、流失、欺诈）。四格 TN、FN、FP、TP 含义不随排法改变，做题先看清行列。"
  },
  {
   "number": 8,
@@ -127,7 +129,8 @@
   "text": "Cost-Benefit matrix\nThe Cost-Benefit (CB) matrix\nspecifies the monetary\nconsequences of correctly or\nincorrectly classifying an\ninstance\nCosts and benefits are typically\ndifferent for positive and\nnegative class instances\nI.e., we typically have\nimbalanced (mis-)\nclassification costs:\n[Figure / formula — kept as-is in the slide image]\nCB Actual class\nclass\nNegative Positive\nNegative 𝒄𝒃𝑻𝑵 𝒄𝒃𝑭𝑵\nPositive 𝒄𝒃𝑭𝑷 𝒄𝒃𝑻𝑷\nCB Actual\nCF Actual class\nclass\nNegative Positive\nNegative True Negative\nFalse Negative\nPositive False Positive\nTrue Positive\nNote: in literature, often a Cost\nmatrix is used instead of a Cost-\nBenefit matrix (cf. Section 4)",
   "image": "/slide-pages/dsfb-10/page-008.webp",
   "translation": "成本收益矩阵\n成本效益矩阵\n指定货币\n正确或\n分类错误\n实例\n成本和效益通常\n与正数不同的\n负类例\n即,我们通常有\n不平衡( 误差 )\n分类费用:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nCB 实际类别\n类\n负正数\n负数 cbTN cbFN\n阳性 cbFP cbTP\nCB 实际数\nCF 实际类别\n类\n负正数\n负真负\n假负数\n正反正\n真正数\n注:在文献中,常常是成本\n使用矩阵而不是成本-\n养恤金汇总表(见第4节)",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "混淆矩阵 CF（上）和成本收益矩阵 CB（下）一一对应：CB 的每格 cb_TN、cb_FN、cb_FP、cb_TP 写的是这种判对 / 判错带来多少钱。右上小表用下标写法 cb_ij：i 是预测类，j 是实际类（cb₀₁ = 预测 0 实际 1 = 漏报 FN）。要点：漏报和误报的代价通常不同（CB_FN ≠ CB_FP），判对的收益也不同（CB_TP ≠ CB_TN）。文献里常用只写成本的「成本矩阵」。"
  },
  {
   "number": 9,
@@ -145,7 +148,8 @@
   "text": "Cost-Benefit matrix\nCase: Credit card fraud detection\nNegative (Y=0): No fraud\nPositive (Y=1): Fraud\n𝑪𝒂: fixed administrative cost for investigating a transaction or contacting a customer (a\ncost, so negative value in the CB matrix, −𝑪𝒂)\n𝑨: the amount of the transaction (a cost, so negative value in the CB matrix, −𝑨)\nCB Actual class\nclass\nNo fraud Fraud\nNo fraud 𝟎 −𝑨\nFraud −𝑪𝒂 −𝑪𝒂\nExercise: can you define CB\nFor customer churn prediction?\nFor credit scoring?\nNote: make sure not to count a\ncost twice by considering\n‘opportunity costs’, i.e., what\nthe outcome would have been if\nclassified differently.\n[Figure / formula — kept as-is in the slide image]\nCB Actual",
   "image": "/slide-pages/dsfb-10/page-009.webp",
   "translation": "成本收益矩阵\n案件:发现信用卡欺诈\n负 (Y=0): 无欺诈\n正数(Y=1):欺诈\nCa:调查交易或联系客户的固定行政费用(a)\n成本,在CB矩阵中如此负值,−Ca)\nA:交易金额(成本,CB矩阵的负值,−A)\nCB 实际类别\n类\n无欺诈\n无欺诈 0 - A\n欺诈-Ca-Ca\n练习:你能定义 CB 吗?\n对顾客的预测?\n信用评分?\n注:确保不计在内。\n计算成本两次\n`机会成本 ' ,即:\n结果是,如果\n分类不同。\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nCB 实际数",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "信用卡欺诈的 CB 矩阵：预测不是欺诈且确实不是 → 0；预测不是欺诈但其实是 → −A（损失整笔交易金额）；预测是欺诈 → 不管真假都要花调查成本 −C_a。右边提醒：不要重复计算机会成本，比如把 cb_TP 写成 −C_a + A 就把「本来会损失的 A」算了两次。练习：流失预测、信用评分的 CB 矩阵怎么写？"
  },
  {
   "number": 10,
@@ -162,7 +166,8 @@
   "text": "Costs have a negative and benefits a positive value\n𝒄𝒃𝟏𝟎 and 𝒄𝒃𝟎𝟏 are typically negative\n𝒄𝒃𝟎𝟎 and 𝒄𝒃𝟏𝟏 are either positive or negative (e.g., in transaction fraud detection)\nConceptually, labeling an example incorrectly should involve a cost compared to\nlabeling it correctly:\n[Figure / formula — kept as-is in the slide image]\nIf the first reasonableness condition is violated while the second is not:\nThen for both negative and positive instances, the benefit of labeling the example\nas positive is larger than for labeling it as negative: 𝒄𝒃𝟏𝟎 > 𝒄𝒃𝟎𝟎 and 𝒄𝒃𝟏𝟏 > 𝒄𝒃𝟎𝟏\nSo, the optimal policy then is to label all examples positive\nIf the second reasonableness condition is violated while the first is not, then the\nopposite holds, and the optimal policy is to label all examples as negative\nCost-Benefit matrix\nThese are called the ‘reasonableness conditions’\nThey imply that neither row in the matrix dominates the other\nElkan, C. (2001, August). The foundations of cost-sensitive learning. In International joint conference on artificial\nintelligence (Vol. 17, No. 1, pp. 973-978). Lawrence Erlbaum Associates Ltd.\nCB Actual",
   "image": "/slide-pages/dsfb-10/page-010.webp",
   "translation": "成本为负值,收益为正值\ncb10和cb01一般为负数\ncb00和cb11要么是正的,要么是负的(例如,在交易欺诈侦查中)\n从概念上讲,错误地标注一个例子应该涉及费用,而不是\n标签正确 :\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n如果第一个合理性条件被违反,而第二个合理性条件不是:\n然后,对于负面和正面的例子,标注实例的好处\ncb10 > cb00和cb11 > cb01。\n因此,最佳政策是 标注所有正面的例子\n如果第二个合理性条件被违反而第一个合理性条件没有被违反,那么\n最佳政策是把所有例子标为负面\n成本收益矩阵\n这些被称为`合理条件 '\n他们暗示矩阵中的两行都不支配其他\nElkan, C.(2001年,8月),对成本敏感的学习的基础。\n情报(第17卷,第1期,第973-978页),劳伦斯·埃尔鲍姆联营有限公司.\nCB 实际数",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "合理性条件：判错的收益应该低于判对，即 cb₁₀ < cb₀₀（实际 0 时，预测 1 比预测 0 差），cb₀₁ < cb₁₁（实际 1 时，预测 0 比预测 1 差）。意思是矩阵里没有哪一行总是更好。如果第一条不满足而第二条满足，那么不管实际是什么，判成正类都更划算，最优策略就是全部判正；反之全部判负。右上小表是 CB 的下标位置提示。"
  },
  {
   "number": 11,
@@ -177,7 +182,8 @@
   "text": "CB’ Actual\n[Figure / formula — kept as-is in the slide image]\nCost-Benefit matrix\nClassification decisions that are optimal remain unchanged:\nIf each entry in the matrix is multiplied by a positive constant\nCorresponds with changing the measurement scale, e.g., the currency\nIf a constant is added to each entry\nCorresponds to changing the baseline to which costs are measured\n(shifting up or down the net resulting cost or benefit)\nBy scaling and shifting entries, any CB matrix can be\ntransformed into a ‘simpler’ matrix, CB’:\nLeads to the same classification decisions (i.e., predictions)\n(cf. Section 2)\nCB Actual\nElkan, C. (2001, August). The foundations of cost-sensitive learning. In International joint conference on artificial\nintelligence (Vol. 17, No. 1, pp. 973-978). Lawrence Erlbaum Associates Ltd.",
   "image": "/slide-pages/dsfb-10/page-011.webp",
   "translation": "CB 实际\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n成本收益矩阵\n最佳的分类决定保持不变:\n如果矩阵中的每个条目乘以正常数\n与改变计量尺度,例如货币相对应\n如果在每个条目中添加一个常数\n与成本计量基准的改变相对应\n(上下变动所产生的净成本或效益)\n通过缩放和移动条目,任何CB矩阵都可以是:\n变成 \" 简单 \" 矩阵,CB:\n导致同样的分类决定(即预测).\n(见第2节)\nCB 实际数\nElkan, C.(2001年,8月),对成本敏感的学习的基础。\n情报(第17卷,第1期,第973-978页),劳伦斯·埃尔鲍姆联合有限公司. Data Science for Business.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两种不改变最优决策的变换：每格都乘一个正数（相当于换货币单位）；每格都加同一个常数（相当于换基准线）。通过缩放和平移，任何 CB 矩阵都能化成右下更简单的 CB′：左上 0、左下 1，只剩右边一列两个参数 cb′₀₁、cb′₁₁。决策一样，但数值的直观含义变了。"
  },
  {
   "number": 12,
@@ -195,7 +201,8 @@
   "text": "Cost-Benefit matrix\nCase: Credit card fraud detection\nNegative (Y=0): No fraud\nPositive (Y=1): Fraud\n𝑪𝒂: fixed administrative cost for investigating a transaction or contacting a\ncustomer (a cost, so negative value in the CB matrix)\n𝑨: the amount of the transaction involved (a cost, so negative value in CB)\nCB Actual class\nclass\nNo fraud Fraud\nNo fraud 𝟎 −𝑨\nFraud −𝑪𝒂 −𝑪𝒂\nNote:\nIn defining this CB matrix, implicitly, a constant was\nalready added to each cell\nI.e., minus the benefit of a true negative, yielding 𝒄𝒃𝟎𝟎 = 𝟎\nNote: interpretation of values in CB’?\nCB’ Actual\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-10/page-012.webp",
   "translation": "成本收益矩阵\n案件:发现信用卡欺诈\n负 (Y=0): 无欺诈\n正数(Y=1):欺诈\nCa:调查交易或联系交易的固定行政费用\n客户(成本,CB矩阵中的负值)\nA:所涉交易金额(成本,在CB中如此负值)\nCB 实际类别\n类\n无欺诈\n无欺诈 0 - A\n欺诈-Ca-Ca\n说明:\n在界定这种CB矩阵时,一个常数是:\n已添加到每个单元格\n即减去真实负数的惠益,得出cb00=0\n注:对CB中数值的解释?\nCB 实际\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "把欺诈的 CB 矩阵化简：原矩阵（左）不欺诈列 0、−C_a，欺诈列 −A、−C_a；经过缩放（除以 C_a）和平移，变成右边 CB′：第 0 列是 0 和 1，第 1 列是 A/C_a 和 1（这里数值按「代价」来读）。右上提示：原来的 CB 已经隐含加过一个常数，使 cb₀₀ = 0；CB′ 里的数怎么解读要想清楚。"
  },
  {
   "number": 13,
@@ -297,7 +304,8 @@
   "text": "CB Actual class\nclass\nGood Bad\nGood 𝟎 −𝟓\nBad −𝟏 𝟎\nCB Actual class\nclass\nGood Bad\nGood 𝟎 −𝟓\nBad −𝟏 𝟎\nCase: Credit scoring\nCase: German credit data\nDetermining the cost matrix:\n3. Inverse class distribution\n30% bads versus 70% goods\n[Figure / formula — kept as-is in the slide image]\nCB Actual class\nclass\nGood Bad\nBad −𝟏 𝟎\n18 German credit data: https://archive.ics.uci.edu/ml/index.html",
   "image": "/slide-pages/dsfb-10/page-018.webp",
   "translation": "CB 实际类别\n类\n不错\n不错 0 - 5\n坏 - 1 0\nCB 实际类别\n类\n不错\n不错 0 - 5\n坏 - 1 0\n案例:信用评分\n案例:德国信用数据\n确定费用汇总表:\n3. 反类分布\n30%的坏账对70%的货物\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nCB 实际类别\n类\n不错\n坏 - 1 0\n18 德国信用数据:https://archive.ics.uci.edu/ml/index.html 商业数据科学",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "德国信用数据的成本矩阵用「类别分布的倒数」来定：坏客户 30%、好客户 70%。cb₀₁ = −(1/30%) × 70% ≈ −2.33（把坏客户判成好的，代价大），cb₁₀ = −(1/70%) × 70% = −1（把好客户判成坏的）。下表就是结果：对角线 0，漏掉坏客户 −2.33，误拒好客户 −1。思路：越稀少的类别，判错代价越高。"
  },
  {
   "number": 19,
@@ -309,7 +317,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\n2. Cost-sensitive Evaluation with Profit",
   "image": "/slide-pages/dsfb-10/page-019.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n2. 具有成本效益的评价",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这是第 2 节标题页「用利润做成本敏感评估」，左下列出本节会讲的指标：P（利润）、AP（平均利润）、AAEP（实际平均期望利润）、MP（最大利润）、EMP（期望最大利润）。"
  },
  {
   "number": 20,
@@ -326,7 +335,8 @@
   "text": "Profit\nThe Frobenius inner product of the confusion and cost matrix, 𝐶𝐹 ⨁ 𝐶𝐵,\nyields the Profit (P)\nFrobenius inner product is the cell-wise sum of the inner-product of the\nconfusion and cost matrix:\n[Figure / formula — kept as-is in the slide image]\nNote: the confusion matrix entries (TN, FN, …) contain\nthe number of observations in the test set of each kind,\nas such we obtain the total Profit for the test set",
   "image": "/slide-pages/dsfb-10/page-020.webp",
   "translation": "利润\nFrobenius的内在产品 混乱和成本矩阵,CF QQ CB,\n利润(P)\nFrobenius 内产物是该物质内产物的细胞比和.\n混淆和费用矩阵:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n注:混淆矩阵条目(TN、FN、.)包含\n每种测试集中的观测次数,\n因此,我们获得测试集的总利润",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "利润 P = CF ⊕ CB（Frobenius 内积）：把混淆矩阵和成本收益矩阵对应格子相乘再加起来，P = TN·cb_TN + FN·cb_FN + FP·cb_FP + TP·cb_TP。下面两张小表就是 CF 和 CB 对齐的样子。右上注意：混淆矩阵里是测试集各类的人数，所以得到的是整个测试集的总利润。"
  },
  {
   "number": 21,
@@ -359,7 +369,8 @@
   "text": "Average Profit\nCase: German credit data\nCf. supra: CB-matrix\nWith Negative = Good = 0 and Positive = Bad = 1\nCost-insensitive classification threshold: 𝑻𝑪𝑰𝑺 = 𝟎. 𝟓\n[Figure / formula — kept as-is in the slide image]\nNote: rather than using the confusion matrix, the profit\nper instance 𝑷 ෝ𝒚, 𝒚 is calculated and then aggregated\nThis approach applies as well to instance-dependent\ncosts and benefits (vs. Frobenius product of CF and CB)\nCB Actual\nNote:\nCosts are negative in CB\nAlternative: use Cost matrix C\nwith positive values for costs to\nget the Average Cost (AC)",
   "image": "/slide-pages/dsfb-10/page-022.webp",
   "translation": "平均利润\n案例:德国信用数据\n见上文:CB-matrix\n有负=好=0,有负=坏=1\n成本不敏感分类阈值:TCIS=0.5\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n注:与其使用混淆矩阵,不如使用利润\n每例P ෝy,y 计算然后汇总\n这种办法也适用于依案例而定\n成本和效益(五. CF和CB的Frobenius产品)\nCB 实际数\n说明:\nCB费用为负数\n替代品:使用成本矩阵C\n成本的正值\n获取平均成本(AC)",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "平均利润计算（成本不敏感阈值 0.5）。左上 CB：判对 0，把坏客户（1）判成好（0）−5，把好客户判成坏 −1。表中 4 个客户：按 p(y=1|x) > 0.5 判 1。客户 1：0.84 → 判 1，实际 1，利润 0；客户 2：0.54 → 判 1，实际 0，−1；客户 3：0.46 → 判 0，实际 1，−5（圆圈）；客户 4：0.12 → 判 0，实际 0，0。AP = (0 − 1 − 5 + 0)/4 = −1.25；若用正数表示的成本矩阵 C，平均成本 AC = 1.25。右上说明：这是逐个客户算利润再平均，因此也能处理每个客户成本不同的情况。"
  },
  {
   "number": 23,
@@ -371,7 +382,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nAverage Profit\nCase: German credit data\nCf. supra: CB-matrix\nCost-sensitive classification threshold: 𝑻𝑪𝑺 = 𝟎. 𝟏𝟔𝟕\nCf. Section 3\nCB Actual",
   "image": "/slide-pages/dsfb-10/page-023.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n平均利润\n案例:德国信用数据\n见上文:CB-matrix\n成本敏感分类阈值:TCS=0.167\n参见第3节\nCB 实际数",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同样 4 个客户，阈值换成成本敏感的 T_CS = 0.167。客户 3 的 p = 0.46 > 0.167，现在判为 1（绿圈），实际也是 1，利润从 −5 变成 0；其他不变。AP = (0 − 1 + 0 + 0)/4 = −0.25，AC = 0.25，比阈值 0.5 时好得多。"
  },
  {
   "number": 24,
@@ -406,7 +418,8 @@
   "text": "Threshold tuning\nBy finding the threshold T that maximizes the AP (or minimizes the AC), threshold\ntuning is an empirical manner to find the optimal, profit-maximizing threshold T*\nThis is an empirical alternative to the theoretical approach to determine the cost-\nsensitive classification threshold 𝑻𝑪𝑺 (cf. Section 3)\nThreshold 𝑻 Accepted (%) Accuracy (%) AC (€)\nGood Bad Overall\n[Figure / formula — kept as-is in the slide image]\nNote:\nT applies to 𝑝(𝑦 = 1|𝑥)\nPositive = 1 = bad\nIncreasing T → fewer\ninstances classified as bad\nYielding an increase in\nacceptance rate\nSince more goods in data\nset, accuracy and\nspecificity increases along,\nbut sensitivity decrease",
   "image": "/slide-pages/dsfb-10/page-025.webp",
   "translation": "阈值调优\n通过找到最大AP(或最小化AC)的阈值T,阈值\n调制是一种经验性的方法,可以找到最佳、利润最大化的门槛T*\n这是确定成本的理论方法的一种经验性替代办法。\n敏感分类门槛值(参见第3节)\n门槛值 接受率(%) 准确度(%) AC(欧元)\n总体情况良好\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n说明:\nT 适用于 p(y = 1|x)\n正数=1=坏\n增加 T + 减少\n分类为坏情形\n增加数\n接受率\n由于更多的货物在数据中\n设定、准确性和\n特异性随着增加,\n但灵敏度降低",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "阈值调参表：阈值 T 是 p(y=1|x) 的切点，大于 T 判为坏客户（拒绝）。T 越大，接受率越高（16.5% → 68.3%），好客户的准确率上升、坏客户的准确率下降。最后一列平均成本 AC：T = 0.55 时最低（175.11 €，红框 T*），这就是经验上的最优利润阈值。对应第 3 节用公式算的理论阈值 T_CS。"
  },
  {
   "number": 26,
@@ -438,7 +451,8 @@
   "text": "CB Actual\n[Figure / formula — kept as-is in the slide image]\nActual Average Expected Profit\nA threshold-independent alternative: Average Actual Expected Profit (AAEP)\nFor every instance, the Actual Expected Profit (A-EP) is calculated as the sum across the\nproducts of:\nThe class probability estimates 𝒑 𝒋 𝒙\nThe cost-benefit 𝒄𝒃𝒋𝒚 for predicting class 𝑗 given the actual class 𝒚\nSum across instances in the test set\nCf. Section 3: Cost-sensitive\ndecision-making\nUse of AAEP? Cost-sensitive\nmodel selection!\nWe know the actual class, so we may use\nit for evaluating the quality of predictions",
   "image": "/slide-pages/dsfb-10/page-027.webp",
   "translation": "CB 实际数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n实际平均\n最低限度独立备选办法:平均实际预期利润\n对于每个实例,实际预期利润(A-EP)是按下列数字计算的:\n产品:\n类概率估计p j x\n根据实际类别y预测j类的成本效益\n测试集中实例的总和\n参阅第3款:对费用有敏感认识\n决策\n使用AAEP? 成本敏感\n模型选择!\n我们知道实际的班级,所以我们可以使用\n用于评价预测的质量",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "AAEP（实际平均期望利润）：不依赖阈值。每个客户的 A-EP = Σ_j p(j|x)·cb_jy，用实际类别 y 那一列的 CB 值加权。客户 1（y = 1，看紫框那列 −5、0）：0.16·(−5) + 0.84·0 = −0.80；客户 2（y = 1）：0.54·(−5) + 0.46·0 = −2.70；客户 3（y = 0，看黄框那列 0、−1）：0.88·0 + 0.12·(−1) = −0.12；客户 4（y = 0）：0.46·0 + 0.54·(−1) = −0.54。AAEP = (−0.80 − 2.70 − 0.12 − 0.54)/4 = −1.04（AAEC = 1.04）。可用于按成本选模型。"
  },
  {
   "number": 28,
@@ -455,7 +469,8 @@
   "text": "Case: Customer churn prediction\nCustomer churn and\nretention dynamics\nwithin a customer base\n[Figure / formula — kept as-is in the slide image]\ncustomers\nOutflow\nCustomer\nbase\n(size N)\nTrue would-\nFalse would-\nInflow\nRetention campaign:\nNα customers included (c: cost of contact)\nOffered an incentive (𝜹: cost of incentive)\nTo retain their customer lifetime value (CLV)\nAll retained\nProportion γ\nretained\nProportion 1-γ\nnot retained\nRetained churners Non-retained churners False would-be churners\nTrue would-be churners\nNeslin, S. A., Gupta, S., Kamakura, W., Lu, J., & Mason, C. H. (2006). Defection detection: Measuring and understanding the predictive\naccuracy of customer churn models. Journal of marketing research, 43(2), 204-211.\nNote: to get from P\nto AP, divide P by N",
   "image": "/slide-pages/dsfb-10/page-028.webp",
   "translation": "案例:客户预测\n顾客和\n留存动态\n在客户范围内\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n客户\n外流\n客户\n基础\n(尺寸 N)\n真的会...\n假的会...\n流入量\n保留运动:\nNα客户包括(c:联系费用)\n提供奖励( :奖励费用)\n保留其客户寿命价值(CLV)\n全部保留\n比例(%)\n保留\n比例\n未保留\n废旧的废旧的废旧的废旧的废旧的\n真正的将来的摇篮\nNeslin, S. A., Gupta, S., 镰仓, W., Lu, J., & Mason, C. H. (2006年). 缺陷检测:测量和理解预测\n(原始内容存档于2018-09-25). Exactly of customs churn models., Journal of marketing Research, 43(2), 204-211.\n注:从P获得\n将 P 改为 N",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "流失挽留的利润图。客户群 N 人中挑出 Nα 个做挽留活动（联系成本 c，优惠成本 δ）。其中比例 β 是真的要流失的（黄框），这些人里比例 γ 被留住（得到 CLV − c − δ），1−γ 没留住（只损失 −c）；比例 1−β 本来就不会走（蓝框），但也拿到了优惠（−c − δ）。利润公式：P = Nα{βγ(CLV − c − δ) + β(1 − γ)(−c) + (1 − β)(−c − δ)} − A，A 是固定成本。P 除以 N 就是 AP。"
  },
  {
   "number": 29,
@@ -473,7 +488,8 @@
   "text": "Case: Customer churn prediction\nCan we fit the profit formula with the CF and CB matrix?\n𝑵𝜶𝜷 is the number of True Positives\nA proportion 𝜸 of these churners are retained\nInvolving a benefit 𝑪𝑳𝑽 − 𝒄 − 𝜹\nA proportion (𝟏 − 𝜸) of these churners are not retained\nInvolving a cost −𝒄\n𝑵𝜶(𝟏 − 𝜷) is the number of False Positives\nInvolving a cost (−𝒄 − 𝜹)\nOn aggregate, TP involve a benefit:\n[Figure / formula — kept as-is in the slide image]\nNegative: no churn = 0\nPositive: churn = 1\nN: number of customers\n𝜶: proportion of targeted customers\n𝜷: proportion of churners in 𝜶\n𝜸: proportion of 𝜷 retained\n𝒄: cost of contact\n𝒅: cost of incentive\n𝑪𝑳𝑽: customer lifetime value\nWhat is the baseline?\nRetained churners Non-retained churners False would-be churners\nTrue would-be churners\nCB Actual\nCF Actual\nNeslin, S. A., Gupta, S., Kamakura, W., Lu, J., & Mason, C. H. (2006). Defection detection: Measuring and understanding the predictive\naccuracy of customer churn models. Journal of marketing research, 43(2), 204-211.",
   "image": "/slide-pages/dsfb-10/page-029.webp",
   "translation": "案例:客户预测\n我们可以把利润公式与CF和CB矩阵匹配吗?\nNQQ是真实正数\n其中一定比例的鸡肉被保留下来\n涉及福利的CLV− c− −\n其中一部分(1 - γ)没有保留。\n涉及费用-c\nNα(1 − β) 是假阳性的数量\n涉及费用(-c- )\n总体而言,TP涉及一项好处:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n负:无 churn=0\n正数: churn=1\nN:客户人数\nα:目标客户的比例\nβ: α中铬的比例\nγ:保留β的比例\nc: 联系费用\nd:奖励费用\nCLV:客户寿命价值\n基线是什么?\n废旧的废旧的废旧的废旧的废旧的\n真正的将来的摇篮\nCB 实际数\nCF 实际\nNeslin, S. A., Gupta, S., 镰仓, W., Lu, J., & Mason, C. H. (2006年). 缺陷检测:测量和理解预测\n(原始内容存档于2018-09-25). Exactly of customs churn models., Journal of marketing Research, 43(2), 204-211.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "把上页公式拆成 CF ⊕ CB 的形式：混淆矩阵里只有被选中的人（预测 1）有值——Nαβ 个真正例 TP，Nα(1 − β) 个假正例 FP；CB 矩阵里 TP 的收益是 γ(CLV − c − δ) + (1 − γ)(−c)，FP 的收益是 −c − δ，预测 0 的格子都是 0。右上是各符号的含义。右下问题：基准线是什么？"
  },
  {
   "number": 30,
@@ -490,7 +506,8 @@
   "text": "Case: Customer churn prediction\nThe term 𝛽 represents the ability of the model to identify would-be churners\n𝛽0 the base churn rate\n𝜆(𝛼) the lift curve of the CCP model (cf. Chapter 4)\n𝛼 the targeted proportion of customers\n[Figure / formula — kept as-is in the slide image]\nThe Maximum Profit (MP) measure is obtained as 𝑀𝑃 = max\nWith 𝛼∗ the optimal proportion of customers to target,\nWhich is equivalent with the optimal, profit-maximizing threshold T*\nRetained churners Non-retained churners False would-be churners\nTrue would-be churners\nVerbeke, W., Dejaeger, K., Martens, D., Hur, J., & Baesens, B. (2012). New insights into churn prediction in the telecommunication sector:\nA profit driven data mining approach. European journal of operational research, 218(1), 211-229.\nHow does the prediction\nmodel impact the profit?",
   "image": "/slide-pages/dsfb-10/page-030.webp",
   "translation": "案例:客户预测\nβ一词代表该模型识别未来churner的能力\nβ0 基切率\nλ(α)中共模式的升力曲线(参见第四章).\nα 客户的目标比例\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n最大利润(MP)计量值为 MP = 最大\n以最佳比例的客户为目标,\n相当于最佳利润最大化门槛T*\n废旧的废旧的废旧的废旧的废旧的\n真正的将来的摇篮\nWabeke, W., Dejaeger, K., Martens, D., Hur, J., & Baesens, B. (2012). 对电信部门热量预测的新见解:\n欧洲业务研究期刊, 218(1), 211-229。\n如何预测\n模型影响利润?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同一个利润公式里，β 代表模型找出真流失客户的能力：β = β₀·λ(α)，β₀ 是基础流失率，λ(α) 是选前 α 比例客户时的提升度（第 4 章的 lift 曲线）。代入得 P = Nα{[γCLV + δ(1 − γ)]β₀λ(α) − δ − c} − A。最大利润 MP = max over α 的 AP：最优挑选比例 α* 对应最优阈值 T*。"
  },
  {
   "number": 31,
@@ -506,7 +523,8 @@
   "text": "Expected Maximum Profit\nTake uncertainty on cost-benefit parameters into account in MP: ℎ(𝑏0, 𝑐0, 𝑏1, 𝑐1)\n[Figure / formula — kept as-is in the slide image]\nwith 𝑇∗ the optimal cutoff under the given cost-benefit parameters 𝑏0, 𝑐0, 𝑏1, 𝑐1\nFunctional forms ℎ 𝑏0, 𝑐0, 𝑏1, 𝑐1 : Verbraken et al., 2012\nE.g., Customer churn prediction:\n31 Data Science for BusinessVerbraken, T., Verbeke, W., & Baesens, B. (2012). A novel profit maximizing metric for measuring classification performance of customer\nchurn prediction models. IEEE transactions on knowledge and data engineering, 25(5), 961-973.",
   "image": "/slide-pages/dsfb-10/page-031.webp",
   "translation": "预期最大利润\n在《蒙特利尔议定书》中考虑成本效益参数的不确定性: h(b0, c0, b1, c1)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n在给定的成本效益参数b0、c0、b1、c1下的最佳截止日期\n功能形式hb0,c0,b1,c1:Verbraken等人,2012年\n例如,客户预测:\n31 BusinessVerbraken,T.,Wabebek,W., & Baesens,B.(2012)。 衡量客户分类业绩的新利润最大化计量标准\nchurn预测模型. IEEE交易关于知识和数据工程,25(5),961-973.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "期望最大利润 EMP：现实中成本收益参数（b₀、c₀、b₁、c₁）不确定，就给它们一个概率分布 h(·)，把 MP 在所有可能参数上求期望（四重积分），T* 是给定参数下的最优阈值。流失预测里只把挽留成功率 γ 当作不确定：EMP_CCP = ∫ AP_CCP(T*; CF, CB)·h(γ) dγ。"
  },
  {
   "number": 32,
@@ -535,7 +553,8 @@
   "text": "Cost-sensitive decision-making\nCase: Credit card fraud detection\nSuppose we have below transactions\nWith transaction amount A\nPredicted probability to be fraudulent 𝒑 𝟏 𝒙\nHow do we decide on what action to take?\nWhich transactions do we block based on the model’s predictions?\nA (€) 𝒑 𝟏 𝒙 Action\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-10/page-033.webp",
   "translation": "成本敏感决策\n案件:发现信用卡欺诈\n假设我们有低于交易\n交易金额A\n欺诈的预测概率p1x\n我们如何决定采取何种行动?\n根据模型的预测我们阻止哪些交易?\n(欧元)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "信用卡欺诈例子：4 笔交易，金额 A 分别是 100、500、1,500、10,000 欧，模型给的欺诈概率分别是 20%、1%、1%、80%。问题：拦哪几笔？——不能只看概率，还要看金额和调查成本（第 40 页给答案）。"
  },
  {
   "number": 34,
@@ -567,7 +586,8 @@
   "text": "Expected Profit\nThe EP of predicting class 𝒊 = 𝟎:\n[Figure / formula — kept as-is in the slide image]\nThe EP of predicting class 𝒊 = 𝟏:\nThe ‘Predicted’ Expected Profit (P-EP) of predicting class 𝑖 is calculated as:\nCB Actual\nProbability\nof ‘winning\noutcome 0’\nProbability\nof ‘winning\noutcome 1’\nProfit when\n‘winning\noutcome 0’\nProfit when\n‘winning\noutcome 1’",
   "image": "/slide-pages/dsfb-10/page-035.webp",
   "translation": "期望利润\n预测类一=0的EP:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n预测I类的EP=1:\n预测I类的 \" 预期 \" 预期利润是:\nCB 实际数\n概率\n获胜者\n结果 0\n概率\n获胜者\n结果1 '\n何时获利\n获胜\n结果 0\n何时获利\n获胜\n结果1 '",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "预测期望利润：预测为 0 时，EP(x, 0) = p(0|x)·cb₀₀ + p(1|x)·cb₀₁（用 CB 的第 0 行，紫框）；预测为 1 时，EP(x, 1) = p(0|x)·cb₁₀ + p(1|x)·cb₁₁（第 1 行，黄框）。一般写法 P-EP(x, i) = Σ_j p(j|x)·cb_ij。小字解释：p(0|x) 是「结果为 0」的概率，cb₀₀ 是那种情况下的收益，依此类推。"
  },
  {
   "number": 36,
@@ -585,7 +605,8 @@
   "text": "Given the (cost-insensitive) classification model 𝑴\nProducing probabilities 𝒑(𝒋|𝒙) for the class to be 𝒋 given\ncharacteristics 𝒙\nGiven the cost-benefit matrix 𝐶𝐵\nWith entries 𝒄𝒃𝒊𝒋, with 𝒊 the predicted class and 𝒋 the actual class\nCost-sensitive decision-making in terms of making classification\ndecisions, i.e., predictions:\nThe optimal prediction for an example 𝒙 is the class 𝒊 that yields the\nlargest Predicted Expected Profit\n[Figure / formula — kept as-is in the slide image]\nCost-sensitive decision-making\nData Science for BusinessElkan, C. (2001, August). The foundations of cost-sensitive learning. In International joint conference on artificial\nintelligence (Vol. 17, No. 1, pp. 973-978). Lawrence Erlbaum Associates Ltd.\nCB Actual",
   "image": "/slide-pages/dsfb-10/page-036.webp",
   "translation": "鉴于(成本不敏感的)分类模式M\n为要给出的 j 类生成概率 p( j|x)\n特性 x\n成本效益矩阵\n有cbij,有i 预言类和j 实际类\n分类方面对成本敏感的决策\n决定,即预测:\n一个实例x的最佳预测是产生\n预测的最大预期利润\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n成本敏感决策\nC.C.(2001年8月),“对成本有敏感认识的学习的基础”,关于人造生物的国际联合会议。\n情报(第17卷,第1期,第973-978页),劳伦斯·埃尔鲍姆联营有限公司.\nCB 实际数",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右上 CB 矩阵：行 i 是预测类，列 j 是实际类，箭头下方 p(0|x)、p(1|x) 表示每一列要乘的概率。红框结论：对一个观测 x，最优预测是让「预测期望利润」最大的那个类别 i。"
  },
  {
   "number": 37,
@@ -634,7 +655,8 @@
   "text": "Cost-sensitive decision-making\nCase: Credit card fraud detection\nIf the Expected Profit of predicting fraud is larger than the Expected Profit of\npredicting no fraud, then we predict Fraud:\n[Figure / formula — kept as-is in the slide image]\nVice versa, we predict No fraud if 𝑝 1 𝑥 <",
   "image": "/slide-pages/dsfb-10/page-039.webp",
   "translation": "成本敏感决策\n案件:发现信用卡欺诈\n如果预测欺诈的预期利润大于\n预测没有欺诈,然后我们预测欺诈:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n反之亦然,我们预测,如果第1页x <",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "欺诈例子推导阈值：预测欺诈的期望利润 EP(x,1) = −C_a（不管真假都要调查）；预测不欺诈 EP(x,0) = p(1|x)·(−A)。当 −C_a > −p(1|x)·A，即 p(1|x) > C_a / A 时，判为欺诈；反之 p(1|x) < C_a / A 判为正常。下表黄框是「预测欺诈」那行，紫框是「预测不欺诈」那行。"
  },
  {
   "number": 40,
@@ -652,7 +674,8 @@
   "text": "Cost-sensitive decision-making\nCase: Credit card fraud detection\nSuppose we have below transactions 𝒙\nWith transaction amount A\nPredicted probability to be fraudulent 𝒑 𝟏 𝒙\nHow do we decide on what action to take?\nWhich transactions do we block based on the model’s predictions?\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-10/page-040.webp",
   "translation": "成本敏感决策\n案件:发现信用卡欺诈\n假设交易低于X\n交易金额A\n欺诈的预测概率p1x\n我们如何决定采取何种行动?\n根据模型的预测我们阻止哪些交易?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "给第 33 页的 4 笔交易算答案。PEP(x,1) = −C_a；PEP(x,0) = −p·A。C_a = 10 欧时：100 欧那笔 −10 > −20 → 拦（STOP）；500 欧 −10 < −5 → 放行；1,500 欧 −10 > −15 → 拦；10,000 欧 −10 > −8000 → 拦。C_a = 50 欧时：前三笔调查都不划算（−50 低于 −20、−5、−15）→ 放行；只有 10,000 欧那笔要拦。"
  },
  {
   "number": 41,
@@ -668,7 +691,8 @@
   "text": "Cost-sensitive decision-making\nCase: Credit card fraud detection\nA transaction is classified as fraud if:\n[Figure / formula — kept as-is in the slide image]\nIn other words, we find the optimal, cost-sensitive classification threshold:\nNote:\nCf. Section 1: empirical, profit-maximizing classification threshold (𝑻∗) vs.\ntheoretical, cost-sensitive classification threshold (𝑇𝐶𝑆 )\nBy using the transaction-dependent amount A, we arrive at an instance-\ndependent cost-sensitive classification threshold (𝑇𝐶𝑆,𝑖 = 𝐶𝑎\nCan we arrive at a general,\napplication-independent\nexpression for the cost-\nsensitive classification\nthreshold 𝑻𝑪𝑺?",
   "image": "/slide-pages/dsfb-10/page-041.webp",
   "translation": "成本敏感决策\n案件:发现信用卡欺诈\n在下列情况下,交易被归类为欺诈:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n换句话说,我们发现最佳、成本敏感的分类门槛:\n说明:\n参见第1节:实证、利润最大化分类阈值(T*)与\n理论性、成本敏感分类阈值\n通过使用交易依赖金额A, 我们得出一个实例 -\n依赖成本敏感分类阈值(TCS,i = Ca)\n我们能否找到一位将军\n应用程序独立\n成本表达式\n敏感分类\n门槛TCS?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "由上页得出一般结论：p(1|x) > C_a / A 就判欺诈，所以成本敏感阈值 T_CS = C_a / A。注意：第 1 节的 T* 是从数据里试出来的经验阈值，这里的 T_CS 是理论推导出来的；而且因为金额 A 每笔都不同，每笔交易都有自己的阈值 T_CS,i = C_a / A_i。"
  },
  {
   "number": 42,
@@ -684,7 +708,8 @@
   "text": "Cost-sensitive decision-making\nGenerally: classify an observation 𝒙 as positive:\nif the predicted expected profit for predicting as positive\nis larger than the predicted expected profit for predicting as negative\n[Figure / formula — kept as-is in the slide image]\nWith 𝑝 0 𝑥 = 1 − 𝑝 1 𝑥 , we get the cost-sensitive classification threshold 𝑻𝑪𝑺\nCB Actual\nNote:\nCf. Section 2\nThreshold tuning\n𝑇∗ and MP",
   "image": "/slide-pages/dsfb-10/page-042.webp",
   "translation": "成本敏感决策\n一般:将一个观测x归类为正值:\n如果预测的预期利润为正数\n大于预测的预期利润,预测为负\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n使用p 0 x = 1 − p 1 x,我们获得成本敏感的分类阈值 TCS\nCB 实际数\n说明:\n参见第2节\n阈值调优\nT* 和蒙特利尔议定书",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "一般公式：当预测为正的期望利润大于预测为负时判为正：p(0|x)·cb₁₀ + p(1|x)·cb₁₁ > p(0|x)·cb₀₀ + p(1|x)·cb₀₁（黄框 vs 紫框，对应 CB 的两行）。代入 p(0|x) = 1 − p(1|x)，解出阈值 T_CS = (cb₀₀ − cb₁₀) / (cb₁₁ − cb₁₀ + cb₀₀ − cb₀₁)，p(1|x) 超过它就判为正。"
  },
  {
   "number": 43,
@@ -699,7 +724,8 @@
   "text": "Case: credit scoring\nCase: German credit data\nDetermining the cost-sensitive threshold 𝑇𝐶𝑆\n[Figure / formula — kept as-is in the slide image]\nWhen the probability 𝑝 1 𝒙 = 𝑇𝐶𝑆 = 0.167, the Predicted Expected Profit for\npredicting Good (0) and Bad (1) becomes respectively equal to:\n43 German credit data: https://archive.ics.uci.edu/ml/index.html",
   "image": "/slide-pages/dsfb-10/page-043.webp",
   "translation": "案例:信用评分\n案例:德国信用数据\n确定成本敏感门槛值\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n当概率p 1 x = TCS = 0.167时,预测的预期利润为:\n预测好( 0) 和坏(1) 分别成为:\n43 德国信用数据: https://archive.ics.uci.edu/ml/index.html",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "德国信用数据代入：CB 中 cb₀₀ = 0、cb₀₁ = −5、cb₁₀ = −1、cb₁₁ = 0。T_CS = (0 + 1) / (0 + 1 + 0 + 5) = 1/6 ≈ 0.167。验证：p(1|x) 正好等于 0.167 时，EP(x,0) = 0.833·0 + 0.167·(−5) = −0.833，EP(x,1) = 0.833·(−1) + 0.167·0 = −0.833，两边相等，所以这就是分界点。"
  },
  {
   "number": 44,
@@ -717,7 +743,8 @@
   "text": "Expected Profit\nPredicted Expected Profit is similar to Actual Expected Profit (Cf. Section 2) – but not the same!\nActual - Expected Profit evaluates the ‘outcome’ given the actual class\nGiven the actual class 𝒋, a probability is associated with the two possible predictions 𝒊, involving a cost or benefit 𝑐𝑏𝑖𝑗\nWe know what the actual outcome is, and we use it to evaluate the predictions\nE.g., for an observation with 𝒚 = 𝟎, we calculate A-EP as: 𝑨 − 𝑬𝑷 = 𝒑 𝟎 𝒙 ∙ 𝒄𝒃𝟎𝟎 + 𝒑 𝟏 𝒙 ∙ 𝒄𝒃𝟏𝟎\nPredicted - Expected Profit evaluates the ‘outcome’ given the predicted class\nGiven the predicted class 𝒊, a ‘probability’ is associated with the two possible actuals 𝒋, involving a cost or benefit 𝑐𝑏𝑖𝑗\nWe don’t know what the actual outcome is or will be, so we use P-EP to decide on the optimal prediction given the predicted probabilities\nand 𝑐𝑏𝑖𝑗 values\nE.g., for an observation with ෝ𝒚 = 𝟎, we calculate P-EP as: 𝑷 − 𝑬𝑷 = 𝒑 𝟎 𝒙 ∙ 𝒄𝒃𝟎𝟎 + 𝒑 𝟏 𝒙 ∙ 𝒄𝒃𝟎𝟏\nCB Actual\n[Figure / formula — kept as-is in the slide image]\nThe use of P-EP is different from A-EP\nA-EP is used for evaluating a model across instances\nP-EP is used for predicting a class for an instance\nCB Actual",
   "image": "/slide-pages/dsfb-10/page-044.webp",
   "translation": "期望利润\n预期预期利润与实际预期利润相似(参见第2节)-但并不相同!\n实际 -- -- 预期利润根据实际类别评估 \" 结果 \"\n鉴于实际的j类,概率与两个可能的预测i有关,涉及成本或利益cbij\n我们知道实际结果是什么 我们用它来评估预测\n例如,对于用y=0的观察,我们计算A-EP为:A-EP=p 0 x * cb00 + p 1 x * cb10\n预测 -- -- 预期利润根据预测的类别评估 \" 结果 \"\n鉴于预测的类别一,`概率 ' 与两种可能的实际j有关,涉及成本或利益cbij\n我们不知道实际结果是什么, 也不知结果会是什么,\n和 cbij 值\n例如,对于Qෝy=0的观察,我们计算P-EP为:P−EP=p 0 x * cb00+p 1 x * cb01\nCB 实际数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nP-EP的使用不同于A-EP\nA-EP用于评价跨实例的模型\nP-EP用于预测一个实例的类别\nCB 实际数",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "区分两种期望利润。A-EP（左表，黄框是一列）：已知实际类别 j，对两种可能预测按概率加权——用来评估模型。P-EP（右表，紫框是一行）：给定预测类别 i，对两种可能的实际结果按概率加权——用来做预测决策。公式例子：y = 0 时 A-EP = p(0|x)·cb₀₀ + p(1|x)·cb₁₀；ŷ = 0 时 P-EP = p(0|x)·cb₀₀ + p(1|x)·cb₀₁。"
  },
  {
   "number": 45,
@@ -766,7 +793,8 @@
   "text": "CSLogit: Cost-Sensitive Logistic Regression\nAn equivalent measure to Profit (cfr. Section 2): 𝑃 = 𝐶𝐹 ⨁ 𝐶𝐵,\nIs the Misclassification Cost (MC) or Cost: 𝐶𝑜𝑠𝑡 = 𝐶𝐹 ⨁ 𝐶\nWith 𝑪 the Cost-matrix, which is equivalent to CB, but:\nPositive values in the Cost-matrix represent a cost or loss\nNegative values represent a benefit or profit\nE.g., 𝑪𝑭𝑵 = 𝑨 and 𝑪𝑻𝑷 = 𝑪𝒂, with 𝑪𝒂 and 𝑨 both costs\nHöppner, Verdonck, Verbeke ,Baesens, Instance-dependent cost-sensitive learning for detecting transfer\nfraud, European Journal of Operational Research, 2022.\nC Actual class\nclass\nNo fraud Fraud\nNo fraud 𝟎 𝑨\nFraud 𝑪𝒂 𝑪𝒂\nC Actual\n[Figure / formula — kept as-is in the slide image]\nNote:\nCost matrices are often\nspecified relative to a\nperfect baseline model, so\nonly misclassification costs\nare specified (𝐶𝑇𝑁 = 𝐶𝑇𝑁 = 0)\nThen MC ~ ME\nNote: P ~ MC, likewise:\nAA-EP ~ AEC",
   "image": "/slide-pages/dsfb-10/page-047.webp",
   "translation": "CSLogit: 成本敏感后勤回归\n与利润相当的措施(第2节):P = CF = CB,\n误分类成本(MC)或成本:成本=CF +C\n与 C 成本矩阵,相当于 CB,但:\n成本矩阵中的正值表示成本或损失\n负值表示利益或利润\n例如,CFN = A和CTP = Ca,Ca和A均需支付费用。\nHöppner、Verdonck、Wabebek、Baesens, 用于检测转移的视案例而定的成本敏感的学习\n欺诈,欧洲业务研究杂志,2022年.\nC 实际类别\n类\n无欺诈\n无欺诈 0 A\n欺诈卡卡\nC 实际数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n说明:\n成本矩阵往往是\n指定相对于 a\n完美的基线模型,所以\n仅为错误分类费用\n请具体说明(CTN = CTN = 0)\n然后,MC~我(我)\n注:P~MC,同样:\nAA-EP ~ AEC 数据",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "成本矩阵 C：和 CB 等价，但正数表示成本，负数表示收益；成本 = CF ⊕ C（误分类成本 MC）。欺诈例子：C_TN = 0，C_FN = A（漏掉欺诈损失金额），C_FP = C_TP = C_a（调查费）。右上对应关系：P ~ MC，AP ~ AC，A-EP ~ AEC。成本矩阵通常相对于「完美模型」定义，所以只写误判的成本（C_TP = C_TN = 0），这时 MC 就是误分类成本。"
  },
  {
   "number": 48,
@@ -784,7 +812,8 @@
   "text": "C Actual class\nclass\nNo fraud Fraud\nNo fraud 𝟎 𝑨\nFraud 𝑪𝒂 𝑪𝒂\nCSLogit: Cost-Sensitive Logistic Regression\nThe Misclassification Cost of a model 𝑓 that was trained on data set 𝑆 of 𝑁 transactions 𝑖\n𝑖 = 1, … , 𝑁 , with actual class 𝒚𝒊 and predicted class ෝ𝒚𝒊, is given by:\n[Figure / formula — kept as-is in the slide image]\nMC with the instance-dependent fraud cost matrix:\nC Actual class\nclass\nNo fraud Fraud\nNo fraud 𝟎 𝑨𝒊\nFraud 𝑪𝒂 𝑪𝒂\nC Actual\n48 Höppner, Verdonck, Verbeke ,Baesens, Instance-dependent cost-sensitive learning for detecting transfer\nfraud, European Journal of Operational Research, 2022.\nNote: we obtain the average\nexpected cost AEC (~ AAEP)\nwhen using 𝑝(1|𝑥𝑖) instead of\nthe predicted class ො𝑦𝑖",
   "image": "/slide-pages/dsfb-10/page-048.webp",
   "translation": "C 实际类别\n类\n无欺诈\n无欺诈 0 A\n欺诈卡卡\nCSLogit: 成本敏感后勤回归\n关于N交易S数据集培训的模型f的误分类成本i\ni = 1,.,N,有实际的yi类和预测的yi类,由:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nMC 与以案例为基础的欺诈成本矩阵:\nC 实际类别\n类\n无欺诈\n无欺诈 0 Ai\n欺诈卡卡\nC 实际数\n48 Höppner、Verdonck、Wabebek、Baesens, 用于检测转移的视案例而定的成本敏感的学习\n欺诈,欧洲业务研究杂志,2022. Data Science for Business.\n注:我们得到平均数。\nAEC(~ AAEP) 预计成本\n当使用 p(1|xi) 而不是\n预测的班级",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "N 笔交易的误分类成本：MC = Σ yᵢ[ŷᵢ·C_TPᵢ + (1 − ŷᵢ)·C_FNᵢ] + (1 − yᵢ)[ŷᵢ·C_FPᵢ + (1 − ŷᵢ)·C_TNᵢ]——按实际和预测的四种组合取对应成本。代入欺诈的成本矩阵（金额 Aᵢ 每笔不同）：MC = Σ yᵢ(1 − ŷᵢ)·Aᵢ + ŷᵢ·C_a，即漏掉的欺诈金额 + 所有被调查交易的调查费。把 ŷᵢ 换成概率 p(1|xᵢ) 就得到平均期望成本 AEC。"
  },
  {
   "number": 49,
@@ -802,7 +831,8 @@
   "text": "CSLogit: Cost-Sensitive Logistic Regression\nTraining a model on a dataset 𝑆 = finding optimal parameters β0, 𝛃 of some model\n(e.g., logistic regression) that minimize an objective function 𝑳 with respect to 𝑆\nCSLogit defines the objective function 𝑳 (instead of the likelihood) as the sum of:\nThe Average Expected Cost (AEC) ( ~ AAEP, cfr. Section 2)\nA complexity term, i.e., a LASSO norm-1 regularization term\n[Figure / formula — kept as-is in the slide image]\nObjective function is minimized using a gradient-based optimization method\n49 Höppner, Verdonck, Verbeke ,Baesens, Instance-dependent cost-sensitive learning for detecting transfer\nfraud, European Journal of Operational Research, 2022.\nAs obtained with a\nlogistic regression\nmodel",
   "image": "/slide-pages/dsfb-10/page-049.webp",
   "translation": "CSLogit: 成本敏感后勤回归\n在一个数据集上培训一个模型S = 寻找一些模型中的最佳参数β0,β\n(例如后勤回归),尽量减少对S的客观功能L\nCSLogit将客观函数L(而不是概率)定义为:\n平均预期费用(AEC)(~ AAEP,cfr.第2节)\n复杂术语,即LASSO规范-1正规化术语\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n利用基于梯度的优化方法将目标功能最小化\n49 Höppner、Verdonck、Wabebek、Baesens, 用于检测转移的视案例而定的成本敏感的学习\n欺诈,欧洲业务研究杂志,2022. Data Science for Business.\n以\n逻辑回归\n模式",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "CSLogit 的目标函数：L = AEC(β₀, β) + λ‖β‖₁ = (1/N) Σ [yᵢ(1 − p(1|xᵢ))Aᵢ + p(1|xᵢ)C_a] + λ Σ|βⱼ|。紫圈里的 p(1|xᵢ) 来自逻辑回归。也就是说：不再最大化似然，而是直接最小化期望成本，再加 LASSO 正则项防止过拟合，用梯度方法求解。"
  },
  {
   "number": 50,
@@ -831,7 +861,8 @@
   "text": "CSLogit: Cost-Sensitive Logistic Regression\n𝑓0: model that predicts all transactions in 𝑆 as No fraud (= baseline model)\n𝑀𝐶 𝑓0 𝑆 : misclassification cost of using no detection model = total amount stolen money:\n[Figure / formula — kept as-is in the slide image]\n𝑺𝒂𝒗𝒊𝒏𝒈𝒔 𝒇 𝑺 : relative reduction in MC by using model 𝒇 𝑺 as compared to using 𝒇𝟎\n51 Höppner, Verdonck, Verbeke ,Baesens, Instance-dependent cost-sensitive learning for detecting transfer\nfraud, European Journal of Operational Research, 2022.",
   "image": "/slide-pages/dsfb-10/page-051.webp",
   "translation": "CSLogit: 成本敏感后勤回归\nf0:预测S中所有交易为无欺诈的模型(=基线模型)\nMC f0 S: 使用无检测模型的错误分类成本=被盗资金总额:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nf S : 使用模型 f S 相对使用 f0 的MC 相对减少\n51 Höppner、Verdonck、Wabebek、Baesens、用于检测转移的视案例而定的成本敏感的学习\n欺诈,欧洲业务研究杂志,2022. Data Science for Business.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "节省率 Savings：基准模型 f₀ 把所有交易都判为正常，它的成本 MC(f₀) = Σ yᵢAᵢ = 被偷走的总金额。Savings(f) = [MC(f₀) − MC(f)] / MC(f₀)：相比什么都不做，用模型减少了多大比例的损失。展开得 Savings = Σ(yᵢŷᵢAᵢ − ŷᵢC_a) / Σ yᵢAᵢ：抓到的欺诈金额减去调查费，除以总欺诈金额。"
  },
  {
   "number": 52,
