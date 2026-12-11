@@ -10,6 +10,7 @@ function md(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*
 function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
 var L={};P.lessons.forEach(function(l){L[l.id]=l});
 var Q={};P.qs.forEach(function(q){Q[q.id]=q});
+P.lessons.forEach(function(l){P.qs.forEach(function(q){if(q.src!=='课件练习'||q.l!==l.id)return;l.cps.forEach(function(c){if(q.p>=c.from&&q.p<=c.to&&c.quiz.indexOf(q.id)<0)c.quiz.push(q.id)})})});
 var CH=[];P.lessons.forEach(function(l){if(CH.indexOf(l.ch)<0)CH.push(l.ch)});
 var TOTAL=P.lessons.reduce(function(a,l){return a+l.pages},0);
 function lname(l){return '第 '+l.ch+' 章'+(l.part?' · '+l.part:'')}
@@ -19,7 +20,7 @@ function totalRead(){return P.lessons.reduce(function(a,l){return a+readCount(l.
 function seeded(id){var h=0;for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))|0;return function(){h=(h*1103515245+12345)|0;return ((h>>>8)&0xffff)/65536}}
 var OC={};function order(q){if(OC[q.id])return OC[q.id];var fixed=[],mov=[];q.o.forEach(function(o,i){(/^(Both|Neither|None of|All of)/.test(o)?fixed:mov).push(i)});var r=seeded(q.id+'#'),idx=mov.slice();for(var i=idx.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t}return OC[q.id]=idx.concat(fixed)}
 var LRE=/(^|[^A-Za-z0-9._\-])([ABCD])(?![A-Za-z0-9._\-])/g;
-function exText(q){var ord=order(q);if(q.src!=='真题同型')return q.ex;return q.ex.replace(LRE,function(m,pre,c){var k=ord.indexOf('ABCD'.indexOf(c));return pre+(k<0?c:'ABCD'[k])})}
+function exText(q){var ord=order(q);if(q.src==='中文概念速测')return q.ex;return q.ex.replace(LRE,function(m,pre,c){var k=ord.indexOf('ABCD'.indexOf(c));return pre+(k<0?c:'ABCD'[k])})}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function record(q,correct){var a=S.ans[q.id]||{n:0,c:0};a.n++;if(correct)a.c++;a.last=correct?1:0;a.t=Date.now();S.ans[q.id]=a;if(!correct)S.wrong[q.id]=1;save()}
 
@@ -34,12 +35,15 @@ function qCard(el,q,opt){opt=opt||{};var ord=order(q),L4='ABCD',sel=null,first=t
   ord.forEach(function(oi,k){var c='';if(sel!==null&&sel!=='skip'){if(oi===q.a)c=' ok';else if(oi===sel)c=' bad'}h+='<button class="opt'+c+'" data-o="'+oi+'"><span class="l">'+L4[k]+'</span><span>'+md(q.o[oi])+'</span></button>'});
   if(opt.skip&&sel===null)h+='<div class="qrow"><button class="skip" data-skip>🤷 考场先跳过（记 0 分）</button></div>';
   if(sel!==null){var ok=sel===q.a,cls=sel==='skip'?'skip':ok?'ok':'bad',ci=ord.indexOf(q.a);
-   h+='<div class="exp '+cls+'"><b class="v">'+(sel==='skip'?'跳过：0 分。正确答案是 '+L4[ci]:ok?'答对了 +1':'答错了 −⅓，正确答案是 '+L4[ci])+'</b><span class="one">一句话：</span>'+md(exText(q))+'</div>'+acad(q)}
+   h+='<div class="exp '+cls+'"><b class="v">'+(sel==='skip'?'跳过：0 分。正确答案是 '+L4[ci]:ok?'答对了 +1':'答错了 −⅓，正确答案是 '+L4[ci])+'</b><span class="one">一句话：</span>'+md(exText(q))+'</div>'+optNotes(q,ord,sel)+acad(q)}
   el.innerHTML=h+'</div>';
   $$('.opt',el).forEach(function(b){b.onclick=function(){var v=+b.dataset.o;sel=v;if(first){record(q,v===q.a);first=false;opt.onAnswer&&opt.onAnswer(v===q.a?1:-1)}draw()}});
   var sk=$('[data-skip]',el);if(sk)sk.onclick=function(){sel='skip';first=false;opt.onAnswer&&opt.onAnswer(0);draw()}}
  draw()}
 
+function optNotes(q,ord,sel){var on=P.on&&P.on[q.id];if(!on)return '';var L4='ABCD';
+ return '<div class="onotes"><div class="t">🔍 逐项拆解</div>'+ord.map(function(oi,k){var n=on[oi]||'',ok=oi===q.a;n=n.replace(/^[✓✗]\s*/,'');
+  return '<div class="on '+(ok?'ok':'bad')+(oi===sel?' me':'')+'"><span class="k">'+L4[k]+(ok?' ✓':' ✗')+'</span><span class="x">'+md(n)+(oi===sel&&!ok?' <em>← 你选的</em>':'')+'</span></div>'}).join('')+'</div>'}
 function acad(q){var an=P.an&&P.an[q.id];if(!an)return q.p?'<div class="refs"><a class="ref" href="#learn-'+q.l+'-'+q.p+'">📖 '+esc(lname(L[q.l]))+' · p.'+q.p+'</a></div>':'';
  var seen={},refs=[];(q.p?[[q.l,q.p]]:[]).concat(an.r||[]).forEach(function(r){var k=r[0]+'-'+r[1];if(!seen[k]&&L[r[0]]){seen[k]=1;refs.push(r)}});
  var T=P.titles||{};
@@ -106,20 +110,20 @@ function speak(cp,n,withScene){if(!('speechSynthesis' in window)){toast('这个�
  var u=new SpeechSynthesisUtterance(plain(t.join('。')));u.lang='zh-CN';u.rate=1;ss.speak(u)}
 
 /* ---------- practice ---------- */
-var PS={l:'all',src:'all',st:'all',ord:'rand',list:null,i:0};
-function filtered(){return P.qs.filter(function(q){if(PS.l!=='all'&&L[q.l].ch!==PS.l)return false;if(PS.src!=='all'&&q.src!==PS.src)return false;var a=S.ans[q.id];if(PS.st==='new'&&a)return false;if(PS.st==='wrong'&&!(a&&a.c<a.n))return false;return true})}
+var PS={l:'all',src:'all',st:'all',ord:'rand',list:null,i:0,grp:''};
+function filtered(){return P.qs.filter(function(q){if(PS.grp&&q.id.indexOf(PS.grp+'-')!==0)return false;if(PS.l!=='all'&&L[q.l].ch!==PS.l)return false;if(PS.src!=='all'&&q.src!==PS.src)return false;var a=S.ans[q.id];if(PS.st==='new'&&a)return false;if(PS.st==='wrong'&&!(a&&a.c<a.n))return false;return true})}
 function rebuild(){var f=filtered();PS.list=(PS.ord==='rand'?shuffle(f):f).map(function(q){return q.id});PS.i=0}
-function practice(m,arg){if(arg&&L[arg]&&PS.from!==arg){PS.from=arg;PS.l=L[arg].ch;PS.list=null}
+function practice(m,arg){if(arg&&PS.from!==arg){PS.from=arg;if(L[arg]){PS.l=L[arg].ch;PS.grp=''}else if(/^v\d$/.test(arg)){PS.grp=arg;PS.l='all';PS.src='all';PS.st='all';PS.ord='seq'}PS.list=null}
  if(!PS.list)rebuild();
  var h=top('practice')+'<div class="pwrap"><div class="chips">'+['all'].concat(CH).map(function(c){var n=P.qs.filter(function(q){return c==='all'||L[q.l].ch===c}).length;return '<span class="chip'+(PS.l===c?' on':'')+'" data-l="'+c+'">'+(c==='all'?'全部':'Ch'+c)+'<small>'+n+'</small></span>'}).join('')+'</div>'+
- '<div class="pbar"><select id="f-src"><option value="all">全部来源</option><option value="真题同型">真题同型（英文）</option><option value="中文概念速测">中文概念速测</option></select><select id="f-st"><option value="all">全部题</option><option value="new">只看没做过</option><option value="wrong">只看做错过</option></select><select id="f-ord"><option value="rand">随机顺序</option><option value="seq">按章节顺序</option></select></div>';
- var N=PS.list.length;
+ '<div class="pbar"><select id="f-src"><option value="all">全部来源</option><option value="真题同型">真题同型（英文）</option><option value="练习变形">练习变形（由 8 道课程练习改编）</option><option value="课件练习">课件随堂练习</option><option value="中文概念速测">中文概念速测</option></select><select id="f-st"><option value="all">全部题</option><option value="new">只看没做过</option><option value="wrong">只看做错过</option></select><select id="f-ord"><option value="rand">随机顺序</option><option value="seq">按章节顺序</option></select></div>';
+ var N=PS.list.length;if(PS.grp){var ex=P.ex.filter(function(e){return e.id==='ex'+PS.grp.slice(1)})[0];h+='<div class="pcard small" style="margin-bottom:12px">正在练：<b>'+esc(ex?ex.t:PS.grp)+'</b> 的变形题 · <a href="#exercises">看原题与解析</a> · <a href="javascript:void 0" id="grpx">退出，回到全部题</a></div>'}
  if(!N){h+='<div class="empty">这个筛选下没有题。</div></div>';m.innerHTML=h;bindP(m);return}
  var q=Q[PS.list[PS.i]];
  h+='<div class="prog"><span>第 '+(PS.i+1)+' / '+N+' 题</span><div class="bar"><i style="width:'+Math.round((PS.i+1)/N*100)+'%"></i></div></div><div class="pcard" id="qc"></div><div class="nav"><button class="btn sm" id="pv"'+(PS.i?'':' disabled')+'>← 上一题</button><span class="sp">←/→ 切题</span><button class="btn sm dark" id="nx"'+(PS.i<N-1?'':' disabled')+'>下一题 →</button></div></div>';
  m.innerHTML=h;qCard($('#qc'),q,{skip:true});bindP(m)}
-function bindP(m){$$('.chip[data-l]').forEach(function(c){c.onclick=function(){PS.l=c.dataset.l;rebuild();practice(m)}});
- var a=$('#f-src');if(a){a.value=PS.src;a.onchange=function(){PS.src=a.value;rebuild();practice(m)}}
+function bindP(m){$$('.chip[data-l]').forEach(function(c){c.onclick=function(){PS.l=c.dataset.l;PS.grp='';rebuild();practice(m)}});
+ var a=$('#f-src');if(a){a.value=PS.src;a.onchange=function(){PS.src=a.value;PS.grp='';rebuild();practice(m)}}var g=$('#grpx');if(g)g.onclick=function(){PS.grp='';PS.from='';rebuild();practice(m)};
  var b=$('#f-st');if(b){b.value=PS.st;b.onchange=function(){PS.st=b.value;rebuild();practice(m)}}
  var c=$('#f-ord');if(c){c.value=PS.ord;c.onchange=function(){PS.ord=c.value;rebuild();practice(m)}}
  var pv=$('#pv'),nx=$('#nx');if(pv)pv.onclick=function(){if(PS.i>0){PS.i--;practice(m);scrollTo(0,0)}};if(nx)nx.onclick=function(){if(PS.i<PS.list.length-1){PS.i++;practice(m);scrollTo(0,0)}}}
@@ -136,7 +140,7 @@ function wrong(m){var ids=Object.keys(S.wrong).filter(function(id){return Q[id]}
 
 /* ---------- mock ---------- */
 var MK=null;
-function newMock(){var pool=P.qs.filter(function(q){return q.src==='真题同型'});var by={};pool.forEach(function(q){var c=L[q.l].ch;(by[c]=by[c]||[]).push(q)});var chs=Object.keys(by).filter(function(c){return c!=='0'});var pick=[];chs.forEach(function(c){by[c]=shuffle(by[c])});var k=0;while(pick.length<20){var c=chs[k%chs.length];if(by[c].length)pick.push(by[c].pop().id);k++}
+function newMock(){var pool=P.qs.filter(function(q){return q.src!=='中文概念速测'});var by={};pool.forEach(function(q){var c=L[q.l].ch;(by[c]=by[c]||[]).push(q)});var chs=Object.keys(by).filter(function(c){return c!=='0'});var pick=[];chs.forEach(function(c){by[c]=shuffle(by[c])});var k=0;while(pick.length<20){var c=chs[k%chs.length];if(by[c].length)pick.push(by[c].pop().id);k++}
  MK={ids:shuffle(pick),ans:{},i:0,done:false,t:Date.now()}}
 function mock(m){var h=top('mock')+'<div class="pwrap">';
  if(!MK){h+='<div class="pcard"><h3 style="margin-top:0">⏱ 20 题模拟考</h3><p class="small">从“真题同型”英文题里按章节均匀抽 20 题。可以留空。交卷后按 <b>答对 +1 / 答错 −⅓ / 留空 0</b> 计分并换算到 20 分，答错的题自动进错题集。</p><button class="btn pri" id="go">开始</button></div>';
@@ -157,7 +161,7 @@ function confirmLite(btn,b){if(btn.dataset.sure)return true;btn.dataset.sure=1;b
 
 /* ---------- exercises ---------- */
 function exercises(m){var h=top('ex')+'<div class="pwrap"><p class="small muted">课程里的开放题与情景题。考试是选择题，但这些题覆盖了建模、映射、规范化的核心思路，选择题里的“陷阱选项”大多来自这里。标“官方无解答”的为参考思路。</p>';
- P.ex.forEach(function(e){h+='<div class="exq"><h3>'+esc(e.t)+'</h3><div class="src">'+esc(e.src)+(e.l&&L[e.l]?' · <a href="#learn-'+e.l+'-1">相关课件：'+esc(lname(L[e.l]))+'</a>':'')+'</div><div class="qq">'+esc(e.q)+'</div><details><summary>展开解析</summary><div class="ans">'+e.a+'</div></details></div>'});
+ P.ex.forEach(function(e){h+='<div class="exq"><h3>'+esc(e.t)+'</h3><div class="src">'+esc(e.src)+(e.l&&L[e.l]?' · <a href="#learn-'+e.l+'-1">相关课件：'+esc(lname(L[e.l]))+'</a>':'')+'</div><div class="qq">'+esc(e.q)+'</div>'+(function(){var g='v'+e.id.slice(2),n=P.qs.filter(function(q){return q.id.indexOf(g+'-')===0}).length;return n?'<div class="qrow"><a class="btn pri sm" href="#practice-'+g+'">✦ 练这道题的 '+n+' 道变形选择题</a></div>':''})()+'<details><summary>展开解析</summary><div class="ans">'+e.a+'</div></details></div>'});
  m.innerHTML=h+'</div>'}
 
 /* ---------- glossary ---------- */
