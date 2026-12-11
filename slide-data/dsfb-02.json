@@ -196,7 +196,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nSelect data: terminology\nObservation of a unit or entity,\n- Record (SQL)\n- Row\n- Line\n- Instance\n- Data point (cfr. scatter plot)\n- Sample\nTarget variable, a.k.a., (predictive analytics)\n- Outcome\n- Output\n- Dependent variable (statistics)\n- Class variable (if categorical)\nVariable, a.k.a.,\n- Field (SQL)\n- Column\n- Input\n- Independent variable (stat.)\n- Predictor (pred. analytics)\n- Attribute\n- Characteristic\n- Feature\n- Factor",
   "image": "/slide-pages/dsfb-02/page-013.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n选择数据:术语\n对一个单位或实体的观察,\n- 记录(SQL)\n- 单词\n- 线条\n- 实例\n- 数据点(散射图)\n- 样本\n目标变量a.k.a.(预测分析)\n- 结果\n- 产出\n- 依赖变量(统计)\n- 类变量(如果绝对)\n变体,a.k.a.,\n- 外地(SQL)\n- 栏\n- 投入\n- 独立变量(统计)。\n- 博士(作分析)\n- 属性\n- 特征\n- 特质\n- 因素",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "一张流失数据表（每行一个客户，每列一个字段）。左边两个框是同义词表：一行（蓝框）叫观测 / 记录 / 行 / 实例 / 数据点 / 样本；一列（绿框）叫变量 / 字段 / 列 / 输入 / 自变量 / 预测变量 / 属性 / 特征。右上红框是最后一列 Churn（是否流失），叫目标变量 / 结果 / 输出 / 因变量 / 类别变量。"
  },
  {
   "number": 14,
@@ -333,7 +334,8 @@
   "text": "Case: customer churn\nDefinition target variable: how to handle the time dimension?\n𝑡0: first snapshot, time of prediction\n𝑡1: second snapshot, time of observing outcome (over preceding time\nwindow)\n[Figure / formula — kept as-is in the slide image]\nPerformance window = outcome window\nPerformance windowObservation window\nPerformance window: 𝑡1 − 𝑡0 = ?\nObservation window : 𝑡0 − 𝑡−1 = ?",
   "image": "/slide-pages/dsfb-02/page-021.webp",
   "translation": "案件:客户\n定义目标变量:如何处理时间维度?.\nt0: 第一次快照, 预测时间\nt1:第二个快照,观测结果的时间(超过先前的时间)\n窗口)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n绩效窗口=结果窗口\n性能窗口观测窗口\n性能窗口: t1 - t0 = ?\n观测窗口: t0 - t−1=?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两条时间轴说明怎么定义目标变量的时间。上面一条：t₀ 是第一次快照（做预测的时刻），t₁ 是第二次快照，t₀ 到 t₁ 叫表现窗口（= 结果窗口），用来观察客户有没有流失。下面一条：t₋₁ 到 t₀ 是观察窗口，用来收集特征；t₀ 到 t₁ 是表现窗口，用来定义目标。右上问题：这两个窗口各取多长？"
  },
  {
   "number": 22,
@@ -447,7 +449,8 @@
   "text": "Distributions\n[Figure / formula — kept as-is in the slide image]\nDistribution Population\n(probability density)\nAge Count Distr. Count Good Distr. Goods Bad Distr. Bads\nWhat do you see? Why is that interesting to know?\nNote: distributions in relative numbers (%) are easier to compare, since they have the same\nscale you may get to insights",
   "image": "/slide-pages/dsfb-02/page-028.webp",
   "translation": "分发量\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n人口分布\n(概率密度)\n时代 时代 时代 时代\n你看到什么了 为什么这么有趣\n说明:相对数字的分布(%)比较容易,因为它们相同\n缩放你可能得到的洞察力",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "左上表格：把年龄分成几段，每段有多少人（Count）、占比（Distr. Count）、其中多少好客户和占比（Distr. Goods）、多少坏客户和占比（Distr. Bads）。周围的柱状图分别画出：样本绝对数、样本相对比例、好客户的相对分布（绿）、坏客户的相对分布（橙）；右下是总体年龄的概率密度曲线。看点：18–22 岁占坏客户的 40%，却只占好客户的 20%——这一段风险明显更高。用相对比例（%）才好比较。"
  },
  {
   "number": 29,
@@ -475,7 +478,8 @@
   "text": "Missing values\nID Age Income Housing Credit score Default\n[Figure / formula — kept as-is in the slide image]\n31008 ? 1800 Other ? Good",
   "image": "/slide-pages/dsfb-02/page-030.webp",
   "translation": "缺失值\nID年龄 收入 住房贷款分数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n31008 1800 其他 不错",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "一张客户表，问号 ? 表示缺失值：有的客户没填年龄、住房或信用分。这页只是展示缺失值长什么样，后面几页讲怎么处理。"
  },
  {
   "number": 31,
@@ -527,7 +531,8 @@
   "text": "Imputation techniques\nImpute by mean (continuous variables) or mode (categorical variables):\n[Figure / formula — kept as-is in the slide image]\nna yy ,,1 + Missing\nObserved\niobs yay\nReplace missing values with:\nBefore\nAfter",
   "image": "/slide-pages/dsfb-02/page-033.webp",
   "translation": "截肢技术\n按平均值(连续变量)或模式(分类变量)表示:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n失踪:\n观察\n亚伊\n将缺失值替换为:\n在此之前\n之后",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "均值 / 众数填补。左边竖条：上半段 1…a 是观测到的值，下半段斜线部分 a+1…n 是缺失的。用观测值的平均 y_obs = (1/a) Σ yᵢ 去填所有缺失位置。下面的直方图对比：填补前分布比较散，填补后中间那根柱子突然变高——因为大量缺失都被填成了同一个均值，这是均值填补的副作用。"
  },
  {
   "number": 34,
@@ -543,7 +548,8 @@
   "text": "Imputation techniques\nImpute by using a prediction model with x as independent variable(s)\n[Figure / formula — kept as-is in the slide image]\nMissing\nObserved",
   "image": "/slide-pages/dsfb-02/page-034.webp",
   "translation": "截肢技术\n使用以 x 作为独立变量的预测模型阻断\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n失踪\n观察",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "用预测模型填补：竖条左边 x 列完整，右边 y 列上半段观测到、下半段缺失。用有值的那部分观测，以 x 为自变量建一个回归模型（右边散点图里的直线），再用这个模型去预测缺失的 y。比均值填补更合理，因为它利用了变量之间的关系。"
  },
  {
   "number": 35,
@@ -578,7 +584,8 @@
   "text": "Treatment of missing values\n3. Keep\nCategorical variables: new category ‘Missing’\nContinuous variables:\nIntroduce dummy variable ‘missing value indicator’ (e.g., CS_Miss)\n+ replace\nID Age Income Housing Credit score Default\n[Figure / formula — kept as-is in the slide image]\n31008 ? 1800 Other ? Good\nID Age Age_Miss Income Housing Credit score CS_Miss Default",
   "image": "/slide-pages/dsfb-02/page-036.webp",
   "translation": "处理缺失值\n3. 保留\n分类变量:新类别 \" 遗漏 \"\n连续变量 :\n引入假变量 \" 缺少值指标 \" (例如 CS Miss)\n+ 替换\nID年龄 收入 住房贷款分数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n31008 1800 其他 不错\nID年龄 收入偏少 住房贷款分数 CS 默认偏少",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "第 3 种处理方式「保留」。左表是原始数据（有 ?）；右表是处理后：类别变量 Housing 的缺失改成新类别「Missing」（红框）；连续变量 Age、Credit score 先加一个缺失指示变量（Age_Miss、CS_Miss，缺失为 1，否则为 0），再把缺失值替换掉（这里填成 35 和 620）。这样「是否缺失」本身的信息被保留下来了。"
  },
  {
   "number": 37,
@@ -607,7 +614,8 @@
   "text": "Outliers\nExtreme values\n[Figure / formula — kept as-is in the slide image]\nOutliers can be the result of data entry errors\nTo be treated as missing values",
   "image": "/slide-pages/dsfb-02/page-038.webp",
   "translation": "用户\n极端价值\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n外部数据可能是数据输入错误的结果\n作为缺失值处理",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这页没有复杂图：极端值的例子是年龄 = 200、收入 = 1,000,000 欧。异常值可能来自录入错误，这种情况应当作缺失值处理。"
  },
  {
   "number": 39,
@@ -642,7 +650,8 @@
   "text": "Outlier detection\nHow to detect?\nVisual approaches: histograms, boxplots\nz-score:\nMean 𝜇\nStandard deviation 𝜎\n[Figure / formula — kept as-is in the slide image]\n𝑧 = # standard deviations from the mean\nRule-of-thumb: outlier if 𝑧 > 3\nThe profesor’s favorite\nAge z-score\nDetecting outliers of categorical variables?",
   "image": "/slide-pages/dsfb-02/page-040.webp",
   "translation": "外部检测\n如何检测?\n视觉方法:直方图、方块\nZ分数 :\n平均值\n标准偏差\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nz = # 标准偏离平均值\nThumb规则: 若z > 3 则超出\n教授最喜欢的\n年龄 z 分\n检测绝对变量的异常值?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右边表格演示 z 分数：每个年龄 x 都算 z = (x − μ) / σ，这里均值 μ = 35.75，标准差 σ = 12.01。比如年龄 80 的 z = (80 − 35.75)/12.01 ≈ 3.68。经验法则：|z| > 3 就算异常值，所以 80 岁这一条被判为异常。最后两行显示标准化后均值为 0、标准差为 1。"
  },
  {
   "number": 41,
@@ -707,7 +716,8 @@
   "text": "Transform data\nWhy should (clean) data be transformed?\n1. Improving the result\nTo increase predictive performance\nTo improve interpretability\n[Figure / formula — kept as-is in the slide image]\n2. Technical reasons:\nMethod sensitive to the scale of variables\n→ Make feature ranges comparable (e.g., normalization)\nTransform categorical variables into continuous variables\nTransform continuous variables into categorical variables\nWhat is meant with ‘result’?\nFeature engineering",
   "image": "/slide-pages/dsfb-02/page-044.webp",
   "translation": "转换数据\n为什么要转换(干净)数据?\n1. 改进成果\n提高预测性能\n提高可解释性\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n2. 技术原因:\n对变量规模敏感的方法\n· 使特征范围具有可比性(如正常化)\n将绝对变量转换为连续变量\n将连续变量转换为绝对变量\n“结果”是什么意思?\n特征工程",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这页没有复杂图：为什么要变换数据——一是为了改善结果（预测更准、更好解释），二是技术原因（方法对尺度敏感要做归一化、类别和连续变量互相转换）。右边大括号说明这些都属于「特征工程」。"
  },
  {
   "number": 45,
@@ -725,7 +735,8 @@
   "text": "Feature engineering\nWhy feature engineering?\nEnrich data set so as to increase predictive performance\nExercise: credit card transactional fraud detection\nTo improve interpretability and actionable insight\nCf. infra: to explain, to support remedial actions\nE.g.: why do customers churn? Network quality? Social influence?\n[Figure / formula — kept as-is in the slide image]\nCustomer\nMerchant\nMerchant\nType\nTime\nstamp\nDate Amount Channel\ntype\nTerminal",
   "image": "/slide-pages/dsfb-02/page-045.webp",
   "translation": "特征工程\n为什么是特色工程?\n丰富数据集,以提高预测性能\n演习:发现信用卡交易欺诈行为\n提高可解释性和可采取行动的见解\n参见下文:解释、支持补救行动\n例如:为什么顾客会变质?网络质量?社会影响?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n客户\n商贸\n商贸\n类型\n时间\n邮票\n日期量频道\n类型\n终端",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "示例表：信用卡交易数据，每行一笔交易，列有客户 ID、商户 ID、商户类型、时间、日期、金额、渠道类型、终端 ID。用这张表练习特征工程：从原始字段造出新特征（比如同一客户最近 1 小时交易次数、和平时金额的差距），让欺诈检测更准、也更好解释。"
  },
  {
   "number": 46,
@@ -743,7 +754,8 @@
   "text": "Case: customer churn\nFeaturization: time dimension\nTime-flattening the data / the problem: removing the time dimension by defining\nfeatures that summarize performance period\nRecency – Frequency – Monetary (RFM) variables\n[Figure / formula — kept as-is in the slide image]\nPerformance\nwindow\nPerformance\nwindow\nObservation\nwindow\nDesign the analytics solution!",
   "image": "/slide-pages/dsfb-02/page-046.webp",
   "translation": "案件:客户\nFeaturation:时间维度\n时间夸大数据/问题:通过定义去除时间维度\n概述执行期的特征\n必要性 - 频率 - 货币(RFM)变量\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n业绩\n窗口\n业绩\n窗口\n意 见\n窗口\n设计分析解决方案!",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右上角是第 1 章的整个流程图标，红框圈出「设计分析方案」这一步。下面两条时间轴和第 21 页一样：t₀ 时刻的特征是 X，t₁ 时刻的结果是 Y；或者用 t₋₁ 到 t₀ 的观察窗口收集 X、t₀ 到 t₁ 的表现窗口定义 Y。要点「时间扁平化」：把一段时间的行为压缩成几个汇总特征，比如 RFM——最近一次（Recency）、频率（Frequency）、金额（Monetary）。"
  },
  {
   "number": 47,
@@ -795,7 +807,8 @@
   "text": "Variable transformation: normalization\nNormalization?\nData processing technique\nTo rescale the values of a variable to a common range\nE.g., min-max normalization: x → [min,max]\nRescale variables (e.g., to range [0,1]) with transformation: 𝑥𝑛𝑜𝑟𝑚 = (𝑥−𝑥𝑚𝑖𝑛)\n[Figure / formula — kept as-is in the slide image]\nExample:\n49 https://sebastianraschka.com/Articles/2014_about_feature_scaling.html\nhttps://towardsdatascience.com/normalization-vs-standardization-quantitative-analysis-a91e8a79cebf",
   "image": "/slide-pages/dsfb-02/page-049.webp",
   "translation": "可变转变:正常化\n正常化?\n数据处理技术\n将变量的值调整到一个共同区域\n例如,分钟正常化:x − [min,max]\n调整变量(例如,以范围 [0,1]),转换为: xnorm=(x−xmin)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n示例\n49 https://sebastianraschka.com/Articles/2014 about feature scaling.html (中文(简体) ).\nhttps://towardsdatascience.com/oralization-vs-标准化-定量分析-a91e8a79cebf 数据科学促进商务",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "最小–最大归一化公式：x_norm = (x − x_min) / (x_max − x_min)，把变量缩放到 [0, 1]。例子：x = {150, 250, 50, 100, 150, 550}，最小值 50、最大值 550，所以 150 → (150−50)/500 = 0.2，550 → 1，50 → 0，结果是 {0.2, 0.4, 0, 0.1, 0.2, 1}。"
  },
  {
   "number": 50,
@@ -881,7 +894,8 @@
   "text": "Housing Housing_own Housing_rent Housing_other\nOwn 1 0 0\nRent 0 1 0\nOther 0 0 1\nVariable transformation: dummy encoding\nDummy encoding\nA.k.a. one-hot encoding\nID Age Income Housing_own Housing_rent Credit score Default\n[Figure / formula — kept as-is in the slide image]\nInstability!\nStability\nLevel of perturbation of a machine learning algorithm\nby small changes to its inputs\nA stable learning algorithm is desirable: resulting model\nand predictions do not change much when the training\ndata is modified slightly (vs. unstable)\n~ overfitting & generalization power (cf. Chapters 3 & 4)\nCollinearity → Instability!\nn categories → n-1 dummies!\nMany dummies → Instability!\nReduce number of dummies?\nhttps://machinelearningmastery.com/why-one-hot-encode-data-in-machine-learning/\nhttps://en.wikipedia.org/wiki/Stability_(learning_theory)54",
   "image": "/slide-pages/dsfb-02/page-054.webp",
   "translation": "其他住房\n拥有 10 0\n租金 0 1 0\n其他 0 0 1\n可变转换:假编码\n虚拟变量编码\nA.k.a.单热编码\nID 年龄 收入 住房 住房 租金 信用分数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n不稳定!\n稳定\n机器学习算法的扰动程度\n输入小改动\n一种稳定的学习算法是可取的:结果的模型\n预言在训练时没有多大改变\n数据稍作修改(vs.不稳定)\n~ 过度适应和通用功率(参见第3章和第4章)\n- 不稳定!\nn类~n-1 哑弹!\n很多蠢货 不稳定!\n减少哑弹?\nhttps://machinelearningmastery.com/why-one-hot-encode-data-in-machine-learning/\nhttps://en.wikipedia.org/wiki/Stability_(learning_theory)54",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "哑变量（独热）编码：上面小表把 Housing 的三个类别 Own / Rent / Other 变成三列 0/1；但第三列被打了红叉——因为三列加起来永远等于 1，会产生共线性、让模型不稳定。所以 n 个类别只用 n−1 个哑变量（下面的大表只保留 Housing_own 和 Housing_rent，Other 就是两列都为 0）。右边要点：哑变量太多也会不稳定，可以先合并类别减少哑变量数。"
  },
  {
   "number": 55,
@@ -915,7 +929,8 @@
   "text": "Coarse classification using pivot tables > odds > eye-balling\nCoarse classification: pivot tables\nWhich regrouping\nis the best?\nID Age Income Housing Credit score Default\n[Figure / formula — kept as-is in the slide image]\n31008 ? 1800 Other ? Good\nHousing: Own Rent\nunfurnished\nRent\nfurnished\nWith\nparents Other No answer Total\nData table\nPivot table\nExample adopted from Credit Scoring and Its Applications, by Thomas, Edelman and Crook, 2002",
   "image": "/slide-pages/dsfb-02/page-056.webp",
   "translation": "使用偏转表的粗略分类 > 概率 > 眼球\n粗略分类:主要表格\n哪个重新组合\n最好吗?\nID年龄 收入 住房贷款分数\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n31008 1800 其他 不错\n住房:自租房\n未装修\n租金\n提供\n与\n家长 其他无答案\n数据表\n关键表格\n取自Credit Scoring及其应用,Thomas, Edelman和Crook著,2002年",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "上面是原始数据表，往下转成数据透视表：按住房类型（自有、租无家具、租带家具、与父母同住、其他、未回答）统计好客户、坏客户人数，以及好坏比 odds（自有 20:1，与父母同住 9.5:1，租无家具 4:1，租带家具 2.5:1，其他 1.8:1，未回答 1:1，总体 9:1）。问题：要把这些类别合并成几组，怎么合并最好？看 odds 相近的放一组。"
  },
  {
   "number": 57,
@@ -933,7 +948,8 @@
   "text": "Coarse classification: chi-squared test statistic\nSuppose we want to regroup in three categories, which option is best?\nOption 1:\nOwners (own)\nRenters (rent unfurnished and furnished),\nOthers (with parents, other, no answer)\nOption 2:\nOwners (own)\nWith parents (with parents)\nOthers (rent unfurnished, rent furnished, other, no answer)\nHousing: Own Rent\nunfurnished\nRent\nfurnished\nWith\nparents Other No answer Total\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-02/page-057.webp",
   "translation": "粗略分类:基准测试统计\n假设我们想重新组合成三类,哪一种选择是最好的?\n备选案文1:\n拥有者(拥有者)\n租户(租金未装修和家具),\n其他(有父母,其他,无答复)\n备选案文2:\n拥有者(拥有者)\n与父母(与父母)\n其他(租金未付、租金已付、其他未答复)\n住房:自租房\n未装修\n租金\n提供\n与\n家长 其他无答案\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "同一张透视表，比较两种合并成三组的方案：方案 1 = 自有 / 租房（两种都算）/ 其他（与父母同住、其他、未回答）；方案 2 = 自有 / 与父母同住 / 其他（两种租房、其他、未回答）。下一页用卡方统计量来判断哪种更好。"
  },
  {
   "number": 58,
@@ -951,7 +967,8 @@
   "text": "Coarse classification: chi-squared test statistic\nOption 1:\nA first table shows the empirical frequencies:\nThe independence frequencies can be calculated\nfrom the empirical frequencies as follows:\nE.g., the expected number of good owners if the odds\nwere the same for owners as for the whole population:\n[Figure / formula — kept as-is in the slide image]\nCalculating the expected number for each cell gives the\nindependence frequencies table:\nThe chi-squared distance between both tables:\nHousing: Own Renters Others Total\nHousing: Own Renters Others Total\nIndependence frequencies\nEmpirical frequencies",
   "image": "/slide-pages/dsfb-02/page-058.webp",
   "translation": "粗略分类:基准测试统计\n备选案文1:\n第一个表格显示经验频率:\n独立频率可以计算\n从经验频率得出如下:\n例如,如果出现概率,预期的好业主人数\n业主与全体居民一样:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n计算每个单元格的预期数字\n独立频率表 :\n两个表格之间的距离是:\n住房:自有租户\n住房:自有租户\n独立频率\n经验频率",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "方案 1 的卡方计算。上表「经验频数」：自有 6000 好 300 坏，租房 1950 好 540 坏，其他 1050 好 160 坏。下表「独立频数」：假设好坏比例在各组都一样时的期望值，例如自有组的期望好客户 = 6300 × 9000/10000 = 5670。饼图对比两种情况下好 / 坏客户在三组的分布。卡方 χ² = Σ (观测 − 期望)² / 期望 = (6000−5670)²/5670 + (300−630)²/630 + … = 583。"
  },
  {
   "number": 59,
@@ -969,7 +986,8 @@
   "text": "Coarse classification: chi-squared test statistic\nLikewise, option 2 gives this:\nThe higher the test statistic, the better the split!\nThe higher the statistic, the more different the distribution of the goods and the\nbads across the categories\nBest predictor? Full separation between distribution of goods and bads!\nE.g., all own = good, all rent & other = bad\nConclusion: option 2 is the better split!\nNote: formal test possible by comparing with chi-square distribution with k-1 degrees of\nfreedom for k classes of the characteristic\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-02/page-059.webp",
   "translation": "粗略分类:基准测试统计\n同样,备选案文2也规定:\n测试统计越高,分数越好!\n统计数字越高,货物分配就越不同,\n各类坏账\n最好的预测者?\n例如,所有自有=好,所有租金和其他=坏\n结论:选择2最好分开!\n注:与千度至千度的基方位分布相比较,可以进行正式测试。\nK 类特性的自由\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "方案 2 用同样方法算出 χ² = 662，比方案 1 的 583 更大。卡方越大，说明好、坏客户在各组的分布差别越大，分组越有区分力，所以方案 2 更好。右边饼图对比总体、好客户、坏客户的分布。若想做正式检验，可用自由度 k−1 的卡方分布。"
  },
  {
   "number": 60,
@@ -987,7 +1005,8 @@
   "text": "Continuous to categorical: why?\nTechniques which require the variables\nto be categorical\nE.g.: Bayesian network\nInterpretability of model or business\nrequirements\nE.g.: Business users prefer age segments\nE.g.: Need to transform final model into\nscorecard (cf. Part 2: credit risk modeling)\n[Figure / formula — kept as-is in the slide image]\nVariable transformation: categorical continuous",
   "image": "/slide-pages/dsfb-02/page-060.webp",
   "translation": "持续到绝对:为什么?\n需要变量的技术\n绝对\n例如:巴伊西亚网络\n模式或业务的可解释性\n所需经费\n例如:企业用户倾向于年龄部分\n例如:需要将最后模式转化为\n记分卡(参考第二部分:信用风险模型)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n可变变换: 绝对 QQ 连续",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右上是贝叶斯网络示意图（节点是收入、存款、住房、还款、安全等变量，旁边的小表是条件概率表）——这类方法要求变量是类别型，所以连续变量要先分箱。右下是评分卡示例：每个变量按区间给分（如在职年限 0–1 年 0 分、3 年以上 25 分），最后加总成总分。说明分段后的变量更容易解释和落地。"
  },
  {
   "number": 61,
@@ -1052,7 +1071,8 @@
   "text": "Age_cat\nMissing\n[Figure / formula — kept as-is in the slide image]\nTotal:\nln x 100WOE =\nWhy do we take the logarithm of the “relative odds” and not of the “absolute odds”?\nTarget encoding: weights-of-evidence\nCount Distr. Count\nGoods Distr. Goods\nBads Distr. Bads\nODDS_cat =\n→ Then the WOE values that are obtained are independent of the class distribution!\n→ Then the WOE values permit easy interpretation – negative versus positive values\nOutliers?",
   "image": "/slide-pages/dsfb-02/page-064.webp",
   "translation": "年龄( C)\n失踪\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n共计:\n单位:百沃\n为什么我们采取“相对概率”的对数,而不是“绝对概率”的对数?\n目标编码:证据权重\n点数\n货物\n坏处\nODDS 猫 =\n- 那么,获得的WOE值是独立于阶级分布的!\n+ 然后WOE值允许简单解释-负对正值\n外人吗?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "WOE 计算表：每个年龄段算好客户占比（Distr. Goods）和坏客户占比（Distr. Bads），然后 WOE = ln(Distr. Good / Distr. Bad) × 100。例如 23–26 岁（彩色圈出）：好客户 21.83%、坏客户 29.20%，WOE = ln(21.83/29.20) × 100 ≈ −29.09，负数说明这段坏客户相对更多、风险更高。为什么用相对比例的对数？这样 WOE 不受总体好坏比例影响，而且正负号一看就懂。"
  },
  {
   "number": 65,
@@ -1069,7 +1089,8 @@
   "text": "Why do we take the logarithm of the “relative odds” and not of the “absolute odds”?\nTarget encoding: weights-of-evidence\n→ Then the WOE values that are obtained are independent of the class distribution!\n→ Then the WOE values permit easy interpretation – negative versus positive values\nCategory Count Distr. Count Good Distr. Good Bad Distr. Bad WOE Odds\n[Figure / formula — kept as-is in the slide image]\nCategory Count Distr. Count Good Distr. Good Bad Distr. Bad WOE Odds",
   "image": "/slide-pages/dsfb-02/page-065.webp",
   "translation": "为什么我们采取“相对概率”的对数,而不是“绝对概率”的对数?\n目标编码:证据权重\n- 那么,获得的WOE值是独立于阶级分布的!\n+ 然后WOE值允许简单解释-负对正值\n分类计数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符符符符符符符符符符\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n分类计数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符数符符符符符符符符符符",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两张住房类型的 WOE 表，区别是下表坏客户数量翻倍（总坏客户 2000 而不是 1000）。可以看到各类的 odds（好坏比）变了，但每一类的 Distr. Good、Distr. Bad 没变，所以 WOE 一模一样（自有 79.85、租无家具 −81.09……）。这就是用「相对」比例的好处：WOE 不受类别分布的影响。"
  },
  {
   "number": 66,
@@ -1087,7 +1108,8 @@
   "text": "Target encoding: weights-of-evidence\nWhat if the proportion of the goods = proportion of bads in a category?\nThen the relative odds = 1 and WOE = 0\nWhat if the proportion of the goods = proportion of bads in each category?\nThen WOE = 0 in each category\nNo predictive power in variable!\nBelonging to a category does not reveal any information on the class\nCategory Count Distr. Count Good Distr. Good Bad Distr. Bad WOE\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-02/page-066.webp",
   "translation": "目标编码:证据权重\n如果货物的比例=某一类别中坏账的比例呢?\n然后相对概率=1,WOE=0\n如果每类货物中坏账的比例=坏账的比例呢?\n然后每类WOE=0\n变数中没有预测力!\n属于某一类别者不透露该类别的任何信息\n分类计数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "表里每一类的好客户占比和坏客户占比完全相同（都是 63%、20%、5%……），所以每一类的 WOE 都等于 0。结论：如果一个变量在每一类里好坏占比都一样，它就没有任何预测力——知道客户属于哪一类，对判断好坏毫无帮助。"
  },
  {
   "number": 67,
@@ -1099,7 +1121,8 @@
   "text": "Age Count Distr. Count Goods Distr. Goods Bads Distr. Bads WOE IV\n[Figure / formula — kept as-is in the slide image]\nTarget encoding: weights-of-evidence\nMeasure of predictive power?\nInformation Value (IV):\nIV = S ( (Distr. Good category - Distr. Bad category)*woecategory /100)\nRule of thumb:\n0.1 < IV < 0.3 medium\nIV > 0.3 strong\nAbsolute difference in conditional\nprobability of age bin, conditional on\ngood/bad\nRelative difference in conditional\nprobability of age bin, conditional\non good/bad (woecat/100 = ln(ratio))\ncategory",
   "image": "/slide-pages/dsfb-02/page-067.webp",
   "translation": "时代统计 时代统计 时代统计\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n目标编码:证据权重\n预测力?\n信息价值(四):\nIV = S (Distr. Good Class - Distr. Bad Class) * 禾类/100\n拇指规则:\n0.1 < IV < 0.3 介质\nIV > 0.3强\n有条件的绝对差异\n年龄本的概率,以\n不错/坏\n有条件的相对差异\n年龄本的概率, 有条件\n(woekat/100 = IN(ratio)) (中文(简体) ).\n类别",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "信息值（IV）公式：IV = Σ (Distr. Good − Distr. Bad) × WOE / 100，黄圈部分是好坏占比的绝对差，蓝圈部分是相对差（WOE）。下表在年龄段的 WOE 旁边加了一列 IV，例如 18–22 岁：(20% − 40%) × (−69.31/100) ≈ 0.1386；全部加起来 IV = 0.49。经验法则：IV < 0.02 没预测力，0.02–0.1 弱，0.1–0.3 中等，> 0.3 强。右上饼图对比好坏客户的年龄分布。"
  },
  {
   "number": 68,
@@ -1179,7 +1202,8 @@
   "text": "Category Count Distr. Count Good Distr. Good Bad Distr. Bad WOE\n[Figure / formula — kept as-is in the slide image]\nTarget encoding: weights-of-evidence\nNote: stability of WOE values!\nCategory Count Distr. Count Good Distr. Good Bad Distr. Bad WOE\nOne extra observation\nleads to significant\nchange in WOE value!\nIf your “model” changes when the\ndata changes, then your model is\nunstable (cf. supra) – which we do\nnot want, as the model is to capture\nrelations that are independent of\nthe data sample at hand and\ndescribe the population!",
   "image": "/slide-pages/dsfb-02/page-072.webp",
   "translation": "分类计数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n目标编码:证据权重\n注:WOE值的稳定性!\n分类计数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符算数符\n额外观察\n导致重大\n改变WOE值!\n如果您的“模型”在\n数据变化,然后您的模型是\n不稳定(见上文) -- -- 我们这样做\n不想要,因为模型是抓住\n独立的关系\n手头的数据样本和\n描述人口!",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两张几乎一样的表，只差「未回答」这一类多了 1 个观测（第二张表 3 人而不是 2 人）。结果这一类的 WOE 从 −220.53 变成 −151.21，变化非常大（红框）。说明样本很少的类别 WOE 极不稳定，换一点数据模型就变，这是我们不想要的。"
  },
  {
   "number": 73,
@@ -1197,7 +1221,8 @@
   "text": "Target encoding: weights-of-evidence\nIncreasing stability with Laplace smoothing:\nn: smoothing parameter\nLarger n?\n→ More smoothing, less reliance on data in calculating WOE\n→ WOE closer to zero, meaning no increased or decreased risk (a-priori risk)\n→There needs to be more evidence in the data, for getting to higher WOE values\n[Figure / formula — kept as-is in the slide image]\nDistr Good\nDistr Badln x 100WOE =\nDistr Good\nDistr Badln x 100WOE =\nMoeyersoms, J. (2016). The value of customer behavior data in predictive modeling. Universiteit Antwerpen (Belgium).\nE.Zdravevski, P. Lameski, A.Kulakov,Weight of evidence as a tool for attribute transformation in the preprocessing stage of\nsupervised learning algorithms, The 2011 International Joint Conference on Neural Networks (IJCNN), 2011, pp. 181–188.",
   "image": "/slide-pages/dsfb-02/page-073.webp",
   "translation": "目标编码:证据权重\n通过拉普拉斯平滑来增强稳定性:\nn: 平滑参数\n大一点?\n− 比较平滑,在计算WOE时较少依赖数据\n− WOE接近于零,意思是没有增加或减少风险(优先风险)\n数据中需要更多的证据,以便获得更高的WOE值\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n不错\nDistrict Badln x 100WOE = (韩语)\n不错\nDistrict Badln x 100WOE = (韩语)\nMoeyersoms, J. (2016). 客户行为数据在预测模型中的价值,安特卫普大学(比利时).\nE. Zdravevski, P. Lameski, A. Kulakov,《证据的重量》,作为在预处理阶段进行属性转化的工具。\n监督学习算法,2011年国际神经网络联席会议(IJCNN),2011年,第181–188页.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "提高稳定性的办法：拉普拉斯平滑。原公式 WOE = ln(Distr Good / Distr Bad) × 100；平滑后 WOE = ln[(Distr Good + n) / (Distr Bad + n)] × 100，n 是平滑参数。n 越大，平滑越强，越不依赖数据，WOE 越接近 0（即不增加也不减少风险）；只有数据里证据足够多，WOE 才会偏离 0。"
  },
  {
   "number": 74,
@@ -1209,7 +1234,8 @@
   "text": "Category Count Distr. Count Good Distr. Good Bad Distr. Bad WOE WOE_smooth (n = 0,1)\n[Figure / formula — kept as-is in the slide image]\nCategory Count Distr. Count Good Distr. Good Bad Distr. Bad WOE WOE_smooth (n = 0,1)\nTarget encoding: weights-of-evidence\nWhat value of n to use? Do we get a better model? Better predictions?\nAlternative to smoothing:\nuse fewer bins!!\nE.g., combine ‘No answer’\nand ‘Other’",
   "image": "/slide-pages/dsfb-02/page-074.webp",
   "translation": "分类计数符(N=0,1)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n分类计数符(N=0,1)\n目标编码:证据权重\nN值值是多少?我们是否有更好的模型?更好的预测?\n平滑的替代品 :\n少用点垃圾桶!\n例如,合并 \" 无答复 \"\n和 \" 其他 \"",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "两张表对比原始 WOE 和平滑后的 WOE（n = 0.1）。「未回答」类原来是 −220.53 或 −151.21（随 1 个观测剧烈变动），平滑后都约为 −0.8，稳定多了；样本多的类别（自有、租房）变化不大。右边红字给出平滑之外的办法：减少分箱数，比如把「未回答」和「其他」合并。"
  },
  {
   "number": 75,

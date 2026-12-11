@@ -195,7 +195,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nData\nAggregation & Processing\nUtility\nData\nInformation\nKnowledge\nWisdom\nCognitive\nprocessing\nA program implements an algorithm\nAn algorithm defines a finite sequence of steps to\ntransform an input into an output\nProgram\nData → Information → Knowledge → Wisdom",
   "image": "/slide-pages/dsfb-01/page-013.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n数据\n聚合和处理\n工具\n数据\n信息\n知识\n智慧\n认知\n处理\n程序执行算法\n算法定义了一个有限的步骤序列\n将输入转换为输出\n程序\n数据 信息 知识 智慧.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "上面一排图是一条流水线：数据（数据库图标）→ 程序（实现算法）→ 信息（报表）→ 人脑（认知加工）得到知识和智慧。下面两个框：外部的「数据 → 信息」靠计算机处理；内部的「知识 → 智慧」靠人。底部两条箭头说明越往右，聚合和加工越多、效用越大。顶部定义：程序实现算法；算法是把输入变成输出的有限步骤。"
  },
  {
   "number": 14,
@@ -277,7 +278,8 @@
   "text": "What is data science?\nProvost and Fawcett, Data Science for Business (2012), p.1:\n“… methods for extracting useful information and knowledge from data – the realm of data science.”\nData science ~= data analytics\n~ science vs. business, theory vs. application, statistics vs. engineering\nMethods?\nEssentially any method that transforms data into information, insight, knowledge, decisions, …\n[Figure / formula — kept as-is in the slide image]\nFrom diverse fields such as statistics, machine learning, artificial intelligence, econometrics, …\nIn this course, we will mostly, but not exclusively, focus on machine learning methods\nData science",
   "image": "/slide-pages/dsfb-01/page-018.webp",
   "translation": "什么是数据科学?\nProvost and Fawcett,《商业数据科学》(2012年),第1页:\n“......从数据科学领域获取有用信息和知识的方法。”\n数据科学 QQ 数据分析\n~ 科学对商业,理论对应用,统计对工程.\n方法吗?\n基本上任何将数据转化为信息,洞察力,知识,决定的方法,......\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n从统计,机器学习,人工智能,计量经济学等多种领域,......\n在此过程中,我们将主要但并非完全侧重于机器学习方法\n数据科学",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右上角缩小版流水线：数据 X → 程序 f → 信息 Y → 知识，对应红框里的公式 Y = f(X)：数据科学就是找一个函数 f，把数据 X 变成有用的信息 Y。本课主要用机器学习方法来找这个 f。"
  },
  {
   "number": 19,
@@ -323,7 +325,8 @@
   "text": "The use of organizational data is a key component of evidence-based decision-\nmaking, where machine learning plays an increasingly important role.\nIn this talk, I will introduce the role of machine learning in decision-making by\nproviding clear and concise answers to the following four questions:\nWhat is Machine Learning?\nHow can ML be used for decision-making?\nHow is ML currently applied in decision-making?\nWhat are the key challenges and limitations of using ML?\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-021.webp",
   "translation": "使用组织数据是循证决定的一个关键组成部分。\n机器学习在其中发挥着越来越重要的作用。\n在这次演讲中,我将介绍机器学习在决策中的作用。\n对以下四个问题提供明确而简明的答案:\n什么是机器学习？\n如何将ML用于决策?\n目前ML在决策中是如何应用的?\n使用ML的主要挑战和局限是什么?\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这页是讲座提纲：四个编号问题——① 什么是机器学习；② ML 怎么用于决策；③ ML 目前在决策中怎么用；④ 使用 ML 的关键挑战与局限。后面几页按这四个问题展开。"
  },
  {
   "number": 22,
@@ -341,7 +344,8 @@
   "text": "What is Machine Learning?\nAlgorithm\nProblem → Solution\nIngredients → Cake\nComputer algorithm\nInput → Output\nList of numbers → Average\nData → Information\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-022.webp",
   "translation": "什么是机器学习？\n算法\n问题-解决办法\n成份 → 蛋糕\n计算机算法\n投入-产出\n数字清单 平均\n数据=信息\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "左边用类比解释算法：问题 → 解决方案，配料 → 蛋糕；计算机算法：输入 → 输出，一串数字 → 平均值，数据 → 信息，X → Y。右边大字 Y = f(X) 和小流水线「Data X → Program f → Information Y」：机器学习要找的就是这个 f。"
  },
  {
   "number": 23,
@@ -373,7 +377,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of tasks\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-024.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n• 不同类型的任务\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "「不同的 ML 方法」从第 1 个角度分：任务类型不同。右边公式 Y = f(X) 是贯穿全章的框架，接下来几页分别改变 Y、X、f 来区分不同方法。"
  },
  {
   "number": 25,
@@ -391,7 +396,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of tasks\n→ Different types of output 𝒀\nClassification\nRegression\nForecasting\nSurvival analysis\nSpatial analysis\nMultiple outputs\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-025.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n• 不同类型的任务\n• 不同类型的产出Y\n分类\n回归\n预测\n生存分析\n空间分析\n多项产出\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "公式里 Y 被标红：第 1 种区分方式看输出 Y 的类型——分类（类别）、回归（数值）、预测（未来值）、生存分析（多久发生）、空间分析、多输出等。"
  },
  {
   "number": 26,
@@ -409,7 +415,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of tasks\n→ Different types of output ෡𝒀\nClassification\nRegression\nForecasting\nSurvival analysis\nSpatial analysis\nMultiple outputs\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-026.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n• 不同类型的任务\n- 产出类型不同\n分类\n回归\n预测\n生存分析\n空间分析\n多项产出\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "和上一页相同，但 Y 上加了一顶「帽子」变成 Ŷ（读作 Y hat），表示模型给出的是预测值而不是真实值：Ŷ = f(X)。按输出类型区分任务：分类、回归、预测、生存分析……"
  },
  {
   "number": 27,
@@ -427,7 +434,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of tasks\n→ Different types of input 𝑿\nTabular data\nText data\nImage data\nVideo data\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-027.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n• 不同类型的任务\n• 不同类型的投入X\n表格数据\n文本数据\n图像数据\n视频数据\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这次 X 被标红：第 2 种区分方式看输入 X 的类型——表格数据、文本、图像、视频等。输入不同，适合的方法也不同。"
  },
  {
   "number": 28,
@@ -445,7 +453,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of 𝒇\n𝒇: a machine learning model\nWhat is a model?\nA model is a simplified or idealized representation of (part of) reality\nDifferent types of models: business, graphical, physical, mathematical, simulation, photo …\nWarning: a model is not the thing it is describing; it is some representation of the thing, but in\nsome very real sense, it looks like the thing\n[Figure / formula — kept as-is in the slide image]\n“All models are wrong, but some are useful”\n(George Box, 1976)",
   "image": "/slide-pages/dsfb-01/page-028.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n→ 不同类型的函数 𝒇\n𝒇：一个机器学习模型\n什么是模特儿?\n模式是(部分)现实的简化或理想化体现\n不同类型的模型:商业,图形,物理,数学,模拟,照片.\n警告:模型不是它所描述的东西,而是事物的某种表现,\n有点真实的感觉,它看起来像的东西\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n“所有模式都是错误的,但有些模式是有用的”\n(乔治盒,1976年)",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "f 被标红：第 3 种区分方式看 f 本身，也就是用哪种机器学习模型。下面的照片是「模型」的例子：风洞里的汽车模型、流程图、人像照片，都是对现实的简化表示。引语：所有模型都是错的，但有些是有用的（George Box, 1976）。"
  },
  {
   "number": 29,
@@ -496,7 +505,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of 𝒇\n𝒇: a machine learning model\nDecision tree\nEnsemble\nNeural network\nMulti-layer perceptron\nConvolutional neural network\nTransformer\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-031.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n→ 不同类型的函数 𝒇\n𝒇：一个机器学习模型\n决策树\n集成学习\n神经网络\n多层感知机\n卷积神经网络\nTransformer（变换器）\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右边是一个三层神经网络（多层感知机）的结构图：左边输入 x₁、x₂，经过第 1 层权重得到 scores，再过激活函数（小方块里的 S 形曲线）得到隐藏单元；重复两层，最后输出（粉色圆点）。左边列出不同的 f：决策树、集成、神经网络（多层感知机、卷积神经网络、Transformer）。"
  },
  {
   "number": 32,
@@ -514,7 +524,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of 𝒇\n𝒇: a machine learning model\nDecision tree\nEnsemble\nNeural network\nMulti-layer perceptron\nConvolutional neural network\nTransformer\n[Figure / formula — kept as-is in the slide image]\nRegression model?\nIncome\nPurpose: 𝒇 or ෡𝒀 ?\nGalit Shmueli, 2010: To explain or to predict?",
   "image": "/slide-pages/dsfb-01/page-032.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n→ 不同类型的函数 𝒇\n𝒇：一个机器学习模型\n决策树\n集成学习\n神经网络\n多层感知机\n卷积神经网络\nTransformer（变换器）\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n回归模式?\n收入\n目的:f或 Y?\nGalit Shmueli, 2010:解释还是预测?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右边的散点图：横轴年龄、纵轴收入，红线是回归模型 income = β₀ + β₁·age + ε。要点是 Galit Shmueli（2010）的问题「解释还是预测？」：你关心的是 f 本身（系数有什么含义，用于解释），还是 Ŷ（预测得准不准）。高亮问题：回归模型算不算机器学习模型？"
  },
  {
   "number": 33,
@@ -545,7 +556,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of 𝒇\nDifferent types of learning approaches\nfor a particular type of 𝒇\nDecision tree learners: C4.5, CART, …\nEnsemble methods: XGB, LightGBM, …\n[Figure / formula — kept as-is in the slide image]\nImplementing different approaches, expressing different objectives\nMinimizing the average error, the maximum error, ..\nMinimizing the variability of the predicted outcome\nAligning with domain knowledge",
   "image": "/slide-pages/dsfb-01/page-034.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n→ 不同类型的函数 𝒇\n不同类型的学习方法\n特定类型f\n决定树学习者:C4.5,CART,......\n集合方法:XGB,LightGBM,......\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n采用不同的做法,表达不同的目标\n最小化平均错误,最大错误,..\n尽量减少预测结果的可变性\n与域知识对齐",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "第 4 种区分方式：同一类 f 有不同的学习方法——决策树有 C4.5、CART；集成有 XGBoost、LightGBM。实现的目标也可以不同：最小化平均误差或最大误差、最小化预测结果的波动、和领域知识保持一致等。"
  },
  {
   "number": 35,
@@ -563,7 +575,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of 𝒇\n𝒇: the output of applying ML on data\nML methods\ncomputer algorithms\nthat process input = data (cf. infra)\ninto output = 𝒇\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-035.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n→ 不同类型的函数 𝒇\nf:在数据上应用ML的产出\nML 方法\n计算机算法\n(参见下文)\n输入输出=f\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "上方三个图标：数据 → 机器学习方法 → 训练好的模型 f。意思是：f 是把 ML 方法用在数据上的产物；ML 方法本身就是一种计算机算法，输入是数据，输出是模型 f。"
  },
  {
   "number": 36,
@@ -581,7 +594,8 @@
   "text": "What is Machine Learning?\nDifferent ML methods\n→ Different types of data for learning\nGenerally:\nInput: Data (& hyperparameters)\nOutput: 𝒇\nData:\nSupervised learning → labeled data (𝑿, 𝒀)\nUnsupervised learning → unlabeled data (𝑿)\nSemi-supervised learning → partially labeled data (𝑿, some 𝒀)\nReinforcement learning → data is collected during learning (𝑿, 𝒀)\n[Figure / formula — kept as-is in the slide image]",
   "image": "/slide-pages/dsfb-01/page-036.webp",
   "translation": "什么是机器学习？\n不同的机器学习方法\n■ 不同类型的学习数据\n一般来说:\n输入:数据(和超参数)\n产出:f\n数据 :\n监督学习 → 标注数据 (X, Y)\n无监督的学习 → 无标签的数据 (X)\n半监督学习 → 部分标注数据(X,部分Y)\n强化学习——在学习过程中收集数据(X、Y)\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "这次数据图标被红圈圈出：第 5 种区分方式看学习用的数据。监督学习：有标签数据 (X, Y)；无监督学习：只有 X；半监督：部分有 Y；强化学习：数据在学习过程中边做边收集。"
  },
  {
   "number": 37,
@@ -597,7 +611,8 @@
   "text": "What is Machine Learning?\n[Figure / formula — kept as-is in the slide image]\nDeep Learning?\nAnalytics?\nData Science?\nStatistics?\nMachine Learning\nDeep Learning",
   "image": "/slide-pages/dsfb-01/page-037.webp",
   "translation": "什么是机器学习？\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n深入学习?\n分析吗?\n数据科学?\n统计?\n机器学习\n深入学习",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "一组嵌套的椭圆：最外层 AI（人工智能）⊃ 机器学习 ⊃ 深度学习 ⊃ 大语言模型（LLMs）。左边问题是让你分清这些名词：LLM 是深度学习的一种，深度学习是机器学习的一种，机器学习属于 AI；分析学、数据科学、统计学则是相邻、有交叉的领域。"
  },
  {
   "number": 38,
@@ -927,7 +942,8 @@
   "text": "Analyze data: Linear regression\nDo you know and could you explain linear regression?\nLinear regression model: 𝑦 = 𝛽0 + 𝛽1𝑥1\nFitting, estimating, training or learning the model\nE.g., Ordinary Least Squares (OLS, cf. Chapter 6)\nMeaning of the beta’s\n[Figure / formula — kept as-is in the slide image]\nModel transforms the input\ndata, X, in the output, Y\n(information) (cf. Chapter 1)\nIncome\nModel f is determined by 2\nmodel parameters or\ncoefficients\nHow to interpret 𝜷𝟏 in this example?",
   "image": "/slide-pages/dsfb-01/page-058.webp",
   "translation": "分析数据:线性回归\n你能解释一下线性回归吗?\n线性回归模型:y = β0 + β1x1\n组合、估计、培训或学习模式\n例如,普通最小方块(OLS,参考第6章)\nβ的意义\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n模型转换输入\n数据, X, 在输出中, Y\n(参考第1章)\n收入\n模式f由2确定\n模型参数或\n系数\n在此例子中如何解释β1?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "右上散点图：横轴年龄、纵轴收入，红线是拟合的回归直线。公式 y = β₀ + β₁x₁ + β₂x₂ + ε：β₀ 是截距，β₁、β₂ 是每个变量的系数，ε 是误差。Y = f(X) 里圈出的 f 就由这两个（或多个）β 决定。问题：β₁ 怎么解释？——其他变量不变时，x₁ 每增加 1 单位，y 平均变化 β₁。"
  },
  {
   "number": 59,
@@ -944,7 +960,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nAnalyze data: Linear regression\nLinear vs. non-linear relation between variables X and Y\nLinear vs. non-linear model relating variables X and Y (𝒀 = 𝒇(𝑿)): white-box vs. black-box models\nE.g.: linear regression vs. support vector machines\nScatter plots",
   "image": "/slide-pages/dsfb-01/page-059.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n分析数据:线性回归\n变量X和Y之间的线性关系与非线性关系\nLinear vs. 非线性模型 关联变量 X和 Y (Y = f(X): 白盒 vs. 黑盒模型\n例如:线性回归与支持矢量机\n散块地块",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "三张散点图（横轴 X、纵轴 Y）：第 1 张点沿直线分布，线性模型（红线）拟合得很好；第 2 张是向上弯的曲线，红色直线拟合不好，蓝色曲线更合适；第 3 张是拱形，直线完全失败。上方两个公式：线性回归 y = β₀ + β₁x（白箱，能解释），支持向量机 y = sign[Σ αₖ yₖ K(x, xₖ) + b]（黑箱，能拟合非线性）。"
  },
  {
   "number": 60,
@@ -956,7 +973,8 @@
   "text": "[Figure / formula — kept as-is in the slide image]\nAnalyze data: Linear regression for classification\nLinear regression model can be estimated using OLS\nResult: Y = β0+ β1Age + β2Income + β3Gender +…\nProblems?\nNo guarantee that Y is between 0 and 1 (i.e., a probability)\nErrors not normally distributed\nSolution: use a bounding function to limit the outcome\nCustomer Age Income Gender … Good/Bad\nJohn 30 1200 M Bad\nSarah 25 800 F Good\nSophie 52 2200 F Good\nDavid 48 2000 M Bad\nPeter 34 1800 M Good\nCustomer Age Income Gender … Good/Bad Y\nJohn 30 1200 M Bad 0\nSarah 25 800 F Good 1\nSophie 52 2200 F Good 1\nDavid 48 2000 M Bad 0\nPeter 34 1800 M Good 1\nWhy is this a problem?\nhttps://data.library.virginia.edu/normality-assumption - to explain or to predict?\nWhy is this a problem?",
   "image": "/slide-pages/dsfb-01/page-060.webp",
   "translation": "〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n分析数据:分类线性回归\n线性回归模型可以使用OLS进行估计\n结果:Y=β0+β1年龄+β2收入+β3性别+.\n问题?\n无法保证 Y 在 0 到 1 之间( 即概率)\n通常不分布的错误\n解决方案:使用约束函数限制结果\n性别.好/坏\n约翰 30 1200 M 坏\n萨拉 25 800 F 好\n苏菲 52 2200 F 好\n大卫 48 2000 M 坏\n彼得 34 1800米 好 彼得 彼得\n性别.好/坏Y\n约翰 30 1200 M Bad 0\n萨拉 25 800 F 好一号\n苏菲 52 2200 F 好一\n大卫48 2000 M 坏0\n彼得 34 1800 M Good 1\n为什么这是个问题?\nhttps://data.library.virginia.edu/ normality-assumption - 要解释还是要预测?\n为什么这是个问题?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "左边原始表格的 Good/Bad 列被转成右边的 0/1 数字列 Y（Bad = 0，Good = 1），然后直接用 OLS 做线性回归。问题有两个：预测的 Y 不保证在 0 到 1 之间（不能当概率）；误差也不服从正态分布。右下角是 S 形的 logistic 函数 f(z) = 1/(1 + e^−z)，用它把输出压到 0–1 之间，就是解决办法。"
  },
  {
   "number": 61,
@@ -971,7 +989,8 @@
   "text": "Analyze data: Logistic regression\nLinear regression with a transformation such that the output is always between\n0 and 1 and can thus be interpreted as a probability:\n[Figure / formula — kept as-is in the slide image]\nare the odds in favor of Y=1\nis called the logit or the log-odds\nwith logit(p) = ln(p/(1-p) for p \\in [0,1]",
   "image": "/slide-pages/dsfb-01/page-061.webp",
   "translation": "分析数据: 逻辑回归\n线性回归,转换后输出总是介于之间\n0和1,因此可以解释为概率:\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n是赞成Y=1的概率\n称为 logit 或 log- odds\n以logit(p)=in(p/(1-p)表示p\\in [0,1]",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "逻辑回归的几个公式。① P(好客户 | 年龄, 收入, 性别…) = 1 / (1 + e^−(β₀ + β₁·age + β₂·income + β₃·gender…))，输出一定在 0 到 1 之间。② ln[P(Y=1)/P(Y=0)] = β₀ + β₁X₁ + … + βₙXₙ：左边是对数几率。③ P(Y=1) / [1 − P(Y=1)] 叫「Y=1 的几率（odds）」。④ 对几率取对数叫 logit（对数几率），logit(p) = ln(p/(1−p))。"
  },
  {
   "number": 62,
@@ -989,7 +1008,8 @@
   "text": "Analyze data: objective function\nOLS?\nMaximum likelihood estimation!\n= maximizing the probability of getting the sample at hand\nThe probability of observing either class is given by:\nHence, the likelihood of observing the given data set is:\nTake negative logarithm and minimize using, e.g., Newton-Raphson\n[Figure / formula — kept as-is in the slide image]\nWhy the negative logarithm?",
   "image": "/slide-pages/dsfb-01/page-062.webp",
   "translation": "分析数据:客观功能\n手术室?\n最大概率估计!\n= 将样本放在手头的可能性最大化\n观测任一类的概率来自:\n因此,观察特定数据集的可能性是:\n采用负对数并最小化使用,例如牛顿-拉弗森\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n为什么是负对数?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "逻辑回归不用 OLS，而用最大似然估计：找让「观测到这批样本」概率最大的 β。单个观测出现的概率：P(Y=1)^y · (1 − P(Y=1))^(1−y)——y=1 时取前一项，y=0 时取后一项。整个数据集的似然是所有观测概率的连乘 Π。实际做法：取负对数，变成求最小值，用 Newton-Raphson 等方法迭代求解。"
  },
  {
   "number": 63,
@@ -1023,7 +1043,8 @@
   "text": "Interpret, evaluate, deploy\nThe Confusion (CF) matrix:\nNegative (Y=0)\nGood, no churn, no fraud,…\nPositive (Y=1)\nBad, churn, fraud, …\nMeaning of positive/negative: matter of convention\nCorrectly classified instances: true negatives and true positives\nIncorrectly classified instances: false negatives and false positives\n[Figure / formula — kept as-is in the slide image]\nCF Actual class\nPredicted\nclass\nNegative Positive\nNegative True Negative\nFalse Negative\nPositive False Positive\nTrue Positive\nElkan, C. (2001, August). The foundations of cost-sensitive learning. In International joint conference on artificial\nintelligence (Vol. 17, No. 1, pp. 973-978). Lawrence Erlbaum Associates Ltd.",
   "image": "/slide-pages/dsfb-01/page-064.webp",
   "translation": "口译、评价、部署\n混淆矩阵:\n负 (Y=0)\n很好,没有鸡,没有欺诈,\n阳性( Y=1)\n糟透了 骗人...\n积极/消极含义:公约事项\n正确分类的实例:真实的负数和真实的正数\n分类错误的情况:虚假的否定和虚假的否定\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\nCF 实际类别\n预测\n类\n负正数\n负真负\n假负数\n正反正\n真正数\nElkan, C.(2001年,8月),对成本敏感的学习的基础。\n情报(第17卷,第1期,第973-978页),劳伦斯·埃尔鲍姆联营有限公司.",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "混淆矩阵：列是实际类别、行是预测类别，各分 Negative（Y=0，好 / 不流失 / 非欺诈）和 Positive（Y=1，坏 / 流失 / 欺诈）。四个格子：预测负且实际负 = 真阴性 TN；预测负但实际正 = 假阴性 FN；预测正但实际负 = 假阳性 FP；预测正且实际正 = 真阳性 TP。绿色是分对的（TN、TP），红色是分错的（FN、FP）。哪类叫「正」只是约定。"
  },
  {
   "number": 65,
@@ -1058,7 +1079,8 @@
   "text": "Interpret, evaluate, deploy\nMake a table with sensitivity and specificity for each\npossible cutoff\nReceving Operating Characteristic (ROC) curve plots\nsensitivity versus 1-specificity for each possible cutoff\n1-Specificity?\nSensitivity = detection power, recall\n1–Specificity = false alarm rate\n[Figure / formula — kept as-is in the slide image]\nCut-off sensitivity specificity 1-specificity\nBaseline models: extreme case reasoning – provides\ninsight, feeling\nROC curve of a perfect model?\nROC curve of a random model?\nBest model?\nWhat if the curves intersect?",
   "image": "/slide-pages/dsfb-01/page-066.webp",
   "translation": "口译、评价、部署\n为每个表格制作一个敏感和具体的表格\n可能的终止\n重现操作特征( ROC) 曲线图\n每个可能的断点的敏感性与特性\n1 -具体?\n敏感度=探测力,召回\n1–特定 = 假警报率\n〔这里是图或公式：原样保留在课件图里，不做逐字翻译〕\n切除敏感性特异性 1\n基线模型:极端案例推理-提供\n洞察力,感觉\n完美模型的ROC曲线?\n随机模型的ROC曲线?\n最佳模特儿吗?\n如果曲线交叉呢?",
-  "hasFigure": true
+  "hasFigure": true,
+  "figure": "左边表格：对每个可能的阈值（cut-off 0、0.01、…、0.99、1）算出敏感度、特异度和 1−特异度。阈值 0 时全判正类：敏感度 1、特异度 0；阈值 1 时全判负类：敏感度 0、特异度 1。右边把这些点画出来就是 ROC 曲线：横轴 1−特异度（误报率），纵轴敏感度（检出率）。图里两条记分卡曲线（Scorecard A、B）和一条对角虚线（随机模型）。曲线越靠左上越好；完美模型经过 (0,1)，随机模型就是对角线；两条曲线交叉时要看业务关心哪一段。"
  },
  {
   "number": 67,
