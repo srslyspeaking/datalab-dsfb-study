@@ -30,7 +30,7 @@ export default function App() {
             <Route path="*" element={<Lobby />} />
           </Routes>
         </main>
-        <footer className="max-w-6xl mx-auto px-4 pb-10 vt text-[17px] text-[var(--muted)]">PDBM ARCADE · 题目按课程课件整理，出处写在每题解析里 · 进度只保存在你的浏览器</footer>
+        <footer className="max-w-6xl mx-auto px-4 pb-10 vt text-[17px] text-[var(--muted)]">PDBM ARCADE · 题目按课程课件整理，出处写在每题解析里 · 进度只保存在你的浏览器 · 3D 模型：<a className="underline" href="https://kenney.nl" target="_blank" rel="noreferrer">Kenney</a> Cube Pets / Mini Dungeon（CC0）</footer>
       </HashRouter>
     </StoreProvider>
   )

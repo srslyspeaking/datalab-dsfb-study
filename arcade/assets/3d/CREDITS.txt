@@ -1,0 +1,6 @@
+3D models used in the battle arena
+
+- Cube Pets 3.0 by Kenney (www.kenney.nl) — License: Creative Commons Zero, CC0 (see pets/License.txt)
+- Mini Dungeon 2.0 by Kenney (www.kenney.nl) — License: Creative Commons Zero, CC0 (see dungeon/License.txt)
+
+Thank you, Kenney!

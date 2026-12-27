@@ -86,3 +86,10 @@ SQL 题加在 `src/data/sql.json` 的 `challenges` 里：写好 `prompt` 和 `so
 - 顶部的 `FX` 按钮在 FULL（完整动画）、LITE（精简）、OFF（隐藏舞台）之间切换。
 - 仿真套卷不放战斗舞台：考试交卷前不判对错，打斗会提前泄露答案。
 - 想换成自己画的角色：把 PNG/GIF 放进 `public/sprites/`，再在 `src/lib/config.ts` 的 `SPRITE_FILES` 里写上文件名。网站是公开的，只放你自己画的或有权使用的图。
+
+## 3D battle arena assets
+
+The battle arena is a small three.js dungeon diorama. Models come from Kenney (www.kenney.nl), released under CC0:
+Cube Pets 3.0 (all monsters) and Mini Dungeon 2.0 (hero, orc boss, floor, walls, props). Files are in `public/assets/3d/`
+(see `CREDITS.txt`). The renderer (`src/lib/stage3d.ts`) loads lazily, so the question pages stay fast; monsters are picked
+per difficulty tier from `src/lib/foes3d.ts`.
