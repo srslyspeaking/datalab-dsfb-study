@@ -15,7 +15,12 @@
   var K_TOKEN = 'pdbm-sync-token', K_META = 'pdbm-sync-meta', K_BASE = 'pdbm-sync-base'
   /* Google sign-in sync (Firebase, free tier). Fill in the web-app config from the Firebase console to turn it on.
      These values are public identifiers, not secrets; access is limited by the Firestore rules (each user only their own document). */
-  var FIREBASE = window.PDBM_FIREBASE || null
+  var FIREBASE = window.PDBM_FIREBASE || {
+    apiKey: 'AIzaSyANF6evtBNAbOsycqRUeX2s9j3FC8mMQ-E',
+    authDomain: 'database-a1ec2.firebaseapp.com',
+    projectId: 'database-a1ec2',
+    appId: '1:195953541567:web:f7cb2485eb6761f12e610a',
+  }
   var FB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/'
   var ARCADE = 'pdbm-arcade-v1'
   // not synced: this script's own keys, and sign-in state kept by the Firebase SDK
@@ -326,10 +331,11 @@
     a.type = 'button'
     a.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99998;background:rgba(17,24,39,.82);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:999px;font:12px/1 system-ui,sans-serif;padding:7px 10px;cursor:pointer;opacity:.85'
     var render = function (s) {
-      var t = s.connected ? (s.phase === 'syncing' ? '☁ 同步中…' : s.phase === 'error' ? '☁ 同步出错' : s.phase === 'offline' ? '☁ 离线' : '☁ 已同步 ' + (s.lastSync ? new Date(s.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '')) : '☁ 开启云同步'
+      var t = s.connected ? (s.phase === 'syncing' ? '☁ 同步中…' : s.phase === 'error' ? '☁ 同步出错' : s.phase === 'offline' ? '☁ 离线' : '☁ 已同步 ' + (s.lastSync ? new Date(s.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '')) : (FIREBASE ? '☁ 用 Google 登录同步' : '☁ 开启云同步')
       a.textContent = t; a.title = s.error || (s.connected ? '点一下立即同步' : '在 ARCADE 存档页连接 GitHub，所有页面的进度都会同步')
     }
-    a.onclick = function () { if (status().connected) sync(); else location.href = setupUrl }
+    // not connected yet: one click signs in with Google right here (falls back to the setup page)
+    a.onclick = function () { if (status().connected) sync(); else if (FIREBASE) connectGoogle().catch(function () {}); else location.href = setupUrl }
     subs.push(render); render(status())
     document.body.appendChild(a)
   }
