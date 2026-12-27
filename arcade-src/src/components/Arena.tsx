@@ -58,6 +58,7 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
   const pendingLoot = useRef<string[]>([])
   // the scene changes together with the monster (not on every question), so fast modes don't flicker between places
   const [shown, setShown] = useState(theme.id)
+  const [dist, setDist] = useState(0)   // metres run (1 unit = 2 m)
   const scene = THEME_BY_ID[shown] || theme
 
   useEffect(() => {
@@ -116,6 +117,7 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
       else if (k === 'coin') sfx('gold')
       else if (k === 'ready') sfx('ready')
       else if (k === 'run') hitSfx('whoosh')
+      else if (k === 'step') setDist(Math.round(st.dist * 2))
       else if (k === 'revive') { L.setChp(50); pop('再战！+50 HP', 'hero', 'heal'); sfx('revive') }
       else if (k === 'loot') { const f = pendingLoot.current.shift(); if (f) { setLoot({ id: Date.now(), food: f }); hitSfx('whoosh') } }
     }
@@ -165,7 +167,7 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
       </div>
       <div className="stage stage3d" ref={box} style={{ background: `radial-gradient(120% 90% at 50% 20%, ${scene.bg[0]} 0%, ${scene.bg[1]} 72%)`, transition: 'background .4s' }}>
         {failed ? <div className="vt text-[18px] text-[var(--muted)] m-auto">3D 场景加载失败 · 题目不受影响</div> : <canvas ref={canvas} aria-hidden="true" className={hidden ? 'fading' : ''} />}
-        <div className="scene-tag px">{scene.en} · {scene.zh}</div>
+        <div className="scene-tag px">{scene.en} · {scene.zh}{dist > 0 ? ` · ▶ ${dist}M` : ""}</div>
         {bubble && <div className="bubble" key={bubble.id}>{bubble.text}</div>}
         {food && <div className="loot" key={loot!.id}><img src={`${ASSETS}previews/food/${food.id}.png`} alt="" />获得 {food.zh}{food.tier === 3 ? ' ★稀有' : ''}</div>}
         <div className="fxlayer">

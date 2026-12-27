@@ -13,7 +13,7 @@ const TIER_H: Record<Tier, number> = { 1: 0.7, 2: 0.9, 3: 1.25 }
 const HERO_H = 1.05
 // The stage is a long strip: each correct answer the hero runs RUN_STEP to the right (the world scrolls left),
 // side-scroller style; near the end of the strip a fresh one is built.
-const RUN_LEN = 44, RUN_STEP = 2.2, SEG = 10.5
+const RUN_LEN = 44, RUN_STEP = 3.2, SEG = 10.5
 const READY_POSE = [-1.0, 0.9, 0.2, 0.5]   // arm-left x, arm-left z, torso y, weapon tilt
 const LANE = (z: number) => z > -1.25 && z < 1.9     // the running lane: nothing may stand here
 const loader = new GLTFLoader()
@@ -70,10 +70,12 @@ export class Stage3D {
   private accent: THREE.PointLight; private accentBase = 10; private flicker = false; private bossLight: THREE.PointLight; private warn = false; private visible = true
   private run = 0; private spawnToken = 0; private themeToken = 0; private heroToken = 0; private lastTier: Tier = 1
   lite = false
-  private scroll = 0; private running = false
+  private scroll = 0; private running = false; private pending = 0; private down = false
+  /** total distance run this session (shown as metres in the arena) */
+  dist = 0
   private armL?: THREE.Object3D; private torso?: THREE.Object3D; private weapon?: THREE.Object3D
   private readyK = 0; private readyTarget = 0
-  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot' | 'blocked' | 'coin' | 'revive' | 'ready' | 'run') => void = () => {}
+  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot' | 'blocked' | 'coin' | 'revive' | 'ready' | 'run' | 'step') => void = () => {}
   onFade: (hidden: boolean) => void = () => {}
 
   constructor(canvas: HTMLCanvasElement, opts: { theme: string; hero: string; weapon: string }) {
@@ -389,15 +391,15 @@ export class Stage3D {
   /** Hero drops to the floor, then gets back up — a wrong streak never ends the run. */
   async knockdown() {
     await this.ready; const H = this.hero; if (!H) return
-    const id = ++this.run
+    const id = ++this.run; this.down = true; this.pending = 0
     H.play('static', { fade: 0.1 })
     await this.tween(380, t => { H.root.rotation.z = ease.out(t) * Math.PI / 2.2; H.root.position.y = -0.04 * t })
-    await sleep(this.lite ? 200 : 650); if (id !== this.run) { H.root.rotation.z = 0; H.root.position.y = 0; return }
+    await sleep(this.lite ? 200 : 650); if (id !== this.run) { H.root.rotation.z = 0; H.root.position.y = 0; this.down = false; return }
     this.cue('revive')
     const p = H.home.clone(); p.y = 0.05
     this.burst(p, 20, [0x3dff8a, 0xffffff, 0xfff3a0], 1, 1.6, 0.07, Math.PI * 2)
     await this.tween(420, t => { H.root.rotation.z = (1 - ease.out(t)) * Math.PI / 2.2; H.root.position.y = -0.04 * (1 - t) + Math.sin(t * Math.PI) * 0.15 })
-    H.root.rotation.z = 0; H.root.position.y = 0; this.heal(true)
+    H.root.rotation.z = 0; H.root.position.y = 0; this.down = false; this.heal(true)
     H.play('emote-yes', { loop: false }); setTimeout(() => this.hero === H && H.play('idle', { fade: 0.2 }), 650)
   }
 
@@ -414,24 +416,36 @@ export class Stage3D {
   }
   /** Side-scroller run: the hero runs forward `steps` stretches; the monster keeps its distance; scenery slides by. */
   async advance(steps = 1) {
-    await this.ready; const H = this.hero; if (!H || this.running) return
-    this.running = true; this.readyTarget = 0
-    const F = this.foe && !this.foe.dead ? this.foe : undefined, from = this.scroll, dist = RUN_STEP * steps, ms = (this.lite ? 360 : 640) * steps
-    H.play('sprint', { fade: 0.1 }); F?.play(F.clips['run'] ? 'run' : 'walk', { fade: 0.1 })
-    this.cue('run')
-    await this.tween(ms, t => {
-      const e = ease.inOut(t); this.scroll = from + dist * e; this.world.position.x = -this.scroll
-      const hop = Math.abs(Math.sin(t * Math.PI * 2 * steps))
-      H.root.position.y = hop * 0.08; if (F) F.root.position.y = Math.abs(Math.sin(t * Math.PI * 2 * steps + 0.8)) * 0.06
-    })
-    H.root.position.y = 0; if (F) F.root.position.y = 0
-    H.play('idle', { fade: 0.2 }); F?.play('idle', { fade: 0.2 })
+    await this.ready; if (this.down) return; this.pending += steps
+    if (this.running) return                      // already running: the extra steps are queued and run on
+    const H = this.hero; if (!H) { this.pending = 0; return }
+    this.running = true
+    while (this.pending > 0.01 && !this.down) {
+      const n = Math.min(this.pending, 2); this.pending -= n
+      this.readyTarget = 0
+      const F = this.foe && !this.foe.dead ? this.foe : undefined, from = this.scroll, dist = RUN_STEP * n, ms = (this.lite ? 380 : 720) * Math.max(0.6, n)
+      H.play('sprint', { fade: 0.1 }); F?.play(F.clips['run'] ? 'run' : 'walk', { fade: 0.1 })
+      this.cue('run')
+      const d0 = this.dist
+      await this.tween(ms, t => {
+        const e = ease.inOut(t); this.scroll = from + dist * e; this.world.position.x = -this.scroll; this.dist = d0 + dist * e
+        const hop = Math.abs(Math.sin(t * Math.PI * 2 * Math.max(1, n)))
+        H.root.position.y = hop * 0.1; if (F) F.root.position.y = Math.abs(Math.sin(t * Math.PI * 2 * n + 0.8)) * 0.06
+      })
+      this.burst(new THREE.Vector3(H.root.position.x - 0.2, 0.06, H.root.position.z), 5, [0xcfc6b0, 0x9a93b0], -1, 0.8, 0.1, Math.PI / 2)   // dust as it stops
+      H.root.position.y = 0; if (F) F.root.position.y = 0
+      this.cue('step')
+      if (this.scroll > RUN_LEN - 12) { const id = this.themeId; this.themeId = ''; await this.setTheme(id) }   // end of the strip: a fresh stretch
+    }
+    this.hero?.play('idle', { fade: 0.2 }); if (this.foe && !this.foe.dead) this.foe.play('idle', { fade: 0.2 })
     this.running = false
-    if (this.scroll > RUN_LEN - 12) { const id = this.themeId; this.themeId = ''; await this.setTheme(id) }   // end of the strip: a fresh stretch
   }
 
   /* ---------- choreography ---------- */
   async strike(crit: boolean, ko: boolean) {
+    try { await this.strikeAnim(crit, ko) } finally { this.advance(ko ? 2 : 1) }
+  }
+  private async strikeAnim(crit: boolean, ko: boolean) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
     H.root.position.copy(H.home); F.root.position.copy(F.home)
@@ -463,13 +477,16 @@ export class Stage3D {
       F.play('static', { fade: 0.1 })
       await this.tween(520, t => { F.root.rotation.z = -ease.out(t) * Math.PI / 2; F.root.position.y = -0.05 * t })
       F.dead = true; this.world.attach(F.root)              // it stays where it fell and scrolls away
-      H.play('emote-yes', { loop: false }); await sleep(600); if (alive()) this.advance(2)
+      H.play('emote-yes', { loop: false }); await sleep(500)
       return
     }
-    H.play('idle', { fade: 0.2 }); await sleep(200); if (alive()) { F.play('idle', { fade: 0.2 }); this.advance(1) }
+    H.play('idle', { fade: 0.2 }); await sleep(150); if (alive()) F.play('idle', { fade: 0.2 })
   }
 
   async counter(blocked = false) {
+    try { await this.counterAnim(blocked) } finally { this.advance(0.5) }   // a wrong answer still stumbles half a step on
+  }
+  private async counterAnim(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run
     H.root.position.copy(H.home); F.root.position.copy(F.home)
