@@ -8,6 +8,10 @@ import { sfx } from '../lib/sound'
 import { useCountdown } from '../lib/useTimer'
 import { Float } from '../components/Float'
 import { WrongTagger } from '../components/WrongTagger'
+import { Arena } from '../components/Arena'
+import { FightLayout } from '../components/FightLayout'
+import { useBattle } from '../lib/battle'
+const FOE_HP = 500
 
 const HOT = ['S3', 'S4', 'S5'] // 范式 / SQL / 事务：高频考点
 const multOf = (streak: number) => Math.min(4, 1 + Math.floor(streak / 3))
@@ -25,13 +29,14 @@ export default function Blitz() {
   const [flash, setFlash] = useState<null | { pick: number }>(null)
   const [fx, setFx] = useState({ id: 0, text: '', color: '' })
   const shake = useAnimationControls()
+  const battle = useBattle({ foeHp: FOE_HP, foeMax: FOE_HP, tier: 1 })
 
   const finish = useCallback(() => { setPhase('end'); sfx('over') }, [])
   const [left, setLeft] = useCountdown(secs, phase === 'play', finish, s => { if (s <= ARCADE.blitzWarnAt && s > 0) sfx('tick') })
 
   const begin = () => {
     const pool = QUESTIONS.filter(q => q.difficulty <= 2 && (scope === 'ALL' || (scope === 'HOT' ? HOT.includes(q.stage) : q.stage === scope)))
-    setDeck(shuffle(pool)); setI(0); setPts(0); setStreak(0); setMax(0); setWrong([]); setRight(0); setLeft(secs * 10); setPhase('play'); sfx('start')
+    const d = shuffle(pool); setDeck(d); battle.reset({ foeHp: FOE_HP, foeMax: FOE_HP, heroHp: 5, heroMax: 5, tier: d[0]?.difficulty || 1 }); setI(0); setPts(0); setStreak(0); setMax(0); setWrong([]); setRight(0); setLeft(secs * 10); setPhase('play'); sfx('start')
   }
   useEffect(() => { if (params.get('auto')) sfx('start') }, [params])
   useEffect(() => { if (phase === 'end') { addScore(pts); setBest('blitz' + secs, pts) } }, [phase]) // eslint-disable-line
@@ -46,14 +51,18 @@ export default function Blitz() {
       setStreak(s); setMax(x => Math.max(x, s)); setPts(p => p + g); setRight(r => r + 1)
       setFx(f => ({ id: f.id + 1, text: `+${g}${m > 1 ? ` COMBO x${m}` : ''}`, color: 'var(--green)' }))
       if (m > multOf(streak)) sfx('combo')
+      const nextQ = deck[(i + 1) % deck.length]
+      battle.hit(g, s)
+      if (battle.s.foeHp - g <= 0) setTimeout(() => battle.respawn(FOE_HP, nextQ?.difficulty || 1), 700)
     } else {
+      battle.counter(Math.max(0, 4 - wrong.length))
       setStreak(0); setWrong(w => w.includes(q.id) ? w : [...w, q.id]); setLeft(l => Math.max(1, l - ARCADE.blitzWrongPenalty * 10))
       setFx(f => ({ id: f.id + 1, text: `-${ARCADE.blitzWrongPenalty}s`, color: 'var(--red)' }))
-      shake.start({ x: [0, -10, 10, -6, 6, 0], transition: { duration: .3 } })
+      if (save.fx === 'full') shake.start({ x: [0, -10, 10, -6, 6, 0], transition: { duration: .3 } })
     }
     setFlash({ pick })
     setTimeout(() => { setFlash(null); setI(n => n + 1) }, ok ? 350 : 900)
-  }, [flash, phase, q, record, streak, setLeft, shake])
+  }, [flash, phase, q, record, streak, setLeft, shake, battle, deck, i, wrong.length, save.fx])
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (phase === 'play' && ['1', '2', '3', '4'].includes(e.key)) answer(+e.key - 1); if (phase !== 'play' && e.key === 'Enter' && phase === 'menu') begin() }
@@ -82,6 +91,7 @@ export default function Blitz() {
     </section>
   )
   return (
+    <FightLayout arena={<Arena s={battle.s} warn={warn} note={`每只怪 ${FOE_HP} HP`} />}>
     <motion.section animate={shake} className={`frame ${warn ? 'red' : 'green'} p-5 relative`}>
       <Float {...fx} />
       <div className="flex justify-between items-center gap-3 mb-3 flex-wrap">
@@ -98,5 +108,6 @@ export default function Blitz() {
         })}</div>
       </>}
     </motion.section>
+    </FightLayout>
   )
 }

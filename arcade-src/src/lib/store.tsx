@@ -7,7 +7,7 @@ import { sfx, setMuted } from './sound'
 const KEY = 'pdbm-arcade-v1'
 const fresh = (): Save => ({
   v: 1, score: 0, combo: 0, bestCombo: 0, hp: { day: today(), value: RULES.dailyHp }, coins: [],
-  sound: true, crt: false, theme: 'night', stats: {}, favorites: [], graveyard: {}, sqlSolved: {}, best: {}, bossRuns: [],
+  sound: true, crt: false, theme: 'night', fx: 'full', stats: {}, favorites: [], graveyard: {}, sqlSolved: {}, best: {}, bossRuns: [],
 })
 function load(): Save {
   try {
@@ -47,6 +47,7 @@ interface Ctx {
   revive: (qid: string, correct: boolean) => void
   toggle: (k: 'sound' | 'crt') => void
   setTheme: (t: Save['theme']) => void
+  setFx: (f: Save['fx']) => void
   toggleFav: (qid: string) => void
   solveSql: (id: string) => void
   setBest: (k: string, v: number) => void
@@ -114,6 +115,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     save, record, bury, revive,
     toggle: k => update(p => ({ ...p, [k]: !p[k] })),
     setTheme: t => update(p => ({ ...p, theme: t })),
+    setFx: f => update(p => ({ ...p, fx: f })),
     toggleFav: q => update(p => ({ ...p, favorites: p.favorites.includes(q) ? p.favorites.filter(x => x !== q) : [...p.favorites, q] })),
     solveSql: id => update(p => ({ ...p, sqlSolved: { ...p.sqlSolved, [id]: Date.now() }, score: p.score + (p.sqlSolved[id] ? 0 : 150) })),
     setBest: (k, v) => update(p => ({ ...p, best: { ...p.best, [k]: Math.max(p.best[k] || 0, v) } })),

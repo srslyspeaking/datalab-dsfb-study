@@ -9,10 +9,10 @@ import { TagMenu } from './TagMenu'
 import { Float } from './Float'
 
 const L = 'ABCD'
-export interface Outcome { correct: boolean; choice: number | null; hinted: boolean }
+export interface Outcome { correct: boolean; choice: number | null; hinted: boolean; mult: number; gained: number }
 
-export function QuestionCard({ q, index, total, onNext, onAnswered, revive }: {
-  q: Question; index: number; total: number; onNext: () => void; onAnswered?: (o: Outcome) => void; revive?: boolean
+export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, revive }: {
+  q: Question; index: number; total: number; onNext: () => void; onAnswered?: (o: Outcome) => void; onTag?: (label: string) => void; revive?: boolean
 }) {
   const { save, record, bury, revive: reviveFn, toggleFav } = useStore()
   const [sel, setSel] = useState<number | null>(null)
@@ -29,16 +29,17 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, revive }: {
     if (done || sel === null) return
     const correct = sel === q.answer
     setDone(true)
+    let res = { gained: 0, mult: 1 }
     if (revive) { reviveFn(q.id, correct); record(q.id, correct, { points: false, combo: false }) }
     else {
-      const { gained, mult } = record(q.id, correct, { hinted: hint })
-      if (correct) setFx(f => ({ id: f.id + 1, text: `+${gained}${mult > 1 ? ` x${mult}` : ''}`, color: 'var(--green)' }))
+      res = record(q.id, correct, { hinted: hint })
+      if (correct) setFx(f => ({ id: f.id + 1, text: `+${res.gained}${res.mult > 1 ? ` x${res.mult}` : ''}`, color: 'var(--green)' }))
     }
-    if (!correct) { setFx(f => ({ id: f.id + 1, text: revive ? 'STILL DEAD' : '-1 HP', color: 'var(--red)' })); shake.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: .35 } }) }
-    onAnswered?.({ correct, choice: sel, hinted: hint })
-  }, [done, sel, q, hint, record, revive, reviveFn, shake, onAnswered])
+    if (!correct) { setFx(f => ({ id: f.id + 1, text: revive ? 'STILL DEAD' : '-1 HP', color: 'var(--red)' })); if (save.fx === 'full') shake.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: .35 } }) }
+    onAnswered?.({ correct, choice: sel, hinted: hint, ...res })
+  }, [done, sel, q, hint, record, revive, reviveFn, shake, onAnswered, save.fx])
 
-  const pickTag = useCallback((t: ErrorTag) => { setTag(t); bury(q.id, t) }, [bury, q.id])
+  const pickTag = useCallback((t: ErrorTag) => { setTag(t); bury(q.id, t); onTag?.(ERROR_TAGS.find(x => x.id === t)!.label + '！') }, [bury, q.id, onTag])
   const canNext = done && (sel === q.answer || !!tag)
 
   useEffect(() => {

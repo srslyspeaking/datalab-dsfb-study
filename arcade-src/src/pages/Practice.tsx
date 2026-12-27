@@ -5,6 +5,9 @@ import { QUESTIONS, shuffle } from '../lib/data'
 import { useStore } from '../lib/store'
 import type { Question } from '../lib/types'
 import { QuestionCard, type Outcome } from '../components/QuestionCard'
+import { Arena } from '../components/Arena'
+import { FightLayout } from '../components/FightLayout'
+import { useBattle } from '../lib/battle'
 
 type Filter = { stage: string; kind: string; diff: string; origin: string; scope: string; order: string; n: number }
 
@@ -15,6 +18,8 @@ export default function Practice() {
   const [run, setRun] = useState<Question[] | null>(null)
   const [i, setI] = useState(0)
   const [log, setLog] = useState<Outcome[]>([])
+  const battle = useBattle()
+  const [streak, setStreak] = useState(0)
 
   const pool = useMemo(() => QUESTIONS.filter(q =>
     (f.stage === 'ALL' || q.stage === f.stage) && (f.kind === 'ALL' || q.kind === f.kind) && (f.diff === 'ALL' || String(q.difficulty) === f.diff) &&
@@ -22,22 +27,38 @@ export default function Practice() {
     (f.scope === 'all' || (f.scope === 'new' && !save.stats[q.id]) || (f.scope === 'wrong' && save.stats[q.id]?.last === 0) || (f.scope === 'fav' && save.favorites.includes(q.id)))
   ), [f, save.stats, save.favorites])
 
-  const start = () => { const list = f.order === 'random' ? shuffle(pool) : pool; setRun(list.slice(0, f.n || list.length)); setI(0); setLog([]) }
+  const start = () => {
+    const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
+    setRun(list); setI(0); setLog([]); setStreak(0)
+    battle.reset({ foeMax: list.length * 100, foeHp: list.length * 100, heroHp: save.hp.value, heroMax: 5, tier: list[0]?.difficulty || 1 })
+  }
+  const answered = (o: Outcome) => {
+    setLog(l => [...l, o])
+    if (o.correct) { const st = streak + 1; setStreak(st); battle.hit(100, st, st >= 3 ? 200 : 100) }
+    else { setStreak(0); battle.counter(Math.max(0, save.hp.value - 1), 'MISS!') }
+  }
+  const next = () => {
+    if (!run) return
+    if (i + 1 >= run.length) battle.ko(); else battle.setTier(run[i + 1].difficulty)
+    setI(i + 1)
+  }
   const set = (k: keyof Filter) => (e: React.ChangeEvent<HTMLSelectElement>) => setF({ ...f, [k]: k === 'n' ? +e.target.value : e.target.value })
   const Sel = ({ k, label, opts }: { k: keyof Filter; label: string; opts: [string, string][] }) => (
     <label className="grid gap-1"><span className="px text-[8px] text-[var(--muted)]">{label}</span>
       <select value={String(f[k])} onChange={set(k)} className="bg-[var(--panel2)] text-[var(--text)] p-2 mono text-[14px]" style={{ boxShadow: '0 0 0 2px var(--line)' }}>
         {opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>)
 
-  if (run && i < run.length) return <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={o => setLog(l => [...l, o])} onNext={() => setI(i + 1)} />
+  if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} note={`怪物 HP = 剩余题目`} />}>
+    <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} />
+  </FightLayout>
   if (run) {
     const c = log.filter(o => o.correct).length
-    return <section className="frame green p-6 text-center">
+    return <div className="grid gap-5">{save.fx !== 'off' && <Arena s={battle.s} note="全部答完" />}<section className="frame green p-6 text-center">
       <h2 className="px text-[16px] text-[var(--green)]">STAGE CLEAR</h2>
       <p className="px text-[12px]">{c} / {run.length} 正确</p>
       <p className="text-[var(--muted)]">答错的题都进了复活队列，按间隔重复再挑战。</p>
       <div className="flex justify-center gap-3 mt-4"><button className="btn cyan" onClick={start}>再来一局</button><button className="btn" onClick={() => setRun(null)}>换筛选条件</button></div>
-    </section>
+    </section></div>
   }
   return (
     <section className="frame p-5">

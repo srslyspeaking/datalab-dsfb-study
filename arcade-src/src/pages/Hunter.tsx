@@ -8,6 +8,9 @@ import type { Question } from '../lib/types'
 import { useCountdown } from '../lib/useTimer'
 import { Float } from '../components/Float'
 import { WrongTagger } from '../components/WrongTagger'
+import { Arena } from '../components/Arena'
+import { FightLayout } from '../components/FightLayout'
+import { useBattle } from '../lib/battle'
 
 type Seg = { text: string; key?: string; word?: boolean }
 const ascii = (s: string) => /^[\x00-\x7f]+$/.test(s)
@@ -42,6 +45,8 @@ export default function Hunter() {
   const [pts, setPts] = useState(0), [wrong, setWrong] = useState<string[]>([]), [right, setRight] = useState(0)
   const [fx, setFx] = useState({ id: 0, text: '', color: '' })
   const shake = useAnimationControls()
+  const battle = useBattle()
+  const [streak, setStreak] = useState(0)
   const q = deck[i]
   const { segs, need } = useMemo(() => q ? segment(q) : { segs: [], need: [] }, [q])
 
@@ -54,22 +59,24 @@ export default function Hunter() {
     const ok = k === q.answer
     record(q.id, ok, { points: false, combo: false })
     setPick(k); setStage('judged')
-    if (ok) { setPts(p => p + 150); setRight(r => r + 1); setFx(f => ({ id: f.id + 1, text: '+150', color: 'var(--green)' })) }
-    else { setWrong(w => [...w, q.id]); shake.start({ x: [0, -8, 8, 0], transition: { duration: .3 } }) }
-  }, [q, record, shake])
+    if (ok) { const st = streak + 1; setStreak(st); battle.hit(100, st, st >= 3 ? 200 : 100); setPts(p => p + 150); setRight(r => r + 1); setFx(f => ({ id: f.id + 1, text: '+150', color: 'var(--green)' })) }
+    else { setStreak(0); battle.counter(Math.max(0, 4 - wrong.length), k === null ? '超时！' : undefined); setWrong(w => [...w, q.id]); if (save.fx === 'full') shake.start({ x: [0, -8, 8, 0], transition: { duration: .3 } }) }
+  }, [q, record, shake, streak, battle, wrong.length, save.fx])
   const [findLeft, setFindLeft] = useCountdown(ARCADE.hunterFindSeconds, phase === 'play' && stage === 'find', () => { setFound(need); setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10) })
   const [, setAnsLeft] = useCountdown(ARCADE.hunterAnswerSeconds, phase === 'play' && stage === 'answer', () => judge(null))
   const [ansLeftView, setAnsView] = useState(ARCADE.hunterAnswerSeconds * 10)
   useEffect(() => { if (stage !== 'answer') return; const t = setInterval(() => setAnsView(v => Math.max(0, v - 1)), 100); return () => clearInterval(t) }, [stage])
 
   const next = useCallback(() => {
-    if (i + 1 >= deck.length) { endRound(); return }
+    if (i + 1 >= deck.length) { battle.ko(); endRound(); return }
+    battle.setTier(deck[i + 1].difficulty)
     judgedRef.current = false
     setI(i + 1); setFound([]); setStage('find'); setPick(null); setFindLeft(ARCADE.hunterFindSeconds * 10); setAnsView(ARCADE.hunterAnswerSeconds * 10)
-  }, [i, deck.length, endRound, setFindLeft])
+  }, [i, deck, endRound, setFindLeft, battle])
 
   const begin = () => {
-    setDeck(shuffle(QUESTIONS.filter(x => x.keys.length >= 2)).slice(0, 10)); setI(0); setFound([]); setStage('find'); setPick(null)
+    const d = shuffle(QUESTIONS.filter(x => x.keys.length >= 2)).slice(0, 10); setDeck(d); setStreak(0)
+    battle.reset({ foeMax: d.length * 100, foeHp: d.length * 100, heroHp: 5, heroMax: 5, tier: d[0].difficulty }); setI(0); setFound([]); setStage('find'); setPick(null)
     setPts(0); setWrong([]); setRight(0); setRoundLeft(ARCADE.hunterRoundSeconds * 10); setFindLeft(ARCADE.hunterFindSeconds * 10); judgedRef.current = false; setPhase('play'); sfx('start')
   }
   useEffect(() => { if (phase === 'end') { addScore(pts); setBest('hunter', pts) } }, [phase]) // eslint-disable-line
@@ -84,7 +91,7 @@ export default function Hunter() {
     } else if (s.word) {
       setMiss(idx); setTimeout(() => setMiss(null), 300); setFindLeft(l => Math.max(1, l - ARCADE.hunterMissPenalty * 10)); sfx('wrong')
       setFx(x => ({ id: x.id + 1, text: `-${ARCADE.hunterMissPenalty}s`, color: 'var(--red)' }))
-      shake.start({ x: [0, -5, 5, 0], transition: { duration: .2 } })
+      if (save.fx === 'full') shake.start({ x: [0, -5, 5, 0], transition: { duration: .2 } })
     }
   }
   useEffect(() => {
@@ -112,7 +119,9 @@ export default function Hunter() {
       <WrongTagger ids={wrong} onDone={() => setPhase('menu')} />
     </section>
   )
+  const warn = (stage === 'find' && findLeft <= 50) || (stage === 'answer' && ansLeftView <= 50)
   return (
+    <FightLayout arena={<Arena s={battle.s} warn={warn} note="怪物 HP = 剩余题目" />}>
     <motion.section animate={shake} className="frame amber p-5 relative">
       <Float {...fx} />
       <div className="flex justify-between flex-wrap gap-3 mb-2">
@@ -133,5 +142,6 @@ export default function Hunter() {
       })}</div>
       {stage === 'judged' && <div className="mt-4 grid gap-2"><p className="m-0 text-[var(--muted)] text-[14px]">{q.oneLine}</p><button className="btn cyan justify-self-start" onClick={next}>下一题 ENTER ▶</button></div>}
     </motion.section>
+    </FightLayout>
   )
 }

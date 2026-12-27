@@ -22,7 +22,7 @@ export interface Save {
   score: number; combo: number; bestCombo: number
   hp: { day: string; value: number }
   coins: string[]
-  sound: boolean; crt: boolean; theme: 'night' | 'paper'
+  sound: boolean; crt: boolean; theme: 'night' | 'paper'; fx: 'full' | 'lite' | 'off'
   stats: Record<string, QStat>
   favorites: string[]
   graveyard: Record<string, GraveEntry>

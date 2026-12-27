@@ -50,3 +50,7 @@ export const ERROR_TAGS = [
 ] as const
 
 export const STUDY_SITE = 'https://srslyspeaking.github.io/datalab-dsfb-study/pdbm/'
+
+// Optional image slots for the battle arena. Put your own PNG/GIF files in public/sprites/
+// and write their file names here (e.g. 'sprites/hero.gif'). Empty = use the built-in pixel sprites.
+export const SPRITE_FILES = { hero: '', foe1: '', foe2: '', foe3: '' }

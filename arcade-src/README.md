@@ -23,6 +23,8 @@ src/data/questions.json   选择题题库（每题一条，带 source_file / ori
 src/data/sql.json         SQL 终端：建表语句、示例数据、题目和参考答案
 src/lib/config.ts         关卡划分、计分规则、街机模式的时间、BOSS 套卷题数和时长
 src/lib/figures.ts        挂在某些题上的 SVG 图（范式分解树、优先图、ER）
+src/lib/sprites.ts        战斗舞台的原创像素角色（光标骑士、NULL 史莱姆、JOIN 魔像、死锁魔龙）
+public/sprites/           战斗舞台的图片插槽，说明见里面的 README.txt
 src/pages/                大厅、练习、复活、街机三模式、SQL、存档
 scripts/                  check-bank.mjs（题库校验）、privacy-scan.mjs（隐私扫描）
 ```
@@ -76,3 +78,11 @@ SQL 题加在 `src/data/sql.json` 的 `challenges` 里：写好 `prompt` 和 `so
 - 每道题的 `refs` 记着对应的课件文件和页码，解析里可以一键跳到复习站上的原页。
 - SQL 终端用的是第 7 章课件 p.18–23 的酒类供应商表结构，里面的数据是示例数据。
 - 课件第 0 章 p.11 只写了考试是选择题、答错倒扣、满分 20 分。BOSS 套卷默认 20 题 / 40 分钟、答错扣 ⅓ 分，这些是可调的假设，改 `src/lib/config.ts` 里的 `ARCADE.boss` 就行。
+
+## 战斗舞台（Battle Arena）
+
+练习、复活战、排雷冲刺和审题拆弹的题目右边（手机上在题目下面）有一个回合制像素战斗舞台：答对是光标骑士出招，答错或超时是怪物反击。怪物按题目难度切换：★ NULL 史莱姆、★★ JOIN 魔像、★★★ 死锁魔龙（BOSS）。
+
+- 顶部的 `FX` 按钮在 FULL（完整动画）、LITE（精简）、OFF（隐藏舞台）之间切换。
+- 仿真套卷不放战斗舞台：考试交卷前不判对错，打斗会提前泄露答案。
+- 想换成自己画的角色：把 PNG/GIF 放进 `public/sprites/`，再在 `src/lib/config.ts` 的 `SPRITE_FILES` 里写上文件名。网站是公开的，只放你自己画的或有权使用的图。

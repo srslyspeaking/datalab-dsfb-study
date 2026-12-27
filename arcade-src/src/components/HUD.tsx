@@ -10,7 +10,7 @@ const Heart = ({ on }: { on: boolean }) => (
 )
 
 export function HUD() {
-  const { save, toggle, setTheme } = useStore()
+  const { save, toggle, setTheme, setFx } = useStore()
   const mult = multiplierOf(save.combo)
   const due = Object.values(save.graveyard).filter(g => g.due <= Date.now()).length
   const link = ({ isActive }: { isActive: boolean }) => `px text-[9px] px-2 py-1 ${isActive ? 'text-[var(--ink)] bg-[var(--cyan)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`
@@ -37,6 +37,7 @@ export function HUD() {
         <div className="flex gap-2">
           <button className="btn sm" onClick={() => toggle('sound')} aria-pressed={save.sound}>SOUND {save.sound ? 'ON' : 'OFF'}</button>
           <button className="btn sm" onClick={() => toggle('crt')} aria-pressed={save.crt}>CRT {save.crt ? 'ON' : 'OFF'}</button>
+          <button className="btn sm" title="战斗动画：完整 / 精简 / 关闭" onClick={() => setFx(save.fx === 'full' ? 'lite' : save.fx === 'lite' ? 'off' : 'full')}>FX {save.fx === 'full' ? 'FULL' : save.fx === 'lite' ? 'LITE' : 'OFF'}</button>
           <button className="btn sm" onClick={() => setTheme(save.theme === 'night' ? 'paper' : 'night')}>{save.theme === 'night' ? 'NIGHT' : 'PAPER'}</button>
         </div>
       </div>
