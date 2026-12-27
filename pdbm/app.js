@@ -30,15 +30,19 @@ function top(active){var w=Object.keys(S.wrong).length;
  [['home','#home','首页'],['learn','#learn','① 小白课'],['practice','#practice','✦ 刷题'],['wrong','#wrong','错题集<b>'+(w||'')+'</b>'],['mock','#mock','模拟考'],['ex','#exercises','大题'],['gl','#glossary','词汇卡']].map(function(t){return '<a href="'+t[1]+'" class="'+(active===t[0]?'on':'')+'">'+t[2]+'</a>'}).join('')+'</nav></div></header>'}
 
 /* ---------- question card ---------- */
-function qCard(el,q,opt){opt=opt||{};var ord=order(q),L4='ABCD',sel=null,first=true;if('pre' in opt){sel=opt.pre==null?'skip':opt.pre;first=false}
- function draw(){var h='<div class="q"><div class="src"><span>'+esc(q.src)+'</span><span>'+esc(lname(L[q.l]))+(q.p?' · p.'+q.p:'')+'</span>'+(S.ans[q.id]?'<span>做过 '+S.ans[q.id].n+' 次</span>':'')+'</div><p class="qt">'+md(q.q)+'</p>';
-  ord.forEach(function(oi,k){var c='';if(sel!==null&&sel!=='skip'){if(oi===q.a)c=' ok';else if(oi===sel)c=' bad'}h+='<button class="opt'+c+'" data-o="'+oi+'"><span class="l">'+L4[k]+'</span><span>'+md(q.o[oi])+'</span></button>'});
+var ZH=false;function zhOf(q){return P.zh&&P.zh[q.id]}
+function zhBtn(zh){return zh?'<button class="zhbtn" data-zh>'+(ZH?'收起中文 ▲':'中文翻译 ▼')+'</button>'+(ZH?'<p class="qzh">'+md(zh.q)+'</p>':''):''}
+function zhOpt(zh,oi){return ZH&&zh&&zh.o&&zh.o[oi]?'<small class="ozh">'+md(zh.o[oi])+'</small>':''}
+function zhBind(el,redraw){var b=el.querySelector('[data-zh]');if(b)b.onclick=function(e){e.stopPropagation();ZH=!ZH;redraw()}}
+function qCard(el,q,opt){var zh=zhOf(q);opt=opt||{};var ord=order(q),L4='ABCD',sel=null,first=true;if('pre' in opt){sel=opt.pre==null?'skip':opt.pre;first=false}
+ function draw(){var h='<div class="q"><div class="src"><span>'+esc(q.src)+'</span><span>'+esc(lname(L[q.l]))+(q.p?' · p.'+q.p:'')+'</span>'+(S.ans[q.id]?'<span>做过 '+S.ans[q.id].n+' 次</span>':'')+'</div><p class="qt">'+md(q.q)+'</p>'+zhBtn(zh);
+  ord.forEach(function(oi,k){var c='';if(sel!==null&&sel!=='skip'){if(oi===q.a)c=' ok';else if(oi===sel)c=' bad'}h+='<button class="opt'+c+'" data-o="'+oi+'"><span class="l">'+L4[k]+'</span><span>'+md(q.o[oi])+zhOpt(zh,oi)+'</span></button>'});
   if(opt.skip&&sel===null)h+='<div class="qrow"><button class="skip" data-skip>🤷 考场先跳过（记 0 分）</button></div>';
   if(sel!==null){var ok=sel===q.a,cls=sel==='skip'?'skip':ok?'ok':'bad',ci=ord.indexOf(q.a);
    h+='<div class="exp '+cls+'"><b class="v">'+(sel==='skip'?'跳过：0 分。正确答案是 '+L4[ci]:ok?'答对了 +1':'答错了 −⅓，正确答案是 '+L4[ci])+'</b><span class="one">一句话：</span>'+md(exText(q))+'</div>'+optNotes(q,ord,sel)+acad(q)}
   el.innerHTML=h+'</div>';
   $$('.opt',el).forEach(function(b){b.onclick=function(){var v=+b.dataset.o;sel=v;if(first){record(q,v===q.a);first=false;opt.onAnswer&&opt.onAnswer(v===q.a?1:-1)}draw()}});
-  var sk=$('[data-skip]',el);if(sk)sk.onclick=function(){sel='skip';first=false;opt.onAnswer&&opt.onAnswer(0);draw()}}
+  zhBind(el,draw);var sk=$('[data-skip]',el);if(sk)sk.onclick=function(){sel='skip';first=false;opt.onAnswer&&opt.onAnswer(0);draw()}}
  draw()}
 
 function optNotes(q,ord,sel){var on=P.on&&P.on[q.id];if(!on)return '';var L4='ABCD';
@@ -157,8 +161,8 @@ function mock(m){if(S.mk!==MK||MK){S.mk=MK;save()}var h=top('mock')+'<div class=
  if(MK.done){var r=MK.res;h+='<div class="score"><div><b>'+r.s+' / 20</b><span>换算成绩</span></div><div><b>'+r.c+'</b><span>答对 +1</span></div><div><b>'+r.w+'</b><span>答错 −⅓</span></div><div><b>'+r.b+'</b><span>留空 0</span></div></div>'}
  h+='<div class="pcard" id="qc"></div><div class="nav"><button class="btn sm" id="pv"'+(MK.i?'':' disabled')+'>← 上一题</button><span class="sp">'+(MK.done?'回看模式':'已答 '+Object.keys(MK.ans).filter(function(k){return MK.ans[k]!=null}).length+' / 20')+'</span>'+(MK.i<19?'<button class="btn sm dark" id="nx">下一题 →</button>':'')+'</div><div class="nav">'+(MK.done?'<button class="btn pri" id="again">再来一套</button>':'<button class="btn pri" id="sub">交卷</button>')+'</div></div>';
  m.innerHTML=h;var qc=$('#qc');
- if(MK.done)qCard(qc,q,{pre:MK.ans[q.id]});else{var ord=order(q),sel=MK.ans[q.id];qc.innerHTML='<div class="q"><div class="src"><span>第 '+(MK.i+1)+' 题</span><span>'+esc(lname(L[q.l]))+'</span></div><p class="qt">'+md(q.q)+'</p>'+ord.map(function(oi,k){return '<button class="opt'+(sel===oi?' sel':'')+'" data-o="'+oi+'"><span class="l">'+L4[k]+'</span><span>'+md(q.o[oi])+'</span></button>'}).join('')+'<div class="qrow"><button class="skip" data-c>清除作答（留空）</button></div></div>';
-  $$('.opt',qc).forEach(function(b){b.onclick=function(){MK.ans[q.id]=+b.dataset.o;mock(m)}});$('[data-c]',qc).onclick=function(){delete MK.ans[q.id];mock(m)}}
+ if(MK.done)qCard(qc,q,{pre:MK.ans[q.id]});else{var ord=order(q),sel=MK.ans[q.id];qc.innerHTML='<div class="q"><div class="src"><span>第 '+(MK.i+1)+' 题</span><span>'+esc(lname(L[q.l]))+'</span></div><p class="qt">'+md(q.q)+'</p>'+zhBtn(zhOf(q))+ord.map(function(oi,k){return '<button class="opt'+(sel===oi?' sel':'')+'" data-o="'+oi+'"><span class="l">'+L4[k]+'</span><span>'+md(q.o[oi])+zhOpt(zhOf(q),oi)+'</span></button>'}).join('')+'<div class="qrow"><button class="skip" data-c>清除作答（留空）</button></div></div>';
+  $$('.opt',qc).forEach(function(b){b.onclick=function(){MK.ans[q.id]=+b.dataset.o;mock(m)}});$('[data-c]',qc).onclick=function(){delete MK.ans[q.id];mock(m)};zhBind(qc,function(){mock(m)})}
  $$('.grid20 button').forEach(function(b){b.onclick=function(){MK.i=+b.dataset.k;mock(m)}});
  var pv=$('#pv'),nx=$('#nx');if(pv)pv.onclick=function(){MK.i--;mock(m)};if(nx)nx.onclick=function(){MK.i++;mock(m)};
  var sb=$('#sub');if(sb)sb.onclick=function(){var b=MK.ids.filter(function(id){return MK.ans[id]==null}).length;if(b&&!confirmLite(sb,b))return;var c=0,w=0;MK.ids.forEach(function(id){var a=MK.ans[id];if(a==null)return;var ok=a===Q[id].a;if(ok)c++;else w++;record(Q[id],ok)});var raw=c-w/3;MK.res={c:c,w:w,b:20-c-w,s:Math.max(0,Math.round(raw*100)/100),t:Date.now()};MK.done=true;MK.i=0;S.mock.push(MK.res);save();mock(m);scrollTo(0,0)};

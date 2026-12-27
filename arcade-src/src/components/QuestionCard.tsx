@@ -10,6 +10,7 @@ import { Float } from './Float'
 import { NoteBox, type NoteBoxHandle } from './NoteBox'
 
 const L = 'ABCD'
+let zhOpen = false   // 中文翻译：默认折叠，本次打开期间记住
 export interface Outcome { correct: boolean; choice: number | null; hinted: boolean; mult: number; gained: number }
 
 export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, revive }: {
@@ -20,6 +21,8 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
   const [done, setDone] = useState(false)
   const [hint, setHint] = useState(false)
   const [tag, setTag] = useState<ErrorTag | undefined>()
+  const [zh, setZhState] = useState(zhOpen)
+  const setZh = useCallback((v: boolean) => { zhOpen = v; setZhState(v) }, [])
   const [fx, setFx] = useState({ id: 0, text: '', color: '' })
   const shake = useAnimationControls()
   const note = useRef<NoteBoxHandle>(null)
@@ -52,11 +55,12 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       else if (done && sel !== q.answer && ['5', '6', '7', '8'].includes(k)) pickTag(ERROR_TAGS[+k - 5].id)
       else if (k === 'enter') { e.preventDefault(); if (!done) submit(); else if (canNext) onNext() }
       else if (k === 'h' && !done) { setHint(true); sfx('key') }
+      else if (k === 't' && q.zh) { setZh(!zh); sfx('toggle') }
       else if (k === 'f') toggleFav(q.id)
       else if (k === 'n' && done) { e.preventDefault(); note.current?.focus() }
     }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
-  }, [done, sel, q, gone, submit, canNext, onNext, pickTag, toggleFav])
+  }, [done, sel, q, gone, submit, canNext, onNext, pickTag, toggleFav, zh, setZh])
 
   const fav = save.favorites.includes(q.id)
   return (
@@ -71,12 +75,16 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
         <button className={`btn sm ml-auto ${fav ? 'amber' : ''}`} onClick={() => toggleFav(q.id)} title="F">{fav ? '★ 道具箱' : '☆ 收藏 F'}</button>
       </div>
       {save.hp.value <= 0 && !revive && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[9px] text-[var(--red)]">GAME OVER · CONTINUE?</span> 今天的 5 颗心用完了：继续答题照样记录进度和错题，但不再加分，明天恢复。</div>}
-      <h2 className="text-[17px] leading-relaxed font-bold m-0 mb-4">{q.q}</h2>
+      <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}>{q.q}</h2>
+      {q.zh && <div className="mb-4">
+        <button className="btn sm" aria-expanded={zh} onClick={() => setZh(!zh)}>{zh ? '收起中文 ▲' : '中文翻译 ▼'} <span className="text-[var(--muted)]">T</span></button>
+        {zh && <p className="mt-2 mb-0 pl-3 border-l-2 border-[var(--cyan)] text-[15px] leading-relaxed text-[var(--muted)]">{q.zh}</p>}
+      </div>}
       <div className="grid gap-3">
         {q.options.map((o, i) => {
           const cls = done ? (i === q.answer ? 'right' : i === sel ? 'wrong' : '') : (i === sel ? 'sel' : '')
           return <button key={i} className={`opt ${cls} ${i === gone ? 'gone' : ''}`} disabled={done || i === gone} onClick={() => { setSel(i); sfx('key'); window.dispatchEvent(new CustomEvent('pdbm-ready')) }}>
-            <span className="key">{i + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[i]}.</b>{o.text}</span></button>
+            <span className="key">{i + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[i]}.</b>{o.text}{zh && o.zh && <small className="block mt-1 text-[13px] text-[var(--muted)] font-normal">{o.zh}</small>}</span></button>
         })}
       </div>
       {!done && save.notes[q.id] && <div className="vt text-[17px] text-[var(--cyan)] mt-3">📝 你给这题写过笔记，答完后显示</div>}
@@ -85,7 +93,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
         {!done ? <>
           <button className="btn cyan" disabled={sel === null} onClick={submit}>确认 ENTER</button>
           <button className="btn amber" disabled={hint} onClick={() => setHint(true)}>提示 H</button>
-          <span className="vt text-[18px] text-[var(--muted)]">1–4 选择 · Enter 确认 · H 提示 · F 收藏</span>
+          <span className="vt text-[18px] text-[var(--muted)]">1–4 选择 · Enter 确认 · H 提示 · F 收藏{q.zh ? ' · T 中文' : ''}</span>
         </> : <>
           <button className="btn green" disabled={!canNext} onClick={onNext}>{index + 1 >= total ? '结算 ENTER' : '下一题 ENTER ▶'}</button>
           {!canNext && <span className="vt text-[18px] text-[var(--red)]">先按 5–8 标错因（笔记可写可不写）</span>}
