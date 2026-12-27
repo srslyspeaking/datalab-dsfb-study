@@ -21,7 +21,13 @@ export interface Theme {
   props: Prop[]
   water?: number
   snow?: boolean
+  // depth layers, placed at random each time the scene is built (the centre lane and the fighters' feet stay clear)
+  mid?: Scatter; fore?: Scatter; far?: Scatter
+  air?: Air
+  mood?: { boss: number }      // fog tint when a BOSS is on stage
 }
+export interface Scatter { m: string[]; n: number; h: [number, number] }
+export interface Air { kind: 'embers' | 'dust' | 'snow' | 'pollen' | 'sparkle'; color: number; n: number }
 
 const P = (m: Prop['m'], x: number, z: number, h?: number, ry = 0, extra: Partial<Prop> = {}): Prop => ({ m, x, z, h, ry, ...extra })
 
@@ -163,9 +169,23 @@ export const THEMES: Theme[] = [
       P('tower:snow-wood-structure', 2.7, -1.6, 0.45), P(['tower:tower-round-bottom-c', 'tower:tower-round-middle-c', 'tower:tower-round-roof-c'], -2.7, -1.7, 2.0),
       P('tower:enemy-ufo-c', 1.6, -1.4, 0.55, 0, { y: 2.1, bob: 0.12 }), P('tower:snow-detail-rocks', 2.5, 1.8, 0.3),
     ],
-    snow: true,
   },
 ]
+
+// depth layers + ambience, merged into the themes above
+const LAYERS: Record<string, Partial<Theme>> = {
+  arcade: {"mid": {"m": ["furniture:stoolBar", "furniture:stoolBarSquare", "furniture:speaker", "furniture:speakerSmall", "furniture:trashcan", "furniture:pottedPlant", "furniture:lampRoundFloor", "furniture:cardboardBoxClosed", "arcade:prizes"], "n": 9, "h": [0.35, 0.9]}, "fore": {"m": ["furniture:speaker", "furniture:stoolBar", "furniture:cardboardBoxOpen"], "n": 3, "h": [0.22, 0.5]}, "air": {"kind": "sparkle", "color": 16743397, "n": 90}, "mood": {"boss": 3804464}},
+  shop: {"mid": {"m": ["furniture:cardboardBoxClosed", "furniture:cardboardBoxOpen", "furniture:pottedPlant", "furniture:plantSmall1", "furniture:plantSmall2", "furniture:trashcan", "furniture:books", "shop:shopping-basket", "shop:display-small", "shop:bottle-return"], "n": 10, "h": [0.25, 0.8]}, "fore": {"m": ["furniture:cardboardBoxClosed", "furniture:pottedPlant"], "n": 3, "h": [0.22, 0.5]}, "air": {"kind": "dust", "color": 16773840, "n": 70}, "mood": {"boss": 3806228}},
+  space: {"mid": {"m": ["furniture:computerScreen", "furniture:laptop", "furniture:cardboardBoxClosed", "furniture:chairDesk", "furniture:speakerSmall", "space:container-flat", "space:pipe-ring", "space:rocks", "space:chair"], "n": 9, "h": [0.25, 0.8]}, "fore": {"m": ["space:container", "space:rocks", "space:container-flat"], "n": 3, "h": [0.22, 0.5]}, "air": {"kind": "sparkle", "color": 8381439, "n": 110}, "mood": {"boss": 2755870}},
+  forest: {"mid": {"m": ["nature:tree_default", "nature:tree_oak", "nature:tree_detailed", "nature:tree_fat", "nature:tree_pineRoundA", "nature:plant_bush", "nature:plant_bushLarge", "nature:mushroom_redGroup", "nature:mushroom_tanGroup", "nature:flower_redA", "nature:flower_yellowB", "nature:flower_purpleA", "nature:rock_smallA", "nature:rock_largeB", "nature:stump_round", "nature:log", "nature:grass_large"], "n": 26, "h": [0.2, 1.9]}, "fore": {"m": ["nature:plant_bushLarge", "nature:grass_leafsLarge", "nature:rock_largeC", "nature:tree_pineGroundA"], "n": 4, "h": [0.22, 0.5]}, "far": {"m": ["nature:cliff_large_rock", "nature:cliff_block_rock", "nature:tree_pineTallA", "nature:tree_pineTallB", "nature:tree_tall"], "n": 18, "h": [2.2, 4.5]}, "air": {"kind": "pollen", "color": 15400880, "n": 80}, "mood": {"boss": 3021332}},
+  camp: {"mid": {"m": ["nature:tree_default_fall", "nature:tree_oak_fall", "nature:tree_fat_fall", "nature:stump_old", "nature:stump_roundDetailed", "nature:log_stack", "nature:log", "nature:mushroom_tanTall", "nature:rock_smallB", "nature:rock_largeD", "nature:plant_bushSmall", "nature:grass", "nature:tent_smallOpen", "nature:campfire_stones"], "n": 22, "h": [0.2, 1.8]}, "fore": {"m": ["nature:log_large", "nature:rock_largeE", "nature:plant_bushTriangle"], "n": 4, "h": [0.22, 0.5]}, "far": {"m": ["nature:cliff_large_rock", "nature:cliff_blockHalf_rock", "nature:tree_tall_fall", "nature:tree_cone_fall"], "n": 16, "h": [2.4, 4.5]}, "air": {"kind": "embers", "color": 16752704, "n": 90}, "mood": {"boss": 3804426}},
+  dungeon: {"mid": {"m": ["nature:statue_columnDamaged", "nature:statue_block", "nature:statue_head", "nature:rock_smallC", "nature:rock_smallFlatA", "nature:stone_smallB", "nature:stone_tallC", "dungeon:barrel", "dungeon:pot", "dungeon:rocks", "dungeon:stones", "dungeon:chest", "dungeon:coin"], "n": 16, "h": [0.2, 1.1]}, "fore": {"m": ["nature:stone_largeA", "nature:rock_largeA", "nature:statue_block"], "n": 4, "h": [0.22, 0.5]}, "air": {"kind": "embers", "color": 16747066, "n": 70}, "mood": {"boss": 3803666}},
+  towers: {"mid": {"m": ["nature:plant_bush", "nature:plant_bushDetailed", "nature:flower_yellowA", "nature:flower_redC", "nature:rock_smallD", "nature:rock_smallG", "nature:stump_square", "nature:tree_simple", "nature:tree_small", "nature:grass_leafs", "tower:detail-tree", "tower:detail-rocks", "tower:detail-crystal", "tower:detail-dirt"], "n": 22, "h": [0.2, 1.2]}, "fore": {"m": ["nature:plant_bushLarge", "nature:rock_largeF", "nature:grass_large"], "n": 4, "h": [0.22, 0.5]}, "far": {"m": ["nature:cliff_large_stone", "nature:cliff_block_stone", "nature:statue_obelisk", "nature:tree_pineTallC"], "n": 16, "h": [2.0, 4.5]}, "air": {"kind": "pollen", "color": 16774848, "n": 60}, "mood": {"boss": 3807764}},
+  harbor: {"mid": {"m": ["survival:barrel", "survival:box-large", "survival:box", "water:buoy", "water:cargo-container-b", "water:arrow-standing", "furniture:cardboardBoxClosed"], "n": 9, "h": [0.3, 1.0]}, "fore": {"m": ["survival:barrel", "survival:box"], "n": 3, "h": [0.22, 0.5]}, "far": {"m": ["nature:cliff_large_rock", "nature:cliff_block_rock", "nature:rock_tallA", "nature:rock_tallD", "water:ship-cargo-a", "water:boat-sail-b"], "n": 12, "h": [2.0, 4.5]}, "air": {"kind": "dust", "color": 16777215, "n": 50}, "mood": {"boss": 2757668}},
+  street: {"mid": {"m": ["furniture:trashcan", "furniture:pottedPlant", "furniture:cardboardBoxClosed", "furniture:cardboardBoxOpen", "furniture:bench", "urban:pallet-small", "urban:detail-barrier-type-a", "cars:cone", "urban:tree-shrub", "urban:planks"], "n": 10, "h": [0.3, 0.9]}, "fore": {"m": ["furniture:trashcan", "furniture:cardboardBoxClosed", "cars:cone"], "n": 3, "h": [0.22, 0.5]}, "air": {"kind": "dust", "color": 16770736, "n": 70}, "mood": {"boss": 3804436}},
+  snow: {"mid": {"m": ["nature:stone_tallA", "nature:stone_tallE", "nature:stone_smallC", "nature:stone_largeB", "nature:statue_obelisk", "nature:stump_old", "tower:snow-detail-tree", "tower:snow-detail-crystal", "tower:snow-detail-rocks", "tower:snow-detail-tree-large"], "n": 18, "h": [0.2, 1.3]}, "fore": {"m": ["nature:stone_largeC", "nature:stone_smallFlatA", "tower:snow-detail-rocks-large"], "n": 4, "h": [0.22, 0.5]}, "far": {"m": ["nature:cliff_large_stone", "nature:cliff_block_stone", "nature:stone_tallH", "nature:stone_tallJ"], "n": 16, "h": [2.4, 5.0]}, "air": {"kind": "snow", "color": 16777215, "n": 260}, "mood": {"boss": 3810352}},
+}
+for (const t of THEMES) Object.assign(t, LAYERS[t.id] || {})
 export const THEME_BY_ID = Object.fromEntries(THEMES.map(t => [t.id, t])) as Record<string, Theme>
 export function themeForChapter(ch?: string) {
   const key = (ch || '').slice(0, 4)
@@ -213,8 +233,9 @@ export function allModels(): string[] {
     t.floor.m.forEach(m => s.add(m)); Object.values(t.floor.rows || {}).forEach(r => r?.forEach(m => s.add(m)))
     t.back?.forEach(b => b.m.forEach(m => s.add(m)))
     t.props.forEach(p => (Array.isArray(p.m) ? p.m : [p.m]).forEach(m => s.add(m)))
+    ;[t.mid, t.fore, t.far].forEach(l => l?.m.forEach(m => s.add(m)))
   }
   HEROES.forEach(h => s.add(h.m)); WEAPONS.forEach(w => s.add(w.m)); FOODS.forEach(f => s.add('food:' + f.id))
-  s.add('dungeon:character-orc')
-  return [...s]
+  s.add('dungeon:character-orc'); s.add('dungeon:coin'); s.add('dungeon:potion')
+  return [...s].filter(Boolean)
 }

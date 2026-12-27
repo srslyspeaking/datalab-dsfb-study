@@ -146,6 +146,10 @@
     for (k in l.pantry || {}) ids[k] = 1; for (k in r.pantry || {}) ids[k] = 1
     for (k in ids) o.pantry[k] = add3((l.pantry || {})[k], (r.pantry || {})[k], (b.pantry || {})[k], hasBase)
     o.notes = mergeMap(l.notes, r.notes, b.notes, function (n) { return n && n.at })
+    // gold and shields are earned and spent: add up both devices' changes since the last sync
+    var delta = function (k, lo, hi) { var x = hasBase ? (+b[k] || 0) + ((+l[k] || 0) - (+b[k] || 0)) + ((+r[k] || 0) - (+b[k] || 0)) : Math.max(+l[k] || 0, +r[k] || 0); return Math.max(lo, Math.min(hi, x)) }
+    if ('gold' in l || 'gold' in r) o.gold = delta('gold', 0, 1e9)
+    if ('shield' in l || 'shield' in r) o.shield = delta('shield', 0, 3)
     return JSON.stringify(o)
   }
   function merge3(L, R, B) {

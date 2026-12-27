@@ -8,7 +8,7 @@ const KEY = 'pdbm-arcade-v1'
 const fresh = (): Save => ({
   v: 1, score: 0, combo: 0, bestCombo: 0, hp: { day: today(), value: RULES.dailyHp }, coins: [],
   sound: true, crt: false, theme: 'night', fx: 'full', stats: {}, favorites: [], graveyard: {}, sqlSolved: {}, best: {}, bossRuns: [],
-  hero: 'mint', weapon: 'sword', scene: 'chapter', pantry: {}, notes: {},
+  hero: 'mint', weapon: 'sword', scene: 'chapter', pantry: {}, notes: {}, gold: 0, chp: 100, shield: 0,
 })
 function load(): Save {
   try {
@@ -57,9 +57,19 @@ interface Ctx {
   setLook: (l: Partial<Pick<Save, 'hero' | 'weapon' | 'scene'>>) => void
   addFood: (id: string) => void
   setNote: (qid: string, text: string) => void
+  addGold: (n: number) => void
+  setChp: (v: number | ((v: number) => number)) => void
+  buy: (item: ShopItem) => boolean
   importSave: (s: Save) => void
   reset: () => void
 }
+export type ShopItem = 'potion' | 'elixir' | 'shield'
+export const SHOP: Record<ShopItem, { zh: string; cost: number; icon: string; desc: string }> = {
+  potion: { zh: '治疗药水', cost: 30, icon: '🧪', desc: '战斗 HP +40' },
+  elixir: { zh: '满血药剂', cost: 80, icon: '❤️', desc: '战斗 HP 回满，并补 1 颗今日心' },
+  shield: { zh: '容错护盾', cost: 60, icon: '🛡️', desc: '下次答错：不扣今日心，也挡住怪物一次反击（最多 3 层）' },
+}
+export const CHP_MAX = 100
 const C = createContext<Ctx | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -85,6 +95,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const combo = correct ? s.combo + 1 : 0
     const mult = multiplierOf(useCombo ? combo : 0)
     const hpLeft = s.hp.day === today() ? s.hp.value : RULES.dailyHp
+    // a shield takes the hit for a wrong answer: no heart lost, and the arena shows the block
+    const shielded = !correct && opt.hp !== false && (s.shield || 0) > 0
+    if (shielded) window.dispatchEvent(new CustomEvent('pdbm-shield'))
     const earns = opt.points !== false && hpLeft > 0
     const gained = correct && earns ? Math.round(RULES.pointsPerCorrect * mult * (opt.hinted ? RULES.hintCost : 1)) : 0
     update(p => {
@@ -95,7 +108,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         score: p.score + gained,
         combo: useCombo ? combo : p.combo,
         bestCombo: Math.max(p.bestCombo, useCombo ? combo : 0),
-        hp: correct || opt.hp === false ? hp : { ...hp, value: Math.max(0, hp.value - 1) },
+        hp: correct || opt.hp === false || shielded ? hp : { ...hp, value: Math.max(0, hp.value - 1) },
+        shield: shielded ? Math.max(0, (p.shield || 0) - 1) : p.shield,
         stats: { ...p.stats, [qid]: { seen: st.seen + 1, correct: st.correct + (correct ? 1 : 0), wrong: st.wrong + (correct ? 0 : 1), last: correct ? 1 : 0, at: Date.now() } },
       }
     })
@@ -128,6 +142,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addBoss: r => update(p => ({ ...p, bossRuns: [r, ...p.bossRuns].slice(0, 30) })),
     addScore: n => update(p => ({ ...p, score: p.score + n })),
     setLook: l => update(p => ({ ...p, ...l })),
+    addGold: n => update(p => ({ ...p, gold: Math.max(0, (p.gold || 0) + n) })),
+    setChp: v => update(p => ({ ...p, chp: Math.max(0, Math.min(CHP_MAX, typeof v === 'function' ? v(p.chp ?? CHP_MAX) : v)) })),
+    buy: item => {
+      const s = ref.current, it = SHOP[item]
+      if ((s.gold || 0) < it.cost) return false
+      if (item === 'shield' && (s.shield || 0) >= 3) return false
+      if (item === 'potion' && (s.chp ?? CHP_MAX) >= CHP_MAX) return false
+      update(p => {
+        const n = { ...p, gold: p.gold - it.cost }
+        if (item === 'potion') n.chp = Math.min(CHP_MAX, (p.chp ?? CHP_MAX) + 40)
+        if (item === 'elixir') { n.chp = CHP_MAX; const hp = p.hp.day === today() ? p.hp : { day: today(), value: RULES.dailyHp }; n.hp = { ...hp, value: Math.min(RULES.dailyHp, hp.value + 1) } }
+        if (item === 'shield') n.shield = Math.min(3, (p.shield || 0) + 1)
+        return n
+      })
+      sfx('coin'); return true
+    },
     setNote: (qid, text) => update(p => { const notes = { ...p.notes }; if (text.trim()) notes[qid] = { text, at: Date.now() }; else delete notes[qid]; return { ...p, notes } }),
     addFood: id => update(p => ({ ...p, pantry: { ...p.pantry, [id]: (p.pantry[id] || 0) + 1 } })),
     importSave: s => update(() => ({ ...fresh(), ...s, v: 1 })),

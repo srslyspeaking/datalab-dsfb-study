@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { FoeInfo, Tier } from './foes3d'
-import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, WEAPONS, type Theme, type Prop } from './themes'
+import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, WEAPONS, type Theme, type Prop, type Scatter, type Air } from './themes'
 export type { FoeInfo, Tier }
 
 const BASE = `${import.meta.env.BASE_URL}assets/3d/`
@@ -54,7 +54,10 @@ export class Stage3D {
   hero?: Actor; foe?: Actor; foeInfo?: FoeInfo; ready: Promise<void>
   themeId = ''; heroId = ''; weaponId = ''
   private world = new THREE.Group(); private bobbers: { o: THREE.Object3D; y: number; amp: number; ph: number }[] = []
-  private water?: THREE.Mesh; private snow?: THREE.Points
+  private water?: THREE.Mesh; private air?: { pts: THREE.Points; vel: Float32Array; kind: Air['kind'] }
+  private swayers: { o: THREE.Object3D; ph: number }[] = []
+  private fogTarget = new THREE.Color(0x14121c); private themeFog = new THREE.Color(0x14121c); private moodBoss = new THREE.Color(0x3a0a12)
+  private shieldMesh?: THREE.Mesh; private shieldN = 0; private shieldPulse = 0
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight
   private clock = new THREE.Clock(); private raf = 0; private frozen = 0; private shakeT = 0; private shakeDur = 0; private shakeAmp = 0; private shakeDir = 1
   private camBase = new THREE.Vector3(0.2, 2.6, 6.2); private fovBase = 32; private punchT = 0
@@ -62,7 +65,7 @@ export class Stage3D {
   private accent: THREE.PointLight; private accentBase = 10; private flicker = false; private bossLight: THREE.PointLight; private warn = false; private visible = true
   private run = 0; private spawnToken = 0; private themeToken = 0; private heroToken = 0; private lastTier: Tier = 1
   lite = false
-  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot') => void = () => {}
+  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot' | 'blocked' | 'coin' | 'revive') => void = () => {}
   onFade: (hidden: boolean) => void = () => {}
 
   constructor(canvas: HTMLCanvasElement, opts: { theme: string; hero: string; weapon: string }) {
@@ -83,15 +86,43 @@ export class Stage3D {
   }
 
   /* ---------- scene building ---------- */
-  private async place(p: Prop, into: THREE.Group) {
+  private async place(p: Prop, into: THREE.Group, opt: { center?: boolean; dark?: boolean; far?: boolean } = {}) {
     const list = Array.isArray(p.m) ? p.m : [p.m]
     const gs = await Promise.all(list.map(load))
-    const g = new THREE.Group(); let y = 0
-    for (const m of gs) { const o = m.scene.clone(true); o.position.y = y; g.add(o); const b = boxOf(o); y = b.max.y }
-    const b = boxOf(g), s = p.s ?? (p.h ? p.h / Math.max(0.01, b.max.y - Math.min(0, b.min.y)) : 1)
+    const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); let y = 0
+    for (const m of gs) { const o = m.scene.clone(true); o.position.y = y; inner.add(o); const b = boxOf(o); y = b.max.y }
+    if (opt.center) { const b = boxOf(inner); inner.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2) }
+    const b = boxOf(g), hh = b.max.y - Math.min(0, b.min.y)
+    // scattered items: size by their largest side, so wide flat pieces (slabs, logs) don't blow up
+    const size = opt.center ? Math.max(hh, (b.max.x - b.min.x) * 0.8, (b.max.z - b.min.z) * 0.8) : hh
+    const s = p.s ?? (p.h ? p.h / Math.max(0.01, size) : 1)
     g.scale.setScalar(s); g.rotation.y = p.ry || 0; g.position.set(p.x, p.y || 0, p.z)
-    into.add(shadowy(g))
+    if (opt.far) g.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.receiveShadow = false } })
+    else shadowy(g)
+    if (opt.dark) g.traverse(c => { // foreground: dark, out-of-focus silhouettes that frame the shot
+      const m = c as THREE.Mesh
+      if (m.isMesh) { const mats = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const k = (x as THREE.MeshStandardMaterial).clone(); k.color?.multiplyScalar(0.22); if (k.map) k.map = null; return k }); m.material = Array.isArray(m.material) ? mats : mats[0]; m.castShadow = false }
+    })
+    into.add(g)
     if (p.bob) this.bobbers.push({ o: g, y: p.y || 0, amp: p.bob, ph: Math.random() * 6 })
+    if (list.some(m => /banner|flag/.test(m))) this.swayers.push({ o: g, ph: Math.random() * 6 })
+  }
+  /** Random, uneven scatter for one depth layer. Keeps the centre lane and the fighters' feet clear, and keeps items apart. */
+  private scatter(L: Scatter | undefined, w: THREE.Group, jobs: Promise<unknown>[], used: [number, number, number][], kind: 'mid' | 'fore' | 'far', indoor: boolean) {
+    if (!L) return
+    const n = this.lite ? Math.ceil(L.n / 2) : L.n
+    for (let i = 0, tries = 0; i < n && tries < n * 40; tries++) {
+      let x: number, z: number
+      if (kind === 'far') { x = (Math.random() * 2 - 1) * 11; z = -5.5 - Math.random() * 5 }
+      else if (kind === 'fore') { x = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 1.6); z = 2.1 + Math.random() * 0.6 }
+      else { x = (Math.random() * 2 - 1) * 6; z = (indoor ? -2.15 : -2.3) + Math.random() * 4.3 }
+      if (kind === 'mid' && Math.abs(x) < 2.15 && z > -1.25) continue       // centre lane, hero, monster
+      const h = L.h[0] + Math.random() * (L.h[1] - L.h[0]), r = kind === 'far' ? 1.1 : 0.22 + h * 0.22
+      if (!used.every(([a, b, rr]) => (a - x) ** 2 + (b - z) ** 2 > (r + rr) ** 2)) continue
+      used.push([x, z, r]); i++
+      const m = L.m[Math.floor(Math.random() * L.m.length)]
+      jobs.push(this.place({ m, x, z, h, ry: Math.random() * Math.PI * 2, y: kind === 'far' ? -0.1 : -Math.random() * 0.03 }, w, { center: true, dark: kind === 'fore', far: kind === 'far' }).catch(() => undefined))
+    }
   }
   private async buildWorld(t: Theme) {
     const w = new THREE.Group(), jobs: Promise<unknown>[] = []
@@ -130,6 +161,11 @@ export class Stage3D {
       }
     }
     for (const p of t.props) jobs.push(this.place(p, w))
+    const used: [number, number, number][] = t.props.map(p => [p.x, p.z, 0.5])
+    const indoor = !!t.back?.some(b => b.mode === 'wall')
+    this.scatter(t.mid, w, jobs, used, 'mid', indoor)
+    this.scatter(t.fore, w, jobs, used, 'fore', indoor)
+    if (!indoor) this.scatter(t.far, w, jobs, used, 'far', indoor)
     if (t.ground) {
       const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), new THREE.MeshStandardMaterial({ color: t.ground, roughness: 1 }))
       g.rotation.x = -Math.PI / 2; g.position.set(0, -0.01, -1); g.receiveShadow = true; w.add(g)
@@ -138,7 +174,8 @@ export class Stage3D {
     return w
   }
   private applyLook(t: Theme) {
-    const fog = this.scene.fog as THREE.Fog; fog.color.setHex(t.fog)
+    const fog = this.scene.fog as THREE.Fog; fog.color.setHex(t.fog); this.themeFog.setHex(t.fog); this.fogTarget.setHex(t.fog); this.moodBoss.setHex(t.mood?.boss ?? 0x3a0a12)
+    fog.far = t.far ? 22 : 18
     this.hemi.color.setHex(t.hemi[0]); this.hemi.groundColor.setHex(t.hemi[1]); this.hemi.intensity = t.hemi[2]
     this.sun.color.setHex(t.sun[0]); this.sun.intensity = t.sun[1]
     this.accent.color.setHex(t.accent.color); this.accentBase = t.accent.power; this.accent.intensity = t.accent.power
@@ -149,12 +186,22 @@ export class Stage3D {
       this.water = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: t.water, roughness: 0.25, metalness: 0.1, flatShading: true }))
       this.water.position.set(0, -0.22, -6); this.water.receiveShadow = true; this.scene.add(this.water)
     }
-    if (this.snow) { this.scene.remove(this.snow); this.snow.geometry.dispose(); (this.snow.material as THREE.Material).dispose(); this.snow = undefined }
-    if (t.snow && !this.lite) {
-      const n = 260, pos = new Float32Array(n * 3)
-      for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 14; pos[i * 3 + 1] = Math.random() * 5; pos[i * 3 + 2] = (Math.random() - 0.5) * 8 }
+    if (this.air) { this.scene.remove(this.air.pts); this.air.pts.geometry.dispose(); (this.air.pts.material as THREE.Material).dispose(); this.air = undefined }
+    const air = t.air || (t.snow ? { kind: 'snow', color: 0xffffff, n: 260 } as Air : undefined)
+    if (air) {
+      const n = this.lite ? Math.ceil(air.n / 3) : air.n, pos = new Float32Array(n * 3), vel = new Float32Array(n * 3)
+      for (let i = 0; i < n; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 14; pos[i * 3 + 1] = Math.random() * 4.5; pos[i * 3 + 2] = -3 + Math.random() * 6.5
+        const k = air.kind
+        vel[i * 3] = (Math.random() - 0.5) * (k === 'embers' ? 0.25 : 0.12)
+        vel[i * 3 + 1] = k === 'snow' ? -(0.35 + Math.random() * 0.3) : k === 'embers' ? 0.3 + Math.random() * 0.45 : k === 'pollen' ? 0.02 + Math.random() * 0.05 : (Math.random() - 0.5) * 0.06
+        vel[i * 3 + 2] = (Math.random() - 0.5) * 0.08
+      }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-      this.snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.06, transparent: true, opacity: 0.85 })); this.scene.add(this.snow)
+      const glow = air.kind === 'embers' || air.kind === 'sparkle'
+      const size = air.kind === 'snow' ? 0.06 : air.kind === 'embers' ? 0.055 : air.kind === 'pollen' ? 0.045 : 0.035
+      const mat = new THREE.PointsMaterial({ color: air.color, size, transparent: true, opacity: air.kind === 'dust' ? 0.45 : 0.85, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending })
+      this.air = { pts: new THREE.Points(geo, mat), vel, kind: air.kind }; this.scene.add(this.air.pts)
     }
   }
   /** Swap the scenery. Loads first, then fades out, swaps, and fades back in. */
@@ -162,9 +209,9 @@ export class Stage3D {
     const t = THEME_BY_ID[id] || THEME_BY_ID.dungeon
     if (t.id === this.themeId) return
     const token = ++this.themeToken; this.themeId = t.id
-    const oldBob = this.bobbers; this.bobbers = []
+    const oldBob = this.bobbers; this.bobbers = []; const oldSway = this.swayers; this.swayers = []
     const w = await this.buildWorld(t)
-    if (token !== this.themeToken) { this.disposeTree(w); return }
+    if (token !== this.themeToken) { this.disposeTree(w); this.swayers = oldSway; return }
     if (!first && !this.lite) { this.onFade(true); await sleep(230) }
     this.scene.remove(this.world); this.disposeTree(this.world); void oldBob
     this.world = w; this.scene.add(w); this.applyLook(t)
@@ -208,6 +255,7 @@ export class Stage3D {
     a.root.position.set(1.1, 0, 0.45); a.root.rotation.y = -Math.PI / 2 + 0.45; a.home.copy(a.root.position)
     this.scene.add(a.root); this.foe = a; this.foeInfo = info
     this.bossLight.intensity = tier === 3 ? 6 : 0
+    this.fogTarget.copy(this.themeFog); if (tier === 3) this.fogTarget.lerp(this.moodBoss, 0.65)
     a.play('idle')
     if (this.lite) return
     a.root.position.y = 2.2
@@ -274,6 +322,66 @@ export class Stage3D {
     H.play('emote-yes', { loop: false }); setTimeout(() => this.hero === H && H.play('idle', { fade: 0.2 }), 650)
   }
 
+  /* ---------- rewards: healing, gold, potion, shield ---------- */
+  private crossTo(from: THREE.Vector3, item: THREE.Object3D, ms: number, arc = 1, done?: () => void) {
+    const H = this.hero; if (!H) return
+    const to = this.head(H); item.position.copy(from); this.scene.add(item)
+    this.tween(this.lite ? ms * 0.5 : ms, t => {
+      const e = ease.inOut(t); item.position.lerpVectors(from, to, e); item.position.y += Math.sin(t * Math.PI) * arc
+      item.rotation.y += 0.3; item.scale.setScalar(Math.max(0.05, 1 - 0.7 * e))
+    }).then(() => { this.scene.remove(item); done?.() })
+  }
+  /** Green sparkles rising around the hero. */
+  heal(big = false) {
+    const H = this.hero; if (!H) return
+    const p = H.home.clone(); p.y = 0.1
+    for (let i = 0; i < (big ? 3 : 1); i++) setTimeout(() => this.burst(p.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.2 + i * 0.25, 0)), big ? 14 : 8, [0x3dff8a, 0xb8ffd0, 0xffffff], 1, 1.1, 0.06, Math.PI * 2), i * 120)
+    if (!this.lite) this.ring(this.head(H), 0x3dff8a)
+    H.glow(0x3dff8a, 0.6); setTimeout(() => H.glow(0, 0), 160)
+  }
+  /** Coins arc from the monster into the hero. */
+  async coins(n: number) {
+    await this.ready; if (!this.hero) return
+    const g = await load('dungeon:coin'), from = (this.foe?.home ?? new THREE.Vector3(1.1, 0, 0.45)).clone().setY(0.6)
+    n = Math.min(this.lite ? 3 : 10, n)
+    for (let i = 0; i < n; i++) setTimeout(() => {
+      const c = g.scene.clone(true), b = boxOf(c), s = 0.16 / Math.max(0.01, b.max.y - b.min.y); c.scale.setScalar(s)
+      const item = new THREE.Group(); item.add(c)
+      const f = from.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.5, Math.random() * 0.3, (Math.random() - 0.5) * 0.4))
+      this.crossTo(f, item, 520 + Math.random() * 200, 0.7 + Math.random() * 0.6, i === n - 1 ? () => { this.cue('coin') } : undefined)
+    }, i * 55)
+  }
+  /** A potion flies from the monster to the hero, then heals. */
+  async potion(big: boolean) {
+    await this.ready; if (!this.hero) return
+    const g = await load('dungeon:potion'), p = g.scene.clone(true), b = boxOf(p), s = (big ? 0.38 : 0.28) / Math.max(0.01, b.max.y - b.min.y)
+    p.scale.setScalar(s); const item = new THREE.Group(); item.add(p)
+    const light = new THREE.PointLight(0x3dff8a, 3, 1.5); item.add(light)
+    this.crossTo((this.foe?.home ?? new THREE.Vector3(1.1, 0, 0.45)).clone().setY(0.7), item, 650, 1.2, () => { light.dispose(); this.heal(true) })
+  }
+  setShield(n: number) {
+    if (!this.shieldMesh) {
+      this.shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 16), new THREE.MeshBasicMaterial({ color: 0x7fdcff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))
+      this.scene.add(this.shieldMesh)
+    }
+    if (n > this.shieldN) this.shieldPulse = 1
+    this.shieldN = n
+  }
+  /** Hero drops to the floor, then gets back up — a wrong streak never ends the run. */
+  async knockdown() {
+    await this.ready; const H = this.hero; if (!H) return
+    const id = ++this.run
+    H.play('static', { fade: 0.1 })
+    await this.tween(380, t => { H.root.rotation.z = ease.out(t) * Math.PI / 2.2; H.root.position.y = -0.04 * t })
+    await sleep(this.lite ? 200 : 650); if (id !== this.run) { H.root.rotation.z = 0; H.root.position.y = 0; return }
+    this.cue('revive')
+    const p = H.home.clone(); p.y = 0.05
+    this.burst(p, 20, [0x3dff8a, 0xffffff, 0xfff3a0], 1, 1.6, 0.07, Math.PI * 2)
+    await this.tween(420, t => { H.root.rotation.z = (1 - ease.out(t)) * Math.PI / 2.2; H.root.position.y = -0.04 * (1 - t) + Math.sin(t * Math.PI) * 0.15 })
+    H.root.rotation.z = 0; H.root.position.y = 0; this.heal(true)
+    H.play('emote-yes', { loop: false }); setTimeout(() => this.hero === H && H.play('idle', { fade: 0.2 }), 650)
+  }
+
   /* ---------- choreography ---------- */
   async strike(crit: boolean, ko: boolean) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
@@ -311,7 +419,7 @@ export class Stage3D {
     H.play('idle', { fade: 0.2 }); await sleep(250); if (alive()) F.play('idle', { fade: 0.2 })
   }
 
-  async counter() {
+  async counter(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run
     H.root.position.copy(H.home); F.root.position.copy(F.home)
@@ -323,6 +431,15 @@ export class Stage3D {
     this.cue('whoosh')
     await this.tween(120, t => { F.root.position.x = F.home.x + 0.2 - (reach + 0.2) * ease.in(t); F.root.position.y = 0.35 * (1 - t) }); if (!alive()) return
     const at = this.head(H)
+    if (blocked) { // the shield takes it: bright blue burst, monster bounces off
+      this.cue('impact'); this.cue('blocked')
+      this.shieldPulse = 1; this.ring(at, 0x7fdcff); this.burst(at, 14, [0x7fdcff, 0xffffff], 1, 2.2)
+      await this.hitstop(70); if (!alive()) return
+      this.shake(0.04, 140, 1)
+      await this.tween(380, t => { F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
+      if (alive()) F.play('idle', { fade: 0.2 })
+      return
+    }
     this.cue('heavy'); this.cue('hurt')
     this.flash(H, 0xff2a3a, 100); this.ring(at, 0xff3b6b)
     this.burst(at, 10, [0xff3b6b, 0xffffff], -1)
@@ -348,9 +465,27 @@ export class Stage3D {
     if (this.water) { const p = this.water.geometry.attributes.position as THREE.BufferAttribute
       for (let i = 0; i < p.count; i++) p.setY(i, Math.sin(p.getX(i) * 1.3 + t * 1.6) * 0.04 + Math.cos(p.getZ(i) * 1.7 + t * 1.2) * 0.04)
       p.needsUpdate = true; this.water.geometry.computeVertexNormals() }
-    if (this.snow) { const p = this.snow.geometry.attributes.position as THREE.BufferAttribute
-      for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * (0.35 + (i % 5) * 0.06); if (y < 0) y += 5; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(t + i) * dt * 0.1) }
-      p.needsUpdate = true }
+    if (this.air) {
+      const p = this.air.pts.geometry.attributes.position as THREE.BufferAttribute, v = this.air.vel, k = this.air.kind
+      for (let i = 0; i < p.count; i++) {
+        let x = p.getX(i) + (v[i * 3] + Math.sin(t * 0.7 + i) * 0.05) * dt, y = p.getY(i) + v[i * 3 + 1] * dt, z = p.getZ(i) + v[i * 3 + 2] * dt
+        if (y < 0) y += 4.5; if (y > 4.5) { y -= 4.5; if (k === 'embers') { x = (Math.random() - 0.5) * 14 } }
+        if (x > 7) x -= 14; if (x < -7) x += 14; if (z > 3.5) z -= 6.5; if (z < -3) z += 6.5
+        p.setXYZ(i, x, y, z)
+      }
+      p.needsUpdate = true
+      const m = this.air.pts.material as THREE.PointsMaterial
+      if (k === 'embers') m.opacity = 0.7 + Math.sin(t * 11) * 0.15; else if (k === 'sparkle') m.opacity = 0.55 + Math.sin(t * 3) * 0.3
+    }
+    for (const w of this.swayers) w.o.rotation.z = Math.sin(t * 1.8 + w.ph) * 0.05
+    const fog = this.scene.fog as THREE.Fog; fog.color.lerp(this.fogTarget, Math.min(1, dt * 2))
+    if (this.shieldMesh && this.hero) {
+      const b = this.hero.root.position; this.shieldMesh.position.set(b.x, 0.55, b.z)
+      this.shieldPulse = Math.max(0, this.shieldPulse - dt * 2.5)
+      const mat = this.shieldMesh.material as THREE.MeshBasicMaterial
+      mat.opacity = this.shieldN ? 0.1 + 0.06 * this.shieldN + Math.sin(t * 3) * 0.03 + this.shieldPulse * 0.5 : this.shieldPulse * 0.6
+      this.shieldMesh.scale.setScalar(1 + this.shieldPulse * 0.25); this.shieldMesh.visible = mat.opacity > 0.01
+    }
     if (this.foe && this.warn) { const k = 0.5 + 0.5 * Math.sin(t * 14); this.foe.glow(0xff2a3a, 0.25 + 0.35 * k); this.bossLight.intensity = 4 + 5 * k }
     else if (this.bossLight.intensity > 6.5) this.bossLight.intensity = this.lastTier === 3 ? 6 : 0
     for (let i = this.particles.length - 1; i >= 0; i--) {

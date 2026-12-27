@@ -27,6 +27,7 @@ export function HUD() {
             <AnimatePresence mode="popLayout"><motion.b key={save.combo} initial={{ scale: 1.8 }} animate={{ scale: 1 }} className={`text-[11px] ${mult > 1 ? 'text-[var(--green)]' : 'text-[var(--text)]'}`}>{save.combo}{mult > 1 ? ` x${mult}` : ''}</motion.b></AnimatePresence>
           </span>
           <span className="px text-[9px] text-[var(--muted)] flex items-center gap-1" title="今日容错生命值，每天重置">HP {Array.from({ length: RULES.dailyHp }, (_, i) => <Heart key={i} on={i < save.hp.value} />)}</span>
+          <span className="px text-[9px] text-[var(--muted)]" title="战斗金币：答对、连击、击败怪物都会掉，可在战斗栏下买药水和护盾">GOLD <b className="text-[#ffcf3a] text-[11px]">{(save.gold || 0).toLocaleString()}</b>{save.shield ? <b className="text-[var(--cyan)] text-[11px]"> 🛡{save.shield}</b> : null}</span>
           <span className="px text-[9px] text-[var(--muted)]" title="掌握度达到 80% 的关卡会得到一枚通关金币">COIN <b className="text-[var(--amber)] text-[11px]">{save.coins.length}/{STAGES.length}</b></span>
         </div>
         <nav className="flex items-center gap-1 flex-wrap ml-auto">

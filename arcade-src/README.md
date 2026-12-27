@@ -100,6 +100,18 @@ in `public/assets/3d/<pack>/` (see `CREDITS.txt`).
 - To change which models are copied, edit `themes.ts` and run the copy script used during development
   (it reads `allModels()`).
 
+## Battle economy
+
+- Every correct answer heals the hero a little (+6 battle HP) and pays gold (5/8/12 by monster tier). A 3+ streak adds
+  lifesteal (+12 HP); a 5+ streak doubles the gold. A KO pays a pile of gold and throws a healing potion (full heal for a BOSS).
+- A wrong answer or time-out: the monster counter-attacks (12/18/26 HP). At 0 HP the hero is knocked down and gets back up
+  with 50 HP — a run never ends because of it.
+- Gold buys, from the bar under the arena: a potion (+40 HP), an elixir (full HP + one daily heart back), and shields
+  (max 3; each one blocks a counter-attack AND keeps the daily heart for that wrong answer).
+- Scenes are rebuilt with a fresh random scatter (mid layer, dark foreground framing, far silhouettes in the fog, floating
+  embers / dust / pollen / snow) every time they load; the centre lane and the fighters' spots are always kept clear.
+  Extra props come from Kenney Nature Kit and Furniture Kit (CC0).
+
 ## Cloud sync
 
 `../cloud-sync.js` (repo root, loaded by every study page) copies the whole site's localStorage into one secret Gist
