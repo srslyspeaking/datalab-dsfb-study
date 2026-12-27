@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useAnimationControls } from 'framer-motion'
 import type { ErrorTag, Question } from '../lib/types'
 import { useStore } from '../lib/store'
@@ -7,6 +7,7 @@ import { sfx } from '../lib/sound'
 import { Review } from './Review'
 import { TagMenu } from './TagMenu'
 import { Float } from './Float'
+import { NoteBox, type NoteBoxHandle } from './NoteBox'
 
 const L = 'ABCD'
 export interface Outcome { correct: boolean; choice: number | null; hinted: boolean; mult: number; gained: number }
@@ -21,6 +22,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
   const [tag, setTag] = useState<ErrorTag | undefined>()
   const [fx, setFx] = useState({ id: 0, text: '', color: '' })
   const shake = useAnimationControls()
+  const note = useRef<NoteBoxHandle>(null)
   const gone = hint ? q.options.findIndex((_, i) => i !== q.answer) : -1
 
   useEffect(() => { setSel(null); setDone(false); setHint(false); setTag(undefined) }, [q.id])
@@ -51,6 +53,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       else if (k === 'enter') { e.preventDefault(); if (!done) submit(); else if (canNext) onNext() }
       else if (k === 'h' && !done) { setHint(true); sfx('key') }
       else if (k === 'f') toggleFav(q.id)
+      else if (k === 'n' && done) { e.preventDefault(); note.current?.focus() }
     }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
   }, [done, sel, q, gone, submit, canNext, onNext, pickTag, toggleFav])
@@ -76,6 +79,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
             <span className="key">{i + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[i]}.</b>{o.text}</span></button>
         })}
       </div>
+      {!done && save.notes[q.id] && <div className="vt text-[17px] text-[var(--cyan)] mt-3">📝 你给这题写过笔记，答完后显示</div>}
       {hint && !done && <div className="frame amber p-3 mt-4 text-[14px]"><span className="px text-[9px] text-[var(--amber)]">HINT · 已划掉一个错误选项，本题得分减半</span><br />回看课件：{q.refs[0] ? `${q.refs[0].file} p.${q.refs[0].page}${q.refs[0].title ? `「${q.refs[0].title}」` : ''}` : q.source_file}，先想清楚这一页讲的定义，再看剩下三个选项。</div>}
       <div className="flex flex-wrap gap-3 mt-5 items-center">
         {!done ? <>
@@ -84,10 +88,12 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
           <span className="vt text-[18px] text-[var(--muted)]">1–4 选择 · Enter 确认 · H 提示 · F 收藏</span>
         </> : <>
           <button className="btn green" disabled={!canNext} onClick={onNext}>{index + 1 >= total ? '结算 ENTER' : '下一题 ENTER ▶'}</button>
-          {!canNext && <span className="vt text-[18px] text-[var(--red)]">先按 5–8 标错因</span>}
+          {!canNext && <span className="vt text-[18px] text-[var(--red)]">先按 5–8 标错因（笔记可写可不写）</span>}
+          <span className="vt text-[18px] text-[var(--muted)]">N 写笔记</span>
         </>}
       </div>
       {done && sel !== q.answer && <div className="mt-4"><TagMenu value={tag} onPick={pickTag} /></div>}
+      {done && <div className="mt-3"><NoteBox ref={note} q={q} wrong={sel !== q.answer} /></div>}
       {done && <Review q={q} choice={sel} />}
     </motion.article>
   )

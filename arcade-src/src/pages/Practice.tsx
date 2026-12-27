@@ -14,7 +14,7 @@ type Filter = { stage: string; kind: string; diff: string; origin: string; scope
 export default function Practice() {
   const [params] = useSearchParams()
   const { save } = useStore()
-  const [f, setF] = useState<Filter>({ stage: params.get('stage') || 'ALL', kind: 'ALL', diff: 'ALL', origin: 'ALL', scope: 'all', order: 'random', n: 15 })
+  const [f, setF] = useState<Filter>({ stage: params.get('stage') || 'ALL', kind: 'ALL', diff: 'ALL', origin: 'ALL', scope: params.get('scope') || 'all', order: 'random', n: params.get('scope') === 'noted' ? 0 : 15 })
   const [run, setRun] = useState<Question[] | null>(null)
   const [i, setI] = useState(0)
   const [log, setLog] = useState<Outcome[]>([])
@@ -24,8 +24,8 @@ export default function Practice() {
   const pool = useMemo(() => QUESTIONS.filter(q =>
     (f.stage === 'ALL' || q.stage === f.stage) && (f.kind === 'ALL' || q.kind === f.kind) && (f.diff === 'ALL' || String(q.difficulty) === f.diff) &&
     (f.origin === 'ALL' || q.origin === f.origin) &&
-    (f.scope === 'all' || (f.scope === 'new' && !save.stats[q.id]) || (f.scope === 'wrong' && save.stats[q.id]?.last === 0) || (f.scope === 'fav' && save.favorites.includes(q.id)))
-  ), [f, save.stats, save.favorites])
+    (f.scope === 'all' || (f.scope === 'new' && !save.stats[q.id]) || (f.scope === 'wrong' && save.stats[q.id]?.last === 0) || (f.scope === 'fav' && save.favorites.includes(q.id)) || (f.scope === 'noted' && !!save.notes[q.id]))
+  ), [f, save.stats, save.favorites, save.notes])
 
   const start = () => {
     const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
@@ -68,7 +68,7 @@ export default function Practice() {
         <Sel k="kind" label="题型" opts={[['ALL', '全部题型'], ...Object.entries(KIND_LABEL)]} />
         <Sel k="diff" label="难度" opts={[['ALL', '全部难度'], ['1', '★ 概念'], ['2', '★★ 标准'], ['3', '★★★ BOSS']]} />
         <Sel k="origin" label="来源" opts={[['ALL', '全部'], ['past_exam', 'past_exam'], ['generated', 'generated']]} />
-        <Sel k="scope" label="范围" opts={[['all', '所有题'], ['new', '没做过的'], ['wrong', '上次做错的'], ['fav', '道具箱（收藏）']]} />
+        <Sel k="scope" label="范围" opts={[['all', '所有题'], ['new', '没做过的'], ['wrong', '上次做错的'], ['fav', '道具箱（收藏）'], ['noted', '写过笔记的']]} />
         <Sel k="order" label="顺序" opts={[['random', '随机'], ['seq', '按章节顺序']]} />
         <Sel k="n" label="题数" opts={[['10', '10 题'], ['15', '15 题'], ['30', '30 题'], ['0', '全部']]} />
       </div>

@@ -31,4 +31,5 @@ export interface Save {
   bossRuns: BossRun[]
   hero: string; weapon: string; scene: string   // scene: 'chapter' | 'shuffle' | a theme id
   pantry: Record<string, number>               // food rewards collected in fights
+  notes: Record<string, { text: string; at: number }>   // the user's own notes per question
 }

@@ -32,6 +32,7 @@ export function HUD() {
           <NavLink to="/graveyard" className={link}>复活{due ? ` ${due}` : ''}</NavLink>
           <NavLink to="/arcade" className={link}>街机</NavLink>
           <NavLink to="/sql" className={link}>SQL</NavLink>
+          <NavLink to="/notes" className={link}>笔记{Object.keys(save.notes || {}).length ? ` ${Object.keys(save.notes).length}` : ''}</NavLink>
           <NavLink to="/settings" className={link}>设置</NavLink>
           <NavLink to="/save" className={link}>存档</NavLink>
         </nav>

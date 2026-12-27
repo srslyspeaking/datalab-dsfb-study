@@ -19,7 +19,7 @@ export default function SavePage() {
     <section className="frame p-6 grid gap-4">
       <h1 className="px text-[14px] text-[var(--cyan)] m-0">MEMORY CARD · 存档</h1>
       <p className="m-0 text-[var(--muted)]">进度只存在这个浏览器里（localStorage），不上传到任何服务器。换电脑或换浏览器前，先导出存档，再在新地方导入。</p>
-      <div className="vt text-[19px]">积分 {save.score} · 做过 {Object.keys(save.stats).length} 题 · 复活队列 {Object.keys(save.graveyard).length} 题 · 收藏 {save.favorites.length} · SQL 通关 {Object.keys(save.sqlSolved).length}</div>
+      <div className="vt text-[19px]">积分 {save.score} · 做过 {Object.keys(save.stats).length} 题 · 复活队列 {Object.keys(save.graveyard).length} 题 · 收藏 {save.favorites.length} · SQL 通关 {Object.keys(save.sqlSolved).length} · 笔记 {Object.keys(save.notes).length}</div>
       <div className="flex gap-3 flex-wrap">
         <button className="btn cyan" onClick={exportJson}>⬇ 导出存档 JSON</button>
         <button className="btn" onClick={() => file.current?.click()}>⬆ 导入存档</button>

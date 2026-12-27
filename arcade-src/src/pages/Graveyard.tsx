@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useMemo, useState } from 'react'
 import { ERROR_TAGS, RULES } from '../lib/config'
 import { QMAP } from '../lib/data'
@@ -33,7 +34,7 @@ export default function Graveyard() {
         <h1 className="px text-[14px] text-[var(--red)] mt-0">GRAVEYARD · 错题复活队列</h1>
         <p className="text-[var(--muted)] m-0">答错或超时的题会留在这里，按 10 分钟 → 1 天 → 3 天 → 7 天的间隔回来。每次答对，它就往后推一格。</p>
         <div className="flex flex-wrap gap-3 mt-4">{ERROR_TAGS.map(t => <span key={t.id} className="badge text-[var(--amber)]">{t.label} {byTag[t.id]}</span>)}</div>
-        <button className="btn red mt-5" disabled={!due.length} onClick={() => { const ids = due.map(g => g.qid); setRun(ids); setI(0); battle.reset({ foeMax: ids.length * 100, foeHp: ids.length * 100, heroHp: save.hp.value, heroMax: 5, tier: QMAP[ids[0]]?.difficulty || 1 }) }}>☠ 开始复活战（{due.length} 题到期）</button>
+        <Link to="/notes" className="btn cyan mt-5 mr-3 no-underline">📝 错题笔记本</Link><button className="btn red mt-5" disabled={!due.length} onClick={() => { const ids = due.map(g => g.qid); setRun(ids); setI(0); battle.reset({ foeMax: ids.length * 100, foeHp: ids.length * 100, heroHp: save.hp.value, heroMax: 5, tier: QMAP[ids[0]]?.difficulty || 1 }) }}>☠ 开始复活战（{due.length} 题到期）</button>
       </div>
       <div className="frame p-4">
         {!all.length && <p className="text-[var(--muted)] m-0">墓地还是空的，去练习里答错几道题它们就会出现在这里。</p>}
@@ -45,6 +46,7 @@ export default function Graveyard() {
               <span className="badge text-[var(--amber)]">{ERROR_TAGS.find(t => t.id === g.tag)?.label}</span>
               <span className="vt text-[17px] text-[var(--muted)]">LV {g.level}/{RULES.graveIntervalsMin.length} · 错 {g.misses} 次</span>
               <span className="flex-1 min-w-[200px]">{q.q.length > 110 ? q.q.slice(0, 110) + '…' : q.q}</span>
+              {save.notes[g.qid] && <span className="basis-full text-[13px] text-[var(--cyan)] pl-2" style={{ borderLeft: '3px solid var(--cyan)' }}>📝 {save.notes[g.qid].text.length > 140 ? save.notes[g.qid].text.slice(0, 140) + '…' : save.notes[g.qid].text}</span>}
             </li> })}
         </ul>
       </div>
