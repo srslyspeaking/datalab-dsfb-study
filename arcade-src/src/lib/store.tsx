@@ -67,6 +67,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const ref = useRef(save); ref.current = save
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(save)) } catch { /* storage may be unavailable */ } }, [save])
   useEffect(() => { setMuted(!save.sound) }, [save.sound])
+  // the cloud brought newer progress: read it again from storage (cloud-sync.js already wrote it there)
+  useEffect(() => { const f = () => setSave(load()); window.addEventListener('pdbm-sync-remote', f); return () => window.removeEventListener('pdbm-sync-remote', f) }, [])
   useEffect(() => { document.documentElement.dataset.theme = save.theme; document.documentElement.dataset.crt = save.crt ? 'on' : 'off' }, [save.theme, save.crt])
 
   const update = useCallback((f: (s: Save) => Save) => setSave(s => {

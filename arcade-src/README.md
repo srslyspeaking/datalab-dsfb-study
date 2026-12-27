@@ -99,3 +99,10 @@ in `public/assets/3d/<pack>/` (see `CREDITS.txt`).
   shown in the pantry on the Settings page.
 - To change which models are copied, edit `themes.ts` and run the copy script used during development
   (it reads `allModels()`).
+
+## Cloud sync
+
+`../cloud-sync.js` (repo root, loaded by every study page) copies the whole site's localStorage into one secret Gist
+on the owner's GitHub account and merges it back on other devices (three-way merge against the last synced copy; the
+ARCADE save is merged field by field). Connect it on the Save page with a GitHub token that has only the `gist` scope.
+The token stays in that browser's localStorage under `pdbm-sync-token` and is never uploaded.

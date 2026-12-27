@@ -981,5 +981,6 @@ receiveTransfer().then(function(paired){ if (!paired && Sync.on()) Sync.run(); }
 if (S.migrated && !S.migratedShown) { toast('已从旧版题库导入 ' + S.migrated + ' 条记录'); S.migratedShown = true; save(); }
 })();
 </script>
+<script src="cloud-sync.js" defer></script>
 </body>
 </html>

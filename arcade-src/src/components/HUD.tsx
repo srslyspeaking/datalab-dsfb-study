@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useSync } from '../lib/cloud'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore, multiplierOf } from '../lib/store'
 import { RULES, STAGES } from '../lib/config'
@@ -12,6 +13,8 @@ const Heart = ({ on }: { on: boolean }) => (
 export function HUD() {
   const { save, toggle, setTheme, setFx } = useStore()
   const mult = multiplierOf(save.combo)
+  const [sync, api] = useSync()
+  const nav = useNavigate()
   const due = Object.values(save.graveyard).filter(g => g.due <= Date.now()).length
   const link = ({ isActive }: { isActive: boolean }) => `px text-[9px] px-2 py-1 ${isActive ? 'text-[var(--ink)] bg-[var(--cyan)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`
   return (
@@ -41,6 +44,9 @@ export function HUD() {
           <button className="btn sm" onClick={() => toggle('crt')} aria-pressed={save.crt}>CRT {save.crt ? 'ON' : 'OFF'}</button>
           <button className="btn sm" title="战斗动画：完整 / 精简 / 关闭" onClick={() => setFx(save.fx === 'full' ? 'lite' : save.fx === 'lite' ? 'off' : 'full')}>FX {save.fx === 'full' ? 'FULL' : save.fx === 'lite' ? 'LITE' : 'OFF'}</button>
           <button className="btn sm" onClick={() => setTheme(save.theme === 'night' ? 'paper' : 'night')}>{save.theme === 'night' ? 'NIGHT' : 'PAPER'}</button>
+          <button className={`btn sm ${sync.phase === 'error' ? 'red' : sync.connected ? 'green' : ''}`} title={sync.error || (sync.connected ? '云同步已开启 · 点一下立即同步' : '开启云同步')}
+            onClick={() => { if (sync.connected) api?.sync(); else nav('/save') }}>
+            ☁ {!sync.connected ? 'SYNC OFF' : sync.phase === 'syncing' ? '…' : sync.phase === 'error' ? 'ERR' : sync.phase === 'offline' ? 'OFFLINE' : 'SYNCED'}</button>
         </div>
       </div>
     </header>
