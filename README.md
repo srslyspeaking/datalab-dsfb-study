@@ -24,3 +24,8 @@ A separate study companion in the same Data+Lab style, kept in [`pdbm/`](pdbm/):
 - 线上地址：https://srslyspeaking.github.io/datalab-dsfb-study/arcade/
 - 源码在 `arcade-src/`（React + Vite + TypeScript + Tailwind），打包结果在 `arcade/`。
 - 改 `arcade-src/src/data/questions.json` 并 push 后，`.github/workflows/arcade.yml` 会自动重新打包并发布。完整步骤见 `arcade-src/README.md`。
+
+## PDBM 复习站 · 战斗动画版
+
+- 线上地址：https://srslyspeaking.github.io/datalab-dsfb-study/pdbm-combat/
+- 原 PDBM 站的完整复制，题库逐字节一致，只在刷题和错题集里加了写实西幻风的答题战斗动画（可精简或关闭）。说明和对账脚本见 `pdbm-combat/README.md`。
