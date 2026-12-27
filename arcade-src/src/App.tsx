@@ -1,5 +1,6 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
-import { StoreProvider } from './lib/store'
+import { useEffect, useRef } from 'react'
+import { HashRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { StoreProvider, useStore } from './lib/store'
 import { HUD } from './components/HUD'
 import Lobby from './pages/Lobby'
 import Practice from './pages/Practice'
@@ -13,12 +14,25 @@ import SavePage from './pages/SavePage'
 import Settings from './pages/Settings'
 import Notes from './pages/Notes'
 
+/** Opening the site without a page goes back to the last page; every page visit is remembered (and synced). */
+function Remember() {
+  const loc = useLocation(), nav = useNavigate(), { save, setLastPath } = useStore(), first = useRef(true)
+  useEffect(() => {
+    if (first.current) { first.current = false; if (loc.pathname === '/' && save.lastPath && save.lastPath !== '/') { nav(save.lastPath, { replace: true }); return } }
+    if (!['/save', '/settings'].includes(loc.pathname)) setLastPath(loc.pathname + loc.search)   // settings pages are not a place to resume
+  }, [loc.pathname, loc.search]) // eslint-disable-line react-hooks/exhaustive-deps
+  const r = save.run
+  if (loc.pathname !== '/' || !r || r.i >= r.ids.length) return null
+  return <Link to="/practice" className="frame green p-3 mb-5 flex items-center gap-3 no-underline text-[var(--text)]"><span className="px text-[10px] text-[var(--green)]">▶ CONTINUE</span><span>继续上次的练习：第 {Math.min(r.ids.length, r.i + 1)} / {r.ids.length} 题</span></Link>
+}
+
 export default function App() {
   return (
     <StoreProvider>
       <HashRouter>
         <HUD />
         <main className="max-w-6xl mx-auto px-4 py-8">
+          <Remember />
           <Routes>
             <Route path="/" element={<Lobby />} />
             <Route path="/practice" element={<Practice />} />

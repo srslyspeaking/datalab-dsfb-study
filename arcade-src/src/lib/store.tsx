@@ -60,6 +60,8 @@ interface Ctx {
   addGold: (n: number) => void
   setChp: (v: number | ((v: number) => number)) => void
   buy: (item: ShopItem) => boolean
+  setRunState: (r: Save['run']) => void
+  setLastPath: (p: string) => void
   importSave: (s: Save) => void
   reset: () => void
 }
@@ -158,6 +160,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       })
       sfx('coin'); return true
     },
+    setRunState: r => update(p => ({ ...p, run: r })),
+    setLastPath: lp => update(p => p.lastPath === lp ? p : { ...p, lastPath: lp }),
     setNote: (qid, text) => update(p => { const notes = { ...p.notes }; if (text.trim()) notes[qid] = { text, at: Date.now() }; else delete notes[qid]; return { ...p, notes } }),
     addFood: id => update(p => ({ ...p, pantry: { ...p.pantry, [id]: (p.pantry[id] || 0) + 1 } })),
     importSave: s => update(() => ({ ...fresh(), ...s, v: 1 })),

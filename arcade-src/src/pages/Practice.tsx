@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CHAPTER_LABEL, KIND_LABEL, STAGES } from '../lib/config'
-import { QUESTIONS, shuffle } from '../lib/data'
+import { QUESTIONS, QMAP, shuffle } from '../lib/data'
 import { useStore } from '../lib/store'
 import type { Question } from '../lib/types'
 import { QuestionCard, type Outcome } from '../components/QuestionCard'
@@ -13,13 +13,34 @@ type Filter = { stage: string; kind: string; diff: string; origin: string; scope
 
 export default function Practice() {
   const [params] = useSearchParams()
-  const { save } = useStore()
+  const { save, setRunState } = useStore()
   const [f, setF] = useState<Filter>({ stage: params.get('stage') || 'ALL', kind: 'ALL', diff: 'ALL', origin: 'ALL', scope: params.get('scope') || 'all', order: 'random', n: params.get('scope') === 'noted' ? 0 : 15 })
   const [run, setRun] = useState<Question[] | null>(null)
   const [i, setI] = useState(0)
   const [log, setLog] = useState<Outcome[]>([])
   const battle = useBattle()
   const [streak, setStreak] = useState(0)
+
+  // resume the run in progress (after a refresh, or from another device): same questions, same order, same place,
+  // with the newest version of each question; an answered question counts as done
+  const restored = useRef(false)
+  useEffect(() => {
+    if (restored.current) return; restored.current = true
+    const r = save.run
+    if (!r || !r.ids?.length || params.get('scope')) return
+    const list = r.ids.map(id => QMAP[id]).filter(Boolean)
+    if (!list.length) return
+    const done = Math.min(list.length, Math.max(r.i, r.correct.length))
+    setF(x => ({ ...x, ...(r.filter as Partial<Filter>) }))
+    setRun(list); setI(done); setStreak(r.streak || 0)
+    setLog(r.correct.map(c => ({ correct: c, choice: null, hinted: false, mult: 1, gained: 0 })))
+    battle.reset({ foeMax: r.foeMax, foeHp: r.foeHp, heroHp: save.hp.value, heroMax: 5, tier: list[Math.min(done, list.length - 1)]?.difficulty || 1 })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!restored.current) return
+    if (!run) { if (save.run) setRunState(null); return }
+    setRunState({ ids: run.map(q => q.id), i, streak, correct: log.map(o => o.correct), filter: f, foeHp: battle.s.foeHp, foeMax: battle.s.foeMax, at: Date.now() })
+  }, [run, i, log, streak, battle.s.foeHp]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pool = useMemo(() => QUESTIONS.filter(q =>
     (f.stage === 'ALL' || q.stage === f.stage) && (f.kind === 'ALL' || q.kind === f.kind) && (f.diff === 'ALL' || String(q.difficulty) === f.diff) &&
@@ -49,6 +70,10 @@ export default function Practice() {
         {opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>)
 
   if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
+    <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[17px] text-[var(--muted)]">
+      <span>▶ 进度会自动保存，刷新或换设备都从这一题接着做</span>
+      <button className="btn sm ml-auto" onClick={() => { if (confirm('结束这一局，回到选题？已答的题记录都会保留。')) setRun(null) }}>结束这一局</button>
+    </div>
     <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} />
   </FightLayout>
   if (run) {

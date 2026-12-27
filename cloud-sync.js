@@ -13,8 +13,13 @@
   var API = 'https://api.github.com'
   var FILE = 'pdbm-study-sync.json'
   var K_TOKEN = 'pdbm-sync-token', K_META = 'pdbm-sync-meta', K_BASE = 'pdbm-sync-base'
+  /* Google sign-in sync (Firebase, free tier). Fill in the web-app config from the Firebase console to turn it on.
+     These values are public identifiers, not secrets; access is limited by the Firestore rules (each user only their own document). */
+  var FIREBASE = window.PDBM_FIREBASE || null
+  var FB_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/'
   var ARCADE = 'pdbm-arcade-v1'
-  var isOwn = function (k) { return k.indexOf('pdbm-sync-') === 0 }
+  // not synced: this script's own keys, and sign-in state kept by the Firebase SDK
+  var isOwn = function (k) { return k.indexOf('pdbm-sync-') === 0 || k.indexOf('firebase:') === 0 || k === 'fake-fb-user' }
   var CUR = document.currentScript
 
   var ls = {
@@ -39,10 +44,13 @@
   }
 
   /* ---------- status ---------- */
-  var state = { phase: ls.get(K_TOKEN) ? 'idle' : 'off', error: '', lastSync: meta.lastSync || 0, login: meta.login || '', gistId: meta.gistId || '', remoteDevice: meta.remoteDevice || '' }
+  // which cloud this browser uses: 'firebase' (Google sign-in) or 'gist' (GitHub token)
+  if (!meta.provider && ls.get(K_TOKEN)) meta.provider = 'gist'
+  var on = function () { return meta.provider === 'gist' ? !!ls.get(K_TOKEN) : meta.provider === 'firebase' ? !!(FIREBASE && meta.uid) : false }
+  var state = { phase: on() ? 'idle' : 'off', error: '', lastSync: meta.lastSync || 0, login: meta.login || '', gistId: meta.gistId || '', remoteDevice: meta.remoteDevice || '' }
   var subs = []
   function set(p) { for (var k in p) state[k] = p[k]; subs.forEach(function (f) { try { f(status()) } catch (e) { /* ignore */ } }) }
-  function status() { var o = {}; for (var k in state) o[k] = state[k]; o.connected = !!ls.get(K_TOKEN); o.device = meta.device; return o }
+  function status() { var o = {}; for (var k in state) o[k] = state[k]; o.connected = on(); o.provider = on() ? meta.provider : ''; o.googleReady = !!FIREBASE; o.device = meta.device; return o }
 
   /* ---------- GitHub ---------- */
   function gh(path, opt) {
@@ -85,6 +93,33 @@
         .then(function (g) { state.gistId = g.id; meta.gistId = g.id; saveMeta() })
     }
     return gh('/gists/' + state.gistId, { method: 'PATCH', body: payload, keepalive: keepalive && payload.length < 60000 })
+  }
+
+  /* ---------- Firebase (Google sign-in + Firestore) ---------- */
+  var fb = null
+  function firebase() {
+    if (fb) return fb
+    if (!FIREBASE) return Promise.reject(new Error('Google 登录同步还没配置'))
+    fb = Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(function (f) { return import(FB_SDK + f) })).then(function (m) {
+      var app = m[0].initializeApp(FIREBASE), auth = m[1].getAuth(app), db = m[2].getFirestore(app)
+      var first = new Promise(function (res) { var off = m[1].onAuthStateChanged(auth, function (u) { off(); res(u) }) })
+      return { A: m[1], F: m[2], auth: auth, db: db, first: first }
+    })
+    fb.catch(function () { fb = null })
+    return fb
+  }
+  function fbUser() { return firebase().then(function (x) { return x.first.then(function () { return x.auth.currentUser }) }) }
+  function fbRead() {
+    return firebase().then(function (x) { return fbUser().then(function (u) {
+      if (!u) throw new Error('Google 登录已失效，请重新登录')
+      return x.F.getDoc(x.F.doc(x.db, 'sync', u.uid)).then(function (d) { return d.exists() ? parse(d.data().payload, null) : null })
+    }) })
+  }
+  function fbWrite(data) {
+    return firebase().then(function (x) { var u = x.auth.currentUser; if (!u) throw new Error('Google 登录已失效，请重新登录')
+      var payload = JSON.stringify({ app: 'srslyspeaking-study-sync', v: 1, updatedAt: Date.now(), device: meta.device, data: data })
+      return x.F.setDoc(x.F.doc(x.db, 'sync', u.uid), { payload: payload, updatedAt: Date.now(), device: meta.device })
+    })
   }
 
   /* ---------- merging ---------- */
@@ -173,12 +208,13 @@
   var busy = null, lastLocal = stable(snapshot()), pushTimer = 0, appliedListeners = [], booted = false
   function sync(opt) {
     opt = opt || {}
-    if (!ls.get(K_TOKEN)) return Promise.resolve(false)
+    if (!on()) return Promise.resolve(false)
     if (busy) return busy.then(function () { return sync(opt) })
     if (!navigator.onLine) { set({ phase: 'offline' }); return Promise.resolve(false) }
     set({ phase: 'syncing', error: '' })
-    busy = (state.gistId ? Promise.resolve(state.gistId) : findGist().then(function (id) { state.gistId = id; meta.gistId = id; saveMeta(); return id }))
-      .then(function () { return state.gistId ? readRemote() : null })
+    var fire = meta.provider === 'firebase'
+    busy = (fire ? fbRead() : (state.gistId ? Promise.resolve(state.gistId) : findGist().then(function (id) { state.gistId = id; meta.gistId = id; saveMeta(); return id }))
+      .then(function () { return state.gistId ? readRemote() : null }))
       .then(function (remote) {
         var L = snapshot(), B = parse(ls.get(K_BASE), {}) || {}
         var R = remote && isObj(remote.data) ? remote.data : null
@@ -187,7 +223,7 @@
         Object.keys(M).forEach(function (k) { if (M[k] !== L[k]) { ls.set(k, M[k]); changed.push(k) } })
         if (opt.mode === 'pull') Object.keys(L).forEach(function (k) { if (!(k in M)) { ls.del(k); changed.push(k) } })
         var needPush = !R || stable(M) !== stable(R)
-        return (needPush ? writeRemote(M, opt.keepalive) : Promise.resolve()).then(function () {
+        return (needPush ? (fire ? fbWrite(M) : writeRemote(M, opt.keepalive)) : Promise.resolve()).then(function () {
           ls.set(K_BASE, JSON.stringify(M))
           lastLocal = stable(snapshot())
           meta.lastSync = Date.now(); meta.remoteDevice = remote ? remote.device : meta.device; saveMeta()
@@ -202,14 +238,14 @@
   }
   function schedulePush() { clearTimeout(pushTimer); pushTimer = setTimeout(function () { sync() }, 5000) }
   setInterval(function () {
-    if (!ls.get(K_TOKEN) || busy) return
+    if (!on() || busy) return
     var now = stable(snapshot())
     if (now !== lastLocal) { lastLocal = now; schedulePush() }
   }, 3000)
   var lastPull = 0
-  function pullSoon() { if (!ls.get(K_TOKEN) || Date.now() - lastPull < 30000) return; lastPull = Date.now(); sync() }
+  function pullSoon() { if (!on() || Date.now() - lastPull < 30000) return; lastPull = Date.now(); sync() }
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') { if (ls.get(K_TOKEN) && stable(snapshot()) !== (ls.get(K_BASE) ? stable(parse(ls.get(K_BASE), {})) : '')) sync({ keepalive: true }) }
+    if (document.visibilityState === 'hidden') { if (on() && stable(snapshot()) !== (ls.get(K_BASE) ? stable(parse(ls.get(K_BASE), {})) : '')) sync({ keepalive: true }) }
     else pullSoon()
   })
   window.addEventListener('online', function () { sync() })
@@ -217,19 +253,41 @@
   function connect(token) {
     token = String(token || '').trim()
     if (!token) return Promise.reject(new Error('请先粘贴令牌'))
-    ls.set(K_TOKEN, token)
+    ls.set(K_TOKEN, token); meta.provider = 'gist'
     set({ phase: 'syncing', error: '' })
     return gh('/user').then(function (u) {
       meta.login = u.login; state.login = u.login
       meta.gistId = ''; state.gistId = ''; ls.del(K_BASE); saveMeta()
       return sync()
-    }).then(function (ch) { return ch }, function (e) { ls.del(K_TOKEN); set({ phase: 'off', error: String(e.message || e) }); throw e })
+    }).then(function (ch) { return ch }, function (e) { ls.del(K_TOKEN); meta.provider = ''; saveMeta(); set({ phase: 'off', error: String(e.message || e) }); throw e })
   }
-  function disconnect() { ls.del(K_TOKEN); ls.del(K_BASE); meta.gistId = ''; meta.login = ''; saveMeta(); set({ phase: 'off', error: '', gistId: '', login: '' }) }
+  function disconnect() {
+    if (meta.provider === 'firebase' && fb) firebase().then(function (x) { return x.A.signOut(x.auth) }).catch(function () {})
+    ls.del(K_TOKEN); ls.del(K_BASE); meta.gistId = ''; meta.login = ''; meta.uid = ''; meta.provider = ''; saveMeta(); set({ phase: 'off', error: '', gistId: '', login: '' })
+  }
+  // one click per device: sign in with Google, then the same account's progress follows you everywhere
+  function connectGoogle() {
+    set({ phase: 'syncing', error: '' })
+    return firebase().then(function (x) {
+      return x.A.signInWithPopup(x.auth, new x.A.GoogleAuthProvider()).then(function (cred) {
+        var u = cred.user
+        if (meta.uid !== u.uid) ls.del(K_BASE)
+        ls.del(K_TOKEN); meta.provider = 'firebase'; meta.uid = u.uid; meta.login = u.email || u.displayName || 'Google'; meta.gistId = ''; state.gistId = ''; saveMeta()
+        set({ login: meta.login })
+        return sync()
+      })
+    }).catch(function (e) {
+      var msg = String((e && (e.code || e.message)) || e)
+      if (/popup-closed|cancelled-popup/.test(msg)) msg = '登录窗口被关掉了，再点一次就好'
+      else if (/popup-blocked/.test(msg)) msg = '浏览器拦截了登录弹窗，请允许本站弹窗后再点一次'
+      else if (/unauthorized-domain/.test(msg)) msg = '这个网址还没加进 Firebase 的授权域名'
+      set({ phase: on() ? 'idle' : 'off', error: msg }); throw new Error(msg)
+    })
+  }
 
   // First pull when a page opens. A page that already read its data reloads once if the cloud brought something new.
   var ready = new Promise(function (res) {
-    if (!ls.get(K_TOKEN)) return res(false)
+    if (!on()) return res(false)
     var done = false, t = setTimeout(function () { if (!done) { done = true; res(false) } }, 3500)
     sync().then(function (ch) { if (!done) { done = true; clearTimeout(t); res(ch) } })
   })
@@ -280,7 +338,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', badge); else badge()
 
   window.PDBMSync = {
-    ready: ready, status: status, connect: connect, disconnect: disconnect,
+    ready: ready, status: status, connect: connect, connectGoogle: connectGoogle, disconnect: disconnect,
     sync: function () { return sync() }, pull: function () { return sync({ mode: 'pull' }) }, push: function () { return sync({ mode: 'push' }) },
     subscribe: function (f) { subs.push(f); return function () { subs = subs.filter(function (x) { return x !== f }) } },
     _merge3: merge3, _mergeArcade: mergeArcade,

@@ -2,11 +2,13 @@
 export interface SyncStatus {
   connected: boolean; phase: 'off' | 'idle' | 'syncing' | 'error' | 'offline'; error: string
   lastSync: number; login: string; gistId: string; device: string; remoteDevice: string
+  provider?: '' | 'gist' | 'firebase'; googleReady?: boolean
 }
 export interface PDBMSyncApi {
   ready: Promise<boolean>
   status: () => SyncStatus
   connect: (token: string) => Promise<boolean>
+  connectGoogle: () => Promise<boolean>
   disconnect: () => void
   sync: () => Promise<boolean>
   pull: () => Promise<boolean>

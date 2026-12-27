@@ -113,6 +113,12 @@ function speak(cp,n,withScene){if(!('speechSynthesis' in window)){toast('这个�
 var PS={l:'all',src:'all',st:'all',ord:'rand',list:null,i:0,grp:''};
 function filtered(){return P.qs.filter(function(q){if(PS.grp&&q.id.indexOf(PS.grp+'-')!==0)return false;if(PS.l!=='all'&&L[q.l].ch!==PS.l)return false;if(PS.src!=='all'&&q.src!==PS.src)return false;var a=S.ans[q.id];if(PS.st==='new'&&a)return false;if(PS.st==='wrong'&&!(a&&a.c<a.n))return false;return true})}
 function rebuild(){var f=filtered();PS.list=(PS.ord==='rand'?shuffle(f):f).map(function(q){return q.id});PS.i=0}
+/* resume: practice picks up exactly where it was (same filters, same order, same question), using the newest bank */
+function restorePS(){var p=S.ps;if(!p||!p.list)return;PS.l=p.l||'all';PS.src=p.src||'all';PS.st=p.st||'all';PS.ord=p.ord||'rand';PS.grp=p.grp||'';PS.from=p.from;
+ var ids=p.list.filter(function(id){return Q[id]}),have={};ids.forEach(function(id){have[id]=1});filtered().forEach(function(q){if(!have[q.id])ids.push(q.id)});
+ PS.list=ids;PS.i=Math.min(Math.max(0,p.i|0),Math.max(0,ids.length-1))}
+function savePS(){S.ps={l:PS.l,src:PS.src,st:PS.st,ord:PS.ord,grp:PS.grp,from:PS.from,list:PS.list,i:PS.i,at:Date.now()};save()}
+restorePS();
 function practice(m,arg){if(arg&&PS.from!==arg){PS.from=arg;if(L[arg]){PS.l=L[arg].ch;PS.grp=''}else if(/^v\d$/.test(arg)){PS.grp=arg;PS.l='all';PS.src='all';PS.st='all';PS.ord='seq'}PS.list=null}
  if(!PS.list)rebuild();
  var h=top('practice')+'<div class="pwrap"><div class="chips">'+['all'].concat(CH).map(function(c){var n=P.qs.filter(function(q){return c==='all'||L[q.l].ch===c}).length;return '<span class="chip'+(PS.l===c?' on':'')+'" data-l="'+c+'">'+(c==='all'?'全部':'Ch'+c)+'<small>'+n+'</small></span>'}).join('')+'</div>'+
@@ -121,7 +127,7 @@ function practice(m,arg){if(arg&&PS.from!==arg){PS.from=arg;if(L[arg]){PS.l=L[ar
  if(!N){h+='<div class="empty">这个筛选下没有题。</div></div>';m.innerHTML=h;bindP(m);return}
  var q=Q[PS.list[PS.i]];
  h+='<div class="prog"><span>第 '+(PS.i+1)+' / '+N+' 题</span><div class="bar"><i style="width:'+Math.round((PS.i+1)/N*100)+'%"></i></div></div><div class="pcard" id="qc"></div><div class="nav"><button class="btn sm" id="pv"'+(PS.i?'':' disabled')+'>← 上一题</button><span class="sp">←/→ 切题</span><button class="btn sm dark" id="nx"'+(PS.i<N-1?'':' disabled')+'>下一题 →</button></div></div>';
- m.innerHTML=h;qCard($('#qc'),q,{skip:true});bindP(m)}
+ m.innerHTML=h;qCard($('#qc'),q,{skip:true});bindP(m);savePS()}
 function bindP(m){$$('.chip[data-l]').forEach(function(c){c.onclick=function(){PS.l=c.dataset.l;PS.grp='';rebuild();practice(m)}});
  var a=$('#f-src');if(a){a.value=PS.src;a.onchange=function(){PS.src=a.value;PS.grp='';rebuild();practice(m)}}var g=$('#grpx');if(g)g.onclick=function(){PS.grp='';PS.from='';rebuild();practice(m)};
  var b=$('#f-st');if(b){b.value=PS.st;b.onchange=function(){PS.st=b.value;rebuild();practice(m)}}
@@ -130,19 +136,19 @@ function bindP(m){$$('.chip[data-l]').forEach(function(c){c.onclick=function(){P
 
 /* ---------- wrong book ---------- */
 var WI=0;
-function wrong(m){var ids=Object.keys(S.wrong).filter(function(id){return Q[id]});var N=ids.length;if(WI>=N)WI=Math.max(0,N-1);
+function wrong(m){var ids=Object.keys(S.wrong).filter(function(id){return Q[id]});var N=ids.length;if(typeof S.wi==='number'&&!wrong.done){WI=S.wi;wrong.done=1}if(WI>=N)WI=Math.max(0,N-1);
  var h=top('wrong')+'<div class="pwrap">';
  if(!N){m.innerHTML=h+'<div class="empty">错题集是空的。<br>刷题或模拟考时答错的题会自动进来。<br><br><a class="btn pri" href="#practice">去刷题</a></div></div>';return}
  var byCh={};ids.forEach(function(id){var c=L[Q[id].l].ch;byCh[c]=(byCh[c]||0)+1});
  h+='<div class="chips">'+Object.keys(byCh).map(function(c){return '<span class="chip">Ch'+c+'<small>'+byCh[c]+'</small></span>'}).join('')+'</div><div class="prog"><span>错题 '+(WI+1)+' / '+N+'</span><div class="bar"><i style="width:'+Math.round((WI+1)/N*100)+'%"></i></div></div><div class="pcard" id="qc"></div><div class="nav"><button class="btn sm" id="pv"'+(WI?'':' disabled')+'>← 上一题</button><button class="btn sm" id="ms">✓ 已掌握，移出错题集</button><button class="btn sm dark" id="nx"'+(WI<N-1?'':' disabled')+'>下一题 →</button></div></div>';
- m.innerHTML=h;qCard($('#qc'),Q[ids[WI]],{skip:true});
+ m.innerHTML=h;qCard($('#qc'),Q[ids[WI]],{skip:true});if(S.wi!==WI){S.wi=WI;save()}
  $('#pv').onclick=function(){WI--;wrong(m)};$('#nx').onclick=function(){WI++;wrong(m)};$('#ms').onclick=function(){delete S.wrong[ids[WI]];save();toast('已移出错题集');wrong(m)}}
 
 /* ---------- mock ---------- */
-var MK=null;
+var MK=S.mk&&S.mk.ids&&S.mk.ids.every(function(id){return Q[id]})?S.mk:null; // an unfinished mock exam survives a refresh
 function newMock(){var pool=P.qs.filter(function(q){return q.src!=='中文概念速测'});var by={};pool.forEach(function(q){var c=L[q.l].ch;(by[c]=by[c]||[]).push(q)});var chs=Object.keys(by).filter(function(c){return c!=='0'});var pick=[];chs.forEach(function(c){by[c]=shuffle(by[c])});var k=0;while(pick.length<20){var c=chs[k%chs.length];if(by[c].length)pick.push(by[c].pop().id);k++}
  MK={ids:shuffle(pick),ans:{},i:0,done:false,t:Date.now()}}
-function mock(m){var h=top('mock')+'<div class="pwrap">';
+function mock(m){if(S.mk!==MK||MK){S.mk=MK;save()}var h=top('mock')+'<div class="pwrap">';
  if(!MK){h+='<div class="pcard"><h3 style="margin-top:0">⏱ 20 题模拟考</h3><p class="small">从“真题同型”英文题里按章节均匀抽 20 题。可以留空。交卷后按 <b>答对 +1 / 答错 −⅓ / 留空 0</b> 计分并换算到 20 分，答错的题自动进错题集。</p><button class="btn pri" id="go">开始</button></div>';
   if(S.mock.length)h+='<h2 class="sec">历史成绩</h2><div class="pcard small">'+S.mock.slice(-8).reverse().map(function(r){return new Date(r.t).toLocaleString()+' — <b>'+r.s+' / 20</b>（对 '+r.c+'，错 '+r.w+'，空 '+r.b+'）'}).join('<br>')+'</div>';
   m.innerHTML=h+'</div>';$('#go').onclick=function(){newMock();mock(m)};return}
@@ -172,12 +178,13 @@ function glossary(m){var h=top('gl')+'<div class="pwrap"><div class="chips">'+['
  $$('.chip[data-c]').forEach(function(c){c.onclick=function(){GC=c.dataset.c;glossary(m)}});$$('.fc').forEach(function(c){c.onclick=function(){GF[c.dataset.i]=!GF[c.dataset.i];glossary(m)}})}
 
 /* ---------- router ---------- */
-function route(){var hs=(location.hash||'#home').slice(1),m=$('#app'),seg=hs.split('-');try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+function route(){if(!location.hash&&S.route&&S.route!=='#home'&&!route.done){route.done=1;location.replace(S.route);return}route.done=1;if(location.hash&&S.route!==location.hash){S.route=location.hash;save()}var hs=(location.hash||'#home').slice(1),m=$('#app'),seg=hs.split('-');try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
  if(seg[0]==='learn'){var lid=seg[1];if(!lid||!L[lid]){var last=S.last&&L[S.last.l]?S.last:{l:'ch01',p:1};location.replace('#learn-'+last.l+'-'+last.p);return}lesson(m,lid,parseInt(seg[2],10)||1)}
  else if(seg[0]==='practice')practice(m,seg[1]);else if(seg[0]==='wrong')wrong(m);else if(seg[0]==='mock')mock(m);else if(seg[0]==='exercises')exercises(m);else if(seg[0]==='glossary')glossary(m);else home(m);
  if(seg[0]!=='practice'&&seg[0]!=='wrong'&&seg[0]!=='mock')scrollTo(0,0)}
 document.addEventListener('keydown',function(e){if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;var hs=location.hash;
  if(hs.indexOf('#learn-')===0){var s=['',''].concat(hs.slice(1).split('-').slice(1)),p=parseInt(s[3],10)||1;if(e.key==='ArrowRight'&&L[s[2]]&&p<L[s[2]].pages)location.hash='#learn-'+s[2]+'-'+(p+1);else if(e.key==='ArrowLeft'&&p>1)location.hash='#learn-'+s[2]+'-'+(p-1);else if(S.pref.spot&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();focusNb(nbI+(e.key==='ArrowDown'?1:-1))}}
  else if(hs.indexOf('#practice')===0||hs.indexOf('#wrong')===0){var b=e.key==='ArrowRight'?$('#nx'):e.key==='ArrowLeft'?$('#pv'):null;if(b&&!b.disabled)b.click()}});
+window.addEventListener('pagehide',function(){if(MK){S.mk=MK;save()}});
 window.addEventListener('hashchange',route);applyPref();route();
 })();
