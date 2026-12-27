@@ -1,22 +1,29 @@
-// A small Three.js diorama for the battle arena: Kenney "Mini Dungeon" scenery + hero, Kenney "Cube Pets" as foes (CC0).
-// Every hit follows the same game-feel recipe as before: wind-up → dash → hit-stop → hit flash → debris → knockback → decaying camera shake.
+// A small Three.js diorama for the battle arena. Every chapter gets its own scene built from Kenney packs (CC0):
+// floor tiles, a back row (walls, trees or terrain tiles) and props. Hero and weapon are chosen in the settings page.
+// Every hit follows the game-feel recipe: wind-up → dash → hit-stop → hit flash → debris → knockback → decaying camera shake.
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import type { FoeInfo, Tier } from './foes3d'
+import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, WEAPONS, type Theme, type Prop } from './themes'
+export type { FoeInfo, Tier }
 
 const BASE = `${import.meta.env.BASE_URL}assets/3d/`
-import type { FoeInfo, Tier } from './foes3d'
-export type { FoeInfo, Tier }
 const TIER_H: Record<Tier, number> = { 1: 0.7, 2: 0.9, 3: 1.25 }
+const HERO_H = 1.05
 const loader = new GLTFLoader()
 const cache = new Map<string, Promise<GLTF>>()
-const load = (f: string) => { if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f)); return cache.get(f)! }
+const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
+const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f)); return cache.get(f)! }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
+const hash = (a: number, b: number) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x) }
+const shadowy = (o: THREE.Object3D) => { o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } }); return o }
+const boxOf = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o)
 
 class Actor {
   root = new THREE.Group(); mixer: THREE.AnimationMixer; clips: Record<string, THREE.AnimationClip> = {}; current?: THREE.AnimationAction
-  mats: THREE.MeshStandardMaterial[] = []; home = new THREE.Vector3(); baseScale = 1
+  mats: THREE.MeshStandardMaterial[] = []; home = new THREE.Vector3(); baseScale = 1; body: THREE.Object3D
   constructor(g: GLTF, skinned: boolean) {
     const obj = skinned ? skClone(g.scene) : g.scene.clone(true)
     obj.traverse(o => {
@@ -26,7 +33,7 @@ class Actor {
         const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.emissive = new THREE.Color(0); m.material = mat; this.mats.push(mat)
       }
     })
-    this.root.add(obj)
+    this.body = obj; this.root.add(obj)
     this.mixer = new THREE.AnimationMixer(obj)
     for (const c of g.animations) this.clips[c.name] = c
   }
@@ -39,73 +46,170 @@ class Actor {
     return clip.duration / (opt.speed || 1)
   }
   glow(color: number, k: number) { for (const m of this.mats) { m.emissive.setHex(color); m.emissiveIntensity = k } }
+  dispose() { this.mixer.stopAllAction(); for (const m of this.mats) m.dispose() }
 }
 
 export class Stage3D {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera: THREE.PerspectiveCamera
   hero?: Actor; foe?: Actor; foeInfo?: FoeInfo; ready: Promise<void>
+  themeId = ''; heroId = ''; weaponId = ''
+  private world = new THREE.Group(); private bobbers: { o: THREE.Object3D; y: number; amp: number; ph: number }[] = []
+  private water?: THREE.Mesh; private snow?: THREE.Points
+  private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight
   private clock = new THREE.Clock(); private raf = 0; private frozen = 0; private shakeT = 0; private shakeDur = 0; private shakeAmp = 0; private shakeDir = 1
   private camBase = new THREE.Vector3(0.2, 2.6, 6.2); private fovBase = 32; private punchT = 0
   private particles: { m: THREE.Mesh; v: THREE.Vector3; life: number; age: number; spin: THREE.Vector3; ring?: boolean }[] = []
-  private torch: THREE.PointLight; private bossLight: THREE.PointLight; private warn = false; private visible = true
-  private run = 0; private spawnToken = 0
+  private accent: THREE.PointLight; private accentBase = 10; private flicker = false; private bossLight: THREE.PointLight; private warn = false; private visible = true
+  private run = 0; private spawnToken = 0; private themeToken = 0; private heroToken = 0; private lastTier: Tier = 1
   lite = false
-  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt') => void = () => {}
+  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot') => void = () => {}
+  onFade: (hidden: boolean) => void = () => {}
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, opts: { theme: string; hero: string; weapon: string }) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
-    this.camera = new THREE.PerspectiveCamera(this.fovBase, 2, 0.1, 50)
-    this.scene.fog = new THREE.Fog(0x14121c, 9, 16)
-    this.scene.add(new THREE.HemisphereLight(0xcfd8ff, 0x2a2233, 1.25))
-    const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2.5, 6, 4); sun.castShadow = true
-    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 4, bottom: -3 }); sun.shadow.bias = -0.0015; this.scene.add(sun)
-    this.torch = new THREE.PointLight(0xffa24a, 14, 7, 1.6); this.torch.position.set(-2.2, 2.0, -0.6); this.scene.add(this.torch)
+    this.camera = new THREE.PerspectiveCamera(this.fovBase, 2, 0.1, 60)
+    this.scene.fog = new THREE.Fog(0x14121c, 9, 18)
+    this.hemi = new THREE.HemisphereLight(0xcfd8ff, 0x2a2233, 1.25); this.scene.add(this.hemi)
+    this.sun = new THREE.DirectionalLight(0xffffff, 1.6); this.sun.position.set(2.5, 6, 4); this.sun.castShadow = true
+    this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -6, right: 6, top: 4, bottom: -4 }); this.sun.shadow.bias = -0.0015; this.scene.add(this.sun)
+    this.accent = new THREE.PointLight(0xffa24a, 10, 7, 1.6); this.scene.add(this.accent)
     this.bossLight = new THREE.PointLight(0xff2a3a, 0, 5, 1.5); this.bossLight.position.set(1.8, 1.4, 0.8); this.scene.add(this.bossLight)
-    this.ready = this.build()
+    this.scene.add(this.world)
+    this.ready = Promise.all([this.setTheme(opts.theme, true), this.setHero(opts.hero, opts.weapon)]).then(() => undefined)
     this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop)
   }
 
-  private async build() {
-    const D = (n: string) => load(`dungeon/${n}.glb`)
-    const [floor, floorD, wall, column, banner, barrel, chest, rocks, stones, pot, human, sword] = await Promise.all(
-      ['floor', 'floor-detail', 'wall', 'column', 'banner', 'barrel', 'chest', 'rocks', 'stones', 'pot', 'character-human', 'weapon-sword'].map(D))
-    const put = (g: GLTF, x: number, y: number, z: number, ry = 0, s = 1) => {
-      const o = g.scene.clone(true); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s)
-      o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) { m.receiveShadow = true; m.castShadow = true } }); this.scene.add(o); return o
+  /* ---------- scene building ---------- */
+  private async place(p: Prop, into: THREE.Group) {
+    const list = Array.isArray(p.m) ? p.m : [p.m]
+    const gs = await Promise.all(list.map(load))
+    const g = new THREE.Group(); let y = 0
+    for (const m of gs) { const o = m.scene.clone(true); o.position.y = y; g.add(o); const b = boxOf(o); y = b.max.y }
+    const b = boxOf(g), s = p.s ?? (p.h ? p.h / Math.max(0.01, b.max.y - Math.min(0, b.min.y)) : 1)
+    g.scale.setScalar(s); g.rotation.y = p.ry || 0; g.position.set(p.x, p.y || 0, p.z)
+    into.add(shadowy(g))
+    if (p.bob) this.bobbers.push({ o: g, y: p.y || 0, amp: p.bob, ph: Math.random() * 6 })
+  }
+  private async buildWorld(t: Theme) {
+    const w = new THREE.Group(), jobs: Promise<unknown>[] = []
+    // floor: one tile per cell, scaled to 1×1, tops at y = 0
+    const cells: [number, number, string][] = []
+    for (let z = -2; z <= 4; z++) {
+      const row = t.floor.rows && z in t.floor.rows ? t.floor.rows[z] : t.floor.m
+      if (!row) continue
+      for (let x = -11; x <= 11; x++) { const m = row[Math.floor(hash(x, z) * row.length)]; if (m) cells.push([x, z, m]) }
     }
-    for (let x = -7; x <= 7; x++) for (let z = -2; z <= 3; z++) put((x * 7 + z * 3) % 5 === 0 ? floorD : floor, x, 0, z)
-    for (let x = -7; x <= 7; x++) put(wall, x, 0, -2.5)
-    put(column, -3.2, 0, -1.6); put(column, 3.2, 0, -1.6)
-    put(banner, -0.9, 0, -2.38); put(banner, 0.9, 0, -2.38)
-    put(barrel, -3.3, 0, 0.2, 0.4, 0.9); put(barrel, -2.9, 0, -0.7, 1.1, 0.8); put(chest, 3.1, 0, -0.5, -0.6, 0.9)
-    put(rocks, 2.6, 0, 1.3, 0.8, 0.8); put(stones, -2.4, 0, 1.4, 0.3); put(pot, 3.4, 0, 0.6, 0, 0.8)
-    const h = new Actor(human, true)
-    { const bb = new THREE.Box3().setFromObject(h.root); h.baseScale = 1.05 / Math.max(0.01, bb.max.y - bb.min.y); h.root.scale.setScalar(h.baseScale) }
-    h.root.position.set(-1.05, 0, 0.45); h.root.rotation.y = Math.PI / 2 - 0.45; h.home.copy(h.root.position)
-    const s = sword.scene.clone(true); s.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) m.castShadow = true })
-    let hand: THREE.Object3D | undefined; h.root.traverse(o => { if (o.name === 'arm-right') hand = o })
-    if (hand) { s.scale.setScalar(0.75); s.position.set(-0.05, -0.32, 0.12); s.rotation.set(Math.PI / 2, 0, 0); hand.add(s) }
-    this.scene.add(h.root); this.hero = h; h.play('idle')
+    const uniq = [...new Set(cells.map(c => c[2]))]
+    const gl = Object.fromEntries(await Promise.all(uniq.map(async m => [m, await load(m)] as const)))
+    for (const [x, z, m] of cells) {
+      const o = gl[m].scene.clone(true), b = boxOf(o), s = 1 / Math.max(0.01, b.max.x - b.min.x)
+      o.scale.setScalar(s); o.position.set(x, -b.max.y * s, z)
+      o.traverse(c => { const mm = c as THREE.Mesh; if (mm.isMesh) mm.receiveShadow = true }); w.add(o)
+    }
+    // back row
+    for (const bk of t.back || []) {
+      const z0 = bk.z ?? -2.5
+      if (bk.mode === 'scatter') {
+        for (let x = -11.5, i = 0; x <= 11.5; x += bk.step || 0.9, i++) {
+          const m = bk.m[Math.floor(hash(i, 3) * bk.m.length)]
+          jobs.push(this.place({ m, x: x + (hash(i, 7) - 0.5) * 0.4, z: z0 + (hash(i, 9) - 0.5) * 0.6, h: (bk.h || 1.8) * (0.8 + hash(i, 11) * 0.4), ry: hash(i, 13) * 6 }, w))
+        }
+      } else {
+        const samples = await Promise.all(bk.m.map(load))
+        let x = -11.5, i = 0
+        while (x < 11.6) {
+          const k = Math.floor(hash(i, 5) * bk.m.length), o = samples[k].scene.clone(true), b = boxOf(o)
+          const wdt = Math.max(0.01, b.max.x - b.min.x), s = bk.s ?? (bk.mode === 'tile' ? 1 / wdt : (bk.h || 1.4) / Math.max(0.01, b.max.y - b.min.y))
+          o.scale.setScalar(s); o.rotation.y = bk.ry || 0; o.position.set(x + wdt * s / 2, bk.mode === 'tile' ? -0.2 * s : 0, z0); w.add(shadowy(o))
+          if (bk.mode === 'tile') { const o2 = o.clone(true); o2.position.z = z0 - 1; o2.rotation.y = Math.PI; w.add(o2) }
+          x += wdt * s; i++
+        }
+      }
+    }
+    for (const p of t.props) jobs.push(this.place(p, w))
+    if (t.ground) {
+      const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), new THREE.MeshStandardMaterial({ color: t.ground, roughness: 1 }))
+      g.rotation.x = -Math.PI / 2; g.position.set(0, -0.01, -1); g.receiveShadow = true; w.add(g)
+    }
+    await Promise.all(jobs)
+    return w
+  }
+  private applyLook(t: Theme) {
+    const fog = this.scene.fog as THREE.Fog; fog.color.setHex(t.fog)
+    this.hemi.color.setHex(t.hemi[0]); this.hemi.groundColor.setHex(t.hemi[1]); this.hemi.intensity = t.hemi[2]
+    this.sun.color.setHex(t.sun[0]); this.sun.intensity = t.sun[1]
+    this.accent.color.setHex(t.accent.color); this.accentBase = t.accent.power; this.accent.intensity = t.accent.power
+    this.accent.position.set(...t.accent.pos); this.flicker = !!t.accent.flicker
+    if (this.water) { this.scene.remove(this.water); this.water.geometry.dispose(); (this.water.material as THREE.Material).dispose(); this.water = undefined }
+    if (t.water) {
+      const geo = new THREE.PlaneGeometry(40, 24, 48, 24); geo.rotateX(-Math.PI / 2)
+      this.water = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: t.water, roughness: 0.25, metalness: 0.1, flatShading: true }))
+      this.water.position.set(0, -0.22, -6); this.water.receiveShadow = true; this.scene.add(this.water)
+    }
+    if (this.snow) { this.scene.remove(this.snow); this.snow.geometry.dispose(); (this.snow.material as THREE.Material).dispose(); this.snow = undefined }
+    if (t.snow && !this.lite) {
+      const n = 260, pos = new Float32Array(n * 3)
+      for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 14; pos[i * 3 + 1] = Math.random() * 5; pos[i * 3 + 2] = (Math.random() - 0.5) * 8 }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+      this.snow = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.06, transparent: true, opacity: 0.85 })); this.scene.add(this.snow)
+    }
+  }
+  /** Swap the scenery. Loads first, then fades out, swaps, and fades back in. */
+  async setTheme(id: string, first = false) {
+    const t = THEME_BY_ID[id] || THEME_BY_ID.dungeon
+    if (t.id === this.themeId) return
+    const token = ++this.themeToken; this.themeId = t.id
+    const oldBob = this.bobbers; this.bobbers = []
+    const w = await this.buildWorld(t)
+    if (token !== this.themeToken) { this.disposeTree(w); return }
+    if (!first && !this.lite) { this.onFade(true); await sleep(230) }
+    this.scene.remove(this.world); this.disposeTree(this.world); void oldBob
+    this.world = w; this.scene.add(w); this.applyLook(t)
+    if (!first) this.onFade(false)
+  }
+  private disposeTree(o: THREE.Object3D) { o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) m.geometry?.dispose?.() }) }
+
+  async setHero(heroId: string, weaponId: string) {
+    const h = HERO_BY_ID[heroId] || HEROES[0], wp = WEAPON_BY_ID[weaponId] || WEAPONS[0]
+    if (h.id === this.heroId && wp.id === this.weaponId) return
+    const token = ++this.heroToken
+    const [g, wg] = await Promise.all([load(h.m), load(wp.m)])
+    if (token !== this.heroToken) return
+    this.heroId = h.id; this.weaponId = wp.id
+    const a = new Actor(g, true)
+    const bb = boxOf(a.root); a.baseScale = HERO_H / Math.max(0.01, bb.max.y - bb.min.y); a.root.scale.setScalar(a.baseScale)
+    a.root.position.set(-1.05, 0, 0.45); a.root.rotation.y = Math.PI / 2 - 0.45; a.home.copy(a.root.position)
+    // weapon in the right hand: normalise length along +y, put the grip at the hand
+    const wo = wg.scene.clone(true); shadowy(wo)
+    const holder = new THREE.Group(), tilt = new THREE.Group(); tilt.add(wo); holder.add(tilt)
+    if (wp.tilt) tilt.rotation.set(...wp.tilt)
+    const wb = boxOf(tilt), len = Math.max(0.01, wb.max.y - wb.min.y), ws = wp.len / len
+    tilt.scale.setScalar(ws); tilt.position.y = -(wb.min.y + len * wp.grip) * ws
+    let hand: THREE.Object3D | undefined; a.root.traverse(o => { if (o.name === 'arm-left') hand = o })   // the arm on the camera side, so the weapon stays in view
+    if (hand) { holder.position.set(0, -0.25, 0.05); holder.rotation.set(0.5, 0, 0.4); hand.add(holder) }   // held up in the fist, blade raised
+    const had = !!this.hero
+    if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
+    this.scene.add(a.root); this.hero = a; a.play('idle')
+    if (had) { a.play('emote-yes', { loop: false }); setTimeout(() => this.hero === a && a.play('idle', { fade: 0.2 }), 650) }
   }
 
   async spawn(info: FoeInfo, tier: Tier) {
-    const token = ++this.spawnToken
+    const token = ++this.spawnToken; this.lastTier = tier
     const g = await load(info.file); await this.ready
     if (token !== this.spawnToken) return
-    if (this.foe) { this.scene.remove(this.foe.root); this.foe.mixer.stopAllAction() }
+    if (this.foe) { this.scene.remove(this.foe.root); this.foe.dispose() }
     const a = new Actor(g, info.file.includes('character-'))
-    const bb = new THREE.Box3().setFromObject(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
+    const bb = boxOf(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
     a.baseScale = (TIER_H[tier] * (info.scale > 1.4 ? 1.1 : 1)) / hgt
     a.root.scale.setScalar(a.baseScale)
     a.root.position.set(1.1, 0, 0.45); a.root.rotation.y = -Math.PI / 2 + 0.45; a.home.copy(a.root.position)
     this.scene.add(a.root); this.foe = a; this.foeInfo = info
     this.bossLight.intensity = tier === 3 ? 6 : 0
     a.play('idle')
-    if (this.lite) { a.root.scale.setScalar(a.baseScale); return }
-    // drop in with squash & stretch
+    if (this.lite) return
     a.root.position.y = 2.2
     await this.tween(260, t => { a.root.position.y = 2.2 * (1 - ease.in(t)); a.root.scale.set(a.baseScale * .85, a.baseScale * 1.2, a.baseScale * .85) })
     this.burst(a.root.position.clone().add(new THREE.Vector3(0, 0.05, 0)), 8, [0x9a93b0, 0x6e6a80], -1, 0.6, 0.55, Math.PI)
@@ -142,9 +246,33 @@ export class Stage3D {
     const m = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.03, 6, 24), new THREE.MeshBasicMaterial({ color, transparent: true }))
     m.position.copy(at); m.rotation.y = Math.PI / 2; this.scene.add(m); this.particles.push({ m, v: new THREE.Vector3(), life: 0.38, age: 0, spin: new THREE.Vector3(), ring: true })
   }
-  private head(a: Actor) { const b = new THREE.Box3().setFromObject(a.root); return new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y + (b.max.y - b.min.y) * 0.55, (b.min.z + b.max.z) / 2) }
-  /** Screen position (0–1) of an actor's head, for the HTML damage numbers. */
-  screenOf(which: 'hero' | 'foe') { const a = which === 'hero' ? this.hero : this.foe; if (!a) return null; const p = this.head(a).add(new THREE.Vector3(0, 0.55, 0)).project(this.camera); return { x: (p.x + 1) / 2, y: (1 - p.y) / 2 } }
+  private head(a: Actor) { const b = boxOf(a.root); return new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y + (b.max.y - b.min.y) * 0.55, (b.min.z + b.max.z) / 2) }
+
+  /** Loot: the food pops out of the monster, bounces, then flies into the hero. */
+  async dropFood(id: string) {
+    await this.ready; const H = this.hero; if (!H) return
+    const g = await load(`food:${id}`)
+    const o = shadowy(g.scene.clone(true)), b = boxOf(o), s = 0.42 / Math.max(0.01, b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)
+    const item = new THREE.Group(); item.add(o); o.scale.setScalar(s); o.position.y = -b.min.y * s
+    const from = (this.foe?.home ?? new THREE.Vector3(1.1, 0, 0.45)).clone(); item.position.copy(from).setY(0.6); this.scene.add(item)
+    const glow = new THREE.PointLight(0xffe08a, 4, 2, 1.5); glow.position.y = 0.3; item.add(glow)
+    const land = from.clone().add(new THREE.Vector3(-0.55, 0, 0.35))
+    await this.tween(this.lite ? 200 : 520, t => {
+      item.position.lerpVectors(from, land, t); item.position.y = 0.6 + Math.sin(t * Math.PI) * 1.0 - 0.6 * t
+      item.rotation.y = t * Math.PI * 3; const k = 0.4 + 0.6 * ease.out(Math.min(1, t * 2)); item.scale.setScalar(k)
+    })
+    this.burst(land.clone().setY(0.15), 8, [0xffe08a, 0xffffff, 0xffb347], 1, 1.4, 0.06, Math.PI * 2)
+    await this.tween(this.lite ? 80 : 160, t => { item.position.y = 0.18 * Math.sin(t * Math.PI) })
+    this.cue('loot')
+    const to = this.head(H)
+    await this.tween(this.lite ? 160 : 360, t => {
+      const e = ease.in(t); item.position.lerpVectors(land, to, e); item.position.y += Math.sin(t * Math.PI) * 0.5
+      item.scale.setScalar(1 - 0.85 * e); item.rotation.y += 0.25
+    })
+    this.scene.remove(item); glow.dispose()
+    if (!this.lite) { this.flash(H, 0xffe08a, 120); this.ring(to, 0xffe08a) }
+    H.play('emote-yes', { loop: false }); setTimeout(() => this.hero === H && H.play('idle', { fade: 0.2 }), 650)
+  }
 
   /* ---------- choreography ---------- */
   async strike(crit: boolean, ko: boolean) {
@@ -152,26 +280,21 @@ export class Stage3D {
     const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
     H.root.position.copy(H.home); F.root.position.copy(F.home)
     const reach = F.home.x - H.home.x - 0.9
-    // wind-up
     H.play('crouch', { loop: false, fade: 0.05 })
     await this.tween(heavy ? 170 : 120, t => { H.root.position.x = H.home.x - 0.18 * ease.out(t) }); if (!alive()) return
     this.cue('whoosh')
-    // dash + swing
-    H.play('attack-melee-right', { loop: false, fade: 0.04, speed: 1.3 })
+    H.play('attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
     await this.tween(110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t) }); if (!alive()) return
-    // contact: hit-stop, flash, debris, ring
     const at = this.head(F)
     this.cue(crit ? 'crit' : ko ? 'heavy' : 'impact'); this.cue('hit')
     this.flash(F, 0xffffff, heavy ? 90 : 55)
     this.burst(at, heavy ? 18 : 11, crit ? [0xffd60a, 0xffffff, 0xff8a00] : [0xffffff, 0xbfe9ff, 0x9fd8ff], 1)
     this.ring(at, crit ? 0xffd60a : 0xffffff); this.punch()
     await this.hitstop(heavy ? 110 : 75); if (!alive()) return
-    // knockback + shake + hurt clip
-    F.play(ko ? 'hurt' : 'hurt', { loop: false, fade: 0.03, speed: 1.4 })
+    F.play('hurt', { loop: false, fade: 0.03, speed: 1.4 })
     this.shake(ko ? 0.16 : crit ? 0.1 : 0.045, ko ? 340 : crit ? 240 : 120, 1)
     const kb = heavy ? 0.55 : 0.3
     this.tween(heavy ? 420 : 320, t => { F.root.position.x = F.home.x + kb * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * (1 - ease.out(Math.max(0, t - 0.3) / 0.7)) })
-    // recovery
     await this.tween(300, t => { H.root.position.x = H.home.x + reach * (1 - ease.inOut(t)) })
     if (!alive()) return
     if (ko) {
@@ -193,14 +316,12 @@ export class Stage3D {
     const id = ++this.run, alive = () => id === this.run
     H.root.position.copy(H.home); F.root.position.copy(F.home)
     const reach = F.home.x - H.home.x - 0.95
-    // long wind-up with a red glow
     F.play(F.clips['jump'] ? 'jump' : 'attack-melee-right', { loop: false, fade: 0.05, speed: 1.6 })
     let g = 0; const glow = setInterval(() => F.glow(0xff2a3a, 0.35 + 0.35 * Math.sin((g += 0.6))), 30)
     await this.tween(this.lite ? 140 : 300, t => { F.root.position.x = F.home.x + 0.2 * ease.out(t); F.root.position.y = 0.35 * Math.sin(t * Math.PI / 2) }); clearInterval(glow); F.glow(0, 0)
     if (!alive()) return
     this.cue('whoosh')
     await this.tween(120, t => { F.root.position.x = F.home.x + 0.2 - (reach + 0.2) * ease.in(t); F.root.position.y = 0.35 * (1 - t) }); if (!alive()) return
-    // impact
     const at = this.head(H)
     this.cue('heavy'); this.cue('hurt')
     this.flash(H, 0xff2a3a, 100); this.ring(at, 0xff3b6b)
@@ -222,9 +343,16 @@ export class Stage3D {
     const dt = Math.min(0.05, this.clock.getDelta()), live = this.frozen > 0 ? 0 : dt
     this.hero?.mixer.update(live); this.foe?.mixer.update(live)
     const t = performance.now() / 1000
-    this.torch.intensity = 13 + Math.sin(t * 9) * 1.2 + Math.sin(t * 23) * 0.8
+    this.accent.intensity = this.flicker ? this.accentBase * (0.92 + Math.sin(t * 9) * 0.06 + Math.sin(t * 23) * 0.04) : this.accentBase
+    for (const b of this.bobbers) { b.o.position.y = b.y + Math.sin(t * 1.6 + b.ph) * b.amp; b.o.rotation.z = Math.sin(t * 1.1 + b.ph) * b.amp * 0.6 }
+    if (this.water) { const p = this.water.geometry.attributes.position as THREE.BufferAttribute
+      for (let i = 0; i < p.count; i++) p.setY(i, Math.sin(p.getX(i) * 1.3 + t * 1.6) * 0.04 + Math.cos(p.getZ(i) * 1.7 + t * 1.2) * 0.04)
+      p.needsUpdate = true; this.water.geometry.computeVertexNormals() }
+    if (this.snow) { const p = this.snow.geometry.attributes.position as THREE.BufferAttribute
+      for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * (0.35 + (i % 5) * 0.06); if (y < 0) y += 5; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(t + i) * dt * 0.1) }
+      p.needsUpdate = true }
     if (this.foe && this.warn) { const k = 0.5 + 0.5 * Math.sin(t * 14); this.foe.glow(0xff2a3a, 0.25 + 0.35 * k); this.bossLight.intensity = 4 + 5 * k }
-    else if (this.foe && this.foeInfo && this.bossLight.intensity > 6.5) this.bossLight.intensity = 6
+    else if (this.bossLight.intensity > 6.5) this.bossLight.intensity = this.lastTier === 3 ? 6 : 0
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i]; p.age += live
       if (p.ring) { const k = p.age / p.life; p.m.scale.setScalar(1 + k * 5); (p.m.material as THREE.MeshBasicMaterial).opacity = 1 - k }
@@ -236,7 +364,7 @@ export class Stage3D {
     c.position.copy(this.camBase)
     if (this.shakeT > 0) { this.shakeT -= dt * 1000; const d = Math.max(0, this.shakeT / this.shakeDur) ** 2, j = this.shakeAmp * d
       c.position.x += (Math.random() * 2 - 1) * j + this.shakeDir * j * 0.6; c.position.y += (Math.random() * 2 - 1) * j * 0.6 }
-    if (this.punchT > 0) { this.punchT = Math.max(0, this.punchT - dt * 5) }
+    if (this.punchT > 0) this.punchT = Math.max(0, this.punchT - dt * 5)
     c.fov = this.fovBase - 2.2 * Math.sin(this.punchT * Math.PI); c.updateProjectionMatrix()
     c.lookAt(0.05, 0.6, 0.2)
     this.renderer.render(this.scene, c)
@@ -244,7 +372,6 @@ export class Stage3D {
   }
   resize(w: number, h: number) {
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h
-    // keep both fighters in view on narrow columns: pull the camera back as the frame gets taller
     const k = Math.max(1, 1.75 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
   dispose() { cancelAnimationFrame(this.raf); this.visible = false; this.renderer.dispose() }

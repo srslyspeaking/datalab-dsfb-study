@@ -29,4 +29,6 @@ export interface Save {
   sqlSolved: Record<string, number>
   best: Record<string, number>
   bossRuns: BossRun[]
+  hero: string; weapon: string; scene: string   // scene: 'chapter' | 'shuffle' | a theme id
+  pantry: Record<string, number>               // food rewards collected in fights
 }

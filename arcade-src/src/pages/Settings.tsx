@@ -1,0 +1,110 @@
+import { useEffect, useRef } from 'react'
+import { useStore } from '../lib/store'
+import { HEROES, WEAPONS, THEMES, FOODS, THEME_BY_ID } from '../lib/themes'
+import { STAGES } from '../lib/config'
+import type { Stage3D } from '../lib/stage3d'
+
+const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
+
+/** A small live 3D preview of the chosen hero, weapon and scene. */
+function Preview({ hero, weapon, theme }: { hero: string; weapon: string; theme: string }) {
+  const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), st = useRef<Stage3D | null>(null)
+  const want = useRef({ hero, weapon, theme }); want.current = { hero, weapon, theme }
+  useEffect(() => {
+    let s: Stage3D | null = null, gone = false
+    const ro = new ResizeObserver(([e]) => s?.resize(Math.max(1, e.contentRect.width), Math.max(1, e.contentRect.height)))
+    import('../lib/stage3d').then(({ Stage3D }) => {
+      if (gone || !cv.current || !box.current) return
+      try { s = new Stage3D(cv.current, want.current) } catch { return }
+      st.current = s; ro.observe(box.current)
+    })
+    return () => { gone = true; ro.disconnect(); s?.dispose(); st.current = null }
+  }, [])
+  useEffect(() => { st.current?.setHero(hero, weapon) }, [hero, weapon])
+  useEffect(() => { st.current?.setTheme(theme) }, [theme])
+  const t = THEME_BY_ID[theme]
+  return (
+    <div ref={box} className="arena frame relative" style={{ height: 220, background: `radial-gradient(120% 90% at 50% 20%, ${t.bg[0]} 0%, ${t.bg[1]} 72%)` }}>
+      <canvas ref={cv} aria-label="角色预览" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      <div className="px absolute left-2 bottom-2 text-[8px] text-white opacity-80">{t.en} · {t.zh}</div>
+    </div>
+  )
+}
+
+export default function Settings() {
+  const { save, setLook } = useStore()
+  const got = FOODS.filter(f => save.pantry[f.id]).length
+  const total = Object.values(save.pantry).reduce((a, b) => a + b, 0)
+  const chapterName = (ch: string) => STAGES.find(s => s.chapters.some(c => c.startsWith(ch)))?.title ?? ''
+  const previewTheme = save.scene === 'chapter' || save.scene === 'shuffle' ? 'dungeon' : save.scene
+
+  return (
+    <div className="grid gap-5">
+      <section className="frame p-5 grid gap-4">
+        <h1 className="px text-[14px] text-[var(--cyan)] m-0">SETTINGS · 设置</h1>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] items-start">
+          <div className="grid gap-5">
+            <div className="grid gap-2">
+              <h2 className="px text-[10px] text-[var(--amber)] m-0">主角</h2>
+              <div className="flex gap-3 flex-wrap">
+                {HEROES.map(h => (
+                  <button key={h.id} className={`btn ${save.hero === h.id ? 'cyan' : ''} grid justify-items-center gap-1`} style={{ padding: '8px 14px' }} onClick={() => setLook({ hero: h.id })} aria-pressed={save.hero === h.id}>
+                    <img src={ASSETS + 'previews/' + h.preview} alt="" width={64} height={64} />
+                    <span>{h.zh} <small className="opacity-70">{h.en}</small></span>
+                  </button>))}
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <h2 className="px text-[10px] text-[var(--amber)] m-0">武器</h2>
+              <div className="flex gap-2 flex-wrap">
+                {WEAPONS.map(w => (
+                  <button key={w.id} className={`btn sm ${save.weapon === w.id ? 'cyan' : ''} flex items-center gap-2`} onClick={() => setLook({ weapon: w.id })} aria-pressed={save.weapon === w.id}>
+                    <img src={`${ASSETS}previews/weapons/${w.id}.png`} alt="" width={28} height={28} />{w.zh}
+                  </button>))}
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <h2 className="px text-[10px] text-[var(--amber)] m-0">战斗场景</h2>
+              <div className="flex gap-2 flex-wrap">
+                <button className={`btn sm ${save.scene === 'chapter' ? 'cyan' : ''}`} onClick={() => setLook({ scene: 'chapter' })}>按章节自动（推荐）</button>
+                <button className={`btn sm ${save.scene === 'shuffle' ? 'cyan' : ''}`} onClick={() => setLook({ scene: 'shuffle' })}>每打倒一只怪换一个</button>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {THEMES.map(t => (
+                  <button key={t.id} className={`btn sm text-left ${save.scene === t.id ? 'cyan' : ''}`} onClick={() => setLook({ scene: t.id })} style={{ justifyContent: 'flex-start' }}>
+                    <span style={{ width: 18, height: 18, flex: 'none', background: `linear-gradient(${t.bg[0]}, ${t.bg[1]})`, boxShadow: '0 0 0 2px #000' }} />
+                    <span>{t.zh} <small className="opacity-70">· {t.chapters.map(c => c.replace('ch', 'Ch')).join('/')} {chapterName(t.chapters[0])}</small></span>
+                  </button>))}
+              </div>
+              <p className="m-0 text-[var(--muted)] text-[13px]">“按章节自动”时，每章有自己的场景；混合练习里，换怪物时才换场景。点某个场景就固定用它。</p>
+            </div>
+          </div>
+          <div className="grid gap-2 lg:sticky lg:top-24">
+            <Preview hero={save.hero} weapon={save.weapon} theme={previewTheme} />
+            <p className="m-0 vt text-[17px] text-[var(--muted)]">预览：换主角会挥手打招呼</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="frame amber p-5 grid gap-3">
+        <h2 className="px text-[12px] text-[var(--amber)] m-0">PANTRY · 战利品食物柜</h2>
+        <p className="m-0 text-[var(--muted)] text-[14px]">打倒怪物会掉食物（越难的怪掉越好吃的），连击每满 5 次掉一个小零食。已收集 <b className="text-[var(--text)]">{got}/{FOODS.length}</b> 种，共 {total} 份。</p>
+        {([1, 2, 3] as const).map(tier => (
+          <div key={tier} className="grid gap-2">
+            <h3 className="px text-[9px] m-0" style={{ color: tier === 3 ? 'var(--red)' : tier === 2 ? 'var(--amber)' : 'var(--green)' }}>{tier === 1 ? '小零食 · 小怪掉落' : tier === 2 ? '正餐 · 中怪掉落' : '★ 稀有大餐 · BOSS 掉落'}</h3>
+            <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(84px, 1fr))' }}>
+              {FOODS.filter(f => f.tier === tier).map(f => {
+                const n = save.pantry[f.id] || 0
+                return (
+                  <div key={f.id} className="grid justify-items-center gap-1 p-2" style={{ background: 'var(--panel2)', boxShadow: '0 0 0 2px var(--line)' }} title={n ? `${f.zh} ×${n}` : '还没打到'}>
+                    <img src={`${ASSETS}previews/food/${f.id}.png`} alt="" width={48} height={48} style={n ? undefined : { filter: 'brightness(0)', opacity: 0.35 }} />
+                    <span className="text-[12px]">{n ? f.zh : '？？？'}</span>
+                    <span className="vt text-[15px] text-[var(--muted)]">{n ? `×${n}` : ''}</span>
+                  </div>)
+              })}
+            </div>
+          </div>))}
+      </section>
+    </div>
+  )
+}

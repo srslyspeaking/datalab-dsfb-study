@@ -8,6 +8,7 @@ const KEY = 'pdbm-arcade-v1'
 const fresh = (): Save => ({
   v: 1, score: 0, combo: 0, bestCombo: 0, hp: { day: today(), value: RULES.dailyHp }, coins: [],
   sound: true, crt: false, theme: 'night', fx: 'full', stats: {}, favorites: [], graveyard: {}, sqlSolved: {}, best: {}, bossRuns: [],
+  hero: 'mint', weapon: 'sword', scene: 'chapter', pantry: {},
 })
 function load(): Save {
   try {
@@ -53,6 +54,8 @@ interface Ctx {
   setBest: (k: string, v: number) => void
   addBoss: (r: BossRun) => void
   addScore: (n: number) => void
+  setLook: (l: Partial<Pick<Save, 'hero' | 'weapon' | 'scene'>>) => void
+  addFood: (id: string) => void
   importSave: (s: Save) => void
   reset: () => void
 }
@@ -121,6 +124,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setBest: (k, v) => update(p => ({ ...p, best: { ...p.best, [k]: Math.max(p.best[k] || 0, v) } })),
     addBoss: r => update(p => ({ ...p, bossRuns: [r, ...p.bossRuns].slice(0, 30) })),
     addScore: n => update(p => ({ ...p, score: p.score + n })),
+    setLook: l => update(p => ({ ...p, ...l })),
+    addFood: id => update(p => ({ ...p, pantry: { ...p.pantry, [id]: (p.pantry[id] || 0) + 1 } })),
     importSave: s => update(() => ({ ...fresh(), ...s, v: 1 })),
     reset: () => update(() => fresh()),
   }), [save, record, bury, revive, update])

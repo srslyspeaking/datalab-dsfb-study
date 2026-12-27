@@ -159,3 +159,12 @@ table.rs tr.extra td { background: rgba(255,214,10,.15); }
   .arena .stage3d .bubble { bottom: auto; top: 8px; left: 14%; }
   .arena .stage3d::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px); }
 }
+@layer components {
+  .arena .stage3d canvas { transition: opacity .22s ease; }
+  .arena .stage3d canvas.fading { opacity: 0; }
+  .arena .stage3d .scene-tag { position: absolute; left: 8px; bottom: 6px; font-size: 7px; color: #fff; opacity: .75; text-shadow: 0 1px 0 #000; z-index: 3; letter-spacing: .5px; }
+  .arena .stage3d .loot { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    background: #fff4d6; color: #2a1a00; font-size: 13px; padding: 3px 10px 3px 4px; box-shadow: 0 0 0 2px #000, 0 0 14px #ffd27a; z-index: 5; animation: lootIn .3s cubic-bezier(.2,1.6,.4,1) both; }
+  .arena .stage3d .loot img { width: 28px; height: 28px; image-rendering: auto; }
+  @keyframes lootIn { 0% { transform: translate(-50%, -10px) scale(.4); opacity: 0 } 100% { transform: translate(-50%, 0) scale(1); opacity: 1 } }
+}

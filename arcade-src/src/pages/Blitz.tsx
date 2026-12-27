@@ -91,7 +91,7 @@ export default function Blitz() {
     </section>
   )
   return (
-    <FightLayout arena={<Arena s={battle.s} warn={warn} note={`每只怪 ${FOE_HP} HP`} />}>
+    <FightLayout arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note={`每只怪 ${FOE_HP} HP`} />}>
     <motion.section animate={shake} className={`frame ${warn ? 'red' : 'green'} p-5 relative`}>
       <Float {...fx} />
       <div className="flex justify-between items-center gap-3 mb-3 flex-wrap">

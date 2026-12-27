@@ -89,7 +89,13 @@ SQL 题加在 `src/data/sql.json` 的 `challenges` 里：写好 `prompt` 和 `so
 
 ## 3D battle arena assets
 
-The battle arena is a small three.js dungeon diorama. Models come from Kenney (www.kenney.nl), released under CC0:
-Cube Pets 3.0 (all monsters) and Mini Dungeon 2.0 (hero, orc boss, floor, walls, props). Files are in `public/assets/3d/`
-(see `CREDITS.txt`). The renderer (`src/lib/stage3d.ts`) loads lazily, so the question pages stay fast; monsters are picked
-per difficulty tier from `src/lib/foes3d.ts`.
+The battle arena is a small three.js diorama (`src/lib/stage3d.ts`, loaded lazily). All models are Kenney packs (CC0),
+in `public/assets/3d/<pack>/` (see `CREDITS.txt`).
+
+- Scenes: one per chapter, defined as data in `src/lib/themes.ts` (floor tiles, back row, props, lights). With mixed
+  chapters the scene changes when a new monster appears.
+- Heroes and weapons: chosen on the Settings page (`#/settings`), saved in the browser.
+- Rewards: every KO drops food (better food from harder monsters), plus a snack every 5-hit combo; collected food is
+  shown in the pantry on the Settings page.
+- To change which models are copied, edit `themes.ts` and run the copy script used during development
+  (it reads `allModels()`).

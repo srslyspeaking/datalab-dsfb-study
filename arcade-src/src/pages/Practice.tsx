@@ -48,12 +48,12 @@ export default function Practice() {
       <select value={String(f[k])} onChange={set(k)} className="bg-[var(--panel2)] text-[var(--text)] p-2 mono text-[14px]" style={{ boxShadow: '0 0 0 2px var(--line)' }}>
         {opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>)
 
-  if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} note={`怪物 HP = 剩余题目`} />}>
+  if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
     <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} />
   </FightLayout>
   if (run) {
     const c = log.filter(o => o.correct).length
-    return <div className="grid gap-5">{save.fx !== 'off' && <Arena s={battle.s} note="全部答完" />}<section className="frame green p-6 text-center">
+    return <div className="grid gap-5">{save.fx !== 'off' && <Arena s={battle.s} chapter={run[run.length - 1]?.chapter} note="全部答完" />}<section className="frame green p-6 text-center">
       <h2 className="px text-[16px] text-[var(--green)]">STAGE CLEAR</h2>
       <p className="px text-[12px]">{c} / {run.length} 正确</p>
       <p className="text-[var(--muted)]">答错的题都进了复活队列，按间隔重复再挑战。</p>

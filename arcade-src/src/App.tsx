@@ -10,6 +10,7 @@ import Hunter from './pages/Hunter'
 import Boss from './pages/Boss'
 import SqlLab from './pages/SqlLab'
 import SavePage from './pages/SavePage'
+import Settings from './pages/Settings'
 
 export default function App() {
   return (
@@ -27,10 +28,11 @@ export default function App() {
             <Route path="/arcade/boss" element={<Boss />} />
             <Route path="/sql" element={<SqlLab />} />
             <Route path="/save" element={<SavePage />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<Lobby />} />
           </Routes>
         </main>
-        <footer className="max-w-6xl mx-auto px-4 pb-10 vt text-[17px] text-[var(--muted)]">PDBM ARCADE · 题目按课程课件整理，出处写在每题解析里 · 进度只保存在你的浏览器 · 3D 模型：<a className="underline" href="https://kenney.nl" target="_blank" rel="noreferrer">Kenney</a> Cube Pets / Mini Dungeon（CC0）</footer>
+        <footer className="max-w-6xl mx-auto px-4 pb-10 vt text-[17px] text-[var(--muted)]">PDBM ARCADE · 题目按课程课件整理，出处写在每题解析里 · 进度只保存在你的浏览器 · 3D 模型：<a className="underline" href="https://kenney.nl" target="_blank" rel="noreferrer">Kenney</a> 素材包（CC0）</footer>
       </HashRouter>
     </StoreProvider>
   )

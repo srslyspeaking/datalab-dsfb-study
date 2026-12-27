@@ -18,7 +18,7 @@ export default function Graveyard() {
   const due = all.filter(g => g.due <= Date.now())
   const byTag = useMemo(() => Object.fromEntries(ERROR_TAGS.map(t => [t.id, all.filter(g => g.tag === t.id).length])), [all])
 
-  if (run && i < run.length && QMAP[run[i]]) return <FightLayout arena={<Arena s={battle.s} note="复活的错题" />}>
+  if (run && i < run.length && QMAP[run[i]]) return <FightLayout arena={<Arena s={battle.s} chapter={QMAP[run[i]].chapter} note="复活的错题" />}>
     <QuestionCard revive q={QMAP[run[i]]} index={i} total={run.length} onTag={battle.taunt}
       onAnswered={o => o.correct ? battle.hit(100, 0) : battle.counter(Math.max(0, save.hp.value - 1), 'STILL DEAD')}
       onNext={() => { if (i + 1 >= run.length) battle.ko(); else battle.setTier(QMAP[run[i + 1]]?.difficulty || 1); setI(i + 1) }} />
