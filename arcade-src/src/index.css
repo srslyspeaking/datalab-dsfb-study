@@ -124,45 +124,30 @@ table.rs tr.extra td { background: rgba(255,214,10,.15); }
   background: linear-gradient(180deg, color-mix(in srgb, var(--violet) 14%, var(--panel)) 0%, var(--panel) 70%); }
 .arena .stage { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 9% 14px; }
 .arena .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: repeating-linear-gradient(90deg, var(--line) 0 16px, color-mix(in srgb, var(--line) 70%, #000) 16px 32px); }
-.fighter { position: relative; z-index: 2; }
-.fighter.idle { animation: breathe 1.2s steps(2) infinite; }
-.fighter.foe.idle { animation-delay: .6s; }
+.fighter-slot { position: relative; z-index: 2; }
+.fighter { position: relative; will-change: transform, filter; }
+.fighter .idle { animation: breathe 1.2s steps(2) infinite; }
+.fighter.foe .idle { animation-delay: .6s; }
 @keyframes breathe { 50% { transform: translateY(-3px); } }
-.hero.lunge { animation: lunge .55s steps(6) 1; }
-@keyframes lunge { 0% { transform: none } 35% { transform: translateX(min(22vw, 170px)) } 60% { transform: translateX(min(22vw, 170px)) } 100% { transform: none } }
-.hero.hurt { animation: hurt .6s steps(6) 1; }
-@keyframes hurt { 0% { transform: none; filter: none } 30% { transform: translateX(-26px); filter: drop-shadow(0 0 0 var(--red)) brightness(1.4) sepia(1) hue-rotate(-50deg) saturate(6) } 100% { transform: none; filter: none } }
-.foe.hit { animation: hit .5s steps(5) 1; }
-@keyframes hit { 0% { filter: none } 20% { filter: brightness(4) grayscale(1); transform: translateX(14px) rotate(4deg) } 50% { transform: translateX(-6px) } 100% { filter: none; transform: none } }
-.foe.charge-hit { animation: charge .7s steps(7) 1; }
-@keyframes charge { 0% { transform: none } 30% { transform: translateY(-22px) scale(1.06) } 55% { transform: translateX(calc(-1 * min(22vw, 170px))) } 75% { transform: translateX(calc(-1 * min(22vw, 170px))) } 100% { transform: none } }
-.foe.warn { filter: drop-shadow(0 0 6px var(--red)) drop-shadow(0 0 2px var(--red)); animation: warnPulse .5s steps(2) infinite; }
-@keyframes warnPulse { 50% { transform: scale(1.04); filter: drop-shadow(0 0 10px var(--red)) brightness(1.25) } }
-.foe.koed { animation: ko .9s steps(6) forwards; }
+.ghost-img { position: absolute; left: 0; bottom: 0; pointer-events: none; }
+.foe.warn { filter: drop-shadow(0 0 6px var(--red)) drop-shadow(0 0 2px var(--red)); animation: warnJitter .25s steps(2) infinite; }
+@keyframes warnJitter { 50% { transform: translateX(1px) scale(1.03); filter: drop-shadow(0 0 10px var(--red)) brightness(1.25) } }
+.foe.koed { animation: ko .9s steps(6) .35s forwards; }
 @keyframes ko { 0% { transform: none } 40% { transform: translateX(18px) rotate(12deg) } 100% { transform: translateY(10px) rotate(80deg); opacity: .55 } }
-.foe.spawn { animation: spawn .4s steps(4) 1; }
-@keyframes spawn { 0% { transform: scale(.2); opacity: 0 } 100% { transform: none; opacity: 1 } }
-.ghost { position: absolute; inset: 0; pointer-events: none; }
-.ghost.g1 { opacity: .35; animation: ghost .55s steps(6) 1; animation-delay: .05s; }
-.ghost.g2 { opacity: .18; animation: ghost .55s steps(6) 1; animation-delay: .1s; }
-@keyframes ghost { 0% { transform: translateX(-30px) } 100% { transform: translateX(-60px) } }
-.slash { position: absolute; z-index: 3; right: 18%; bottom: 40px; width: 90px; height: 10px; background: linear-gradient(90deg, transparent, var(--cyan), #fff, var(--cyan), transparent);
-  transform: rotate(-28deg); animation: slash .35s steps(4) 1 .18s both; box-shadow: 0 0 12px var(--cyan); }
-.slash.big { width: 150px; height: 14px; background: linear-gradient(90deg, transparent, var(--red), #fff, var(--red), transparent); box-shadow: 0 0 16px var(--red); }
-@keyframes slash { 0% { opacity: 0; clip-path: inset(0 100% 0 0) } 50% { opacity: 1; clip-path: inset(0 0 0 0) } 100% { opacity: 0; clip-path: inset(0 0 0 100%) } }
-.wave { position: absolute; z-index: 1; left: 22%; bottom: 18px; width: 40px; height: 40px; box-shadow: 0 0 0 4px var(--amber); animation: wave .5s steps(5) 1 .3s both; }
-@keyframes wave { 0% { opacity: 1; transform: scale(.3) } 100% { opacity: 0; transform: scale(3) } }
-.dmg { position: absolute; left: 50%; top: -14px; white-space: nowrap; font-family: var(--pixel); font-size: 12px; color: var(--amber); text-shadow: 2px 2px 0 #000; animation: dmg .9s steps(8) both; transform: translateX(-50%); }
-.dmg.crit { color: var(--red); font-size: 14px; }
-.dmg.red { color: var(--red); }
-@keyframes dmg { 0% { opacity: 0; transform: translate(-50%, 6px) } 20% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%, -34px) } }
-.bubble { position: absolute; bottom: calc(100% + 10px); left: 30%; white-space: nowrap; background: var(--text); color: var(--ink); font-size: 13px; padding: 4px 8px; box-shadow: 0 0 0 2px #000; animation: spawn .25s steps(3) both; }
+.fxlayer { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.pxl { position: absolute; display: block; image-rendering: pixelated; box-shadow: 0 0 4px rgba(255,255,255,.5); }
+.pxring { position: absolute; width: 34px; height: 34px; border: 3px solid #fff; display: block; }
+.dmgpop { position: absolute; top: 18%; font-family: var(--pixel); font-size: 13px; color: var(--amber); text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; white-space: nowrap;
+  animation: dmgpop .9s cubic-bezier(.2,.9,.3,1) both; }
+.dmgpop.foe { right: 12%; } .dmgpop.hero { left: 12%; }
+.dmgpop.crit { color: var(--red); font-size: 15px; }
+.dmgpop.hurt { color: var(--red); }
+.dmgpop.ko { color: var(--red); font-size: 26px; top: 26%; right: 50%; transform: translateX(50%); animation: kopop 1.4s ease-out both; }
+@keyframes dmgpop { 0% { opacity: 0; transform: translateY(6px) scale(1.7) } 15% { opacity: 1; transform: translateY(-4px) scale(1) } 30% { transform: translateY(0) } 100% { opacity: 0; transform: translateY(-34px) } }
+@keyframes kopop { 0% { opacity: 0; transform: translateX(50%) scale(2.2) } 15% { opacity: 1; transform: translateX(50%) scale(1) } 85% { opacity: 1 } 100% { opacity: 0 } }
+.bubble { position: absolute; bottom: calc(100% + 10px); left: 30%; white-space: nowrap; background: var(--text); color: var(--ink); font-size: 13px; padding: 4px 8px; box-shadow: 0 0 0 2px #000; animation: bubble .25s steps(3) both; z-index: 5; }
 .bubble::after { content: ""; position: absolute; left: 10px; top: 100%; border: 6px solid transparent; border-top-color: var(--text); }
-.stars { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); color: var(--amber); font-size: 14px; animation: blink .6s steps(2) infinite; white-space: nowrap; }
-.ko-banner { position: absolute; z-index: 4; left: 50%; top: 32%; transform: translateX(-50%); font-size: 26px; color: var(--red); text-shadow: 4px 4px 0 #000; animation: spawn .35s steps(4) both; }
-.arena.shake { animation: shake .3s steps(6) 1; }
-@keyframes shake { 20% { transform: translateX(-6px) } 40% { transform: translateX(6px) } 60% { transform: translateX(-4px) } 80% { transform: translateX(4px) } }
-.arena.lite .fighter.idle, .arena.lite .foe.warn { animation: none; }
-.arena.lite .ghost, .arena.lite .wave { display: none; }
+@keyframes bubble { 0% { transform: scale(.2); opacity: 0 } 100% { transform: none; opacity: 1 } }
+.arena.lite .fighter .idle, .arena.lite .foe.warn { animation: none; }
 }
 

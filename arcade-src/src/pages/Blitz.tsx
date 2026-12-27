@@ -53,7 +53,7 @@ export default function Blitz() {
       if (m > multOf(streak)) sfx('combo')
       const nextQ = deck[(i + 1) % deck.length]
       battle.hit(g, s)
-      if (battle.s.foeHp - g <= 0) setTimeout(() => battle.respawn(FOE_HP, nextQ?.difficulty || 1), 700)
+      if (battle.s.foeHp - g <= 0) setTimeout(() => battle.respawn(FOE_HP, nextQ?.difficulty || 1), 1300)
     } else {
       battle.counter(Math.max(0, 4 - wrong.length))
       setStreak(0); setWrong(w => w.includes(q.id) ? w : [...w, q.id]); setLeft(l => Math.max(1, l - ARCADE.blitzWrongPenalty * 10))

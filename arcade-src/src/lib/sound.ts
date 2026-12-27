@@ -28,3 +28,29 @@ export function sfx(name: keyof typeof SEQ | string) {
     }
   } catch { /* audio not available */ }
 }
+
+// Short noise-based layers for hits: a whoosh just before contact, a crunchy impact, a heavy thud and an explosion.
+// (Layering a pre-hit whoosh, a sharp impact and a short tail is what makes a hit read as heavy.)
+function noise(c: AudioContext, t: number, d: number, g: number, type: BiquadFilterType, f: number, to?: number) {
+  const n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0)
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n)
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), v = c.createGain()
+  s.buffer = b; fl.type = type; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d)
+  v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d)
+  s.connect(fl).connect(v).connect(c.destination); s.start(t); s.stop(t + d)
+}
+function sq(c: AudioContext, t: number, f: number, d: number, g: number, to?: number, type: OscillatorType = 'square') {
+  const o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d)
+  v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(v).connect(c.destination); o.start(t); o.stop(t + d + 0.02)
+}
+export function hitSfx(kind: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom') {
+  if (muted) return
+  try {
+    const c = (ctx = ctx || new AudioContext()), t = c.currentTime
+    if (kind === 'whoosh') noise(c, t, 0.09, 0.12, 'bandpass', 900, 5000)
+    if (kind === 'impact' || kind === 'crit') { noise(c, t, 0.06, 0.25, 'highpass', 2000); sq(c, t, 220, 0.12, 0.08, 70); noise(c, t + 0.02, 0.2, 0.08, 'lowpass', 800) }
+    if (kind === 'crit') { sq(c, t, 1568, 0.08, 0.04); sq(c, t + 0.05, 2093, 0.16, 0.035) }
+    if (kind === 'heavy') { sq(c, t, 110, 0.25, 0.14, 40, 'sawtooth'); noise(c, t, 0.3, 0.22, 'lowpass', 600, 120) }
+    if (kind === 'boom') { noise(c, t, 0.6, 0.3, 'lowpass', 1500, 80); sq(c, t, 80, 0.5, 0.16, 30, 'triangle') }
+  } catch { /* audio not available */ }
+}
