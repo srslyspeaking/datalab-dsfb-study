@@ -66,49 +66,49 @@ notes:[
 ]};
 var i=P.lessons.findIndex(function(l){return l.id==='ch15'});P.lessons.splice(i<0?P.lessons.length:i,0,L14);
 var X=function(id,p,q,o,a,ex,on,an,r){P.qs.push({id:id,l:'ch14',p:p,q:q,o:o,a:a,ex:ex,src:'真题同型'});P.on[id]=on;P.an[id]={r:r,t:an}};
-X('t14-1',4,'Which statement about a transaction is correct?',['It is a single SQL statement that can be partially executed','It is a set of database operations induced by a single user or application that should be considered as one indivisible unit of work','It always ends with a commit','It can only be started explicitly with begin_transaction'],1,'B 正确：事务是不可分割的工作单元。',
+X('t14-1',4,'Which statement about a transaction is correct?',["It is a single SQL statement that may be partially executed","A set of operations from one user or app, treated as one unit","It always ends with a commit, whatever happens during it",'It can only be started explicitly with begin_transaction'],1,'B 正确：事务是不可分割的工作单元。',
 ['✗ 事务可包含多条语句，且不能部分执行。','✓ 教材定义（p.4）。','✗ 失败时会回滚。','✗ 也可以隐式开始（第一条可执行 SQL）。'],
 '**定义**：事务是由单个用户或应用发起的一组数据库操作，被视为一个不可分割的工作单元，例如在同一客户的两个账户之间转账（p.4）。\n**生命周期**：边界可显式或隐式指定；成功则提交，否则回滚（p.7）。\n**与 ACID 的关系**：“不可分割”就是原子性，由恢复管理器通过 UNDO 保证（p.55）。',[['ch14',4],['ch14',7],['ch01',35]]);
-X('t14-2',10,'Which log file entry is needed to UNDO the effects of an uncommitted transaction?',['After images','Before images','Checkpoints only','The log sequence number only'],1,'B 正确：撤销需要“改之前”的值。',
+X('t14-2',10,'Which log file entry is needed to UNDO the effects of an uncommitted transaction?',['After images','Before images',"Checkpoint records","Log sequence numbers"],1,'B 正确：撤销需要“改之前”的值。',
 ['✗ 后像用于 REDO。','✓ 前像记录修改前的值，回滚时据此恢复。','✗ 检查点只标记刷盘时刻。','✗ 序列号只用于定位记录。'],
 '**概念**：日志记录每个涉及记录的前像（before image）和后像（after image）（p.10）。\n**推理**：UNDO = 把数据恢复到修改之前 → 需要前像；REDO = 把已提交的修改重新应用 → 需要后像。\n**联系**：这就是第 2 章恢复管理器“用 log 撤销中止事务”的具体机制（第 2 章 p.28）。',[['ch14',10],['ch14',14],['ch02',28]]);
-X('t14-3',11,'What does the write-ahead log strategy mean?',['The database is updated before the log is written','All updates are registered in the log file before they are written to disk','The log is only written at checkpoints','Logs are written after commit only'],1,'B 正确：先写日志，再写数据库。',
+X('t14-3',11,'What does the write-ahead log strategy mean?',['The database is updated before the log is written',"Updates are logged before they are written to disk","The log is only written to disk at checkpoints","Log records are written only after the commit"],1,'B 正确：先写日志，再写数据库。',
 ['✗ 顺序反了。','✓ 前像总是先进日志，之后实际值才覆盖物理数据库文件。','✗ 检查点是另一个概念。','✗ 未提交事务的修改也必须先记入日志。'],
 '**概念**：先写日志（write-ahead logging）要求任何更新在写入物理数据库之前先登记到日志中（p.11）。\n**理由**：如果先写数据库后崩溃、日志里又没有前像，就无法 UNDO，原子性被破坏。\n**相关**：检查点表示缓冲区中的更新被写回磁盘的时刻，用于缩小恢复时需要检查的范围（p.11、p.15）。',[['ch14',11],['ch14',15]]);
 X('t14-4',13,'A hard disk containing database files gets damaged. Which type of failure is this?',['Transaction failure','System failure','Media failure','Deadlock'],2,'C 正确：二级存储损坏 = 介质故障。',
 ['✗ 事务故障源于应用逻辑错误。','✗ 系统故障是操作系统或 DBMS 崩溃。','✓ 二级存储损坏或无法访问。','✗ 死锁是并发问题，不是故障类型。'],
 '**分类**（p.13）：事务故障（如除以 0、业务逻辑错误）；系统故障（OS / DBMS 崩溃，内存内容丢失）；介质故障（磁盘损坏）。\n**对应的恢复**：介质故障只能依靠冗余数据恢复——磁盘镜像或归档（p.16–17），再结合日志前滚（p.18）。',[['ch14',13],['ch14',16],['ch14',17]]);
-X('t14-5',15,'A system crash occurs. Transaction T committed after the last checkpoint but before the crash. What must the recovery manager do with T?',['Nothing','UNDO T','REDO T','Abort and restart T from the application'],2,'C 正确：已提交，但更新可能还在缓冲区未写盘 → 重做。',
+X('t14-5',15,'A system crash occurs. Transaction T committed after the last checkpoint but before the crash. What must the recovery manager do with T?',["Nothing at all",'UNDO T','REDO T',"Abort and restart T"],2,'C 正确：已提交，但更新可能还在缓冲区未写盘 → 重做。',
 ['✗ 只有检查点前就完成的事务才无需处理。','✗ UNDO 用于未提交的事务。','✓ 持久性要求已提交的修改必须保留，所以用后像重做。','✗ 已提交的事务不能撤销。'],
 '**图解（p.15）**：T1 检查点前完成 → 无需处理；T2、T4 故障前已提交 → REDO；T3 故障时仍活动且跨过检查点 → UNDO；T5 检查点后开始且未提交 → 无需处理（它的修改还没写到磁盘）。\n**判断规则**：先问“提交了吗”，再问“检查点时它的修改写盘了吗”。\n**ACID**：REDO 保证持久性，UNDO 保证原子性（p.55–56）。',[['ch14',14],['ch14',15],['ch14',56]]);
-X('t14-6',17,'Which statement about disk mirroring versus archiving is correct?',['Archiving is near real-time and more expensive','Disk mirroring writes the same data simultaneously to two or more disks, has limited failover time but is typically more expensive than archiving','Disk mirroring improves write performance','Archiving does not involve any trade-off'],1,'B 正确。',
+X('t14-6',17,'Which statement about disk mirroring versus archiving is correct?',["Archiving is near real-time and the more expensive option","Mirroring writes to several disks at once; costly, fast failover","Disk mirroring clearly improves write performance a lot","Archiving does not involve any trade-off on frequency"],1,'B 正确。',
 ['✗ 那是镜像的特点。','✓ p.17 的描述。','✗ 镜像对写性能有（有限的）负面影响，但有利于并行读。','✗ 归档需要在备份频率成本与数据丢失成本之间权衡。'],
 '**比较（p.17）**：镜像——（近）实时，切换快，成本高，写性能略降，读可并行；归档——定期复制到其他介质，分全量和增量备份，需权衡备份频率。\n**混合**：前滚恢复 = 归档数据库文件 + 镜像日志，用日志重做最近的事务（p.18）。\n**联系**：第 1 章 p.39 的全量 / 增量备份。',[['ch14',16],['ch14',17],['ch14',18]]);
-X('t14-7',22,'T2 updates x from 100 to 220; T1 reads 220 and computes 220 − 50; then T2 rolls back. Which problem occurs?',['Lost update','Uncommitted dependency (dirty read)','Inconsistent analysis','Phantom read'],1,'B 正确：T1 读到了未提交、后来被撤销的值。',
+X('t14-7',22,'T2 updates x from 100 to 220; T1 reads 220 and computes 220 − 50; then T2 rolls back. Which problem occurs?',['Lost update',"Dirty read",'Inconsistent analysis','Phantom read'],1,'B 正确：T1 读到了未提交、后来被撤销的值。',
 ['✗ 丢失更新是写覆盖写。','✓ 读到未提交数据 = 脏读；T1 写入 170，而正确值应为 50。','✗ 不一致分析是汇总时读到部分结果。','✗ 幻读涉及插入或删除行。'],
 '**情境（p.22）**：T2 写入 220 后回滚恢复为 100，但 T1 已基于 220 计算并写入 170；正确结果应为 100 − 50 = 50。\n**解决**：加锁后 T1 必须等 T2 释放 x 锁才能读（p.41）；若 2PL 中 T2 过早放锁，还会引发级联回滚，用严格 2PL 避免（p.42–43）。\n**隔离级别**：Read committed 及以上可防止脏读（p.49）。',[['ch14',22],['ch14',41],['ch14',49]]);
-X('t14-8',23,'While T2 sums the balances of accounts x, y and z, T1 transfers 50 from x to z. T2 reads the old value of x and the new value of z. Which problem is this?',['Lost update','Dirty read','Inconsistent analysis','Deadlock'],2,'C 正确：汇总时读到了另一个事务的部分结果。',
+X('t14-8',23,'While T2 sums the balances of accounts x, y and z, T1 transfers 50 from x to z. T2 reads the old value of x and the new value of z. Which problem is this?',["Lost update problem","Dirty read problem",'Inconsistent analysis',"Deadlock situation"],2,'C 正确：汇总时读到了另一个事务的部分结果。',
 ['✗ 没有覆盖写。','✗ T1 已提交，读到的不是未提交数据。','✓ 结果 285，而真实总和应为 235。','✗ 没有相互等待。'],
 '**计算（p.23）**：原值 x=100、y=75、z=60，总和 235。T1 把 50 从 x 转到 z，转账前后总和都应是 235；T2 读到旧的 x（100）+ y（75）+ 新的 z（110）= 285。\n**本质**：T2 看到的是 T1 执行到一半的状态。\n**隔离级别**：Repeatable read 及以上才能防止不一致分析（p.49）。',[['ch14',23],['ch14',49]]);
 X('t14-9',24,'T2 inserts new rows into a set of rows that T1 is reading repeatedly, so T1 suddenly sees an extra row. This is…',['a non-repeatable read','a phantom read','a lost update','a cascading rollback'],1,'B 正确：行的集合因插入或删除而改变 = 幻读。',
 ['✗ 不可重复读针对同一行的值被更新。','✓ 插入或删除导致的“幻影行”。','✗ 没有覆盖写。','✗ 级联回滚是回滚的连锁反应。'],
 '**区分（p.24）**：不可重复读——同一行多次读取值不同（被别人更新）；幻读——别人对正在读取的行集合做了插入或删除。\n**隔离级别**：Repeatable read 用长期读写锁锁住已读的行，所以防住不可重复读；但新插入的行没被锁住，幻读仍可能发生；只有 Serializable 能防住幻读（p.48–49）。',[['ch14',24],['ch14',48],['ch14',49]]);
-X('t14-10',29,'How can you test whether a schedule is serializable?',['Check whether it is a serial schedule','Draw a precedence graph; if it contains a cycle, the schedule is not serializable','Draw a wait-for graph; if it contains a cycle, the schedule is serializable','Check whether all transactions commit'],1,'B 正确：优先图有环 → 不可串行化。',
+X('t14-10',29,'How can you test whether a schedule is serializable?',["Check whether it is exactly a serial schedule","Use a precedence graph: a cycle means not serializable","Use a wait-for graph: a cycle means it is serializable","Check whether all of its transactions commit"],1,'B 正确：优先图有环 → 不可串行化。',
 ['✗ 可串行化调度恰恰是非串行的。','✓ p.29 的方法。','✗ 等待图用于检测死锁，而且有环表示死锁。','✗ 提交与否不能说明调度等价于串行。'],
 '**方法（p.29）**：每个事务一个节点；若 Tj 在 Ti 写后读、读后写或写后写同一数据项，画边 Ti → Tj。有环说明 Ti 必须在 Tj 前、Tj 又必须在 Ti 前，不存在等价的串行顺序。\n**定义**：可串行化调度 = 非串行但等价于某个串行调度（p.27）。\n**易混**：等待图（wait-for graph）有环 = 死锁（p.45）。',[['ch14',27],['ch14',29],['ch14',45]]);
-X('t14-11',35,'Transaction T1 holds a shared lock on object x. Which request by T2 is granted?',['An exclusive lock on x','A shared lock on x','Both shared and exclusive locks','No lock at all'],1,'B 正确：只有共享锁与共享锁兼容。',
+X('t14-11',35,'Transaction T1 holds a shared lock on object x. Which request by T2 is granted?',['An exclusive lock on x','A shared lock on x',"Both lock types on x","No lock at all on x"],1,'B 正确：只有共享锁与共享锁兼容。',
 ['✗ 共享锁与排他锁不兼容。','✓ 多个事务可以同时读。','✗ 排他锁不会被授予。','✗ 共享锁可以被授予。'],
 '**兼容性矩阵（p.35）**：已持有 s 锁 → 可再授予 s，不能授予 x；已持有 x 锁 → 什么都不能授予；未加锁 → 都可以。\n**理由**：读读不冲突；任何涉及写的组合都可能产生冲突（与 p.29 的三类冲突一致）。',[['ch14',34],['ch14',35]]);
-X('t14-12',37,'Which statement about the two-phase locking protocol (2PL) is correct?',['A transaction can acquire and release locks in any order','In the growth phase locks can be acquired but not released; in the shrink phase locks are released and no new locks can be acquired','All locks must be acquired at the start of the transaction','Locks are never released before commit'],1,'B 正确：先只加不放，再只放不加。',
+X('t14-12',37,'Which statement about the two-phase locking protocol (2PL) is correct?',["Locks can be acquired and released in any order","Growth phase only acquires, shrink phase only releases",'All locks must be acquired at the start of the transaction',"Locks are never released before the transaction commits"],1,'B 正确：先只加不放，再只放不加。',
 ['✗ 违反两阶段规则。','✓ 增长阶段 + 收缩阶段。','✗ 那是静态 2PL。','✗ 那是严格 2PL。'],
 '**规则（p.37）**：① 读前加 s 锁、写前加 x 锁；② 锁管理器按兼容性矩阵决定是否授予；③ 加锁和放锁分两阶段。\n**变体（p.38–39）**：严格 2PL 保留所有锁到提交——可避免级联回滚；静态 2PL 在开始时获取所有锁——可预防死锁。\n**性质**：遵守 2PL 的调度是可串行化的。',[['ch14',37],['ch14',38],['ch14',39]]);
-X('t14-13',43,'How can cascading rollbacks best be avoided?',['By using optimistic scheduling','By letting all transactions hold their locks until they commit (rigorous 2PL)','By using short-term read locks','By using static 2PL'],1,'B 正确：不提前放锁，别人就读不到未提交的值。',
+X('t14-13',43,'How can cascading rollbacks best be avoided?',["By using an optimistic scheduler","By holding all locks until commit",'By using short-term read locks',"By using static 2PL for all transactions"],1,'B 正确：不提前放锁，别人就读不到未提交的值。',
 ['✗ 乐观调度不能防止读到未提交数据。','✓ p.43 给出的最佳方式。','✗ 短期锁会增加干扰。','✗ 静态 2PL 针对的是死锁。'],
 '**问题（p.42–43）**：普通 2PL 允许在提交前放锁；若之后回滚，所有读过其写入值的未提交事务都要回滚，并递归连锁下去，十分耗时。\n**解决**：严格 2PL 把所有锁保留到提交或中止。\n**对比**：静态 2PL 解决的是死锁问题（p.45）。',[['ch14',42],['ch14',43],['ch14',38]]);
-X('t14-14',45,'How is a deadlock detected?',['With a precedence graph containing a cycle','With a wait-for graph containing a cycle','With a compatibility matrix','With a checkpoint'],1,'B 正确：等待图有环 = 死锁。',
+X('t14-14',45,'How is a deadlock detected?',['With a precedence graph containing a cycle','With a wait-for graph containing a cycle','With a compatibility matrix',"With a checkpoint in the log file"],1,'B 正确：等待图有环 = 死锁。',
 ['✗ 优先图有环表示不可串行化。','✓ Ti → Tj 表示 Ti 在等 Tj 持有的锁。','✗ 兼容性矩阵只决定是否授予锁。','✗ 检查点用于恢复。'],
 '**定义（p.44）**：两个或多个事务互相等待对方释放锁。\n**处理（p.45）**：预防——静态 2PL（一开始就拿齐所有锁）；检测——等待图有环，然后选择一个牺牲者回滚。\n**易混**：优先图（precedence graph）用于检验可串行性（p.29）。',[['ch14',44],['ch14',45],['ch14',29]]);
-X('t14-15',30,'Which statement about optimistic and pessimistic schedulers is correct?',['Optimistic protocols delay operations to minimize conflicts','Pessimistic protocols validate conflicts only when a transaction is ready to commit','Optimistic protocols schedule operations without delay and check for conflicts at commit time, rolling back if needed','A serial scheduler is optimistic'],2,'C 正确：乐观 = 先做，提交前再验证。',
+X('t14-15',30,'Which statement about optimistic and pessimistic schedulers is correct?',["Optimistic protocols delay operations to avoid any conflicts","Pessimistic protocols only check conflicts when about to commit","Optimistic protocols run at once and check conflicts at commit","A serial scheduler is the typical example of an optimistic one"],2,'C 正确：乐观 = 先做，提交前再验证。',
 ['✗ 那是悲观协议。','✗ 那是乐观协议。','✓ p.30 的描述。','✗ 串行调度器是悲观协议的例子。'],
 '**对比（p.30）**：乐观协议假设冲突是例外，不延迟操作，提交前验证，有冲突就回滚；悲观协议假设会冲突，推迟操作，吞吐量会降低。\n**工具（p.31）**：锁既可用于悲观调度（限制并发），也可用于乐观调度（检测冲突）；时间戳用于强制操作按适当顺序执行。',[['ch14',30],['ch14',31]]);
 X('t14-16',49,'Which is the lowest isolation level that prevents lost updates and dirty reads but still allows inconsistent analysis, non-repeatable reads and phantoms?',['Read uncommitted','Read committed','Repeatable read','Serializable'],1,'B 正确。',
@@ -117,10 +117,10 @@ X('t14-16',49,'Which is the lowest isolation level that prevents lost updates an
 X('t14-17',48,'Which isolation level still suffers from phantom reads but avoids non-repeatable reads?',['Read uncommitted','Read committed','Repeatable read','Serializable'],2,'C 正确。',
 ['✗ 什么都防不住。','✗ 不可重复读仍会发生。','✓ 长期读写锁锁住已读的行，但锁不住新插入的行。','✗ 它也防住幻读。'],
 '**推理**：不可重复读针对同一行被修改——长期读锁让别人改不了已读的行；幻读针对行的集合因插入而变化——新行原本不在锁的范围内（p.24、p.48）。\n**Serializable** 大致对应 2PL 的实现，也防住幻读（p.48）。',[['ch14',24],['ch14',48],['ch14',49]]);
-X('t14-18',51,'In the multiple granularity locking (MGL) protocol, before a transaction can obtain an x-lock on a tuple, it must…',['place ix-locks on all coarser-grained objects containing that tuple (e.g. table, tablespace)','place s-locks on the parent objects','release all locks on child objects','place nothing on the parent objects'],0,'A 正确：先在上层对象加意向排他锁。',
+X('t14-18',51,'In the multiple granularity locking (MGL) protocol, before a transaction can obtain an x-lock on a tuple, it must…',["place ix-locks on all coarser objects that contain it","place s-locks on all of the parent objects first, top-down","release all locks it holds on the child objects","place no lock at all on the parent objects"],0,'A 正确：先在上层对象加意向排他锁。',
 ['✓ p.53–54：x 锁之前父对象需要 ix 或 six 锁。','✗ 父对象的 s 锁会与子对象的写冲突，而且规则要求的是意向锁。','✗ 那是放锁规则（先放子对象）。','✗ 违反 MGL 规则。'],
 '**意向锁（p.51）**：is 锁只与 x 锁冲突；ix 锁与 s、x 锁冲突；six 锁除 is 外与所有锁冲突。\n**作用**：在上层“挂牌”说明下面有人在读或写，别的事务想锁整张表时只需检查表上的锁，不必扫描每一行。\n**规则（p.54）**：从根开始加锁，自上而下获取、自下而上释放。\n**权衡（p.50）**：粒度越细并发越高、开销越大。',[['ch14',50],['ch14',51],['ch14',54]]);
-X('t14-19',55,'Which component is primarily responsible for the isolation property of ACID?',['The recovery manager through UNDO','The application developer','The concurrency control mechanism of the DBMS, coordinated by the scheduler','The recovery manager through REDO'],2,'C 正确：隔离性由并发控制 / 调度器负责。',
+X('t14-19',55,'Which component is primarily responsible for the isolation property of ACID?',["The recovery manager, by means of UNDO","The application developer writing the code","The DBMS concurrency control (scheduler)","The recovery manager, by means of REDO"],2,'C 正确：隔离性由并发控制 / 调度器负责。',
 ['✗ UNDO 保证原子性。','✗ 开发者主要负责一致性。','✓ p.56。','✗ REDO 保证持久性。'],
 '**ACID 分工（p.55–56）**：原子性——恢复管理器（UNDO）；一致性——主要由开发者负责，同时也是 DBMS 事务管理的职责；隔离性——并发控制机制，由调度器协调；持久性——恢复管理器（REDO 或数据冗余）。\n**联系**：第 1 章 p.37 只给了 ACID 的定义，本章给出了每一项的实现责任人。',[['ch14',55],['ch14',56],['ch01',37]]);
 P.gl=P.gl.concat([

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T09:01:56.898Z",
+ "generated": "2026-12-27T12:00:26.997Z",
  "count": 360,
  "questions": [
   {
@@ -11,10 +11,10 @@
    "source": "真题同型",
    "question": "How is the multiple-choice exam of this course scored?",
    "options": [
-    "Only correct answers count; wrong answers score zero",
-    "Wrong answers are penalised (guess correction) and the result is reported on 20",
-    "The exam is pass/fail without a numeric score",
-    "Blank answers are penalised the same as wrong answers"
+    "Only correct answers count, and wrong answers simply score zero",
+    "Guess correction penalises wrong answers; the score is reported on 20",
+    "The exam is graded pass/fail, so no numeric score is reported",
+    "Blank answers are penalised exactly the same as wrong answers"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.11 写明 guess correction（答错扣分），结果换算为 20 分制。A 忽略了倒扣；C 不对，有分数；D 错，留空记 0，不扣分。",
@@ -115,8 +115,8 @@
    "source": "真题同型",
    "question": "Which of the following is NOT a disadvantage of the file approach to data management?",
    "options": [
-    "Duplicate or redundant information",
-    "Danger of inconsistent data",
+    "Duplicate or redundant storage of information",
+    "Danger of inconsistent copies of the same data",
     "Strong coupling between applications and data",
     "Built-in facilities for querying and retrieval"
    ],
@@ -271,10 +271,10 @@
    "source": "真题同型",
    "question": "Which statement about the internal data model is correct?",
    "options": [
-    "It is independent of the chosen DBMS",
-    "It describes which data is stored where, in what format and with which indexes",
-    "It contains the views of individual users",
-    "It is drawn with UML class diagrams"
+    "It is fully independent of the DBMS that has been chosen",
+    "It describes storage locations, formats and indexes of the data",
+    "It contains the external views of the individual users",
+    "It is typically drawn with UML class diagrams by the designer"
    ],
    "answer": 1,
    "oneLine": "B 正确：internal 模型描述物理存储细节，并且高度 DBMS-specific（所以 A 错）。C 是 external；D 是 conceptual。",
@@ -347,10 +347,10 @@
    "source": "真题同型",
    "question": "What is stored in the catalog of a DBMS?",
    "options": [
-    "Only the raw business data",
-    "The metadata: definitions of views, logical and internal data models",
-    "Only backup copies of the database",
-    "The source code of the application programs"
+    "Only the raw business data entered by the end users",
+    "Metadata such as view, logical and internal model definitions",
+    "Only the backup copies taken of the database files",
+    "The source code of all application programs that use the DBMS"
    ],
    "answer": 1,
    "oneLine": "B 正确：catalog 是 DBMS 的心脏，存放元数据并同步三层模型。",
@@ -425,8 +425,8 @@
    "options": [
     "logical data independence",
     "physical data independence",
-    "semantic integrity",
-    "data redundancy"
+    "semantic integrity rules",
+    "controlled data redundancy"
    ],
    "answer": 1,
    "oneLine": "B 正确：改的是内部存储（索引、磁盘），属于物理数据独立性。",
@@ -461,8 +461,8 @@
    "options": [
     "Logical data independence means changes to the internal model do not affect the logical model",
     "Physical data independence means changes in the logical model do not affect the views",
-    "Logical data independence means software applications are minimally affected by changes in the logical data model",
-    "Data independence is only possible in the file approach"
+    "Logical data independence means applications are minimally affected by logical model changes",
+    "Data independence is only possible when the file approach is used instead of a DBMS"
    ],
    "answer": 2,
    "oneLine": "C 正确：逻辑独立性 = 改逻辑模型，对视图/应用影响最小。A、B 把两种独立性的层次搞反；D 恰恰相反。",
@@ -497,7 +497,7 @@
    "options": [
     "structured data",
     "semi-structured data",
-    "metadata",
+    "catalog metadata",
     "an internal data model"
    ],
    "answer": 1,
@@ -531,10 +531,10 @@
    "source": "真题同型",
    "question": "Which statement about data redundancy in a database approach is correct?",
    "options": [
-    "A DBMS never allows any duplication of data",
-    "Duplication can be desired to improve performance and the DBMS manages synchronization",
-    "Redundancy must be managed by the end user manually",
-    "Redundancy always improves data consistency"
+    "A DBMS never allows any duplication of data, not even for speed",
+    "Some duplication may help performance; the DBMS keeps it in sync",
+    "Redundancy must always be managed manually by the end user",
+    "Redundancy always improves the consistency of the stored data"
    ],
    "answer": 1,
    "oneLine": "B 正确：受控冗余，由 DBMS 负责同步保证一致。",
@@ -713,7 +713,7 @@
    "options": [
     "Connection manager",
     "Lock manager",
-    "Query executor",
+    "Security manager",
     "Buffer manager"
    ],
    "answer": 0,
@@ -747,10 +747,10 @@
    "source": "真题同型",
    "question": "What does the DDL compiler do after checking the syntactical correctness of the definitions?",
    "options": [
-    "It executes the queries",
-    "It translates them to an internal format and registers them in the catalog",
-    "It locks the tables",
-    "It writes them to the log file"
+    "It immediately executes the queries against the stored data",
+    "It translates them internally and registers them in the catalog",
+    "It places locks on all tables that the definitions refer to",
+    "It writes them to the transaction log file for later recovery"
    ],
    "answer": 1,
    "oneLine": "B 正确：parse → translate 成内部格式 → 存入 catalog。",
@@ -787,9 +787,9 @@
    "source": "真题同型",
    "question": "Which statement about DML is correct?",
    "options": [
-    "Declarative DML is record-at-a-time",
-    "Procedural DML specifies what data should be retrieved, not how",
-    "SQL is a declarative, set-at-a-time DML",
+    "Declarative DML retrieves data one record at a time",
+    "Procedural DML specifies what data to retrieve, not how",
+    "SQL is a declarative DML that works set-at-a-time",
     "Procedural DML always requires a query processor"
    ],
    "answer": 2,
@@ -827,10 +827,10 @@
    "source": "真题同型",
    "question": "The impedance mismatch problem refers to…",
    "options": [
-    "the mismatch between DDL and DML",
-    "the mapping problem between object-oriented host language concepts and relational concepts",
+    "the mismatch between the syntax of the DDL and the DML",
+    "mapping OO host-language concepts onto relational ones",
     "the difference between response time and throughput",
-    "a mismatch between the logical and internal data model"
+    "a mismatch between the logical and the internal data model"
    ],
    "answer": 1,
    "oneLine": "B 正确：OO（Java 类）与关系（SQL 表）概念映射困难。解决：相似数据结构（OODBMS）或中间件。",
@@ -903,10 +903,10 @@
    "source": "真题同型",
    "question": "The query optimizer evaluates execution plans in terms of…",
    "options": [
-    "number of I/O operations, CPU processing cost and execution time",
-    "number of users and their privileges",
-    "number of tables in the catalog only",
-    "syntactical correctness only"
+    "I/O operations, CPU processing cost and execution time",
+    "the number of users and the privileges they hold",
+    "only the number of tables registered in the catalog",
+    "only the syntactical correctness of the SQL query"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.21 列出的成本维度。语法检查是 parser 的事。",
@@ -1007,10 +1007,10 @@
    "source": "真题同型",
    "question": "Which of the following is a DBMS utility?",
    "options": [
-    "Query rewriter",
-    "Reorganization utility to improve performance",
-    "Impedance mismatch",
-    "Conceptual data model"
+    "Query rewriter of the query processor",
+    "Reorganization utility for performance",
+    "Impedance mismatch between languages",
+    "Conceptual data model of the business"
    ],
    "answer": 1,
    "oneLine": "B 正确：DBMS utilities 包括 loading、reorganization、performance monitoring、user management、backup & recovery。",
@@ -1115,10 +1115,10 @@
    "source": "真题同型",
    "question": "An object-relational DBMS…",
    "options": [
-    "uses a relational model extended with OO concepts and SQL as DML",
-    "stores data only as XML trees",
-    "has a procedural, record-oriented DML",
-    "cannot be offered by vendors such as Oracle"
+    "extends the relational model with OO concepts, using SQL as DML",
+    "stores all data only as XML trees in native storage",
+    "has a procedural, record-at-a-time DML like the early DBMSs did",
+    "cannot be offered by relational vendors such as Oracle"
    ],
    "answer": 0,
    "oneLine": "A 正确：ORDBMS = 扩展关系 DBMS，DML 仍是 SQL；Oracle、DB2 都是例子。",
@@ -1151,10 +1151,10 @@
    "source": "真题同型",
    "question": "Which statement about XML DBMSs is correct?",
    "options": [
-    "Native XML DBMSs map the tree structure of an XML document to a physical storage structure",
-    "XML-enabled DBMSs are always built from scratch",
-    "XML DBMSs cannot be queried",
-    "BaseX is an XML-enabled extension of Oracle"
+    "Native XML DBMSs map the XML tree structure to physical storage",
+    "XML-enabled DBMSs are always built from scratch for XML",
+    "XML DBMSs store documents that cannot be queried at all",
+    "BaseX is an XML-enabled extension that is built on top of Oracle"
    ],
    "answer": 0,
    "oneLine": "A 正确。XML-enabled 是在已有 DBMS 上扩展（B 错）；BaseX 是原生 XML DBMS（D 错）。",
@@ -1262,7 +1262,7 @@
     "an in-memory DBMS",
     "a hierarchical DBMS",
     "a federated DBMS",
-    "an XML DBMS"
+    "an XML-based DBMS"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.44 例子。",
@@ -1328,7 +1328,7 @@
    "question": "\"Deliwines\" is a particular supplier. In ER terminology, Deliwines is…",
    "options": [
     "an entity type",
-    "an entity",
+    "a single entity",
     "an attribute type",
     "a relationship type"
    ],
@@ -1443,9 +1443,9 @@
    "source": "真题同型",
    "question": "Which statement about domains in the ER model is correct?",
    "options": [
-    "Domains cannot contain null values",
+    "Domains are not allowed to contain null values",
     "Domains are displayed inside the oval of each attribute",
-    "Domains are not displayed in an ER model",
+    "Domains are not shown in an ER diagram at all",
     "Every key attribute type must have a Boolean domain"
    ],
    "answer": 2,
@@ -1479,10 +1479,10 @@
    "source": "真题同型",
    "question": "A minimum cardinality of 1 indicates…",
    "options": [
-    "partial participation",
+    "partial participation in the relationship",
     "total participation or existence dependency",
-    "a weak entity type by definition",
-    "a many-to-many relationship"
+    "that the entity type is weak, by definition",
+    "that the relationship type is many-to-many"
    ],
    "answer": 1,
    "oneLine": "B 正确：最小 1 = total participation / existence dependency；最小 0 = partial。",
@@ -1595,10 +1595,10 @@
    "source": "真题同型",
    "question": "Which statement about weak entity types is correct?",
    "options": [
-    "A weak entity type has its own key attribute type",
-    "A weak entity type borrows an attribute type from its owner entity type to make up its key",
-    "The owner entity type depends on the weak entity type for its existence",
-    "A weak entity type is represented by a dashed oval"
+    "A weak entity type always has its own key attribute type",
+    "It borrows a key attribute type from its owner to make up its key",
+    "The owner entity type depends on the weak entity type to exist",
+    "A weak entity type is drawn as a dashed oval in the ER diagram"
    ],
    "answer": 1,
    "oneLine": "B 正确。A 反了；C 依赖方向反了（弱实体依赖 owner）；D 弱实体是双矩形。",
@@ -1635,10 +1635,10 @@
    "source": "真题同型",
    "question": "Room number 101 exists in every hotel building. To identify a room you need the building number plus the room number. ROOM is best modelled as…",
    "options": [
-    "a multi-valued attribute",
-    "a weak entity type with owner BUILDING",
-    "a derived attribute",
-    "a category"
+    "a multi-valued attribute of BUILDING",
+    "a weak entity type owned by BUILDING",
+    "a derived attribute of BUILDING",
+    "a category of BUILDING and HOTEL"
    ],
    "answer": 1,
    "oneLine": "B 正确：房间号只是部分键（partial key），需借楼号识别 → 弱实体。",
@@ -1675,7 +1675,7 @@
    "source": "真题同型",
    "question": "What is the main risk of replacing a ternary relationship type by three binary relationship types?",
    "options": [
-    "Loss of semantics",
+    "Loss of the combined semantics",
     "Too many key attribute types",
     "The ER model becomes a UML model",
     "Derived attributes cannot be shown"
@@ -1715,10 +1715,10 @@
    "source": "真题同型",
    "question": "Quantity and due date depend on the combination of supplier, product and project. Which modelling option keeps this information correctly?",
    "options": [
-    "Put quantity in SUPPLIER and due date in PROJECT",
-    "Use a ternary relationship type or a weak entity type SUPPLY related to the three entity types",
-    "Use three binary relationships each with a quantity attribute",
-    "Make quantity a multi-valued attribute of PRODUCT"
+    "Store quantity in SUPPLIER and the due date in PROJECT instead",
+    "A ternary relationship or a weak entity type SUPPLY linking all three",
+    "Three binary relationship types, each with a quantity attribute",
+    "Model quantity as a multi-valued attribute type of PRODUCT"
    ],
    "answer": 1,
    "oneLine": "B 正确：属于三者组合的属性必须挂在三元关系上，或者挂在弱实体 SUPPLY 上（p.32–33）。",
@@ -1756,9 +1756,9 @@
    "question": "Which constraint can NOT be modelled in an ER model?",
    "options": [
     "An employee works in exactly one department",
-    "A department has exactly one manager",
-    "An employee should work in the department that he/she manages",
-    "Each project has a unique project number"
+    "A department has exactly one manager at any time",
+    "An employee works in the department he/she manages",
+    "Each project is identified by a unique number"
    ],
    "answer": 2,
    "oneLine": "C 正确：跨两个关系类型的一致性约束 ER 无法表达。A、B 是基数，D 是键，都能表达。",
@@ -1796,9 +1796,9 @@
    "question": "\"Hours should be positive\" and \"supstatus is an integer between 0 and 100\" are examples of what the ER model cannot represent, namely…",
    "options": [
     "temporal constraints",
-    "domains",
-    "weak entities",
-    "roles"
+    "attribute domains",
+    "weak entity types",
+    "relationship roles"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.38，域不包含在 ER 模型里。",
@@ -1953,7 +1953,7 @@
    "options": [
     "a specialization hierarchy",
     "a specialization lattice",
-    "a category",
+    "a category (union type)",
     "a weak entity type"
    ],
    "answer": 1,
@@ -1993,8 +1993,8 @@
    "options": [
     "A category is a subclass with exactly one superclass",
     "The category is a subset of the union of its superclasses",
-    "An entity of a category inherits the attributes of all superclasses",
-    "Categorization can only be total"
+    "Every category entity inherits from all of its superclasses",
+    "Categorization can only be total, never partial"
    ],
    "answer": 1,
    "oneLine": "B 正确（u = union）。A 错，有多个超类；C 错，是 selective inheritance；D 错，可 total 也可 partial。",
@@ -2067,10 +2067,10 @@
    "source": "真题同型",
    "question": "Aggregation in the EER model is especially useful when…",
    "options": [
-    "two entity types have the same key",
-    "the aggregate entity type has its own attribute types and/or relationship types",
-    "a relationship type has no attributes",
-    "an entity type is weak"
+    "the two entity types involved happen to share the same key",
+    "the aggregate has its own attribute types or relationship types",
+    "a relationship type has no attribute types of its own",
+    "one of the entity types involved is a weak entity type"
    ],
    "answer": 1,
    "oneLine": "B 正确：如 PARTICIPATION 聚合体再连到 CONTRACT。",
@@ -2103,10 +2103,10 @@
    "source": "真题同型",
    "question": "How does UML deal with variables having unique values (key attribute types in ER)?",
    "options": [
-    "They are underlined, as in ER",
-    "They are not directly supported; every object gets a unique OID, OCL can be used if needed",
-    "They are marked with #",
-    "They are modelled as association classes"
+    "They are underlined in the UML class diagram, exactly as in ER",
+    "Not directly: every object has a unique OID; OCL can add rules",
+    "They are marked with a # in front of their name",
+    "They are modelled as separate association classes"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.35。下划线是 ER 的键画法；# 是 protected。",
@@ -2142,7 +2142,7 @@
     "private (−)",
     "public (+)",
     "protected (#)",
-    "frozen"
+    "frozen (fixed)"
    ],
    "answer": 2,
    "oneLine": "C 正确。private 只有本类；public 任何类；frozen 是 changeability。",
@@ -2175,10 +2175,10 @@
    "source": "真题同型",
    "question": "Accessing the variables of an object only through getter and setter methods is called…",
    "options": [
-    "inheritance",
+    "superclass inheritance",
     "method overloading",
-    "information hiding (encapsulation)",
-    "dependency"
+    "information hiding",
+    "a dependency relationship"
    ],
    "answer": 2,
    "oneLine": "C 正确：信息隐藏 / 封装。",
@@ -2215,10 +2215,10 @@
    "source": "真题同型",
    "question": "Which UML multiplicity corresponds to the ER cardinality 1..N?",
    "options": [
-    "*",
+    "0..*",
     "0..1",
     "1..*",
-    "1"
+    "1..1"
    ],
    "answer": 2,
    "oneLine": "C 正确：* = 0..N，1..* = 1..N，1 = 1..1。",
@@ -2253,7 +2253,7 @@
    "options": [
     "a qualified association",
     "an association class",
-    "a dependency",
+    "a dependency relationship",
     "composite aggregation"
    ],
    "answer": 1,
@@ -2331,10 +2331,10 @@
    "source": "真题同型",
    "question": "Which statement about composite aggregation (composition) in UML is correct?",
    "options": [
-    "The part object can belong to multiple composites simultaneously",
+    "The part object can belong to several composites at once",
     "The maximum multiplicity at the composite side is 1",
-    "It represents loose coupling",
-    "It is drawn with an unfilled diamond"
+    "It represents a loose coupling between whole and part",
+    "It is drawn with an unfilled diamond at the whole"
    ],
    "answer": 1,
    "oneLine": "B 正确。A、C、D 描述的是 shared aggregation（空心菱形、松耦合、可共享）。",
@@ -2371,10 +2371,10 @@
    "source": "真题同型",
    "question": "A part object can exist without belonging to any composite and can belong to several composites. This is…",
    "options": [
-    "composition",
+    "composite aggregation",
     "shared aggregation",
     "a qualified association",
-    "a frozen link"
+    "a frozen association"
    ],
    "answer": 1,
    "oneLine": "B 正确：共享聚合的定义（p.54）。",
@@ -2443,10 +2443,10 @@
    "source": "真题同型",
    "question": "Which statement about OCL is correct?",
    "options": [
-    "OCL specifies constraints procedurally with control flow",
-    "OCL can specify class invariants and pre- and post-conditions of methods",
-    "OCL is part of the EER model",
-    "OCL replaces associations"
+    "OCL specifies constraints procedurally, using control flow",
+    "OCL can express class invariants plus method pre/post-conditions",
+    "OCL is a constraint language that belongs to the EER model only",
+    "OCL replaces associations between classes in a UML model"
    ],
    "answer": 1,
    "oneLine": "B 正确。OCL 是声明式、无控制流（A 错）；EER 没有 OCL（C 错）。",
@@ -2526,7 +2526,7 @@
     "Class",
     "Association",
     "Method",
-    "Specialization"
+    "Subclass"
    ],
    "answer": 2,
    "oneLine": "C 正确：p.67 对照表中 Method 对应 “-”。OCL 也没有对应。",
@@ -2561,8 +2561,8 @@
    "options": [
     "Data dictionary",
     "Data repository",
-    "Metamodel",
-    "None of the above; all are synonyms"
+    "Data metamodel",
+    "None; all are synonyms"
    ],
    "answer": 2,
    "oneLine": "C 正确：metamodel 是“元数据的数据模型”，不是 catalog 的别名；data dictionary 和 data repository 都是 catalog 的别名。",
@@ -2635,10 +2635,10 @@
    "source": "真题同型",
    "question": "Data quality is often defined as…",
    "options": [
-    "fitness for use",
+    "fitness for its intended use",
     "absence of null values",
     "compliance with SQL syntax",
-    "high throughput"
+    "high query throughput"
    ],
    "answer": 0,
    "oneLine": "A 正确：fitness for use；同一数据在不同决策场景下质量评价可能不同。",
@@ -2672,8 +2672,8 @@
    "question": "Which are the four categories of data quality dimensions in the framework of Wang et al. (1996)?",
    "options": [
     "Intrinsic, contextual, representation, access",
-    "Syntactic, semantic, physical, logical",
-    "Accuracy, timeliness, security, cost",
+    "Syntactic, semantic, physical and logical",
+    "Accuracy, timeliness, security and cost",
     "Conceptual, logical, internal, external"
    ],
    "answer": 0,
@@ -2713,8 +2713,8 @@
    "options": [
     "intrinsic",
     "contextual",
-    "representation",
-    "access"
+    "representational",
+    "accessibility"
    ],
    "answer": 1,
    "oneLine": "B 正确：timeliness 属于 contextual（与当前任务有关）。",
@@ -2749,8 +2749,8 @@
    "options": [
     "Intrinsic",
     "Contextual",
-    "Representation",
-    "Access"
+    "Representational",
+    "Accessibility"
    ],
    "answer": 3,
    "oneLine": "D 正确：access 类包括 accessibility、security、traceability。",
@@ -2786,7 +2786,7 @@
     "schema completeness",
     "column completeness",
     "population completeness",
-    "reputation"
+    "data reputation"
    ],
    "answer": 1,
    "oneLine": "B 正确：某列有缺失值 = column completeness。schema 是缺列/缺实体类型；population 是缺成员。",
@@ -3000,7 +3000,7 @@
    "question": "Who defines company-wide uniform naming conventions when creating the various data models?",
    "options": [
     "Database designer",
-    "DBA",
+    "Database administrator",
     "Data owner",
     "Information architect"
    ],
@@ -3035,10 +3035,10 @@
    "source": "真题同型",
    "question": "Which statement about the relational model is correct?",
    "options": [
-    "It was formalized by Codd in 1970 and has a mathematical foundation",
-    "It has a standard graphical notation like ER",
-    "It can only be used for conceptual data models",
-    "It is based on object-oriented concepts"
+    "Codd formalized it in 1970 on a mathematical foundation",
+    "It has a standard graphical notation, just like ER",
+    "It can only be used to build conceptual data models",
+    "It is based on object-oriented concepts and classes"
    ],
    "answer": 0,
    "oneLine": "A 正确。关系模型没有图形表示（B 错）；常用于逻辑和内部模型（C 错）。",
@@ -3111,10 +3111,10 @@
    "source": "真题同型",
    "question": "Which statement about a relation is correct?",
    "options": [
-    "Tuples are ordered by primary key",
+    "Tuples are always ordered by their primary key",
     "A relation may contain duplicate tuples",
-    "A relation is a set: no ordering and no duplicates",
-    "A cell may contain a set of values"
+    "A relation is a set: unordered, no duplicates",
+    "A single cell may contain a set of values"
    ],
    "answer": 2,
    "oneLine": "C 正确。D 违反域约束（必须原子、单值）。",
@@ -3151,10 +3151,10 @@
    "source": "真题同型",
    "question": "A key of a relation is…",
    "options": [
-    "any superkey",
-    "a minimal superkey: removing any attribute type makes it no longer a superkey",
-    "always a single attribute type",
-    "the same as a foreign key"
+    "any superkey, possibly with extra attributes",
+    "a superkey from which no attribute can be removed",
+    "always one single attribute type, never composite",
+    "the same thing as a foreign key of the relation"
    ],
    "answer": 1,
    "oneLine": "B 正确。键可以是组合（C 错）。",
@@ -3191,10 +3191,10 @@
    "source": "真题同型",
    "question": "For STUDENT(Studentnr, Name, HomePhone), the set (Studentnr, Name, HomePhone) is…",
    "options": [
-    "a superkey but not a key",
-    "a key",
-    "a foreign key",
-    "not a superkey"
+    "a superkey, but not a key",
+    "a minimal candidate key",
+    "a foreign key of STUDENT",
+    "not a superkey at all"
    ],
    "answer": 0,
    "oneLine": "A 正确：它能唯一识别，但含多余属性 → 超键而不是键（p.17）。",
@@ -3229,7 +3229,7 @@
    "options": [
     "a foreign key must refer to an existing primary key",
     "primary key attribute types must always be NOT NULL",
-    "every attribute must be atomic",
+    "every attribute value must be atomic and single",
     "every relation must have exactly one candidate key"
    ],
    "answer": 1,
@@ -3267,10 +3267,10 @@
    "source": "真题同型",
    "question": "Which statement about a foreign key FK in R1 referring to the primary key PK of R2 is correct?",
    "options": [
-    "FK must have the same name as PK",
-    "FK must never be NULL",
-    "FK has the same domain as PK and its value either occurs as a PK value in R2 or is NULL",
-    "FK must be part of the primary key of R1"
+    "FK must carry exactly the same name as PK in R2",
+    "FK must never be NULL, whatever the situation in R1 is",
+    "FK takes PK's domain; values are NULL or found in R2",
+    "FK must always be part of the primary key of R1"
    ],
    "answer": 2,
    "oneLine": "C 正确：参照完整性约束。名字可以不同（A 错），可为 NULL（B 错）。",
@@ -3343,10 +3343,10 @@
    "source": "真题同型",
    "question": "The functional dependency {SSN, PNUMBER} → HOURS means…",
    "options": [
-    "HOURS determines SSN",
-    "a combination of SSN and PNUMBER uniquely determines HOURS",
-    "SSN alone determines HOURS",
-    "HOURS is a key"
+    "HOURS determines both SSN and PNUMBER",
+    "SSN and PNUMBER together uniquely fix HOURS",
+    "SSN alone already determines HOURS",
+    "HOURS is a candidate key of the relation"
    ],
    "answer": 1,
    "oneLine": "B 正确。",
@@ -3382,7 +3382,7 @@
     "SSN and PNUMBER",
     "PNAME and HOURS",
     "only SSN",
-    "all four"
+    "all four of them"
    ],
    "answer": 0,
    "oneLine": "A 正确：主属性 = 属于某个候选键的属性。",
@@ -3415,10 +3415,10 @@
    "source": "真题同型",
    "question": "A relation is in 1NF if…",
    "options": [
-    "it has no partial dependencies",
-    "every attribute type is atomic and single-valued",
-    "it has no transitive dependencies",
-    "every determinant is a superkey"
+    "it contains no partial functional dependencies",
+    "each attribute type is atomic and single-valued",
+    "it contains no transitive functional dependencies",
+    "every determinant in the relation is a superkey"
    ],
    "answer": 1,
    "oneLine": "B 正确。A 是 2NF；C 是 3NF；D 是 BCNF。",
@@ -3494,7 +3494,7 @@
     "R11(SSN, PNUMBER, HOURS) and R12(PNUMBER, PNAME)",
     "R11(SSN, PNAME) and R12(PNUMBER, HOURS)",
     "R11(SSN, HOURS) and R12(PNUMBER, PNAME, HOURS)",
-    "It is already in 2NF"
+    "It is already in 2NF, no split is needed"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.48。",
@@ -3574,7 +3574,7 @@
     "Every relation in 3NF is also in BCNF",
     "Every relation in BCNF is also in 3NF",
     "BCNF only concerns multivalued dependencies",
-    "BCNF is weaker than 2NF"
+    "BCNF is a weaker normal form than 2NF"
    ],
    "answer": 1,
    "oneLine": "B 正确：BCNF 比 3NF 更严格。",
@@ -3611,10 +3611,10 @@
    "source": "真题同型",
    "question": "R1(SUPNR, SUPNAME, PRODNR, QUANTITY), supplier names unique. Why is R1 not in BCNF?",
    "options": [
-    "QUANTITY is not atomic",
-    "SUPNR → SUPNAME holds while SUPNR is not a superkey",
-    "There is no candidate key",
-    "PRODNR → QUANTITY"
+    "QUANTITY is not an atomic attribute",
+    "SUPNR → SUPNAME, but SUPNR is not a superkey",
+    "The relation has no candidate key at all, only superkeys",
+    "PRODNR → QUANTITY holds in the relation"
    ],
    "answer": 1,
    "oneLine": "B 正确：决定因素 SUPNR 不是超键。解：R11(SUPNR, PRODNR, QUANTITY) + R12(SUPNR, SUPNAME)。",
@@ -3651,10 +3651,10 @@
    "source": "真题同型",
    "question": "R1(course, instructor, textbook): a course uses the same set of textbooks for every instructor. Which normal form is violated and how to solve it?",
    "options": [
-    "2NF; split on instructor",
-    "4NF; split into (course, textbook) and (course, instructor)",
-    "1NF; textbook is multi-valued",
-    "3NF; textbook depends on instructor"
+    "2NF; split the relation on the instructor attribute",
+    "4NF; split into (course, textbook), (course, instructor)",
+    "1NF; textbook is a multi-valued attribute type here",
+    "3NF; textbook depends transitively on the instructor"
    ],
    "answer": 1,
    "oneLine": "B 正确：两个独立的多值依赖 course →→ instructor 和 course →→ textbook。",
@@ -3691,10 +3691,10 @@
    "source": "真题同型",
    "question": "How is a binary 1:N relationship type mapped?",
    "options": [
-    "A foreign key in the relation at the 1-side",
-    "A foreign key in the relation at the N-side, referring to the primary key at the 1-side",
-    "A new relation with two foreign keys is always required",
-    "The two relations are merged"
+    "A foreign key in the relation at the 1-side, pointing to the N-side",
+    "A foreign key in the N-side relation, referring to the 1-side key",
+    "A new relation with two foreign keys is always required here",
+    "The two relations are merged into one single relation"
    ],
    "answer": 1,
    "oneLine": "B 正确。M:N 才需要新关系（C）。",
@@ -3731,10 +3731,10 @@
    "source": "真题同型",
    "question": "Every department is managed by exactly one employee; an employee manages at most one department. Which mapping is best?",
    "options": [
-    "DNR as foreign key in EMPLOYEE, NULL allowed",
-    "SSN of the manager as foreign key in DEPARTMENT, NOT NULL",
-    "A new relation MANAGES(SSN, DNR)",
-    "Merge EMPLOYEE and DEPARTMENT"
+    "DNR as foreign key in EMPLOYEE, with NULL values allowed",
+    "Manager's SSN as foreign key in DEPARTMENT, NOT NULL",
+    "A new relation MANAGES(SSN, DNR) with two foreign keys",
+    "Merge EMPLOYEE and DEPARTMENT into one single relation"
    ],
    "answer": 1,
    "oneLine": "B 正确：外键放在存在依赖的一方（部门），声明 NOT NULL，没有 NULL 浪费（p.7、p.11）。",
@@ -3811,10 +3811,10 @@
    "source": "真题同型",
    "question": "The primary key of the relation that represents an M:N relationship type is…",
    "options": [
-    "a new surrogate key",
-    "the combination of the foreign keys referring to the participating relations",
+    "a new surrogate key generated by the DBMS",
+    "the combined foreign keys to both relations",
     "the primary key of the first entity type only",
-    "any attribute of the relationship type"
+    "any single attribute of the relationship type"
    ],
    "answer": 1,
    "oneLine": "B 正确：例 WORKS_ON(SSN, PNR, hours)。",
@@ -3851,10 +3851,10 @@
    "source": "真题同型",
    "question": "How is a unary 1:N relationship type such as SUPERVISES mapped?",
    "options": [
-    "A new relation with two foreign keys",
-    "A foreign key in the same relation referring to its own primary key",
-    "A multivalued attribute",
-    "It cannot be mapped"
+    "A new relation with two foreign keys referring to the same table",
+    "A foreign key in the same relation, referring to its own key",
+    "A multivalued attribute type of the employee relation",
+    "It cannot be mapped to the relational model at all"
    ],
    "answer": 1,
    "oneLine": "B 正确：EMPLOYEE(SSN, ename, address, supervisor)。N:M 一元关系才需新表。",
@@ -3891,10 +3891,10 @@
    "source": "真题同型",
    "question": "In the mapping of a ternary relationship type, the primary key of the new relation consists of…",
    "options": [
-    "one of the three foreign keys",
-    "the combination of all three foreign keys, all NOT NULL",
-    "a surrogate key",
-    "the attributes of the relationship type"
+    "just one of the three foreign keys, chosen freely",
+    "all three foreign keys combined, each NOT NULL",
+    "a new surrogate key generated for the relation",
+    "the attribute types of the relationship type itself"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.30。",
@@ -3932,9 +3932,9 @@
    "question": "A multivalued attribute type phonenr of EMPLOYEE is mapped to…",
    "options": [
     "several columns phone1, phone2, phone3 in EMPLOYEE",
-    "a new relation EMP-PHONE(PhoneNr, SSN) with SSN as foreign key",
-    "a derived attribute",
-    "the primary key of EMPLOYEE"
+    "a new relation EMP-PHONE(PhoneNr, SSN), SSN as FK",
+    "a derived attribute type computed inside EMPLOYEE",
+    "part of the primary key of the EMPLOYEE relation"
    ],
    "answer": 1,
    "oneLine": "B 正确：新建关系 + 外键。",
@@ -3971,10 +3971,10 @@
    "source": "真题同型",
    "question": "The primary key of the relation for a weak entity type is…",
    "options": [
-    "its partial key only",
-    "the foreign key to the owner only",
-    "the combination of its partial key and the foreign key to the owner",
-    "a new surrogate key"
+    "its partial key on its own, without anything else",
+    "the foreign key to the owner entity type only",
+    "its partial key combined with the owner's foreign key",
+    "a new surrogate key generated by the DBMS"
    ],
    "answer": 2,
    "oneLine": "C 正确：例 Room(RNR, HNR, Beds)。外键 NOT NULL。",
@@ -4011,10 +4011,10 @@
    "source": "真题同型",
    "question": "According to the mapping overview, a composite attribute type maps to…",
    "options": [
-    "a new relation",
-    "its component attribute types",
-    "a foreign key",
-    "a primary key"
+    "a new separate relation",
+    "its component attributes",
+    "a foreign key column",
+    "part of the primary key"
    ],
    "answer": 1,
    "oneLine": "B 正确：复合属性 → 各组成属性。多值属性才需要新关系。",
@@ -4123,9 +4123,9 @@
    "source": "真题同型",
    "question": "Mapping a specialization into one relation with a special attribute type (e.g., discipline) typically causes…",
    "options": [
-    "many NULL values",
+    "many NULL values in the rows",
     "loss of the superclass key",
-    "a need for many joins",
+    "a need for many extra joins",
     "violation of entity integrity"
    ],
    "answer": 0,
@@ -4159,10 +4159,10 @@
    "source": "真题同型",
    "question": "When mapping an EER categorization, the new relation for the category gets…",
    "options": [
-    "the primary key of the first superclass",
-    "a surrogate key that is added as foreign key to each superclass relation",
-    "no primary key",
-    "a composite key of all superclass keys"
+    "the primary key of the first superclass relation",
+    "a surrogate key, added as FK to every superclass",
+    "no primary key at all, since it is only a category",
+    "a composite key made of all the superclass keys"
    ],
    "answer": 1,
    "oneLine": "B 正确：例 ACCOUNT-HOLDER(CustNo)，PERSON 和 COMPANY 中加 CustNo 外键。",
@@ -4201,7 +4201,7 @@
    "options": [
     "SQL is procedural and record-oriented",
     "SQL is set-oriented and declarative",
-    "SQL is case sensitive",
+    "SQL is strictly case sensitive",
     "SQL can only be used interactively"
    ],
    "answer": 1,
@@ -4275,10 +4275,10 @@
    "source": "真题同型",
    "question": "Which statement restricts product types to white, red, rose or sparkling in a reusable way?",
    "options": [
-    "CREATE DOMAIN PRODTYPE_DOMAIN AS VARCHAR(10) CHECK (VALUE IN ('white','red','rose','sparkling'))",
-    "CREATE VIEW PRODTYPE AS SELECT …",
-    "GRANT SELECT ON PRODTYPE",
-    "ALTER TABLE PRODUCT DROP PRODTYPE"
+    "CREATE DOMAIN PRODTYPE_DOMAIN AS VARCHAR(10) CHECK (VALUE IN (…))",
+    "CREATE VIEW PRODTYPE AS SELECT DISTINCT PRODTYPE FROM PRODUCT",
+    "GRANT SELECT, UPDATE (PRODTYPE) ON PRODUCT TO PUBLIC",
+    "ALTER TABLE PRODUCT DROP COLUMN PRODTYPE CASCADE CONSTRAINTS"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.13 CREATE DOMAIN + CHECK。",
@@ -4315,10 +4315,10 @@
    "source": "真题同型",
    "question": "PURCHASE_ORDER.SUPNR references SUPPLIER with ON DELETE CASCADE. Supplier 37 is deleted. What happens?",
    "options": [
-    "The deletion is refused",
-    "All purchase orders of supplier 37 are deleted as well",
-    "SUPNR in those orders is set to NULL",
-    "SUPNR in those orders is set to its default value"
+    "The deletion of supplier 37 is refused",
+    "All purchase orders of supplier 37 are deleted too",
+    "SUPNR in all those purchase orders is set to NULL",
+    "SUPNR in those orders gets its default value"
    ],
    "answer": 1,
    "oneLine": "B 正确：CASCADE 级联删除。A = RESTRICT；C = SET NULL；D = SET DEFAULT。",
@@ -4355,10 +4355,10 @@
    "source": "真题同型",
    "question": "DROP TABLE PRODUCT RESTRICT will…",
    "options": [
-    "always drop the table and all dependent objects",
-    "only drop the table if no other objects depend on it",
-    "empty the table but keep its definition",
-    "only remove the primary key"
+    "always drop the table plus all dependent objects",
+    "drop the table only if nothing depends on it",
+    "empty the table but keep its definition intact",
+    "only remove the primary key of the table"
    ],
    "answer": 1,
    "oneLine": "B 正确：RESTRICT 有依赖就不删；CASCADE 连同依赖一起删。",
@@ -4391,10 +4391,10 @@
    "source": "真题同型",
    "question": "The result of an SQL SELECT statement is…",
    "options": [
-    "a set: no duplicates, no ordering",
-    "a multiset: duplicates possible, no ordering",
-    "always ordered by primary key",
-    "a relation without NULL values"
+    "a set: no duplicates and no ordering",
+    "a multiset: duplicates possible, unordered",
+    "always ordered by the primary key",
+    "a relation that never contains NULL values"
    ],
    "answer": 1,
    "oneLine": "B 正确：multiset / bag。",
@@ -4427,10 +4427,10 @@
    "source": "真题同型",
    "question": "Why does SQL not eliminate duplicates automatically?",
    "options": [
-    "Duplicate elimination is expensive, users may want to see duplicates, and aggregate functions may need them",
-    "Because relations cannot contain duplicates anyway",
-    "Because DISTINCT is not part of the SQL standard",
-    "Because duplicates are always NULL"
+    "It is costly, users may want duplicates, and aggregates need them",
+    "Because the result relations can never contain duplicates anyway",
+    "Because DISTINCT is not part of the official SQL standard",
+    "Because duplicate rows always consist entirely of NULL values"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.31 的三个理由。",
@@ -4469,7 +4469,7 @@
    "options": [
     "SUPSTATUS > 70 AND SUPSTATUS < 80",
     "SUPSTATUS >= 70 AND SUPSTATUS <= 80",
-    "SUPSTATUS IN (70, 80)",
+    "SUPSTATUS IN (70, 75, 80)",
     "SUPSTATUS >= 70 OR SUPSTATUS <= 80"
    ],
    "answer": 1,
@@ -4477,7 +4477,7 @@
    "optionNotes": [
     "✗ 排除了端点。",
     "✓ BETWEEN 是闭区间。",
-    "✗ 只匹配两个离散值。",
+    "✗ 只匹配三个离散值，中间的 71、72 等都被漏掉。",
     "✗ OR 几乎会让所有值都满足条件。"
    ],
    "analysis": {
@@ -4606,7 +4606,7 @@
     "(16.99+17.99+16.99+18.00)/5",
     "(16.99+17.99+16.99+18.00)/4",
     "(16.99+17.99+18.00)/3",
-    "NULL"
+    "NULL, since one price is NULL"
    ],
    "answer": 1,
    "oneLine": "B 正确：AVG 忽略 NULL，分母是 4 → 17.4925。C 是 AVG(DISTINCT)。",
@@ -4681,8 +4681,8 @@
    "options": [
     "SELECT PRODNR, SUM(QUANTITY) FROM PO_LINE WHERE SUM(QUANTITY) > 15 GROUP BY PRODNR",
     "SELECT PRODNR, SUM(QUANTITY) FROM PO_LINE GROUP BY PRODNR HAVING SUM(QUANTITY) > 15",
-    "SELECT PRODNR FROM PO_LINE HAVING QUANTITY > 15",
-    "SELECT PRODNR, QUANTITY FROM PO_LINE WHERE QUANTITY > 15"
+    "SELECT PRODNR, SUM(QUANTITY) FROM PO_LINE HAVING QUANTITY > 15 ORDER BY 2",
+    "SELECT PRODNR, QUANTITY FROM PO_LINE WHERE QUANTITY > 15 ORDER BY PRODNR"
    ],
    "answer": 1,
    "oneLine": "B 正确。A 把聚合写进 WHERE 是错误语法；D 只筛单行数量。",
@@ -4715,10 +4715,10 @@
    "source": "真题同型",
    "question": "What does ORDER BY 3 DESC mean?",
    "options": [
-    "Sort on the column named \"3\"",
-    "Sort descending on the third attribute type in the SELECT clause",
-    "Return only the top-3 rows",
-    "Sort descending on the third column of the table"
+    "Sort descending on a column named \"3\"",
+    "Sort descending on the 3rd item in SELECT",
+    "Return only the top three rows, highest first",
+    "Sort descending on the table's third column"
    ],
    "answer": 1,
    "oneLine": "B 正确：按 SELECT 子句中第 3 个属性降序。",
@@ -4752,9 +4752,9 @@
    "question": "SELECT * FROM SUPPLIER R, SUPPLIES S without a WHERE clause returns…",
    "options": [
     "an inner join on SUPNR",
-    "a Cartesian product of both tables",
+    "a Cartesian product",
     "only matching suppliers",
-    "an error"
+    "a syntax error message"
    ],
    "answer": 1,
    "oneLine": "B 正确：不写连接条件 = 笛卡尔积。",
@@ -4791,10 +4791,10 @@
    "source": "真题同型",
    "question": "In Q29 (pairs of suppliers in the same city), why is R1.SUPNR < R2.SUPNR added?",
    "options": [
-    "To sort the output",
-    "To avoid pairing a supplier with itself and listing each pair twice",
-    "To create an outer join",
-    "To remove NULL values"
+    "To sort the output by supplier number",
+    "To avoid self-pairs and duplicate pairs",
+    "To turn the query into an outer join",
+    "To remove the NULL values from the result"
    ],
    "answer": 1,
    "oneLine": "B 正确：自连接里加这个条件，既避免供应商和自己配对，也避免同一对供应商以两种顺序各出现一次。",
@@ -4828,9 +4828,9 @@
    "question": "SUPPLIER LEFT OUTER JOIN SUPPLIES ON (R.SUPNR = S.SUPNR) will…",
    "options": [
     "only return suppliers that supply at least one product",
-    "return all suppliers, with NULLs in the SUPPLIES columns for suppliers without supplies",
+    "return all suppliers, with NULLs where nothing is supplied",
     "return all supplies, with NULLs for unknown suppliers",
-    "return the Cartesian product"
+    "return the Cartesian product of the two tables"
    ],
    "answer": 1,
    "oneLine": "B 正确：左外连接保留左表全部行，如 Spirits & Co.。",
@@ -4867,17 +4867,17 @@
    "source": "真题同型",
    "question": "To list all products with their total ordered quantity, including products that were never ordered, you need…",
    "options": [
-    "an INNER JOIN between PO_LINE and PRODUCT",
+    "an INNER JOIN of PO_LINE and PRODUCT",
     "PO_LINE RIGHT OUTER JOIN PRODUCT",
-    "a Cartesian product",
-    "EXCEPT"
+    "PO_LINE LEFT OUTER JOIN PRODUCT",
+    "SELECT … FROM PRODUCT EXCEPT PO_LINE"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.77 Q34，从未订购的产品 SUM 为 NULL 但仍出现。",
    "optionNotes": [
     "✗ 内连接会丢掉未订购的产品。",
     "✓ PRODUCT 位于被保留的右侧。",
-    "✗ 笛卡尔积没有连接语义。",
+    "✗ LEFT 保留的是 PO_LINE 一侧，从未订购的产品仍会丢失。",
     "✗ EXCEPT 只能找出未订购的产品。"
    ],
    "analysis": {
@@ -4903,10 +4903,10 @@
    "source": "真题同型",
    "question": "Which statement about correlated nested queries is correct?",
    "options": [
-    "The inner query is evaluated only once",
-    "The inner query references a column of a table declared in the outer query and is evaluated once per outer tuple",
-    "Correlated queries cannot use aggregate functions",
-    "They can only be used with EXISTS"
+    "The inner query is evaluated only once, before the outer query",
+    "It uses an outer-query column and runs once per outer tuple",
+    "Correlated nested queries can never use aggregate functions",
+    "They can only be combined with the EXISTS operator in SQL"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.10。",
@@ -4945,8 +4945,8 @@
    "options": [
     "the three products with the lowest product numbers",
     "the three products with the highest product numbers",
-    "all products except three",
-    "products ordered more than three times"
+    "all products except the top three ones",
+    "the products ordered more than three times"
    ],
    "answer": 1,
    "oneLine": "B 正确：比自己大的产品号少于 3 个 → 最大的 3 个。",
@@ -4979,10 +4979,10 @@
    "source": "真题同型",
    "question": "Which query retrieves the products with an available quantity higher than that of product 0178?",
    "options": [
-    "SELECT PRODNR FROM PRODUCT WHERE AVAILABLE_QUANTITY > (SELECT AVAILABLE_QUANTITY FROM PRODUCT WHERE PRODNR = '0178')",
-    "SELECT PRODNR FROM PRODUCT WHERE PRODNR > '0178'",
-    "SELECT MAX(AVAILABLE_QUANTITY) FROM PRODUCT",
-    "SELECT PRODNR FROM PRODUCT HAVING AVAILABLE_QUANTITY > '0178'"
+    "… WHERE AVAILABLE_QUANTITY > (SELECT AVAILABLE_QUANTITY FROM PRODUCT WHERE PRODNR = '0178')",
+    "… WHERE PRODNR > '0178' AND AVAILABLE_QUANTITY > (SELECT MIN(AVAILABLE_QUANTITY) FROM PRODUCT)",
+    "SELECT MAX(AVAILABLE_QUANTITY) FROM PRODUCT WHERE AVAILABLE_QUANTITY > 0",
+    "… GROUP BY PRODNR HAVING AVAILABLE_QUANTITY > (SELECT AVAILABLE_QUANTITY FROM PRODUCT)"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.6 Q35。",
@@ -5047,10 +5047,10 @@
    "source": "真题同型",
    "question": "… WHERE PRODNR = '0668' AND PURCHASE_PRICE >= ALL (SELECT PURCHASE_PRICE FROM SUPPLIES WHERE PRODNR = '0668') retrieves…",
    "options": [
-    "the cheapest supplier of product 0668",
+    "the cheapest supplier(s) offering product 0668",
     "the most expensive supplier(s) of product 0668",
-    "all suppliers of product 0668",
-    "no suppliers"
+    "all the suppliers of product 0668",
+    "no suppliers, the result is empty"
    ],
    "answer": 1,
    "oneLine": "B 正确：>= ALL = 最高价。",
@@ -5126,7 +5126,7 @@
     "{5, 25, 45}",
     "{10, 30}",
     "{15, 20, 50}",
-    "{5, 10, 15, 20, 25, 30, 45, 50}"
+    "{5, 15, 20, 25, 45, 50}"
    ],
    "answer": 0,
    "oneLine": "A 正确：EXCEPT 取第一个集合有、第二个集合没有的元素。{10, 30} 是 INTERSECT 的结果；8 个数全列出来的是 UNION 的结果。",
@@ -5134,7 +5134,7 @@
     "✓ A 中有、B 中没有。",
     "✗ 那是 INTERSECT。",
     "✗ 那是 B EXCEPT A。",
-    "✗ 那是 UNION。"
+    "✗ 那是对称差（只在其中一个集合里的元素），不是 A EXCEPT B。"
    ],
    "analysis": {
     "r": [
@@ -5155,10 +5155,10 @@
    "source": "真题同型",
    "question": "SELECT SUPNR FROM SUPPLIER EXCEPT SELECT SUPNR FROM SUPPLIES returns…",
    "options": [
-    "suppliers that supply all products",
+    "suppliers that supply all the products",
     "suppliers that do not supply any product",
-    "all supplier numbers",
-    "supplier numbers that appear in both tables"
+    "all supplier numbers in the database",
+    "supplier numbers appearing in both tables"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.30 结果为 52。",
@@ -5191,10 +5191,10 @@
    "source": "真题同型",
    "question": "What does DELETE FROM SUPPLIER (without WHERE) do?",
    "options": [
-    "It drops the SUPPLIER table",
-    "It deletes all tuples of SUPPLIER but keeps the table definition",
-    "It is not allowed",
-    "It only deletes NULL rows"
+    "It drops the SUPPLIER table and its definition",
+    "It deletes every tuple but keeps the table definition",
+    "It is not allowed and returns a syntax error",
+    "It only deletes the rows that contain NULL values"
    ],
    "answer": 1,
    "oneLine": "B 正确：删除所有行；DROP TABLE 才会删除表定义。",
@@ -5227,10 +5227,10 @@
    "source": "真题同型",
    "question": "Which statement adds 7 days to the delivery period of all products supplied by Deliwines?",
    "options": [
-    "UPDATE SUPPLIES SET DELIV_PERIOD = DELIV_PERIOD + 7 WHERE SUPNR IN (SELECT SUPNR FROM SUPPLIER WHERE SUPNAME = 'Deliwines')",
-    "ALTER TABLE SUPPLIES ADD 7",
-    "INSERT INTO SUPPLIES VALUES (DELIV_PERIOD + 7)",
-    "UPDATE SUPPLIER SET DELIV_PERIOD = 7 WHERE SUPNAME = 'Deliwines'"
+    "UPDATE SUPPLIES SET DELIV_PERIOD = DELIV_PERIOD + 7 WHERE SUPNR IN (SELECT SUPNR …)",
+    "ALTER TABLE SUPPLIES ALTER COLUMN DELIV_PERIOD SET DEFAULT DELIV_PERIOD + 7",
+    "INSERT INTO SUPPLIES (DELIV_PERIOD) SELECT DELIV_PERIOD + 7 FROM SUPPLIES",
+    "UPDATE SUPPLIER SET DELIV_PERIOD = DELIV_PERIOD + 7 WHERE SUPNAME = 'Deliwines'"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.35。",
@@ -5263,10 +5263,10 @@
    "source": "真题同型",
    "question": "Which statement about SQL views is correct?",
    "options": [
-    "A view always stores physical tuples",
-    "A view is a virtual table defined by a query and is part of the external data model",
-    "Views reduce logical data independence",
-    "Views cannot be defined on other views"
+    "A view always stores its own physical tuples on disk",
+    "A view is a virtual, query-defined table in the external model",
+    "Views reduce the logical data independence of a database",
+    "Views can never be defined on top of other existing views"
    ],
    "answer": 1,
    "oneLine": "B 正确。视图支持逻辑数据独立性（C 错），可以建在视图上（D 错）。",
@@ -5341,8 +5341,8 @@
    "options": [
     "UPDATE TOPSUPPLIERS SET SUPSTATUS = 20 WHERE SUPNR = '32'",
     "UPDATE TOPSUPPLIERS SET SUPSTATUS = 80 WHERE SUPNR = '32'",
-    "Both",
-    "Neither"
+    "Both UPDATE statements are accepted by the view",
+    "Neither UPDATE statement is accepted by the view"
    ],
    "answer": 1,
    "oneLine": "B 正确：改成 80 仍符合 > 50；改成 20 会让该行离开视图 → 被拒绝。",
@@ -5375,10 +5375,10 @@
    "source": "真题同型",
    "question": "GRANT SELECT, INSERT, UPDATE, DELETE ON PRODUCT TO WLEMAHIEU WITH GRANT OPTION means that WLEMAHIEU…",
    "options": [
-    "can only read PRODUCT",
-    "can also grant these privileges to other users",
-    "becomes owner of the table",
-    "can drop the table"
+    "can only read PRODUCT, nothing more",
+    "can pass these privileges on to others",
+    "becomes the new owner of the table",
+    "can also drop the PRODUCT table"
    ],
    "answer": 1,
    "oneLine": "B 正确：WITH GRANT OPTION = 可转授。",
@@ -5415,10 +5415,10 @@
    "source": "真题同型",
    "question": "Why does UPDATE ORDEROVERVIEW SET TOTQUANTITY = 10 WHERE PRODNR = '0154' fail?",
    "options": [
-    "Because the view is defined with an aggregate (SUM) and GROUP BY, so it is not updatable",
-    "Because PRODNR is not a key",
-    "Because views are read-only by definition",
-    "Because TOTQUANTITY is NULL"
+    "The view uses SUM and GROUP BY, so it is not updatable",
+    "Because PRODNR is not a key of the underlying base table",
+    "Because every view is read-only by definition in SQL",
+    "Because the current value of TOTQUANTITY is still NULL"
    ],
    "answer": 0,
    "oneLine": "A 正确：聚合值没法反推到基表中的具体行。并非所有视图都只读（C 错）。",
@@ -5455,10 +5455,10 @@
    "source": "真题同型",
    "question": "In the \"fat client\" variant of a two-tier architecture…",
    "options": [
-    "only presentation logic runs on the client",
-    "presentation logic and application logic run on the client, the DBMS runs on the server",
-    "the DBMS runs on the client",
-    "there is a separate application server"
+    "only the presentation logic runs on the client machine",
+    "presentation and application logic run on the client",
+    "the DBMS itself runs on each client machine",
+    "there is a separate application server in between"
    ],
    "answer": 1,
    "oneLine": "B 正确。A 是 thin client；D 是三层架构。",
@@ -5497,8 +5497,8 @@
    "options": [
     "application workflow is tightly coupled with its look and feel",
     "application logic and database logic are tightly coupled or similar",
-    "there is no network",
-    "the DBMS is centralized on a mainframe only"
+    "there is no network between client and server at all",
+    "the DBMS is centralized on one mainframe only"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.7。A 是胖客户端的适用场景。",
@@ -5531,10 +5531,10 @@
    "source": "真题同型",
    "question": "A three-tier architecture…",
    "options": [
-    "decouples application logic from the DBMS by placing it in a separate application server layer",
-    "merges client and database server",
-    "always runs on a single physical machine",
-    "is another name for a centralized architecture"
+    "puts application logic in a separate application server layer",
+    "merges the client and the database server into a single tier",
+    "always runs all of its tiers on one single physical machine",
+    "is simply another name for a centralized DBMS architecture"
    ],
    "answer": 0,
    "oneLine": "A 正确。应用服务器/数据库服务器可以是多台分布式机器（C 错）。",
@@ -5568,9 +5568,9 @@
    "question": "What is the main advantage of a universal (vendor-agnostic) database API?",
    "options": [
     "Better performance than any proprietary API",
-    "Applications can easily be ported to multiple DBMSs",
-    "No need for a network",
-    "It removes the need for SQL"
+    "Applications can be ported to multiple DBMSs",
+    "There is no longer any need for a network",
+    "It removes the need to write SQL statements"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.12。",
@@ -5604,9 +5604,9 @@
    "question": "Which statement about embedded APIs is correct?",
    "options": [
     "SQL is passed as strings via function calls at runtime",
-    "An SQL pre-compiler replaces SQL instructions by host language code before compilation",
-    "They always use late binding",
-    "They are the most popular approach today"
+    "A pre-compiler replaces SQL by host-language code first",
+    "They always rely on late binding of SQL statements",
+    "They are the most popular approach in use today"
    ],
    "answer": 1,
    "oneLine": "B 正确。A 是调用级 API；嵌入式用早绑定（C 错）；如今不流行（D 错）。",
@@ -5675,10 +5675,10 @@
    "source": "真题同型",
    "question": "Which is an advantage of early binding?",
    "options": [
-    "SQL statements can be generated at runtime",
-    "Binding is done once before execution and errors are detected before the code runs",
-    "More flexibility",
-    "No pre-compiler is needed"
+    "SQL statements can be generated freely at runtime",
+    "Binding happens once, so errors surface before running",
+    "It offers more flexibility for queries built at runtime",
+    "No pre-compiler is needed to build the program"
    ],
    "answer": 1,
    "oneLine": "B 正确。A、C 是晚绑定的优点；早绑定需要预编译器（D 错）。",
@@ -5715,10 +5715,10 @@
    "source": "真题同型",
    "question": "Which is a disadvantage of late binding?",
    "options": [
-    "SQL queries must be known up front",
-    "Syntax errors or authorization issues remain hidden until the program is executed",
-    "A pre-compiler is required",
-    "Dynamic SQL is impossible"
+    "All SQL queries must be known up front",
+    "Errors stay hidden until the program runs",
+    "A pre-compiler is required before compiling",
+    "Dynamic SQL becomes completely impossible"
    ],
    "answer": 1,
    "oneLine": "B 正确。A、C 是早绑定的特点。",
@@ -5751,10 +5751,10 @@
    "source": "真题同型",
    "question": "How can early binding be achieved with a call-level API?",
    "options": [
-    "It is impossible",
-    "By defining the statements as stored procedures in the DBMS",
-    "By using SQLJ only",
-    "By disabling the query optimizer"
+    "It is impossible with a call-level API",
+    "By storing the statements as stored procedures",
+    "By using SQLJ instead of the call-level API",
+    "By disabling the query optimizer of the DBMS"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.18–19。",
@@ -5787,10 +5787,10 @@
    "source": "真题同型",
    "question": "The inefficiency of late binding for queries that are executed many times can be tackled by…",
    "options": [
-    "parameterized prepared SQL statements",
-    "CGI",
-    "embedding SQL in HTML",
-    "removing indexes"
+    "parameterized prepared statements",
+    "CGI scripts on the web server",
+    "embedding the SQL inside HTML",
+    "removing indexes from the tables"
    ],
    "answer": 0,
    "oneLine": "A 正确：prepared statements 在执行期间只绑定一次。",
@@ -5820,9 +5820,9 @@
    "question": "SQLJ is…",
    "options": [
     "Java's embedded, static SQL API, now outdated",
-    "a call-level API developed by Microsoft",
-    "an ORM for Python",
-    "a NoSQL database"
+    "a call-level API that was developed by Microsoft",
+    "an object-relational mapper for Python",
+    "a NoSQL document database for Java"
    ],
    "answer": 0,
    "oneLine": "A 正确。ODBC 才是微软开发的。",
@@ -5856,9 +5856,9 @@
    "question": "Which statement about ORMs (e.g., SQLAlchemy, Hibernate) is correct?",
    "options": [
     "They give low-level control and suit complex queries best",
-    "They map database tables to programming language classes and hide SQL generation",
-    "They are proprietary embedded APIs",
-    "They require a pre-compiler"
+    "They map tables to classes and generate the SQL for you",
+    "They are proprietary embedded APIs from DBMS vendors",
+    "They require a pre-compiler to translate the SQL first"
    ],
    "answer": 1,
    "oneLine": "B 正确。A 描述的是原生驱动（如 psycopg2）。",
@@ -5892,7 +5892,7 @@
    "question": "Why is CGI not efficient?",
    "options": [
     "Every request starts a new process",
-    "It only supports static pages",
+    "It can only ever serve static HTML pages",
     "It cannot access databases",
     "It requires early binding"
    ],
@@ -6040,9 +6040,9 @@
    "question": "A data warehouse is called non-volatile because…",
    "options": [
     "data is never lost after a power failure",
-    "data is primarily read-only; there is only loading and retrieval",
-    "data changes in real time",
-    "data is stored in volatile memory"
+    "data is mostly read-only: loaded and queried",
+    "data changes in real time with every sale",
+    "data is kept in volatile main memory"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.6。",
@@ -6075,10 +6075,10 @@
    "source": "真题同型",
    "question": "Compared to a transactional system, a data warehouse typically has…",
    "options": [
-    "many simple queries and real-time data",
-    "fewer but complex, ad-hoc queries on periodic snapshots including historical data",
-    "application-oriented design",
-    "strong focus on transaction management"
+    "many simple queries on real-time operational data",
+    "fewer but complex ad-hoc queries on historical snapshots",
+    "an application-oriented design for one business process",
+    "a strong focus on transaction management and locking"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.8 对照表。",
@@ -6115,10 +6115,10 @@
    "source": "真题同型",
    "question": "Which statement about a star schema is correct?",
    "options": [
-    "The fact table contains descriptive text about customers",
-    "Dimension tables contain the measurement data",
-    "The fact table has one tuple per transaction/event with measurement data; dimension tables are often denormalized",
-    "A star schema has several fact tables sharing dimensions"
+    "The fact table holds the descriptive text about customers and products",
+    "Dimension tables contain the measurement data of each transaction",
+    "One fact tuple per event holds measures; dimensions are often denormalized",
+    "A star schema has several fact tables that share their dimension tables"
    ],
    "answer": 2,
    "oneLine": "C 正确。D 描述的是事实星座。",
@@ -6155,10 +6155,10 @@
    "source": "真题同型",
    "question": "A snowflake schema is recommended when…",
    "options": [
-    "dimension tables grow too large or most queries don't use the outer level dimension tables",
-    "there is no fact table",
-    "you want to avoid joins at all costs",
-    "measurement data is missing"
+    "dimension tables get too big or outer levels are rarely queried",
+    "there is no fact table available in the data warehouse at all",
+    "you want to avoid joins in your queries at all costs",
+    "the measurement data in the fact table is missing or incomplete"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.14。",
@@ -6235,10 +6235,10 @@
    "source": "真题同型",
    "question": "Why are surrogate keys used instead of business keys in a data warehouse?",
    "options": [
-    "Business keys are always meaningless integers",
-    "Surrogate keys shield the DW from the operational environment, e.g., heterogeneity across systems after a merger",
-    "Surrogate keys contain business meaning",
-    "Surrogate keys are bigger in size"
+    "Business keys are always meaningless integers anyway",
+    "They shield the DW from the operational systems' keys",
+    "Surrogate keys carry more business meaning for users",
+    "Surrogate keys are bigger in size than business keys"
    ],
    "answer": 1,
    "oneLine": "B 正确。业务键通常更大、有业务含义、会被复用。",
@@ -6302,7 +6302,7 @@
     "junk dimension",
     "factless fact table",
     "outrigger table",
-    "mini-dimension"
+    "mini-dimension table"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.19–20。",
@@ -6335,8 +6335,8 @@
    "source": "真题同型",
    "question": "A dimension that enumerates all feasible combinations of low-cardinality flags (online purchase Y/N, payment type, discount Y/N) is a…",
    "options": [
-    "junk dimension",
-    "outrigger table",
+    "junk dimension table",
+    "outrigger dimension",
     "slowly changing dimension",
     "factless fact table"
    ],
@@ -6443,10 +6443,10 @@
    "source": "真题同型",
    "question": "How are rapidly changing dimensions best handled?",
    "options": [
-    "Approach 2 with a new row per change",
-    "Splitting stable and rapidly changing attributes and putting the latter in a mini-dimension",
-    "Overwriting values daily",
-    "Deleting the history table"
+    "Approach 2, adding a new row for every change",
+    "Moving fast-changing attributes into a mini-dimension",
+    "Overwriting the attribute values every day",
+    "Deleting the old history table at regular, fixed intervals"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.29。方式 2、4 会产生过多行。",
@@ -6483,10 +6483,10 @@
    "source": "真题同型",
    "question": "The ETL process…",
    "options": [
-    "takes a negligible part of DW development effort",
-    "can consume up to 80% of all efforts and is often executed in a staging area",
-    "is only needed for virtual data warehouses",
-    "only consists of loading"
+    "takes a negligible part of the DW development effort",
+    "can take up to 80% of the effort, often in a staging area",
+    "is only needed when building virtual data warehouses",
+    "only consists of loading the data into the warehouse"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.33。",
@@ -6520,9 +6520,9 @@
    "question": "Incremental extraction of only changed data is also called…",
    "options": [
     "changed data capture",
-    "data cleansing",
-    "enrichment",
-    "roll-up"
+    "data cleansing step",
+    "data enrichment",
+    "roll-up operation"
    ],
    "answer": 0,
    "oneLine": "A 正确：CDC。",
@@ -6558,7 +6558,7 @@
     "dependent data mart",
     "independent data mart",
     "virtual independent data mart",
-    "data lake"
+    "data lake on top of the DW"
    ],
    "answer": 0,
    "oneLine": "A 正确。独立型直接从操作系统/外部来源取数。",
@@ -6595,10 +6595,10 @@
    "source": "真题同型",
    "question": "Which is a disadvantage of virtual data warehouses/data marts?",
    "options": [
-    "They need a lot of physical storage",
-    "They require extra processing capacity from the operational sources and cannot keep track of historical data",
-    "They cannot be built with SQL views",
-    "They always contain stale data"
+    "They need a lot of extra physical storage space",
+    "They load the operational sources and keep no history",
+    "They cannot be built with ordinary SQL views on the sources",
+    "They always contain stale, outdated data"
    ],
    "answer": 1,
    "oneLine": "B 正确：p.12。",
@@ -6635,10 +6635,10 @@
    "source": "真题同型",
    "question": "An operational data store (ODS)…",
    "options": [
-    "is a staging area with query facilities, good for analyses needing data closer to real time",
-    "replaces the data warehouse for complex analyses",
-    "is a type of MOLAP",
-    "stores only unstructured data"
+    "is a staging area with query facilities for near-real-time data",
+    "replaces the data warehouse for complex, historical analyses",
+    "is a type of MOLAP cube that stores pre-aggregated data",
+    "stores only unstructured data such as images and text"
    ],
    "answer": 0,
    "oneLine": "A 正确：复杂分析仍在数据仓库上做（B 错）。",
@@ -6671,10 +6671,10 @@
    "source": "真题同型",
    "question": "Which statement about data lakes vs data warehouses is correct?",
    "options": [
-    "Data lakes use schema-on-write",
-    "Data warehouses use schema-on-read",
-    "Data lakes use schema-on-read and transformation happens before analysis",
-    "Data lakes are typically more expensive storage"
+    "Data lakes use schema-on-write, like warehouses",
+    "Data warehouses use schema-on-read, unlike lakes",
+    "Data lakes use schema-on-read, transforming before analysis",
+    "Data lakes are typically the more expensive storage option"
    ],
    "answer": 2,
    "oneLine": "C 正确：数据湖 schema-on-read、存储便宜、灵活；数据仓库 schema-on-write。",
@@ -6703,10 +6703,10 @@
    "source": "真题同型",
    "question": "Which is a disadvantage of MOLAP?",
    "options": [
-    "Slow data retrieval",
-    "Scales poorly when the number of dimensions increases",
-    "Stores data in a relational star schema",
-    "Has a universal SQL standard"
+    "Slow data retrieval for typical OLAP queries",
+    "Scales poorly as the number of dimensions grows",
+    "Stores the data in a relational star schema",
+    "Has a universal SQL standard for all vendors"
    ],
    "answer": 1,
    "oneLine": "B 正确。MOLAP 检索快（A 错），没有通用标准（D 错）。",
@@ -6743,10 +6743,10 @@
    "source": "真题同型",
    "question": "Compared to MOLAP, ROLAP…",
    "options": [
-    "scales better to more dimensions but query performance may be inferior",
-    "is always faster",
-    "stores data in multidimensional arrays",
-    "cannot use star schemas"
+    "scales better to more dimensions, but may query slower",
+    "is always faster than MOLAP for every type of query",
+    "stores its data in proprietary multidimensional arrays",
+    "cannot use relational star schemas for its storage"
    ],
    "answer": 0,
    "oneLine": "A 正确：p.22。",
@@ -6783,10 +6783,10 @@
    "source": "真题同型",
    "question": "In HOLAP…",
    "options": [
-    "detailed data and aggregates are both stored in an MDBMS",
-    "detailed data is stored in a relational DW and pre-computed aggregates in an MDBMS",
-    "no aggregates are stored",
-    "only ROLAP is used"
+    "detailed data and aggregates are both kept in an MDBMS",
+    "details sit in a relational DW, aggregates in an MDBMS",
+    "no pre-computed aggregates are stored anywhere",
+    "only the ROLAP approach is used for all data"
    ],
    "answer": 1,
    "oneLine": "B 正确：兼顾 MOLAP 性能和 ROLAP 扩展性。",
@@ -6979,10 +6979,10 @@
    "source": "真题同型",
    "question": "GROUP BY GROUPING SETS ((QUARTER), (REGION)) on the same table returns…",
    "options": [
-    "6 tuples: quarter subtotals and region subtotals",
-    "15 tuples",
-    "13 tuples",
-    "only the grand total"
+    "6 tuples: per-quarter and per-region subtotals",
+    "15 tuples, including the grand total row",
+    "13 tuples: details, quarter totals, grand total",
+    "only the single grand total over all sales"
    ],
    "answer": 0,
    "oneLine": "A 正确：4 + 2 = 6。",
@@ -7021,8 +7021,8 @@
    "options": [
     "GROUPING SETS ((QUARTER, REGION), (QUARTER), (REGION), ())",
     "GROUPING SETS ((QUARTER, REGION), (QUARTER), ())",
-    "GROUPING SETS ((QUARTER), (REGION))",
-    "GROUP BY QUARTER, REGION"
+    "GROUPING SETS ((QUARTER), (REGION), ())",
+    "GROUP BY QUARTER, REGION, with no subtotals"
    ],
    "answer": 1,
    "oneLine": "B 正确。A 是 CUBE。",
@@ -7175,10 +7175,10 @@
    "source": "中文概念速测",
    "question": "下面哪项是 DBMS？",
    "options": [
-    "用来定义、创建、使用和维护数据库的软件",
-    "一组相关数据本身",
-    "数据库加其中全部数据",
-    "只存放元数据的表"
+    "定义、创建和维护数据库的软件",
+    "一组彼此相关的数据本身",
+    "数据库加上其中的全部数据",
+    "只存放元数据的系统表和目录"
    ],
    "answer": 0,
    "oneLine": "DBMS 是软件；database 是数据；两者合称 database system。",
@@ -7208,9 +7208,9 @@
    "question": "文件方式相比数据库方式的缺点不包括：",
    "options": [
     "应用与数据松耦合",
-    "数据冗余",
-    "可能不一致",
-    "难做并发控制"
+    "数据冗余重复",
+    "数据可能不一致",
+    "难以做并发控制"
    ],
    "answer": 0,
    "oneLine": "松耦合是数据库方式的优点；文件方式是强耦合。",
@@ -7243,10 +7243,10 @@
    "source": "中文概念速测",
    "question": "Database state 指的是：",
    "options": [
-    "某一时刻数据库中的实际数据",
-    "数据库的设计图",
-    "catalog 中的定义",
-    "数据库的备份文件"
+    "某一时刻库中的实际数据",
+    "数据库的设计图和结构",
+    "catalog 中登记的定义",
+    "数据库定期的备份文件"
    ],
    "answer": 0,
    "oneLine": "Model/schema 是设计，不常变；state 是当前数据，常变。",
@@ -7282,7 +7282,7 @@
     "Physical data independence",
     "Logical data independence",
     "Referential integrity",
-    "Data redundancy"
+    "Controlled data redundancy"
    ],
    "answer": 0,
    "oneLine": "内部层变化不影响上层 = 物理数据独立性。",
@@ -7354,7 +7354,7 @@
     "Semantical integrity rule",
     "Syntactical integrity rule",
     "Physical data independence",
-    "Backup policy"
+    "Backup and recovery policy"
    ],
    "answer": 0,
    "oneLine": "语法规则管格式与类型；语义规则管含义与正确性（唯一、余额 > 0）。",
@@ -7383,10 +7383,10 @@
    "source": "中文概念速测",
    "question": "ACID 中的 Isolation 是指：",
    "options": [
-    "并发事务的效果等同于它们各自单独执行",
-    "事务要么全做要么全不做",
-    "提交后的修改永久保存",
-    "事务使数据库从一个一致状态到另一个一致状态"
+    "并发执行的效果等同于逐个单独执行",
+    "事务里的操作要么全做、要么全不做",
+    "提交之后的修改会被永久保存下来",
+    "事务把数据库带到另一个一致状态"
    ],
    "answer": 0,
    "oneLine": "其余三个选项分别对应 Atomicity、Durability、Consistency。",
@@ -7452,9 +7452,9 @@
    "question": "三个衡量 DBMS 性能的 KPI 是：",
    "options": [
     "Response time、throughput、space utilization",
-    "Atomicity、consistency、durability",
-    "Accuracy、timeliness、security",
-    "Latency、bandwidth、cost"
+    "Atomicity、consistency、isolation、durability",
+    "Accuracy、completeness、timeliness、security",
+    "Latency、bandwidth、availability and cost"
    ],
    "answer": 0,
    "oneLine": "课件里的三个 KPI。",
@@ -7592,9 +7592,9 @@
    "question": "DDL compiler 在成功编译后会：",
    "options": [
     "把数据定义登记到 catalog",
-    "执行查询",
-    "分配 read/write 锁",
-    "写 log file"
+    "立刻执行所有查询",
+    "给相关表分配读写锁",
+    "把定义写进 log 文件"
    ],
    "answer": 0,
    "oneLine": "解析 → 检查 → 翻译 → 登记 catalog。",
@@ -7659,10 +7659,10 @@
    "source": "中文概念速测",
    "question": "声明式（declarative）DML 的特点是：",
    "options": [
-    "说明要什么，面向集合，有 query processor",
-    "说明怎么导航，一次一条记录",
-    "没有 query processor",
-    "只存在于层次型 DBMS"
+    "说明要什么，面向集合处理",
+    "说明怎么导航，一次处理一条",
+    "不需要任何 query processor",
+    "只存在于层次型的 DBMS 中"
    ],
    "answer": 0,
    "oneLine": "SQL 是典型的 declarative、set-at-a-time。",
@@ -7728,9 +7728,9 @@
    "question": "OLTP 系统的特点是：",
    "options": [
     "处理大量简单的短事务",
-    "少量复杂分析查询",
-    "存储多媒体数据",
-    "只运行在手机上"
+    "少量复杂的分析查询",
+    "主要存储多媒体数据",
+    "只能运行在手机上"
    ],
    "answer": 0,
    "oneLine": "超市 POS 是典型 OLTP；少量复杂查询是 OLAP。",
@@ -7763,10 +7763,10 @@
    "source": "中文概念速测",
    "question": "Fat client 的两层（client-server）架构中：",
    "options": [
-    "表示逻辑和应用逻辑在客户端，DBMS 在数据库服务器",
-    "只有表示逻辑在客户端",
-    "三层都在服务器",
-    "客户端不存在"
+    "表示和应用逻辑在客户端，DBMS 在服务器",
+    "客户端上只运行表示逻辑，其余在服务器",
+    "三层逻辑全部运行在数据库服务器上",
+    "根本不需要客户端，所有人直连数据库"
    ],
    "answer": 0,
    "oneLine": "只有表示逻辑在客户端则是 thin client。",
@@ -7800,9 +7800,9 @@
    "question": "Buffer manager 利用“20/80 定律”意思是：",
    "options": [
     "80% 的事务只读写 20% 的数据",
-    "20% 的事务占用 80% 的锁",
-    "80% 的数据都在缓冲里",
-    "20% 的查询出错"
+    "20% 的事务占用了 80% 的锁",
+    "80% 的数据一直都在缓冲区里",
+    "20% 的查询会因缓冲不足出错"
    ],
    "answer": 0,
    "oneLine": "课件原话：80% of transactions read or write only 20% of the data。",
@@ -7863,10 +7863,10 @@
    "source": "中文概念速测",
    "question": "弱实体类型（weak entity type）的特点是：",
    "options": [
-    "没有自己的 key，要借 owner 的属性构成 key",
-    "总是 1:1 关系",
-    "不能有属性",
-    "只出现在 UML 中"
+    "没有自己的 key，要借 owner 的 key",
+    "与 owner 之间总是 1:1 的关系",
+    "不能拥有任何自己的描述属性",
+    "只出现在 UML 类图里，ER 里没有"
    ],
    "answer": 0,
    "oneLine": "符号是双矩形，存在依赖于 owner。",
@@ -7899,10 +7899,10 @@
    "source": "中文概念速测",
    "question": "ER 的最小基数为 1 表示：",
    "options": [
-    "Total participation（存在依赖）",
+    "Total participation",
     "Partial participation",
-    "Optional",
-    "Derived"
+    "Optional participation",
+    "Derived participation"
    ],
    "answer": 0,
    "oneLine": "0 = partial（可选），1 = total。",
@@ -7931,10 +7931,10 @@
    "source": "中文概念速测",
    "question": "下面哪项 ER 模型无法表达？",
    "options": [
-    "“课程创建后 6 个月内必须开一个 session”",
-    "一个讲师可教多个 session",
-    "学生有学号与姓名",
-    "课程有先修课程"
+    "课程创建后 6 个月内必须开 session",
+    "一个讲师可以同时教多个 session",
+    "每个学生都有学号和姓名两个属性",
+    "一门课程可以有若干门先修课程"
    ],
    "answer": 0,
    "oneLine": "ER 是“快照”，无法表达时间约束。",
@@ -8043,9 +8043,9 @@
    "source": "中文概念速测",
    "question": "ACCOUNT-HOLDER 可能是 PERSON 也可能是 COMPANY，这是：",
    "options": [
-    "Categorization（union 类型）",
-    "Aggregation",
-    "Weak entity",
+    "Categorization（union）",
+    "Aggregation（聚合）",
+    "Weak entity（弱实体）",
     "Ternary relationship"
    ],
    "answer": 0,
@@ -8083,10 +8083,10 @@
    "source": "中文概念速测",
    "question": "UML 中 composite aggregation（composition）的特点：",
    "options": [
-    "部分只能属于一个整体，整体端最大 multiplicity 为 1",
-    "部分可属于多个整体",
-    "没有整体",
-    "用空心菱形且松耦合"
+    "部分只属于一个整体，整体端最大为 1",
+    "部分可以同时属于多个不同的整体",
+    "部分可以独立存在，不需要任何整体",
+    "用空心菱形表示，整体和部分松耦合"
    ],
    "answer": 0,
    "oneLine": "shared aggregation 才是松耦合、可属于多个整体。",
@@ -8119,7 +8119,7 @@
    "source": "中文概念速测",
    "question": "UML 的 “#” 修饰符表示：",
    "options": [
-    "Protected（本类与子类可访问）",
+    "Protected",
     "Private",
     "Public",
     "Package"
@@ -8153,8 +8153,8 @@
    "options": [
     "Qualified association",
     "Association class",
-    "Dependency",
-    "OCL"
+    "Dependency relationship",
+    "OCL invariant"
    ],
    "answer": 0,
    "oneLine": "课件对照表：Qualified association ↔ Weak entity type。",
@@ -8255,10 +8255,10 @@
    "source": "中文概念速测",
    "question": "三元关系拆成三个二元关系，主要问题是：",
    "options": [
-    "丢失语义（Loss of semantics）",
-    "查询变慢",
-    "无法画图",
-    "属性变多"
+    "丢失三方组合的语义",
+    "查询会变得非常慢",
+    "ER 图会无法画出来",
+    "属性的数量会变多"
    ],
    "answer": 0,
    "oneLine": "拆开后看不出“某项目的某产品由谁供”。",
@@ -8291,10 +8291,10 @@
    "source": "中文概念速测",
    "question": "数据质量常被定义为：",
    "options": [
-    "Fitness for use（对用途是否适用）",
-    "数据量大小",
-    "存储成本",
-    "更新频率"
+    "Fitness for use（适用性）",
+    "数据量的大小（volume）",
+    "存储成本的高低（cost）",
+    "更新的频率（frequency）"
    ],
    "answer": 0,
    "oneLine": "同一数据在不同决策场景中质量可能不同。",
@@ -8330,7 +8330,7 @@
     "Garbage In, Garbage Out",
     "Good In, Good Out",
     "Get In, Get Out",
-    "Global Input, Global Output"
+    "Global In, Global Out"
    ],
    "answer": 0,
    "oneLine": "输入的数据差，输出的结果也差。",
@@ -8370,7 +8370,7 @@
     "Population completeness",
     "Column completeness",
     "Schema completeness",
-    "Value completeness"
+    "Value-level completeness"
    ],
    "answer": 0,
    "oneLine": "schema=缺类型/属性，column=缺值，population=缺成员。",
@@ -8536,7 +8536,7 @@
    "question": "TDQM 循环的四个阶段依次是：",
    "options": [
     "Define, Measure, Analyze, Improve",
-    "Plan, Do, Check, Act",
+    "Plan, Do, Check, Act, Repeat",
     "Extract, Transform, Load, Verify",
     "Design, Build, Test, Deploy"
    ],
@@ -8607,10 +8607,10 @@
    "source": "中文概念速测",
    "question": "Information architect 与 Database designer 的分工是：",
    "options": [
-    "前者设计概念模型，后者翻译成逻辑和内部模型",
-    "前者设计物理索引，后者管业务",
-    "前者管备份，后者管权限",
-    "二者没有区别"
+    "前者做概念模型，后者转成逻辑和内部模型",
+    "前者设计物理索引，后者负责管理业务需求",
+    "前者负责数据备份，后者负责分配访问权限",
+    "二者职责完全一样，只是不同公司叫法不同"
    ],
    "answer": 0,
    "oneLine": "课件原意。",
@@ -8647,10 +8647,10 @@
    "source": "中文概念速测",
    "question": "关系（relation）的本质是：",
    "options": [
-    "元组的集合，无顺序、无重复",
-    "有序的行列表",
-    "允许重复行的表",
-    "图结构"
+    "元组的集合，无序且无重复",
+    "按主键排好序的行的列表",
+    "允许出现重复行的二维表",
+    "由节点和边组成的图结构"
    ],
    "answer": 0,
    "oneLine": "Relation 是 set。",
@@ -8683,10 +8683,10 @@
    "source": "中文概念速测",
    "question": "Key 与 Superkey 的区别：",
    "options": [
-    "Key 是最小的 superkey，不含多余属性",
-    "Key 可以为空",
+    "Key 是最小的 superkey",
+    "Key 允许取 NULL 值",
     "Superkey 一定是主键",
-    "二者相同"
+    "二者完全是同一个概念"
    ],
    "answer": 0,
    "oneLine": "去掉 key 中任一属性就不再唯一。",
@@ -8720,9 +8720,9 @@
    "question": "Entity integrity 约束要求：",
    "options": [
     "主键属性 NOT NULL",
-    "外键必须非空",
-    "所有属性唯一",
-    "表必须有外键"
+    "外键必须永远非空",
+    "所有属性取值唯一",
+    "每张表都必须有外键"
    ],
    "answer": 0,
    "oneLine": "外键可以为 NULL，主键不行。",
@@ -8791,7 +8791,7 @@
    "source": "中文概念速测",
    "question": "R(SSN, ENAME, DNUMBER, DNAME)，SSN → DNUMBER → DNAME。它违反了：",
    "options": [
-    "3NF（传递依赖）",
+    "3NF",
     "1NF",
     "2NF",
     "4NF"
@@ -8827,10 +8827,10 @@
    "source": "中文概念速测",
    "question": "BCNF 比 3NF：",
    "options": [
-    "更严格：非平凡 FD 的左边必须是 superkey",
-    "更宽松",
-    "完全相同",
-    "只管多值依赖"
+    "更严格：FD 左边必须是 superkey",
+    "更宽松：允许部分函数依赖存在",
+    "完全相同，只是名字不同而已",
+    "只管多值依赖，不管函数依赖"
    ],
    "answer": 0,
    "oneLine": "BCNF 的表必为 3NF，反之不然。",
@@ -8903,10 +8903,10 @@
    "source": "中文概念速测",
    "question": "把 M:N 关系映射到关系模型，需要：",
    "options": [
-    "新建一张表，主键为两个外键的组合",
-    "在任一方加外键",
-    "合并两个实体",
-    "不用处理"
+    "新建一张表，以两个外键为组合主键",
+    "在任意一方加一个外键就已经足够了",
+    "把两个实体合并成一张大表",
+    "不用处理，关系模型会自动支持"
    ],
    "answer": 0,
    "oneLine": "例 WORKS_ON(SSN, PNR, hours)。",
@@ -8971,10 +8971,10 @@
    "source": "中文概念速测",
    "question": "弱实体 Room(RNR, HNR, Beds) 的主键是：",
    "options": [
-    "RNR + HNR（partial key + owner 的外键）",
+    "RNR + HNR",
     "只有 RNR",
     "只有 HNR",
-    "Beds"
+    "Beds + RNR"
    ],
    "answer": 0,
    "oneLine": "且 HNR 是 NOT NULL 的外键。",
@@ -9007,10 +9007,10 @@
    "source": "中文概念速测",
    "question": "多值属性 phonenr 映射为：",
    "options": [
-    "新表 EMP-PHONE(PhoneNr, SSN)",
+    "新表 EMP-PHONE（含外键）",
     "在 EMPLOYEE 里加多列",
-    "逗号分隔存在一格里",
-    "丢弃"
+    "用逗号分隔存在一格里",
+    "直接丢弃，不再存储这个属性"
    ],
    "answer": 0,
    "oneLine": "一格存多个值会违反 1NF。",
@@ -9043,10 +9043,10 @@
    "source": "中文概念速测",
    "question": "Categorization 映射到关系模型时，要引入：",
    "options": [
-    "Surrogate key",
-    "触发器",
-    "视图",
-    "索引"
+    "一个代理键 surrogate key",
+    "一组触发器 trigger",
+    "一个汇总视图 view",
+    "额外的索引 index"
    ],
    "answer": 0,
    "oneLine": "如 CustNo，作为外键加到各父类表中。",
@@ -9079,10 +9079,10 @@
    "source": "中文概念速测",
    "question": "SELECT 的结果是：",
    "options": [
-    "Multiset：可有重复，需要 DISTINCT 才去重",
-    "Set：自动去重",
-    "有序列表",
-    "单个值"
+    "Multiset：可能有重复",
+    "Set：结果自动去重",
+    "按主键排好序的列表",
+    "永远只有一个单值"
    ],
    "answer": 0,
    "oneLine": "去重代价高，且用户可能想看重复。",
@@ -9144,9 +9144,9 @@
    "question": "LIKE '_B%' 匹配：",
    "options": [
     "第二个字符是 B 的字符串",
-    "以 B 开头的字符串",
-    "恰好两个字符",
-    "含 _B 的字符串"
+    "以 B 开头的任意字符串",
+    "恰好只有两个字符的串",
+    "包含 _B 这两个字符的串"
    ],
    "answer": 0,
    "oneLine": "_ 恰好一个字符，% 任意多个。",
@@ -9250,7 +9250,7 @@
     "HAVING SUM(QUANTITY) > 15",
     "WHERE SUM(QUANTITY) > 15",
     "ORDER BY SUM(QUANTITY) > 15",
-    "FROM 子句"
+    "FROM 子句中的子查询"
    ],
    "answer": 0,
    "oneLine": "含聚合函数的条件放 HAVING。",
@@ -9279,10 +9279,10 @@
    "source": "中文概念速测",
    "question": "ORDER BY 3 DESC 的 “3” 指：",
    "options": [
-    "SELECT 列表中的第 3 列",
-    "表的第 3 列",
-    "前 3 行",
-    "3 个排序键"
+    "SELECT 列表中第 3 列",
+    "表定义中的第 3 列",
+    "只返回前 3 行结果",
+    "一共有 3 个排序键"
    ],
    "answer": 0,
    "oneLine": "课件 Q24。",
@@ -9383,10 +9383,10 @@
    "source": "中文概念速测",
    "question": "自连接找同城供应商对时，加 R1.SUPNR < R2.SUPNR 的目的是：",
    "options": [
-    "避免重复配对和自己配自己",
-    "加快速度",
-    "排序",
-    "去 NULL"
+    "避免重复配对和自配对",
+    "让连接查询执行得更快",
+    "让结果按供应商号排序",
+    "去掉结果里的 NULL 值"
    ],
    "answer": 0,
    "oneLine": "课件 Q29。",
@@ -9415,10 +9415,10 @@
    "source": "中文概念速测",
    "question": "下面哪一个是相关子查询（correlated）？",
    "options": [
-    "内层 WHERE 里引用了外层的表别名",
-    "内层使用了 IN",
-    "内层使用了聚合",
-    "内层有两层嵌套"
+    "内层引用了外层的别名",
+    "内层子查询使用了 IN",
+    "内层子查询使用了聚合",
+    "内层又嵌套了一层查询"
    ],
    "answer": 0,
    "oneLine": "外层每一行都要重新计算内层。",
@@ -9515,10 +9515,10 @@
    "source": "中文概念速测",
    "question": "UNION 两个 SELECT 时，必须满足：",
    "options": [
-    "列数和类型一致，ORDER BY 只写在最后",
-    "必须同一张表",
-    "必须带 DISTINCT",
-    "必须用 GROUP BY"
+    "列数和类型兼容，ORDER BY 放最后",
+    "两个 SELECT 必须来自同一张表",
+    "两个 SELECT 都必须带 DISTINCT",
+    "每个 SELECT 都必须带 GROUP BY"
    ],
    "answer": 0,
    "oneLine": "课件要点。",
@@ -9551,10 +9551,10 @@
    "source": "中文概念速测",
    "question": "EXCEPT 的含义：",
    "options": [
-    "第一个查询有、第二个没有",
-    "两边都有",
-    "合并去重",
-    "笛卡尔积"
+    "第一个有、第二个没有",
+    "两个查询结果里都有",
+    "把两边合并后再去重",
+    "两边结果的笛卡尔积"
    ],
    "answer": 0,
    "oneLine": "A EXCEPT B = {5, 25, 45}。",
@@ -9587,10 +9587,10 @@
    "source": "中文概念速测",
    "question": "UPDATE SUPPLIER SET SUPSTATUS = DEFAULT（没有 WHERE）会：",
    "options": [
-    "所有供应商的评分都重置为默认值",
-    "什么都不做",
-    "只改第一行",
-    "报错"
+    "所有供应商的评分都重置",
+    "什么都不做，因为没有 WHERE",
+    "只修改表里的第一行数据",
+    "报语法错误，必须写 WHERE"
    ],
    "answer": 0,
    "oneLine": "没有 WHERE 就是所有行。",
@@ -9623,10 +9623,10 @@
    "source": "中文概念速测",
    "question": "视图（view）的特点是：",
    "options": [
-    "保存好的查询，没有物理行，使用时才生成",
-    "物理存储的一张副本表",
-    "一定可更新",
-    "只能由 DBA 创建"
+    "保存的查询，使用时才生成内容",
+    "物理存储在磁盘上的一张副本表",
+    "任何视图都一定可以更新",
+    "只能由 DBA 创建和修改"
    ],
    "answer": 0,
    "oneLine": "含 GROUP BY/聚合的视图不可更新。",
@@ -9663,10 +9663,10 @@
    "source": "中文概念速测",
    "question": "WITH CHECK OPTION 的作用：",
    "options": [
-    "通过视图改数据后，必须仍然满足视图条件，否则拒绝",
-    "加速视图",
-    "自动物化视图",
-    "禁止查询视图"
+    "经视图修改后，行必须仍满足视图条件",
+    "给视图加缓存，让查询变得更快",
+    "自动把视图物化成一张实体表",
+    "禁止任何人通过这个视图查询数据"
    ],
    "answer": 0,
    "oneLine": "把 SUPSTATUS 改成 20 被拒，改成 80 通过。",
@@ -9695,10 +9695,10 @@
    "source": "中文概念速测",
    "question": "GRANT … WITH GRANT OPTION 表示：",
    "options": [
-    "被授权者还能把该权限转授给别人",
-    "撤销权限",
-    "授予所有权限",
-    "只读"
+    "被授权者还能把权限转授给别人",
+    "把之前授予的权限全部撤销",
+    "一次授予这张表上的所有权限",
+    "被授权者只能读取，不能修改"
    ],
    "answer": 0,
    "oneLine": "课件：GRANT … TO WLEMAHIEU WITH GRANT OPTION。",
@@ -9731,10 +9731,10 @@
    "source": "中文概念速测",
    "question": "ON DELETE SET NULL 的效果是：",
    "options": [
-    "被引用的主键被删后，引用它的行的外键变 NULL",
-    "引用它的行一并删除",
-    "拒绝删除",
-    "改成默认值"
+    "引用行保留，其外键变成 NULL",
+    "引用它的行也会被一并删除",
+    "只要还有引用，就拒绝删除",
+    "引用行的外键改成默认值"
    ],
    "answer": 0,
    "oneLine": "CASCADE 才是连带删除；RESTRICT 是拒绝。",
@@ -9767,10 +9767,10 @@
    "source": "中文概念速测",
    "question": "Catalog 能用 SQL 查询，是因为：",
    "options": [
-    "Catalog 本身可以实现为一组关系表",
-    "Catalog 是文本文件",
-    "Catalog 是视图",
-    "Catalog 只有 DBA 能看"
+    "Catalog 本身就是一组关系表",
+    "Catalog 是一个普通文本文件",
+    "Catalog 是 DBMS 生成的视图",
+    "Catalog 只有 DBA 才能看到"
    ],
    "answer": 0,
    "oneLine": "例如 SELECT * FROM Column WHERE Tablename='SUPPLIER'。",
@@ -9808,9 +9808,9 @@
    "question": "Fat client 的两层架构中，客户端负责：",
    "options": [
     "表示逻辑和应用逻辑",
-    "仅表示逻辑",
-    "仅数据库命令",
-    "无"
+    "仅表示逻辑和界面",
+    "仅数据库存储与命令",
+    "什么都不负责"
    ],
    "answer": 0,
    "oneLine": "只有表示逻辑在客户端是 thin client。",
@@ -9840,9 +9840,9 @@
    "question": "Three-tier 架构相比 two-tier 多了：",
    "options": [
     "独立的 application server",
-    "更多的 DBMS",
-    "更多的客户端",
-    "文件服务器"
+    "更多台 DBMS 数据库服务器",
+    "更多数量的客户端机器",
+    "一台共享的网络文件服务器"
    ],
    "answer": 0,
    "oneLine": "把应用逻辑从 DBMS 分离出来。",
@@ -9872,9 +9872,9 @@
    "question": "Embedded API 使用什么来解析 SQL 并替换为宿主语言指令？",
    "options": [
     "SQL pre-compiler",
-    "解释器",
-    "ORM",
-    "REST 服务"
+    "运行时解释器",
+    "ORM 映射框架",
+    "REST 服务接口"
    ],
    "answer": 0,
    "oneLine": "有 pre-compiler → early binding。",
@@ -9907,10 +9907,10 @@
    "source": "中文概念速测",
    "question": "Early binding 的优点是：",
    "options": [
-    "性能好，且错误在运行前就能发现",
-    "SQL 可在运行时动态生成",
-    "无需知道 SQL",
-    "支持更多数据库"
+    "性能好，错误在运行前就能发现",
+    "SQL 可以在运行时动态生成",
+    "写程序时完全无需知道 SQL",
+    "可以支持更多不同厂商的数据库产品"
    ],
    "answer": 0,
    "oneLine": "代价是灵活性：SQL 必须事先已知。",
@@ -9939,10 +9939,10 @@
    "source": "中文概念速测",
    "question": "Late binding 的缺点是：",
    "options": [
-    "语法错误与授权问题到运行时才暴露",
-    "不能用动态 SQL",
-    "需要 pre-compiler",
-    "只适用于 Java"
+    "错误要到运行时才暴露出来",
+    "程序完全不能使用动态 SQL",
+    "编译前必须使用 pre-compiler",
+    "这种方式只适用于 Java 语言"
    ],
    "answer": 0,
    "oneLine": "可用 parameterized prepared statements 缓解重复执行的低效。",
@@ -9972,9 +9972,9 @@
    "question": "在 call-level API 中获得“预先绑定”效果的方法是：",
    "options": [
     "Stored procedures",
-    "ODBC",
-    "CGI",
-    "SQLJ"
+    "ODBC driver",
+    "CGI scripts",
+    "SQLJ statements"
    ],
    "answer": 0,
    "oneLine": "课件：Only possible through stored procedures。",
@@ -10007,10 +10007,10 @@
    "source": "中文概念速测",
    "question": "ORM（如 SQLAlchemy、Hibernate）的作用是：",
    "options": [
-    "把数据库表映射成编程语言的类",
-    "加速磁盘读取",
-    "替代 DBMS",
-    "加密数据"
+    "把数据库表映射成语言中的类",
+    "加速磁盘读取，提升 I/O 性能",
+    "完全替代 DBMS 来存储数据",
+    "在应用层对数据做加密处理"
    ],
    "answer": 0,
    "oneLine": "高层抽象，隐藏 SQL 生成。",
@@ -10043,10 +10043,10 @@
    "source": "中文概念速测",
    "question": "CGI 的主要缺点是：",
    "options": [
-    "每个请求启动一个新进程，影响扩展性",
-    "不能返回 HTML",
-    "只能静态页面",
-    "无法运行程序"
+    "每个请求都启动一个新进程",
+    "CGI 程序不能返回 HTML 页面",
+    "只能用来提供静态网页内容",
+    "Web 服务器上无法运行程序"
    ],
    "answer": 0,
    "oneLine": "课件原意。",
@@ -10075,10 +10075,10 @@
    "source": "中文概念速测",
    "question": "JDBC 是：",
    "options": [
-    "面向 Java 的通用数据库连接 API",
-    "微软开发的开放标准",
-    "REST 的实现",
-    "一种 NoSQL 数据库"
+    "面向 Java 的通用数据库 API",
+    "微软开发的开放连接标准",
+    "REST 接口的一种具体实现",
+    "一种面向 Java 的 NoSQL 数据库"
    ],
    "answer": 0,
    "oneLine": "ODBC 才是微软开发的，且几乎不再使用。",
@@ -10107,10 +10107,10 @@
    "source": "中文概念速测",
    "question": "REST 常见于哪类数据库？",
    "options": [
-    "(No)SQL，在 HTTP 之上的简单查询接口",
-    "仅层次型",
-    "仅大型机",
-    "仅 XML-DBMS"
+    "(No)SQL 数据库的 HTTP 接口",
+    "只有层次型数据库才会使用它",
+    "只有大型机数据库才使用",
+    "只有 XML-DBMS 才使用"
    ],
    "answer": 0,
    "oneLine": "课件：Popular in (No)SQL databases。",
@@ -10215,10 +10215,10 @@
    "source": "中文概念速测",
    "question": "Fact table 的每一行代表：",
    "options": [
-    "一个事实或事件，并含度量数据",
-    "一个客户",
+    "一个事实或事件及其度量",
+    "一个客户及其全部描述",
     "一个时间点的所有数据",
-    "一个索引"
+    "表上的一个物理索引项"
    ],
    "answer": 0,
    "oneLine": "维度表提供聚合的标准。",
@@ -10247,10 +10247,10 @@
    "source": "中文概念速测",
    "question": "Surrogate key 的主要目的：",
    "options": [
-    "把数仓与操作环境的业务键隔离开",
-    "加密数据",
-    "替代外键",
-    "增加冗余"
+    "把数仓与业务键隔离开",
+    "对敏感数据进行加密",
+    "替代事实表里的外键",
+    "有意增加数据的冗余"
    ],
    "answer": 0,
    "oneLine": "业务键可能异构、体积大、被重用。",
@@ -10282,7 +10282,7 @@
     "Factless fact table",
     "Junk dimension",
     "Outrigger table",
-    "Mini-dimension"
+    "Mini-dimension table"
    ],
    "answer": 0,
    "oneLine": "只记录事件发生。",
@@ -10379,10 +10379,10 @@
    "source": "中文概念速测",
    "question": "客户分级每天变化时，为避免产生海量行，应：",
    "options": [
-    "把快速变化的部分拆进 mini-dimension",
-    "每天加一行",
-    "不记录",
-    "加更多索引"
+    "把快速变化的属性拆进 mini-dimension",
+    "每次变化都在维度表里加一行新记录",
+    "干脆不再记录这些频繁的变化",
+    "给维度表多加几个索引来提升速度"
    ],
    "answer": 0,
    "oneLine": "稳定部分与快速变化部分分开。",
@@ -10415,10 +10415,10 @@
    "source": "中文概念速测",
    "question": "ETL 中 Transformation 包括：",
    "options": [
-    "Formatting、cleansing、aggregation/merging、enrichment",
-    "只有加载",
-    "只有备份",
-    "创建视图"
+    "Formatting、cleansing、merging、enrichment",
+    "Loading only, straight into the warehouse",
+    "Backup and restore of the source systems",
+    "Creating views and indexes on the DW"
    ],
    "answer": 0,
    "oneLine": "ETL 可占整个数仓项目约 80% 工作量。",
@@ -10451,10 +10451,10 @@
    "source": "中文概念速测",
    "question": "Virtual data warehouse 的缺点：",
    "options": [
-    "给底层操作系统增加负担，且无法保存历史",
-    "占用大量存储",
-    "必须物理加载",
-    "无法查询"
+    "加重源系统负担，且无法保存历史",
+    "需要占用大量额外的物理存储空间",
+    "数据必须先物理加载进仓库",
+    "建好以后完全无法进行查询"
    ],
    "answer": 0,
    "oneLine": "它没有物理数据，查询时才从底层拉取。",
@@ -10487,10 +10487,10 @@
    "source": "中文概念速测",
    "question": "Data lake 与 data warehouse 的区别，下列正确的是：",
    "options": [
-    "Data lake 是 schema-on-read，数据仓库是 schema-on-write",
-    "Data lake 总是结构化",
-    "Data warehouse 成本更低",
-    "Data lake 面向决策者"
+    "Data lake 读时定模式，数据仓库写时定模式",
+    "Data lake 中的数据总是高度结构化的",
+    "Data warehouse 的存储成本比数据湖更低",
+    "Data lake 主要面向管理层的决策者使用"
    ],
    "answer": 0,
    "oneLine": "Data lake 面向数据科学家，转换在分析之前。",
@@ -10520,9 +10520,9 @@
    "question": "Slicing 指的是：",
    "options": [
     "把一个维度固定为某个值",
-    "在多个维度选范围",
-    "访问多个 fact 表",
-    "按层级聚合"
+    "在多个维度上同时选范围",
+    "同时访问多个 fact 表",
+    "沿着层级向上聚合汇总"
    ],
    "answer": 0,
    "oneLine": "选范围是 dicing；聚合是 roll-up。",
@@ -10592,9 +10592,9 @@
    "question": "GROUP BY ROLLUP (QUARTER, REGION) 产生的分组是：",
    "options": [
     "(quarter, region)、(quarter)、()",
-    "(quarter, region)、(quarter)、(region)、()",
-    "(quarter)、(region)",
-    "(region) 只有"
+    "(quarter, region)、(region)、()",
+    "(quarter)、(region)、()",
+    "只有 (quarter, region) 明细"
    ],
    "answer": 0,
    "oneLine": "ROLLUP 取“前缀”，共 13 行。",
@@ -10667,10 +10667,10 @@
    "source": "中文概念速测",
    "question": "MOLAP 的特点：",
    "options": [
-    "检索快，但占空间多、维度多时扩展差",
-    "扩展性最好",
-    "使用关系数据库存储",
-    "有统一的 SQL 标准"
+    "检索快，但维度多时扩展性差",
+    "扩展性最好，适合超多维度",
+    "使用关系数据库的星型模式存储",
+    "有统一的 SQL 查询标准"
    ],
    "answer": 0,
    "oneLine": "ROLAP 扩展性更好但性能可能较差；HOLAP 混合。",
@@ -10707,9 +10707,9 @@
    "source": "练习变形",
    "question": "[Course company] A student can enroll for several sessions and a result is recorded per session. Where should the attribute type RESULT be placed?",
    "options": [
-    "On STUDENT",
-    "On SESSION",
-    "On the relationship type REGISTERS between STUDENT and SESSION",
+    "On STUDENT, as a single-valued attribute",
+    "On SESSION, next to its date and location",
+    "On the relationship type REGISTERS",
     "As a multi-valued attribute of COURSE"
    ],
    "answer": 2,
@@ -10745,8 +10745,8 @@
    "options": [
     "A ternary relationship type between COURSE, SESSION and STUDENT",
     "A unary (recursive) M:N relationship type PREREQ on COURSE",
-    "A weak entity type PREREQUISITE owned by STUDENT",
-    "A derived attribute of COURSE"
+    "A weak entity type PREREQUISITE owned by the entity type STUDENT",
+    "A derived attribute type of COURSE, computed from its sessions"
    ],
    "answer": 1,
    "oneLine": "B 正确：先修关系连接的是两门课，都属于 COURSE，是一元（递归）关系，且一门课可有多个先修课、也可作为多门课的先修课 → M:N。",
@@ -10783,10 +10783,10 @@
    "source": "练习变形",
    "question": "[Course company] In the reference solution, SESSION is identified by the combination of location and date. What does this imply?",
    "options": [
-    "A course can only be organized once",
-    "At a given location and date, only one session can be organized",
-    "A lecturer can only teach one session",
-    "Sessions do not need a key"
+    "A course can only be organized once in total",
+    "Only one session per location and date",
+    "A lecturer can only teach one single session",
+    "Sessions do not need any key at all"
    ],
    "answer": 1,
    "oneLine": "B 正确：键要求唯一，所以同一地点同一日期只能有一个场次。",
@@ -10820,7 +10820,7 @@
    "question": "[Course company] Which requirement can NOT be enforced in the ER model of the course company?",
    "options": [
     "Each course has a unique coursenr",
-    "A session can be taught by several lecturers",
+    "A session can be taught by several lecturers at once",
     "A result is recorded per student per session",
     "A lecturer may not be a student of the same course"
    ],
@@ -10892,9 +10892,9 @@
    "question": "[Course company] \"CNR, STUDENTNR and LECTURERNR should be integers between 1 and 1000\" is an example of which ER limitation?",
    "options": [
     "Temporal constraints",
-    "Consistency across relationship types",
-    "Domains",
-    "Functions"
+    "Cross-relationship rules",
+    "Attribute domains",
+    "Aggregate functions"
    ],
    "answer": 2,
    "oneLine": "C 正确：规定属性的取值范围 = 域，域不在 ER 图中表示。",
@@ -10932,9 +10932,9 @@
    "question": "[Library] R(ISBN, title, author(name, date_of_birth), publisher(...), pages, price) — a book can have multiple authors. Which normal form does R violate first?",
    "options": [
     "1NF",
-    "2NF only",
-    "3NF only",
-    "BCNF only"
+    "2NF",
+    "3NF",
+    "BCNF"
    ],
    "answer": 0,
    "oneLine": "A 正确：author 既是复合属性又是多值属性，单元格不再原子单值，首先违反 1NF。",
@@ -10971,9 +10971,9 @@
    "source": "练习变形",
    "question": "[Library] Why should date_of_birth NOT be stored in WRITES(ISBN, author_name, date_of_birth)?",
    "options": [
-    "It would violate entity integrity",
-    "It depends only on author_name, a part of the key — a partial dependency violating 2NF",
-    "It is a multi-valued attribute",
+    "It would violate the entity integrity rule of WRITES",
+    "It depends only on author_name: a partial dependency",
+    "It is a multi-valued attribute of the author",
     "It creates a transitive dependency on ISBN"
    ],
    "answer": 1,
@@ -11047,10 +11047,10 @@
    "source": "练习变形",
    "question": "[Library — extra question] One book can now have multiple publishers. Where should number_of_copies be placed?",
    "options": [
-    "In BOOK",
-    "In PUBLISHER",
-    "In a new relation PUBLISHES(ISBN, publisher_name, number_of_copies)",
-    "As a derived attribute"
+    "In BOOK, as a single number",
+    "In PUBLISHER, per publisher",
+    "In a new relation PUBLISHES",
+    "As a derived attribute of BOOK"
    ],
    "answer": 2,
    "oneLine": "C 正确：书与出版社变成 M:N，印数依赖于（书, 出版社）组合。",
@@ -11083,10 +11083,10 @@
    "source": "练习变形",
    "question": "[Library] In the normalized model, which statement about WRITES(ISBN, author_name) is correct?",
    "options": [
-    "Its primary key is ISBN only",
-    "Its primary key is (ISBN, author_name); both attribute types are foreign keys",
-    "author_name may be NULL",
-    "It violates 2NF"
+    "Its primary key is ISBN only, author_name is a plain attribute",
+    "Its primary key is (ISBN, author_name), both foreign keys",
+    "author_name may be NULL when the author is unknown",
+    "It violates 2NF because author_name depends on ISBN"
    ],
    "answer": 1,
    "oneLine": "B 正确：M:N 连接表的主键是两个外键的组合。",
@@ -11123,10 +11123,10 @@
    "source": "练习变形",
    "question": "[Sober] \"The number of passengers of a ride-hail service may not exceed 6\" is…",
    "options": [
-    "a syntactical rule",
-    "a semantical rule that should be stored in the catalog and enforced by the DBMS",
-    "a physical storage rule",
-    "a view definition"
+    "a syntactical rule on the data format",
+    "a semantical rule, kept in the catalog",
+    "a physical storage rule on the disk",
+    "a view definition for the app users"
    ],
    "answer": 1,
    "oneLine": "B 正确：这条规则关乎数据的业务含义，应集中定义并由 DBMS 执行。",
@@ -11159,10 +11159,10 @@
    "source": "练习变形",
    "question": "[Sober] Two customers request the same available cab at the same moment through the app. Which DBMS facility prevents the cab from being assigned twice?",
    "options": [
-    "Backup and recovery",
-    "Concurrency control based on transactions (ACID)",
-    "Data independence",
-    "Metadata management"
+    "Backup and recovery facilities",
+    "Transaction-based concurrency control",
+    "Physical data independence",
+    "Metadata management in the catalog"
    ],
    "answer": 1,
    "oneLine": "B 正确：并发事务同时修改同一辆车的状态，需要并发控制。",
@@ -11311,10 +11311,10 @@
    "source": "练习变形",
    "question": "[Sober] Why is a database preferable to separate files for Sober?",
    "options": [
-    "Files support concurrency control better",
-    "Several applications (app, billing, accidents, owners) share the same data, so a DBMS avoids redundancy and inconsistency and offers concurrency control and security",
-    "Databases never contain redundant data",
-    "Files offer better data independence"
+    "Files support concurrency control better than any DBMS does",
+    "Several applications share data; a DBMS keeps it consistent",
+    "Databases never contain any redundant data at all",
+    "Files offer better data independence than databases"
    ],
    "answer": 1,
    "oneLine": "B 正确：多应用共享数据是数据库方式的典型场景。",
@@ -11351,10 +11351,10 @@
    "source": "练习变形",
    "question": "[Conan] Within a center, each room has a unique number (1, 2, 3, …); the same number exists in other centers. ROOM is best modelled as…",
    "options": [
-    "a multi-valued attribute of CENTER",
-    "a weak entity type with owner CENTER and partial key room number",
-    "a specialization of CENTER",
-    "a ternary relationship type"
+    "a multi-valued attribute type of CENTER",
+    "a weak entity type owned by CENTER",
+    "a specialization (subclass) of CENTER",
+    "a ternary relationship type with CENTER"
    ],
    "answer": 1,
    "oneLine": "B 正确：房间号只在中心内唯一 → 部分键，需借 CENTER 的键识别。",
@@ -11391,10 +11391,10 @@
    "source": "练习变形",
    "question": "[Conan] A person can be a trainer in one session and a participant in another; the model must also store people who never trained or participated. How should TRAINER be specialized from PERSON?",
    "options": [
-    "Total and disjoint",
-    "Partial (a person need not be a trainer); a person can also participate in sessions",
-    "Total and overlap",
-    "TRAINER should be a weak entity of SESSION"
+    "Total and disjoint: every person is exactly one role",
+    "Partial: a person need not be a trainer at all",
+    "Total and overlap: every person has at least one role",
+    "TRAINER should be a weak entity type of SESSION"
    ],
    "answer": 1,
    "oneLine": "B 正确：并非每个人都是教练 → partial；“参与者”是通过关系表达的角色，教练同样可以参与。",
@@ -11507,10 +11507,10 @@
    "source": "练习变形",
    "question": "[Conan] \"A trainer may not be a participant in a group session that he/she supervises.\" How can this be expressed?",
    "options": [
-    "With a cardinality in the EER model",
-    "It cannot be expressed in EER; in UML it can be written as an OCL constraint",
-    "With a weak entity type",
-    "With a disjoint specialization"
+    "With a cardinality constraint in the EER model",
+    "Not in EER; in UML it can be an OCL constraint",
+    "With a weak entity type for the group session",
+    "With a disjoint specialization of PERSON"
    ],
    "answer": 1,
    "oneLine": "B 正确：涉及“指导”与“参与”两条关系之间的一致性，EER 不行，UML 用 OCL。",
@@ -11547,9 +11547,9 @@
    "source": "练习变形",
    "question": "[Conan] The combination of first name, family name and birth date is unique for each person. How is this handled in the UML class diagram?",
    "options": [
-    "Underline the three variables as in ER",
-    "UML has no key concept (objects have an OID); the uniqueness can be specified with OCL",
-    "Mark them as protected (#)",
+    "Underline the three variables, just as in ER",
+    "No key concept in UML (OID); state it with OCL",
+    "Mark the three variables as protected (#)",
     "Model them as a qualified association"
    ],
    "answer": 1,
@@ -11583,10 +11583,10 @@
    "source": "练习变形",
    "question": "[Pizza app] Two pizzas from different restaurants may have the same name and price but must be distinguishable. How should PIZZA be modelled?",
    "options": [
-    "As an attribute of RESTAURANT",
-    "As a weak entity type owned by RESTAURANT, with the pizza name as partial key",
+    "As a multi-valued attribute type of RESTAURANT",
+    "As a weak entity type owned by RESTAURANT",
     "As a strong entity type identified by its name",
-    "As a derived attribute of ORDER"
+    "As a derived attribute type of ORDER"
    ],
    "answer": 1,
    "oneLine": "B 正确：披萨名只在餐厅内唯一，需借餐厅的键识别。",
@@ -11620,9 +11620,9 @@
    "question": "[Pizza app] Not every order is an entertainment order; an entertainment order additionally stores the type and duration of entertainment. How is this modelled?",
    "options": [
     "ENTERTAINMENT ORDER as a total specialization of ORDER",
-    "ENTERTAINMENT ORDER as a partial specialization of ORDER with its own attribute types",
+    "ENTERTAINMENT ORDER as a partial specialization of ORDER",
     "Two unrelated entity types ORDER and ENTERTAINMENT",
-    "A multi-valued attribute of ORDER"
+    "A multi-valued attribute type ENTERTAINMENT of ORDER"
    ],
    "answer": 1,
    "oneLine": "B 正确：只有部分订单是娱乐订单 → partial 特化，子类有自己的属性。",
@@ -11659,10 +11659,10 @@
    "source": "练习变形",
    "question": "[Pizza app] Each entertainer chooses the restaurants he/she wants to work for and indicates availability per day for each chosen restaurant. Where does \"availability by day\" belong?",
    "options": [
-    "On ENTERTAINER",
-    "On RESTAURANT",
-    "On the M:N relationship between ENTERTAINER and RESTAURANT (multi-valued), or in a weak entity AVAILABILITY",
-    "As a derived attribute of ORDER"
+    "On ENTERTAINER, as one multi-valued attribute",
+    "On RESTAURANT, as one multi-valued attribute",
+    "On the M:N ENTERTAINER–RESTAURANT relationship",
+    "As a derived attribute type of ORDER"
    ],
    "answer": 2,
    "oneLine": "C 正确：可用时间依赖于（艺人, 餐厅）组合，且一周可有多天。",
@@ -11700,9 +11700,9 @@
    "question": "[Pizza app] Which requirement can NOT be captured in the EER model?",
    "options": [
     "An entertainment order is fulfilled by exactly one entertainer",
-    "A business owner can own several restaurants",
-    "An entertainer may only be assigned to orders from restaurants he/she chose to work for",
-    "Each order has a unique ID"
+    "A business owner can own several restaurants at the same time",
+    "Entertainers only get orders from restaurants they chose",
+    "Each order is identified by a unique order ID"
    ],
    "answer": 2,
    "oneLine": "C 正确：需要比较“派单”与“艺人选择的餐厅”两条关系，属于跨关系一致性。",
@@ -11735,10 +11735,10 @@
    "source": "练习变形",
    "question": "[Theme park, exercise3] The reference solution maps VENUE → {SHOP, RESTAURANT, ATTRACTION} as VENUE(name), SHOP(name), RESTAURANT(name, capacity), ATTRACTION(name, type, …), with name in each subclass referencing VENUE. Which mapping option is this?",
    "options": [
-    "Option 1: a relation for the superclass and one for each subclass, linked by foreign keys",
-    "Option 2: relations for the subclasses only",
-    "Option 3: one relation with a type attribute",
-    "Categorization mapping with a surrogate key"
+    "Option 1: superclass plus subclass relations, linked by FKs",
+    "Option 2: only relations for the subclasses, none for VENUE",
+    "Option 3: one single relation with an extra type attribute",
+    "Categorization mapping that introduces a surrogate key"
    ],
    "answer": 0,
    "oneLine": "A 正确：超类和每个子类都有表，子类主键同时是指向超类的外键。",
@@ -11776,9 +11776,9 @@
    "question": "[Theme park] An employee can hold several certificates (multi-valued attribute). The reference solution maps this as…",
    "options": [
     "three columns certificate1–3 in EMPLOYEE",
-    "CERTIFICATE(employeeId, certificateId, certificateDetails) with employeeId as FK to EMPLOYEE",
-    "a single text column with all certificates",
-    "a derived attribute"
+    "a new relation CERTIFICATE with employeeId as FK",
+    "one single text column listing all certificates",
+    "a derived attribute type of EMPLOYEE"
    ],
    "answer": 1,
    "oneLine": "B 正确：多值属性 → 新关系 + 指向原关系的外键。",
@@ -11815,10 +11815,10 @@
    "source": "练习变形",
    "question": "[Theme park] FASTPASSTICKET(timeslot, queueID, ticketID) has queueID → FASTPASSQUEUE and ticketID → ENTRANCETICKET, both NOT NULL. Why does the reference solution NOT include the attraction name and the guest name in FASTPASSTICKET?",
    "options": [
-    "Because they are multi-valued",
-    "Because they can be derived via the foreign keys (transitively), so storing them would add redundancy",
-    "Because foreign keys may not be NULL",
-    "Because they violate entity integrity"
+    "Because both names are multi-valued attributes",
+    "They can be derived via the foreign keys: redundant",
+    "Because foreign keys may never contain NULL values",
+    "Because storing them would violate entity integrity"
    ],
    "answer": 1,
    "oneLine": "B 正确：名称可经由外键关联推出，重复存储会造成冗余与更新异常。",
@@ -11856,8 +11856,8 @@
    "question": "[Theme park] The reference solution notes that \"using the selected approach for implementing the specialization, we cannot enforce that this only applies to FASTPASSQUEUE instances\". What is the underlying reason?",
    "options": [
     "Foreign keys can only reference a superclass relation",
-    "With option 1, relational foreign keys cannot express constraints that depend on the subclass membership of the referenced tuple, e.g. disjointness or completeness",
-    "Fast-pass queues have no primary key",
+    "Foreign keys can't check the referenced tuple's subclass",
+    "Fast-pass queues have no primary key in this mapping",
     "The relational model does not support NOT NULL"
    ],
    "answer": 1,
@@ -11895,10 +11895,10 @@
    "source": "练习变形",
    "question": "[Driving school] Driving instructors are specialized into trained official instructors and family members with constraints {partial, overlap}. Which mapping option fits best?",
    "options": [
-    "Option 2: only subclass relations",
-    "Option 1: a superclass relation plus subclass relations referencing it",
-    "Option 3 is the only possibility",
-    "No mapping is possible"
+    "Option 2: only the two subclass relations",
+    "Option 1: superclass plus subclass relations",
+    "Option 3, since it is the only possibility",
+    "No relational mapping is possible here"
    ],
    "answer": 1,
    "oneLine": "B 正确：partial 排除选项 2；选项 1 能保存“只是教练”的人，overlap 时也不会重复存储超类属性。",
@@ -11936,9 +11936,9 @@
    "question": "[Driving school] Each applicant is taught by 1 to 2 driving instructors; an instructor teaches 0..n applicants. After mapping TEACHES(ApplicantSSN, InstructorSSN), which constraint is lost?",
    "options": [
     "That InstructorSSN must refer to an existing instructor",
-    "That each applicant has at least 1 and at most 2 instructors",
-    "That the primary key is unique",
-    "That ApplicantSSN is NOT NULL"
+    "That each applicant has between one and two instructors",
+    "That the primary key of TEACHES is unique for each row",
+    "That ApplicantSSN is NOT NULL in every TEACHES tuple"
    ],
    "answer": 1,
    "oneLine": "B 正确：连接表无法强制每个申请人的最小 1、最大 2 个教练。",
@@ -11975,10 +11975,10 @@
    "source": "练习变形",
    "question": "[Driving school] Each exam opportunity is tried by exactly one applicant and the relationship TRIES has an attribute Duration. Where are the foreign key and Duration placed?",
    "options": [
-    "ApplicantSSN and Duration in EXAM_OPPORTUNITY; ApplicantSSN NOT NULL",
-    "ExamID and Duration in APPLICANT",
+    "ApplicantSSN (NOT NULL) and Duration in EXAM_OPPORTUNITY",
+    "ExamID and Duration in APPLICANT, ExamID as foreign key",
     "A new relation TRIES(ApplicantSSN, ExamID, Duration)",
-    "Duration in APPLICANT, the FK in EXAM_OPPORTUNITY"
+    "Duration in APPLICANT, the foreign key in EXAM_OPPORTUNITY"
    ],
    "answer": 0,
    "oneLine": "A 正确：1:N 关系，外键和关系属性都放在 N 侧（考试机会），且因“恰好一个”而 NOT NULL。",
@@ -12050,7 +12050,7 @@
     "That a plant may be of none of the three types",
     "That a plant cannot be both a gas and a wind plant",
     "That each subclass tuple refers to an existing plant",
-    "That plant IDs are unique"
+    "That every plant ID is unique in the relation"
    ],
    "answer": 1,
    "oneLine": "B 正确：disjoint 无法通过外键结构强制，同一 ID 可能同时出现在两个子表中。",
@@ -12083,10 +12083,10 @@
    "source": "练习变形",
    "question": "[Electricity market] A producer sells to several resellers and a reseller buys from several producers. What is the primary key of the relation SELLS?",
    "options": [
-    "ProducerName only",
-    "BrandName only",
-    "(ProducerName, BrandName), both foreign keys",
-    "A new surrogate key, with both foreign keys nullable"
+    "ProducerName only, as a foreign key",
+    "BrandName only, as a foreign key",
+    "(ProducerName, BrandName), both FKs",
+    "A new surrogate key, FKs nullable"
    ],
    "answer": 2,
    "oneLine": "C 正确：M:N 连接表的主键是两个外键的组合。",
@@ -12119,9 +12119,9 @@
    "source": "课件练习",
    "question": "[Slide exercise 1, artists] \"We also want to gather information on the amount of money earned in a year for all bookings in total.\" Given that bookings per year and price per booking are stored, how is yearly income represented?",
    "options": [
-    "A key attribute type",
+    "A key attribute type (underlined)",
     "A multi-valued attribute type",
-    "A derived attribute type (dashed oval)",
+    "A derived attribute type",
     "A composite attribute type"
    ],
    "answer": 2,
@@ -12159,9 +12159,9 @@
    "source": "课件练习",
    "question": "[Slide exercise 2] \"An album consists of multiple hits; at least one hit on every album; a hit can be part of multiple albums; a hit can exist without being part of an album.\" What is the cardinality type of the relationship between ALBUM and HIT?",
    "options": [
-    "1:1",
-    "1:N",
-    "M:N, with total participation of ALBUM and partial participation of HIT",
+    "1:1, with total participation of both sides",
+    "1:N, with partial participation of HIT",
+    "M:N, total for ALBUM and partial for HIT",
     "M:N, with partial participation of ALBUM"
    ],
    "answer": 2,
@@ -12200,9 +12200,9 @@
    "question": "[Slide exercise 3] \"A song always belongs to exactly one artist; songs can have the same title; only the combination of song and artist is unique.\" How should SONG be modelled?",
    "options": [
     "As a strong entity type with title as key",
-    "As a weak entity type with owner ARTIST and partial key title",
-    "As a multi-valued attribute of ARTIST",
-    "As a ternary relationship type"
+    "As a weak entity type owned by ARTIST",
+    "As a multi-valued attribute type of ARTIST",
+    "As a ternary relationship type with ARTIST"
    ],
    "answer": 1,
    "oneLine": "B 正确：标题只在同一艺术家内唯一 → 部分键，借用 ARTIST 的键（name）。",
@@ -12240,9 +12240,9 @@
    "question": "[Slide exercise] A doctor prescribes medication to patients at a specific frequency. Which modelling option should be AVOIDED?",
    "options": [
     "A ternary relationship type PRESCRIBES with attribute frequency",
-    "A weak entity type PRESCRIPTION related to DOCTOR, PATIENT and MEDICATION, with attribute frequency",
-    "Three binary relationship types DOCTOR–PATIENT, DOCTOR–MEDICATION and PATIENT–MEDICATION",
-    "Both a ternary relationship and a weak entity are acceptable"
+    "A weak entity type PRESCRIPTION linked to the three entity types",
+    "Three binary relationship types between each pair of entity types",
+    "Both a ternary relationship and a weak entity type are acceptable"
    ],
    "answer": 2,
    "oneLine": "C 正确：三个二元关系会丢失“谁给谁开了什么药”的三方组合，频率也无处可放。",
@@ -12281,8 +12281,8 @@
    "options": [
     "email : String {key}, income : Integer",
     "email[0..3] : String, /yearlyIncome : Real",
-    "#email, +yearlyIncome",
-    "email and yearlyIncome as separate associated classes"
+    "#email : String, +yearlyIncome : Real {derived}",
+    "email and income as separate classes"
    ],
    "answer": 1,
    "oneLine": "B 正确：多值变量用 [下限..上限] 表示，派生变量前加 /。",
@@ -12319,10 +12319,10 @@
    "source": "课件练习",
    "question": "[Slide exercise 3 (UML)] \"Artists should be able to access albums, but not the other way around.\" How is this expressed in UML?",
    "options": [
-    "With a composite aggregation",
-    "With a unidirectional association: an arrow from Artist to Album",
-    "With an association class",
-    "With a dependency from Album to Artist"
+    "With a composite aggregation from Artist to Album",
+    "With a unidirectional association from Artist to Album",
+    "With an association class between Artist and Album",
+    "With a dependency drawn from Album to Artist"
    ],
    "answer": 1,
    "oneLine": "B 正确：导航方向用单向关联的箭头表示。",
@@ -12359,10 +12359,10 @@
    "source": "课件练习",
    "question": "[Slide exercise 4 (UML)] A song is unique only in combination with its artist; songs can share titles. Which UML construct best represents this?",
    "options": [
-    "An association class Song",
-    "A qualified association with qualifier title on the Artist side",
-    "Shared aggregation",
-    "A protected variable title"
+    "An association class Song between artists",
+    "A qualified association with qualifier title",
+    "A shared aggregation from Artist to Song",
+    "A protected (#) variable title in Song"
    ],
    "answer": 1,
    "oneLine": "B 正确：限定关联以 title 为限定符，在给定艺术家范围内唯一确定歌曲。",
@@ -12439,10 +12439,10 @@
    "source": "课件练习",
    "question": "[Ch6 Part 2, slide exercise 2] PRESCRIBE is a ternary relationship type between DOCTOR, MEDICATION and PATIENT with attribute Frequency. Which relational mapping is correct?",
    "options": [
-    "PRESCRIBE(DrID, MedID, Frequency) and PatientID in DOCTOR",
-    "PRESCRIBE(DrID, MedID, PatientID, Frequency) with the three foreign keys together as primary key, all NOT NULL",
-    "Frequency as a column in MEDICATION",
-    "Three tables DOCTOR_PATIENT, DOCTOR_MED, PATIENT_MED"
+    "PRESCRIBE(DrID, MedID, Frequency), with PatientID in DOCTOR",
+    "PRESCRIBE(DrID, MedID, PatientID, Frequency), the 3 FKs as PK",
+    "Frequency as a column in MEDICATION, plus a DOCTOR_PATIENT table",
+    "Three tables DOCTOR_PATIENT, DOCTOR_MED and PATIENT_MED"
    ],
    "answer": 1,
    "oneLine": "B 正确：n 元关系 → 新关系，主键为所有外键的组合，关系属性一并放入。",
@@ -12515,9 +12515,9 @@
    "source": "课件练习",
    "question": "[Ch7 slide exercise 2] Retrieve the product numbers and names of products with a total ordered quantity of more than 10. Which query is correct?",
    "options": [
-    "SELECT P.PRODNR, P.PRODNAME FROM PRODUCT P, PO_LINE L WHERE P.PRODNR = L.PRODNR GROUP BY P.PRODNR, P.PRODNAME HAVING SUM(L.QUANTITY) > 10",
-    "SELECT PRODNR, PRODNAME FROM PRODUCT WHERE SUM(QUANTITY) > 10",
-    "SELECT P.PRODNR, P.PRODNAME FROM PRODUCT P, PO_LINE L WHERE P.PRODNR = L.PRODNR AND L.QUANTITY > 10",
+    "SELECT P.PRODNR, P.PRODNAME … GROUP BY P.PRODNR, P.PRODNAME HAVING SUM(L.QUANTITY) > 10",
+    "SELECT PRODNR, PRODNAME FROM PRODUCT WHERE SUM(QUANTITY) > 10 GROUP BY PRODNR, PRODNAME",
+    "SELECT P.PRODNR, P.PRODNAME … WHERE P.PRODNR = L.PRODNR AND L.QUANTITY > 10",
     "SELECT PRODNR, SUM(QUANTITY) FROM PO_LINE GROUP BY PRODNR HAVING SUM(QUANTITY) > 10"
    ],
    "answer": 0,
@@ -12558,7 +12558,7 @@
     "SELECT P.PRODNR, S.SUPNR FROM PRODUCT P INNER JOIN SUPPLIES S ON (P.PRODNR = S.PRODNR)",
     "SELECT P.PRODNR, S.SUPNR FROM PRODUCT P LEFT OUTER JOIN SUPPLIES S ON (P.PRODNR = S.PRODNR)",
     "SELECT P.PRODNR, S.SUPNR FROM SUPPLIES S LEFT OUTER JOIN PRODUCT P ON (P.PRODNR = S.PRODNR)",
-    "SELECT PRODNR, SUPNR FROM PRODUCT, SUPPLIES"
+    "SELECT P.PRODNR, S.SUPNR FROM PRODUCT P CROSS JOIN SUPPLIES S ORDER BY P.PRODNR"
    ],
    "answer": 1,
    "oneLine": "B 正确：PRODUCT 在左侧并使用左外连接，没有供应商的产品也会保留，SUPNR 为 NULL。",
@@ -12595,9 +12595,9 @@
    "source": "真题同型",
    "question": "Which statement about a transaction is correct?",
    "options": [
-    "It is a single SQL statement that can be partially executed",
-    "It is a set of database operations induced by a single user or application that should be considered as one indivisible unit of work",
-    "It always ends with a commit",
+    "It is a single SQL statement that may be partially executed",
+    "A set of operations from one user or app, treated as one unit",
+    "It always ends with a commit, whatever happens during it",
     "It can only be started explicitly with begin_transaction"
    ],
    "answer": 1,
@@ -12637,8 +12637,8 @@
    "options": [
     "After images",
     "Before images",
-    "Checkpoints only",
-    "The log sequence number only"
+    "Checkpoint records",
+    "Log sequence numbers"
    ],
    "answer": 1,
    "oneLine": "B 正确：撤销需要“改之前”的值。",
@@ -12676,9 +12676,9 @@
    "question": "What does the write-ahead log strategy mean?",
    "options": [
     "The database is updated before the log is written",
-    "All updates are registered in the log file before they are written to disk",
-    "The log is only written at checkpoints",
-    "Logs are written after commit only"
+    "Updates are logged before they are written to disk",
+    "The log is only written to disk at checkpoints",
+    "Log records are written only after the commit"
    ],
    "answer": 1,
    "oneLine": "B 正确：先写日志，再写数据库。",
@@ -12751,10 +12751,10 @@
    "source": "真题同型",
    "question": "A system crash occurs. Transaction T committed after the last checkpoint but before the crash. What must the recovery manager do with T?",
    "options": [
-    "Nothing",
+    "Nothing at all",
     "UNDO T",
     "REDO T",
-    "Abort and restart T from the application"
+    "Abort and restart T"
    ],
    "answer": 2,
    "oneLine": "C 正确：已提交，但更新可能还在缓冲区未写盘 → 重做。",
@@ -12791,10 +12791,10 @@
    "source": "真题同型",
    "question": "Which statement about disk mirroring versus archiving is correct?",
    "options": [
-    "Archiving is near real-time and more expensive",
-    "Disk mirroring writes the same data simultaneously to two or more disks, has limited failover time but is typically more expensive than archiving",
-    "Disk mirroring improves write performance",
-    "Archiving does not involve any trade-off"
+    "Archiving is near real-time and the more expensive option",
+    "Mirroring writes to several disks at once; costly, fast failover",
+    "Disk mirroring clearly improves write performance a lot",
+    "Archiving does not involve any trade-off on frequency"
    ],
    "answer": 1,
    "oneLine": "B 正确。",
@@ -12832,7 +12832,7 @@
    "question": "T2 updates x from 100 to 220; T1 reads 220 and computes 220 − 50; then T2 rolls back. Which problem occurs?",
    "options": [
     "Lost update",
-    "Uncommitted dependency (dirty read)",
+    "Dirty read",
     "Inconsistent analysis",
     "Phantom read"
    ],
@@ -12871,10 +12871,10 @@
    "source": "真题同型",
    "question": "While T2 sums the balances of accounts x, y and z, T1 transfers 50 from x to z. T2 reads the old value of x and the new value of z. Which problem is this?",
    "options": [
-    "Lost update",
-    "Dirty read",
+    "Lost update problem",
+    "Dirty read problem",
     "Inconsistent analysis",
-    "Deadlock"
+    "Deadlock situation"
    ],
    "answer": 2,
    "oneLine": "C 正确：汇总时读到了另一个事务的部分结果。",
@@ -12947,10 +12947,10 @@
    "source": "真题同型",
    "question": "How can you test whether a schedule is serializable?",
    "options": [
-    "Check whether it is a serial schedule",
-    "Draw a precedence graph; if it contains a cycle, the schedule is not serializable",
-    "Draw a wait-for graph; if it contains a cycle, the schedule is serializable",
-    "Check whether all transactions commit"
+    "Check whether it is exactly a serial schedule",
+    "Use a precedence graph: a cycle means not serializable",
+    "Use a wait-for graph: a cycle means it is serializable",
+    "Check whether all of its transactions commit"
    ],
    "answer": 1,
    "oneLine": "B 正确：优先图有环 → 不可串行化。",
@@ -12989,8 +12989,8 @@
    "options": [
     "An exclusive lock on x",
     "A shared lock on x",
-    "Both shared and exclusive locks",
-    "No lock at all"
+    "Both lock types on x",
+    "No lock at all on x"
    ],
    "answer": 1,
    "oneLine": "B 正确：只有共享锁与共享锁兼容。",
@@ -13023,10 +13023,10 @@
    "source": "真题同型",
    "question": "Which statement about the two-phase locking protocol (2PL) is correct?",
    "options": [
-    "A transaction can acquire and release locks in any order",
-    "In the growth phase locks can be acquired but not released; in the shrink phase locks are released and no new locks can be acquired",
+    "Locks can be acquired and released in any order",
+    "Growth phase only acquires, shrink phase only releases",
     "All locks must be acquired at the start of the transaction",
-    "Locks are never released before commit"
+    "Locks are never released before the transaction commits"
    ],
    "answer": 1,
    "oneLine": "B 正确：先只加不放，再只放不加。",
@@ -13063,10 +13063,10 @@
    "source": "真题同型",
    "question": "How can cascading rollbacks best be avoided?",
    "options": [
-    "By using optimistic scheduling",
-    "By letting all transactions hold their locks until they commit (rigorous 2PL)",
+    "By using an optimistic scheduler",
+    "By holding all locks until commit",
     "By using short-term read locks",
-    "By using static 2PL"
+    "By using static 2PL for all transactions"
    ],
    "answer": 1,
    "oneLine": "B 正确：不提前放锁，别人就读不到未提交的值。",
@@ -13106,7 +13106,7 @@
     "With a precedence graph containing a cycle",
     "With a wait-for graph containing a cycle",
     "With a compatibility matrix",
-    "With a checkpoint"
+    "With a checkpoint in the log file"
    ],
    "answer": 1,
    "oneLine": "B 正确：等待图有环 = 死锁。",
@@ -13143,10 +13143,10 @@
    "source": "真题同型",
    "question": "Which statement about optimistic and pessimistic schedulers is correct?",
    "options": [
-    "Optimistic protocols delay operations to minimize conflicts",
-    "Pessimistic protocols validate conflicts only when a transaction is ready to commit",
-    "Optimistic protocols schedule operations without delay and check for conflicts at commit time, rolling back if needed",
-    "A serial scheduler is optimistic"
+    "Optimistic protocols delay operations to avoid any conflicts",
+    "Pessimistic protocols only check conflicts when about to commit",
+    "Optimistic protocols run at once and check conflicts at commit",
+    "A serial scheduler is the typical example of an optimistic one"
    ],
    "answer": 2,
    "oneLine": "C 正确：乐观 = 先做，提交前再验证。",
@@ -13259,10 +13259,10 @@
    "source": "真题同型",
    "question": "In the multiple granularity locking (MGL) protocol, before a transaction can obtain an x-lock on a tuple, it must…",
    "options": [
-    "place ix-locks on all coarser-grained objects containing that tuple (e.g. table, tablespace)",
-    "place s-locks on the parent objects",
-    "release all locks on child objects",
-    "place nothing on the parent objects"
+    "place ix-locks on all coarser objects that contain it",
+    "place s-locks on all of the parent objects first, top-down",
+    "release all locks it holds on the child objects",
+    "place no lock at all on the parent objects"
    ],
    "answer": 0,
    "oneLine": "A 正确：先在上层对象加意向排他锁。",
@@ -13299,10 +13299,10 @@
    "source": "真题同型",
    "question": "Which component is primarily responsible for the isolation property of ACID?",
    "options": [
-    "The recovery manager through UNDO",
-    "The application developer",
-    "The concurrency control mechanism of the DBMS, coordinated by the scheduler",
-    "The recovery manager through REDO"
+    "The recovery manager, by means of UNDO",
+    "The application developer writing the code",
+    "The DBMS concurrency control (scheduler)",
+    "The recovery manager, by means of REDO"
    ],
    "answer": 2,
    "oneLine": "C 正确：隔离性由并发控制 / 调度器负责。",
