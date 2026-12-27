@@ -101,14 +101,15 @@
   }
 
   /* ---------- Firebase (Google sign-in + Firestore) ---------- */
-  var fb = null
+  var fb = null, fbNow = null
   function firebase() {
     if (fb) return fb
     if (!FIREBASE) return Promise.reject(new Error('Google 登录同步还没配置'))
     fb = Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(function (f) { return import(FB_SDK + f) })).then(function (m) {
       var app = m[0].initializeApp(FIREBASE), auth = m[1].getAuth(app), db = m[2].getFirestore(app)
       var first = new Promise(function (res) { var off = m[1].onAuthStateChanged(auth, function (u) { off(); res(u) }) })
-      return { A: m[1], F: m[2], auth: auth, db: db, first: first }
+      fbNow = { A: m[1], F: m[2], auth: auth, db: db, first: first }
+      return fbNow
     })
     fb.catch(function () { fb = null })
     return fb
@@ -273,8 +274,17 @@
   // one click per device: sign in with Google, then the same account's progress follows you everywhere
   function connectGoogle() {
     set({ phase: 'syncing', error: '' })
-    return firebase().then(function (x) {
-      return x.A.signInWithPopup(x.auth, new x.A.GoogleAuthProvider()).then(function (cred) {
+    // Browsers only allow a sign-in window opened directly by the click, so the SDK is loaded beforehand (see below)
+    // and the window is opened synchronously here; if it is blocked anyway, fall back to a full-page redirect.
+    var start = function (x) {
+      var prov = new x.A.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' })
+      return x.A.signInWithPopup(x.auth, prov).catch(function (e) {
+        if (/popup-blocked|operation-not-supported/.test(String(e && e.code))) { sessionStorage.setItem('pdbm-sync-redirect', '1'); return x.A.signInWithRedirect(x.auth, prov).then(function () { return new Promise(function () {}) }) }
+        throw e
+      })
+    }
+    return (fbNow ? start(fbNow) : firebase().then(start)).then(function (cred) {
+      return Promise.resolve(cred).then(function (cred) {
         var u = cred.user
         if (meta.uid !== u.uid) ls.del(K_BASE)
         ls.del(K_TOKEN); meta.provider = 'firebase'; meta.uid = u.uid; meta.login = u.email || u.displayName || 'Google'; meta.gistId = ''; state.gistId = ''; saveMeta()
@@ -296,6 +306,18 @@
     var done = false, t = setTimeout(function () { if (!done) { done = true; res(false) } }, 3500)
     sync().then(function (ch) { if (!done) { done = true; clearTimeout(t); res(ch) } })
   })
+  if (FIREBASE) {
+    var preload = function () { firebase().then(function (x) {
+      if (!sessionStorage.getItem('pdbm-sync-redirect')) return
+      sessionStorage.removeItem('pdbm-sync-redirect')
+      return x.A.getRedirectResult(x.auth).then(function (cred) {
+        if (!cred || !cred.user) return
+        var u = cred.user; if (meta.uid !== u.uid) ls.del(K_BASE)
+        ls.del(K_TOKEN); meta.provider = 'firebase'; meta.uid = u.uid; meta.login = u.email || 'Google'; saveMeta(); set({ login: meta.login }); sync()
+      })
+    }).catch(function (e) { set({ error: String((e && (e.code || e.message)) || e) }) }) }
+    if (document.readyState === 'complete') setTimeout(preload, 300); else window.addEventListener('load', function () { setTimeout(preload, 300) })
+  }
   // A page keeps its data in memory, so new data from the cloud only shows after a reload; reloading also stops the
   // page from writing its older copy back. Pages that can reload their data themselves (ARCADE) set PDBMSyncNoBadge.
   function reloadOnce() {

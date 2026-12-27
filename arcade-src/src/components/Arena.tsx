@@ -53,6 +53,8 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
   live.current = { ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, addFood, addGold, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
   const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
   useEffect(() => { const f = () => { blockedAt.current = Date.now() }; window.addEventListener('pdbm-shield', f); return () => window.removeEventListener('pdbm-shield', f) }, [])
+  // picking an answer puts the hero in battle stance
+  useEffect(() => { const f = () => stage.current?.setReady(true); window.addEventListener('pdbm-ready', f); return () => window.removeEventListener('pdbm-ready', f) }, [])
   const pendingLoot = useRef<string[]>([])
   // the scene changes together with the monster (not on every question), so fast modes don't flicker between places
   const [shown, setShown] = useState(theme.id)
@@ -112,6 +114,8 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
       }
       else if (k === 'blocked') { pop('护盾抵挡！', 'hero', 'shield'); sfx('shield') }
       else if (k === 'coin') sfx('gold')
+      else if (k === 'ready') sfx('ready')
+      else if (k === 'run') hitSfx('whoosh')
       else if (k === 'revive') { L.setChp(50); pop('再战！+50 HP', 'hero', 'heal'); sfx('revive') }
       else if (k === 'loot') { const f = pendingLoot.current.shift(); if (f) { setLoot({ id: Date.now(), food: f }); hitSfx('whoosh') } }
     }

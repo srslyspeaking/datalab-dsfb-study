@@ -48,7 +48,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
     const h = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'TEXTAREA' || (e.target as HTMLElement)?.tagName === 'INPUT') return
       const k = e.key.toLowerCase()
-      if (!done && ['1', '2', '3', '4'].includes(k)) { const i = +k - 1; if (i < q.options.length && i !== gone) { setSel(i); sfx('key') } }
+      if (!done && ['1', '2', '3', '4'].includes(k)) { const i = +k - 1; if (i < q.options.length && i !== gone) { setSel(i); sfx('key'); window.dispatchEvent(new CustomEvent('pdbm-ready')) } }
       else if (done && sel !== q.answer && ['5', '6', '7', '8'].includes(k)) pickTag(ERROR_TAGS[+k - 5].id)
       else if (k === 'enter') { e.preventDefault(); if (!done) submit(); else if (canNext) onNext() }
       else if (k === 'h' && !done) { setHint(true); sfx('key') }
@@ -75,7 +75,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       <div className="grid gap-3">
         {q.options.map((o, i) => {
           const cls = done ? (i === q.answer ? 'right' : i === sel ? 'wrong' : '') : (i === sel ? 'sel' : '')
-          return <button key={i} className={`opt ${cls} ${i === gone ? 'gone' : ''}`} disabled={done || i === gone} onClick={() => { setSel(i); sfx('key') }}>
+          return <button key={i} className={`opt ${cls} ${i === gone ? 'gone' : ''}`} disabled={done || i === gone} onClick={() => { setSel(i); sfx('key'); window.dispatchEvent(new CustomEvent('pdbm-ready')) }}>
             <span className="key">{i + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[i]}.</b>{o.text}</span></button>
         })}
       </div>

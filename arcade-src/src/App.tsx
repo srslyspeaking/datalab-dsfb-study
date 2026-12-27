@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { HashRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { StoreProvider, useStore } from './lib/store'
+import { sfx } from './lib/sound'
 import { HUD } from './components/HUD'
 import Lobby from './pages/Lobby'
 import Practice from './pages/Practice'
@@ -26,6 +27,22 @@ function Remember() {
   return <Link to="/practice" className="frame green p-3 mb-5 flex items-center gap-3 no-underline text-[var(--text)]"><span className="px text-[10px] text-[var(--green)]">▶ CONTINUE</span><span>继续上次的练习：第 {Math.min(r.ids.length, r.i + 1)} / {r.ids.length} 题</span></Link>
 }
 
+// every other control makes a small sound too: page links, buttons, switches (answer options have their own)
+function UiSounds() {
+  useEffect(() => {
+    const f = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.('a, button, [role=tab], summary, select, input[type=checkbox], input[type=radio]')
+      if (!el || el.closest('.opt') || (el as HTMLButtonElement).disabled) return
+      if (el.matches('a, [role=tab]')) sfx('nav')
+      else if (el.matches('summary, select, input') || /SOUND|CRT|FX|NIGHT|PAPER/.test(el.textContent || '')) sfx('toggle')
+      else sfx('click')
+    }
+    document.addEventListener('click', f, true)
+    return () => document.removeEventListener('click', f, true)
+  }, [])
+  return null
+}
+
 export default function App() {
   return (
     <StoreProvider>
@@ -33,6 +50,7 @@ export default function App() {
         <HUD />
         <main className="max-w-6xl mx-auto px-4 py-8">
           <Remember />
+          <UiSounds />
           <Routes>
             <Route path="/" element={<Lobby />} />
             <Route path="/practice" element={<Practice />} />
