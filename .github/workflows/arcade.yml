@@ -1,0 +1,45 @@
+name: Build PDBM Arcade
+
+on:
+  push:
+    branches: [main]
+    paths: ['arcade-src/**', '.github/workflows/arcade.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: arcade-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: arcade-src/package-lock.json
+      - name: Install
+        working-directory: arcade-src
+        run: npm ci
+      - name: Build, check the question bank and scan for private data
+        working-directory: arcade-src
+        run: npm run build && npm run check
+      - name: Publish the build into arcade/
+        run: |
+          rm -rf arcade && cp -r arcade-src/dist arcade
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add arcade
+          if git diff --cached --quiet; then echo "No changes in arcade/"; exit 0; fi
+          git commit -m "Rebuild arcade/ from arcade-src [skip ci]"
+          git push
+      - name: Ask GitHub Pages to rebuild
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will rebuild on its own"

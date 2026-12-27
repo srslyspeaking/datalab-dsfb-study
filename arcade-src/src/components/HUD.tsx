@@ -1,0 +1,45 @@
+import { NavLink } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useStore, multiplierOf } from '../lib/store'
+import { RULES, STAGES } from '../lib/config'
+
+const Heart = ({ on }: { on: boolean }) => (
+  <svg width="16" height="14" viewBox="0 0 8 7" shapeRendering="crispEdges" aria-hidden>
+    <path d="M1 0h2v1h2V0h2v1h1v3H7v1H6v1H5v1H3V6H2V5H1V4H0V1h1z" fill={on ? 'var(--red)' : 'var(--line)'} />
+  </svg>
+)
+
+export function HUD() {
+  const { save, toggle, setTheme } = useStore()
+  const mult = multiplierOf(save.combo)
+  const due = Object.values(save.graveyard).filter(g => g.due <= Date.now()).length
+  const link = ({ isActive }: { isActive: boolean }) => `px text-[9px] px-2 py-1 ${isActive ? 'text-[var(--ink)] bg-[var(--cyan)]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`
+  return (
+    <header className="md:sticky top-0 z-50 bg-[var(--bg2)]" style={{ boxShadow: '0 3px 0 0 var(--line)' }}>
+      <div className="max-w-6xl mx-auto px-3 py-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <NavLink to="/" className="px text-[12px] no-underline text-[var(--cyan)]">PDBM<span className="text-[var(--amber)]">▸</span>ARCADE</NavLink>
+        <div className="flex items-center gap-4 flex-wrap" aria-label="status">
+          <span className="px text-[9px] text-[var(--muted)]">SCORE <b className="text-[var(--amber)] text-[11px]">{save.score.toLocaleString()}</b></span>
+          <span className="px text-[9px] text-[var(--muted)] flex items-center gap-1">COMBO
+            <AnimatePresence mode="popLayout"><motion.b key={save.combo} initial={{ scale: 1.8 }} animate={{ scale: 1 }} className={`text-[11px] ${mult > 1 ? 'text-[var(--green)]' : 'text-[var(--text)]'}`}>{save.combo}{mult > 1 ? ` x${mult}` : ''}</motion.b></AnimatePresence>
+          </span>
+          <span className="px text-[9px] text-[var(--muted)] flex items-center gap-1" title="今日容错生命值，每天重置">HP {Array.from({ length: RULES.dailyHp }, (_, i) => <Heart key={i} on={i < save.hp.value} />)}</span>
+          <span className="px text-[9px] text-[var(--muted)]" title="掌握度达到 80% 的关卡会得到一枚通关金币">COIN <b className="text-[var(--amber)] text-[11px]">{save.coins.length}/{STAGES.length}</b></span>
+        </div>
+        <nav className="flex items-center gap-1 flex-wrap ml-auto">
+          <NavLink to="/" end className={link}>大厅</NavLink>
+          <NavLink to="/practice" className={link}>练习</NavLink>
+          <NavLink to="/graveyard" className={link}>复活{due ? ` ${due}` : ''}</NavLink>
+          <NavLink to="/arcade" className={link}>街机</NavLink>
+          <NavLink to="/sql" className={link}>SQL</NavLink>
+          <NavLink to="/save" className={link}>存档</NavLink>
+        </nav>
+        <div className="flex gap-2">
+          <button className="btn sm" onClick={() => toggle('sound')} aria-pressed={save.sound}>SOUND {save.sound ? 'ON' : 'OFF'}</button>
+          <button className="btn sm" onClick={() => toggle('crt')} aria-pressed={save.crt}>CRT {save.crt ? 'ON' : 'OFF'}</button>
+          <button className="btn sm" onClick={() => setTheme(save.theme === 'night' ? 'paper' : 'night')}>{save.theme === 'night' ? 'NIGHT' : 'PAPER'}</button>
+        </div>
+      </div>
+    </header>
+  )
+}

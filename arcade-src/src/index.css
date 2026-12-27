@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "@fontsource/press-start-2p/400.css";
+@import "@fontsource/vt323/400.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+/* Chinese characters inside the small pixel-font labels: use a clear system CJK font, scaled up so it stays legible */
+@font-face { font-family: "CJK Boost"; src: local("PingFang SC"), local("Microsoft YaHei"), local("Noto Sans CJK SC"), local("Noto Sans SC"), local("Source Han Sans SC"), local("WenQuanYi Zen Hei"), local("Heiti SC"); unicode-range: U+2E80-9FFF, U+3000-303F, U+FF00-FFEF; size-adjust: 145%; }
+@layer base {
+/* ---------- design tokens ---------- */
+:root, [data-theme="night"] {
+  --bg: #0B0E17; --bg2: #131826; --panel: #1A2133; --panel2: #222B42; --line: #2E3A57;
+  --cyan: #00F0FF; --green: #39FF14; --amber: #FFD60A; --red: #FF3B6B; --violet: #B537F2;
+  --text: #F0F4F8; --muted: #94A3B8; --ink: #0B0E17;
+  --grid: rgba(0, 240, 255, .045);
+}
+[data-theme="paper"] {
+  --bg: #EEF1F6; --bg2: #E2E7F0; --panel: #FFFFFF; --panel2: #F4F6FA; --line: #C3CCDB;
+  --cyan: #0089A8; --green: #1C8A1C; --amber: #A86F00; --red: #D1204F; --violet: #7A22B8;
+  --text: #121826; --muted: #4B5568; --ink: #FFFFFF;
+  --grid: rgba(0, 80, 120, .06);
+}
+:root {
+  --pixel: "Press Start 2P", "CJK Boost", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Heiti SC", sans-serif;
+  --vt: "VT323", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", monospace;
+  --read: "JetBrains Mono", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", ui-monospace, monospace;
+}
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--read); font-size: 15px; line-height: 1.7;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.35), transparent), radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,.25), transparent);
+  background-size: 24px 24px, 24px 24px, 300px 300px, 420px 420px;
+}
+::selection { background: var(--cyan); color: var(--ink); }
+a { color: var(--cyan); }
+.px { font-family: var(--pixel); letter-spacing: .02em; line-height: 1.6; }
+.vt { font-family: var(--vt); }
+.mono { font-family: var(--read); }
+
+}
+@layer components {
+/* ---------- pixel frames ---------- */
+.frame {
+  background: var(--panel); position: relative;
+  box-shadow: 0 -3px 0 0 var(--line), 0 3px 0 0 var(--line), -3px 0 0 0 var(--line), 3px 0 0 0 var(--line), 6px 6px 0 0 rgba(0,0,0,.35);
+}
+.frame.cyan { box-shadow: 0 -3px 0 0 var(--cyan), 0 3px 0 0 var(--cyan), -3px 0 0 0 var(--cyan), 3px 0 0 0 var(--cyan), 6px 6px 0 0 rgba(0,0,0,.35); }
+.frame.green { box-shadow: 0 -3px 0 0 var(--green), 0 3px 0 0 var(--green), -3px 0 0 0 var(--green), 3px 0 0 0 var(--green), 6px 6px 0 0 rgba(0,0,0,.35); }
+.frame.red { box-shadow: 0 -3px 0 0 var(--red), 0 3px 0 0 var(--red), -3px 0 0 0 var(--red), 3px 0 0 0 var(--red), 6px 6px 0 0 rgba(0,0,0,.35); }
+.frame.violet { box-shadow: 0 -3px 0 0 var(--violet), 0 3px 0 0 var(--violet), -3px 0 0 0 var(--violet), 3px 0 0 0 var(--violet), 6px 6px 0 0 rgba(0,0,0,.35); }
+.frame.amber { box-shadow: 0 -3px 0 0 var(--amber), 0 3px 0 0 var(--amber), -3px 0 0 0 var(--amber), 3px 0 0 0 var(--amber), 6px 6px 0 0 rgba(0,0,0,.35); }
+
+/* ---------- arcade buttons ---------- */
+.btn {
+  font-family: var(--pixel); font-size: 11px; line-height: 1.4; color: var(--text); background: var(--panel2);
+  border: 0; padding: 10px 14px; cursor: pointer; position: relative; user-select: none;
+  box-shadow: inset -3px -3px 0 0 rgba(0,0,0,.35), inset 3px 3px 0 0 rgba(255,255,255,.08), 0 0 0 3px var(--line), 0 5px 0 3px rgba(0,0,0,.45);
+  transition: transform .05s, box-shadow .05s;
+}
+.btn:hover { filter: brightness(1.15); }
+.btn:active, .btn.down { transform: translateY(2px); box-shadow: inset -3px -3px 0 0 rgba(0,0,0,.35), inset 3px 3px 0 0 rgba(255,255,255,.08), 0 0 0 3px var(--line), 0 2px 0 3px rgba(0,0,0,.45); }
+.btn:disabled { opacity: .4; cursor: not-allowed; filter: none; }
+.btn:focus-visible { outline: 3px dashed var(--cyan); outline-offset: 5px; }
+.btn.cyan { background: var(--cyan); color: var(--ink); box-shadow: inset -3px -3px 0 0 rgba(0,0,0,.25), inset 3px 3px 0 0 rgba(255,255,255,.35), 0 0 0 3px var(--ink), 0 5px 0 3px rgba(0,0,0,.5); }
+.btn.green { background: var(--green); color: var(--ink); }
+.btn.amber { background: var(--amber); color: var(--ink); }
+.btn.red { background: var(--red); color: var(--ink); }
+.btn.violet { background: var(--violet); color: #fff; }
+.btn.sm { font-size: 9px; padding: 7px 9px; }
+
+/* ---------- answer options (readable, not pixel font) ---------- */
+.opt { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 12px 14px; background: var(--panel2); color: var(--text);
+  border: 0; cursor: pointer; font-family: var(--read); font-size: 15px; line-height: 1.6; box-shadow: 0 0 0 2px var(--line); }
+.opt:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--cyan); }
+.opt .key { font-family: var(--pixel); font-size: 10px; min-width: 26px; height: 26px; display: grid; place-items: center; background: var(--bg); color: var(--cyan); box-shadow: 0 0 0 2px var(--line); flex: none; margin-top: 1px; }
+.opt.sel { box-shadow: 0 0 0 3px var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, var(--panel2)); }
+.opt.right { box-shadow: 0 0 0 3px var(--green); background: color-mix(in srgb, var(--green) 14%, var(--panel2)); }
+.opt.wrong { box-shadow: 0 0 0 3px var(--red); background: color-mix(in srgb, var(--red) 14%, var(--panel2)); }
+.opt.gone { opacity: .3; text-decoration: line-through; }
+.opt:disabled { cursor: default; }
+
+/* ---------- badges, bars ---------- */
+.badge { font-family: var(--pixel); font-size: 8px; padding: 4px 6px; display: inline-block; line-height: 1.3; box-shadow: 0 0 0 2px currentColor; }
+.bar { height: 10px; background: var(--bg); box-shadow: 0 0 0 2px var(--line); position: relative; overflow: hidden; }
+.bar > i { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(90deg, var(--green) 0 8px, color-mix(in srgb, var(--green) 70%, #000) 8px 10px); }
+.bar.warn > i { background: repeating-linear-gradient(90deg, var(--red) 0 8px, color-mix(in srgb, var(--red) 65%, #000) 8px 10px); animation: pulse .5s steps(2) infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+.blink { animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- terminal window for SQL ---------- */
+.term { background: #05070D; color: #D6F6FF; box-shadow: 0 0 0 3px var(--line), 6px 6px 0 0 rgba(0,0,0,.35); }
+.term .bar-t { background: var(--line); color: var(--text); font-family: var(--pixel); font-size: 9px; padding: 6px 10px; display: flex; gap: 8px; align-items: center; }
+.term .bar-t b { width: 10px; height: 10px; display: inline-block; }
+.term pre, .term textarea { font-family: var(--read); font-size: 14px; line-height: 1.6; margin: 0; padding: 12px 14px; white-space: pre-wrap; }
+.term textarea { width: 100%; min-height: 150px; background: transparent; color: #D6F6FF; border: 0; outline: none; resize: vertical; }
+table.rs { border-collapse: collapse; font-family: var(--read); font-size: 13px; width: 100%; }
+table.rs th, table.rs td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #1f2a40; }
+table.rs th { color: var(--amber); font-weight: 700; }
+table.rs tr.miss td { background: rgba(255,59,107,.18); }
+table.rs tr.extra td { background: rgba(255,214,10,.15); }
+
+/* ---------- CRT (off by default, very light) ---------- */
+[data-crt="on"] body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.045) 0 1px, transparent 1px 3px),
+              radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.28) 100%);
+}
+[data-theme="paper"][data-crt="on"] body::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,.12) 100%); }
+
+/* ---------- hunter tokens ---------- */
+.tok { cursor: pointer; padding: 1px 1px; }
+.tok:hover { background: color-mix(in srgb, var(--cyan) 18%, transparent); }
+.tok.hit { background: var(--amber); color: var(--ink); padding: 1px 3px; }
+.tok.miss { background: var(--red); color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+}

@@ -1,0 +1,78 @@
+# PDBM ARCADE · 复古像素街机复习站
+
+Principles of Database Management (D0I62A) 的街机风复习站：按关卡刷题、错题复活队列、三种限时街机模式，还有能在浏览器里真正运行的 SQL 终端。
+
+- 线上地址：https://srslyspeaking.github.io/datalab-dsfb-study/arcade/
+- 完全静态，不需要登录、密码或后端。进度只存在浏览器的 localStorage 里，可以在「存档」页导出和导入 JSON。
+
+## 本地运行
+
+```bash
+cd arcade-src
+npm ci
+npm run dev       # 开发服务器
+npm run build     # 打包到 arcade-src/dist
+npm run check     # 校验题库 + 隐私扫描
+npm run deploy    # 打包并复制到仓库根目录的 arcade/（手动发布时用）
+```
+
+## 项目结构
+
+```
+src/data/questions.json   选择题题库（每题一条，带 source_file / origin）
+src/data/sql.json         SQL 终端：建表语句、示例数据、题目和参考答案
+src/lib/config.ts         关卡划分、计分规则、街机模式的时间、BOSS 套卷题数和时长
+src/lib/figures.ts        挂在某些题上的 SVG 图（范式分解树、优先图、ER）
+src/pages/                大厅、练习、复活、街机三模式、SQL、存档
+scripts/                  check-bank.mjs（题库校验）、privacy-scan.mjs（隐私扫描）
+```
+
+## 加新题的流程（改 JSON → git push → 自动重新部署）
+
+1. 打开 `src/data/questions.json`，在数组里加一条。必填字段：
+
+```json
+{
+  "id": "exam23-07",
+  "stage": "S3",
+  "chapter": "ch06a",
+  "type": "mcq",
+  "difficulty": 2,
+  "origin": "past_exam",
+  "kind": "exam_style",
+  "source_file": "Exam June 2023.pdf",
+  "source_page": 3,
+  "q": "Which normal form is violated by …?",
+  "options": [
+    { "text": "1NF", "note": "✗ 为什么错" },
+    { "text": "2NF", "note": "✗ 为什么错" },
+    { "text": "3NF", "note": "✓ 为什么对" },
+    { "text": "BCNF", "note": "✗ 为什么错" }
+  ],
+  "answer": 2,
+  "oneLine": "C 正确：一句话说明。",
+  "steps": [{ "label": "判定", "text": "分步推导的一步" }],
+  "traps": ["考场上容易掉进去的坑"],
+  "refs": [{ "lesson": "ch06a", "page": 50, "file": "Chapter 6 Relational Databases - Part 1.pdf", "title": "Third Normal Form (3 NF)" }],
+  "hint": "",
+  "keys": ["violated"]
+}
+```
+
+   - `stage`：S1 基础与架构 · S2 ER/EER/UML · S3 关系模型与范式 · S4 SQL · S5 事务 · S6 数据库 API · S7 数仓/BI
+   - `origin`：真考卷上的题写 `"past_exam"`，按课件出的同构题写 `"generated"`
+   - `answer`：正确选项的下标，从 0 开始
+   - `keys`：题干里的关键约束词，要原样出现在 `q` 里。至少 2 个，这道题才会进入「审题拆弹」模式
+
+2. 本地跑一次 `npm run check`，确认题库格式和隐私扫描都通过。
+3. `git add` → `git commit` → `git push`。
+4. 推送后，`.github/workflows/arcade.yml` 会自动打包，把结果提交到仓库根目录的 `arcade/`，并触发 GitHub Pages 重新发布。一两分钟后刷新线上地址就能看到新题。
+
+SQL 题加在 `src/data/sql.json` 的 `challenges` 里：写好 `prompt` 和 `solution`，判分时会把你的结果集和参考答案的结果集逐行比较。`ordered: true` 表示连顺序也要一致。
+
+## 关于题目来源
+
+- 本地文件夹里没有往年考卷，所以现有的 360 道题都标为 `origin: "generated"`。`kind` 字段再细分：`exam_style`（按考试题型出的题）、`concept_check`（中文概念速测）、`exercise_variant`（课程练习的变式）、`slide_exercise`（课件里的练习）。
+- 每道题的 `refs` 记着对应的课件文件和页码，解析里可以一键跳到复习站上的原页。
+- SQL 终端用的是第 7 章课件 p.18–23 的酒类供应商表结构，里面的数据是示例数据。
+- 课件第 0 章 p.11 只写了考试是选择题、答错倒扣、满分 20 分。BOSS 套卷默认 20 题 / 40 分钟、答错扣 ⅓ 分，这些是可调的假设，改 `src/lib/config.ts` 里的 `ARCADE.boss` 就行。

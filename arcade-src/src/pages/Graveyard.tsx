@@ -1,0 +1,45 @@
+import { useMemo, useState } from 'react'
+import { ERROR_TAGS, RULES } from '../lib/config'
+import { QMAP } from '../lib/data'
+import { useStore } from '../lib/store'
+import { QuestionCard } from '../components/QuestionCard'
+
+const fmt = (ms: number) => { const m = Math.round(ms / 60000); return m < 60 ? `${m} 分钟` : m < 60 * 24 ? `${Math.round(m / 60)} 小时` : `${Math.round(m / 1440)} 天` }
+
+export default function Graveyard() {
+  const { save } = useStore()
+  const [run, setRun] = useState<string[] | null>(null)
+  const [i, setI] = useState(0)
+  const all = Object.values(save.graveyard).sort((a, b) => a.due - b.due)
+  const due = all.filter(g => g.due <= Date.now())
+  const byTag = useMemo(() => Object.fromEntries(ERROR_TAGS.map(t => [t.id, all.filter(g => g.tag === t.id).length])), [all])
+
+  if (run && i < run.length && QMAP[run[i]]) return <QuestionCard revive q={QMAP[run[i]]} index={i} total={run.length} onNext={() => setI(i + 1)} />
+  if (run) return <section className="frame green p-6 text-center"><h2 className="px text-[14px] text-[var(--green)]">REVIVE ROUND OVER</h2>
+    <p className="text-[var(--muted)]">答对的题会往后推到下一个间隔；连续 {RULES.graveIntervalsMin.length} 次答对就彻底击败，奖励 200 分。</p>
+    <button className="btn cyan" onClick={() => { setRun(null); setI(0) }}>回到墓地</button></section>
+
+  return (
+    <section className="grid gap-5">
+      <div className="frame red p-5">
+        <h1 className="px text-[14px] text-[var(--red)] mt-0">GRAVEYARD · 错题复活队列</h1>
+        <p className="text-[var(--muted)] m-0">答错或超时的题会留在这里，按 10 分钟 → 1 天 → 3 天 → 7 天的间隔回来。每次答对，它就往后推一格。</p>
+        <div className="flex flex-wrap gap-3 mt-4">{ERROR_TAGS.map(t => <span key={t.id} className="badge text-[var(--amber)]">{t.label} {byTag[t.id]}</span>)}</div>
+        <button className="btn red mt-5" disabled={!due.length} onClick={() => { setRun(due.map(g => g.qid)); setI(0) }}>☠ 开始复活战（{due.length} 题到期）</button>
+      </div>
+      <div className="frame p-4">
+        {!all.length && <p className="text-[var(--muted)] m-0">墓地还是空的，去练习里答错几道题它们就会出现在这里。</p>}
+        <ul className="list-none m-0 p-0 grid gap-2">
+          {all.map(g => { const q = QMAP[g.qid]; if (!q) return null
+            const left = g.due - Date.now()
+            return <li key={g.qid} className="flex flex-wrap gap-3 items-center text-[14px] py-2" style={{ borderBottom: '1px solid var(--line)' }}>
+              <span className={`badge ${left <= 0 ? 'text-[var(--red)]' : 'text-[var(--muted)]'}`}>{left <= 0 ? 'DUE' : fmt(left) + '后'}</span>
+              <span className="badge text-[var(--amber)]">{ERROR_TAGS.find(t => t.id === g.tag)?.label}</span>
+              <span className="vt text-[17px] text-[var(--muted)]">LV {g.level}/{RULES.graveIntervalsMin.length} · 错 {g.misses} 次</span>
+              <span className="flex-1 min-w-[200px]">{q.q.length > 110 ? q.q.slice(0, 110) + '…' : q.q}</span>
+            </li> })}
+        </ul>
+      </div>
+    </section>
+  )
+}

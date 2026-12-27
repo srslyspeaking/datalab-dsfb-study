@@ -1,0 +1,93 @@
+import { useCallback, useEffect, useState } from 'react'
+import { motion, useAnimationControls } from 'framer-motion'
+import type { ErrorTag, Question } from '../lib/types'
+import { useStore } from '../lib/store'
+import { CHAPTER_LABEL, ERROR_TAGS, KIND_LABEL } from '../lib/config'
+import { sfx } from '../lib/sound'
+import { Review } from './Review'
+import { TagMenu } from './TagMenu'
+import { Float } from './Float'
+
+const L = 'ABCD'
+export interface Outcome { correct: boolean; choice: number | null; hinted: boolean }
+
+export function QuestionCard({ q, index, total, onNext, onAnswered, revive }: {
+  q: Question; index: number; total: number; onNext: () => void; onAnswered?: (o: Outcome) => void; revive?: boolean
+}) {
+  const { save, record, bury, revive: reviveFn, toggleFav } = useStore()
+  const [sel, setSel] = useState<number | null>(null)
+  const [done, setDone] = useState(false)
+  const [hint, setHint] = useState(false)
+  const [tag, setTag] = useState<ErrorTag | undefined>()
+  const [fx, setFx] = useState({ id: 0, text: '', color: '' })
+  const shake = useAnimationControls()
+  const gone = hint ? q.options.findIndex((_, i) => i !== q.answer) : -1
+
+  useEffect(() => { setSel(null); setDone(false); setHint(false); setTag(undefined) }, [q.id])
+
+  const submit = useCallback(() => {
+    if (done || sel === null) return
+    const correct = sel === q.answer
+    setDone(true)
+    if (revive) { reviveFn(q.id, correct); record(q.id, correct, { points: false, combo: false }) }
+    else {
+      const { gained, mult } = record(q.id, correct, { hinted: hint })
+      if (correct) setFx(f => ({ id: f.id + 1, text: `+${gained}${mult > 1 ? ` x${mult}` : ''}`, color: 'var(--green)' }))
+    }
+    if (!correct) { setFx(f => ({ id: f.id + 1, text: revive ? 'STILL DEAD' : '-1 HP', color: 'var(--red)' })); shake.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: .35 } }) }
+    onAnswered?.({ correct, choice: sel, hinted: hint })
+  }, [done, sel, q, hint, record, revive, reviveFn, shake, onAnswered])
+
+  const pickTag = useCallback((t: ErrorTag) => { setTag(t); bury(q.id, t) }, [bury, q.id])
+  const canNext = done && (sel === q.answer || !!tag)
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'TEXTAREA' || (e.target as HTMLElement)?.tagName === 'INPUT') return
+      const k = e.key.toLowerCase()
+      if (!done && ['1', '2', '3', '4'].includes(k)) { const i = +k - 1; if (i < q.options.length && i !== gone) { setSel(i); sfx('key') } }
+      else if (done && sel !== q.answer && ['5', '6', '7', '8'].includes(k)) pickTag(ERROR_TAGS[+k - 5].id)
+      else if (k === 'enter') { e.preventDefault(); if (!done) submit(); else if (canNext) onNext() }
+      else if (k === 'h' && !done) { setHint(true); sfx('key') }
+      else if (k === 'f') toggleFav(q.id)
+    }
+    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
+  }, [done, sel, q, gone, submit, canNext, onNext, pickTag, toggleFav])
+
+  const fav = save.favorites.includes(q.id)
+  return (
+    <motion.article animate={shake} className={`frame ${q.difficulty === 3 ? 'violet' : ''} p-5 relative`}>
+      <Float {...fx} />
+      <div className="flex flex-wrap gap-2 items-center mb-3">
+        <span className="badge text-[var(--cyan)]">{index + 1}/{total}</span>
+        <span className="badge text-[var(--muted)]">{CHAPTER_LABEL[q.chapter]}</span>
+        <span className="badge text-[var(--muted)]">{KIND_LABEL[q.kind]}</span>
+        <span className={`badge ${q.difficulty === 3 ? 'text-[var(--violet)]' : 'text-[var(--muted)]'}`}>{'★'.repeat(q.difficulty)}{q.difficulty === 3 ? ' BOSS' : ''}</span>
+        <span className="badge text-[var(--muted)]">{q.origin === 'past_exam' ? 'PAST EXAM' : 'GENERATED'}</span>
+        <button className={`btn sm ml-auto ${fav ? 'amber' : ''}`} onClick={() => toggleFav(q.id)} title="F">{fav ? '★ 道具箱' : '☆ 收藏 F'}</button>
+      </div>
+      {save.hp.value <= 0 && !revive && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[9px] text-[var(--red)]">GAME OVER · CONTINUE?</span> 今天的 5 颗心用完了：继续答题照样记录进度和错题，但不再加分，明天恢复。</div>}
+      <h2 className="text-[17px] leading-relaxed font-bold m-0 mb-4">{q.q}</h2>
+      <div className="grid gap-3">
+        {q.options.map((o, i) => {
+          const cls = done ? (i === q.answer ? 'right' : i === sel ? 'wrong' : '') : (i === sel ? 'sel' : '')
+          return <button key={i} className={`opt ${cls} ${i === gone ? 'gone' : ''}`} disabled={done || i === gone} onClick={() => { setSel(i); sfx('key') }}>
+            <span className="key">{i + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[i]}.</b>{o.text}</span></button>
+        })}
+      </div>
+      {hint && !done && <div className="frame amber p-3 mt-4 text-[14px]"><span className="px text-[9px] text-[var(--amber)]">HINT · 已划掉一个错误选项，本题得分减半</span><br />回看课件：{q.refs[0] ? `${q.refs[0].file} p.${q.refs[0].page}${q.refs[0].title ? `「${q.refs[0].title}」` : ''}` : q.source_file}，先想清楚这一页讲的定义，再看剩下三个选项。</div>}
+      <div className="flex flex-wrap gap-3 mt-5 items-center">
+        {!done ? <>
+          <button className="btn cyan" disabled={sel === null} onClick={submit}>确认 ENTER</button>
+          <button className="btn amber" disabled={hint} onClick={() => setHint(true)}>提示 H</button>
+          <span className="vt text-[18px] text-[var(--muted)]">1–4 选择 · Enter 确认 · H 提示 · F 收藏</span>
+        </> : <>
+          <button className="btn green" disabled={!canNext} onClick={onNext}>{index + 1 >= total ? '结算 ENTER' : '下一题 ENTER ▶'}</button>
+          {!canNext && <span className="vt text-[18px] text-[var(--red)]">先按 5–8 标错因</span>}
+        </>}
+      </div>
+      {done && sel !== q.answer && <div className="mt-4"><TagMenu value={tag} onPick={pickTag} /></div>}
+      {done && <Review q={q} choice={sel} />}
+    </motion.article>
+  )
+}

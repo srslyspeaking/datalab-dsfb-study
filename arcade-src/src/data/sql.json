@@ -1,0 +1,237 @@
+{
+ "schema": "CREATE TABLE SUPPLIER (SUPNR CHAR(4) NOT NULL PRIMARY KEY, SUPNAME VARCHAR(40) NOT NULL, SUPADDRESS VARCHAR(50), SUPCITY VARCHAR(20), SUPSTATUS SMALLINT);\nCREATE TABLE PRODUCT (PRODNR CHAR(6) NOT NULL PRIMARY KEY, PRODNAME VARCHAR(60) NOT NULL UNIQUE, PRODTYPE VARCHAR(10) CHECK (PRODTYPE IN ('white','red','rose','sparkling')), AVAILABLE_QUANTITY INTEGER);\nCREATE TABLE SUPPLIES (SUPNR CHAR(4) NOT NULL, PRODNR CHAR(6) NOT NULL, PURCHASE_PRICE DOUBLE, DELIV_PERIOD INTEGER, PRIMARY KEY (SUPNR, PRODNR), FOREIGN KEY (SUPNR) REFERENCES SUPPLIER (SUPNR) ON DELETE CASCADE ON UPDATE CASCADE, FOREIGN KEY (PRODNR) REFERENCES PRODUCT (PRODNR) ON DELETE CASCADE ON UPDATE CASCADE);\nCREATE TABLE PURCHASE_ORDER (PONR CHAR(7) NOT NULL PRIMARY KEY, PODATE DATE, SUPNR CHAR(4) NOT NULL, FOREIGN KEY (SUPNR) REFERENCES SUPPLIER (SUPNR) ON DELETE CASCADE ON UPDATE CASCADE);\nCREATE TABLE PO_LINE (PONR CHAR(7) NOT NULL, PRODNR CHAR(6) NOT NULL, QUANTITY INTEGER, PRIMARY KEY (PONR, PRODNR), FOREIGN KEY (PONR) REFERENCES PURCHASE_ORDER (PONR) ON DELETE CASCADE ON UPDATE CASCADE, FOREIGN KEY (PRODNR) REFERENCES PRODUCT (PRODNR) ON DELETE CASCADE ON UPDATE CASCADE);",
+ "seed": "INSERT INTO SUPPLIER VALUES ('21','Deliwines','240, Avenue of the Americas','New York',20),('32','Best Wines','660, Market Street','San Francisco',90),('37','Ad Fundum','82, Wacker Drive','Chicago',95),('52','Spirits & Co.','928, Strip','Las Vegas',NULL),('68','The Wine Depot','132, Montgomery Street','San Francisco',10),('84','Wine Trade Logistics','633, Central Park West','New York',92);\nINSERT INTO PRODUCT VALUES ('0119','Chateau Miraval, Cotes de Provence Rose, 2015','rose',126),('0154','Chateau Haut Brion, 2008','red',111),('0178','Meerdael, Methode Traditionnelle Chardonnay, 2014','sparkling',136),('0199','Jacques Selosse, Brut Initial, 2012','sparkling',96),('0212','Billecart-Salmon, Brut Reserve, 2014','sparkling',141),('0300','Chateau des Rontets, Chardonnay, Birbettes','white',75),('0306','Chateau Coupe Roses, Granaxa, 2011','red',11),('0494','Veuve-Cliquot, Brut, 2012','sparkling',129);\nINSERT INTO SUPPLIES VALUES ('21','0119',15.99,1),('21','0154',139.99,3),('21','0178',23.99,2),('32','0154',150.00,2),('32','0199',89.99,4),('37','0119',16.50,2),('37','0212',35.99,1),('37','0300',18.99,3),('68','0154',145.00,5),('68','0494',45.99,2),('84','0212',33.50,1),('84','0300',17.50,2);\nINSERT INTO PURCHASE_ORDER VALUES ('1511','2015-03-24','37'),('1512','2015-04-10','21'),('1513','2015-04-11','68'),('1514','2015-04-12','37'),('1515','2015-04-15','84');\nINSERT INTO PO_LINE VALUES ('1511','0212',2),('1511','0300',8),('1512','0119',5),('1512','0154',4),('1512','0178',6),('1513','0154',3),('1513','0494',9),('1514','0212',4),('1514','0300',6),('1515','0212',1);",
+ "challenges": [
+  {
+   "id": "sql-01",
+   "page": 32,
+   "chapter": "ch07a",
+   "difficulty": 1,
+   "title": "简单查询",
+   "prompt": "Retrieve the supplier number and supplier name of all suppliers located in New York.",
+   "solution": "SELECT SUPNR, SUPNAME FROM SUPPLIER WHERE SUPCITY = 'New York'",
+   "ordered": false,
+   "hint": "一张表就够：SELECT 要哪几列，WHERE 写城市条件。",
+   "trap": "字符串要加单引号，'New York' 的大小写和空格要跟数据完全一样。",
+   "keys": [
+    "supplier number",
+    "supplier name",
+    "New York"
+   ]
+  },
+  {
+   "id": "sql-02",
+   "page": 44,
+   "chapter": "ch07a",
+   "difficulty": 1,
+   "title": "聚合函数与 NULL",
+   "prompt": "How many suppliers have a known (non-NULL) supplier status? Return one number.",
+   "solution": "SELECT COUNT(SUPSTATUS) FROM SUPPLIER",
+   "ordered": false,
+   "hint": "COUNT(列名) 和 COUNT(*) 对 NULL 的处理不一样。",
+   "trap": "COUNT(*) 会把 SUPSTATUS 是 NULL 的那家也算进去；COUNT(SUPSTATUS) 不算 NULL。",
+   "keys": [
+    "known",
+    "non-NULL",
+    "one number"
+   ]
+  },
+  {
+   "id": "sql-03",
+   "page": 52,
+   "chapter": "ch07a",
+   "difficulty": 2,
+   "title": "GROUP BY + HAVING",
+   "prompt": "For each product that is supplied by at least two suppliers, retrieve the product number and the number of suppliers.",
+   "solution": "SELECT PRODNR, COUNT(*) FROM SUPPLIES GROUP BY PRODNR HAVING COUNT(*) >= 2",
+   "ordered": false,
+   "hint": "「每个产品」→ GROUP BY PRODNR；条件里有 COUNT → 用 HAVING。",
+   "trap": "「at least two」是 >= 2，不是 > 2；聚合条件不能写在 WHERE 里。",
+   "keys": [
+    "each product",
+    "at least two",
+    "number of suppliers"
+   ]
+  },
+  {
+   "id": "sql-04",
+   "page": 55,
+   "chapter": "ch07a",
+   "difficulty": 1,
+   "title": "ORDER BY",
+   "prompt": "Retrieve the product number, name and available quantity of all red wines, sorted from the highest to the lowest available quantity.",
+   "solution": "SELECT PRODNR, PRODNAME, AVAILABLE_QUANTITY FROM PRODUCT WHERE PRODTYPE = 'red' ORDER BY AVAILABLE_QUANTITY DESC",
+   "ordered": true,
+   "hint": "从高到低 = DESC。",
+   "trap": "不写 DESC 时默认是升序 ASC。这题判分会检查顺序。",
+   "keys": [
+    "red",
+    "highest to the lowest",
+    "available quantity"
+   ]
+  },
+  {
+   "id": "sql-05",
+   "page": 58,
+   "chapter": "ch07a",
+   "difficulty": 1,
+   "title": "课件 Exercise (1)",
+   "prompt": "(Slide exercise 1) Retrieve the supplier numbers of the suppliers that supply product 0154.",
+   "solution": "SELECT SUPNR FROM SUPPLIES WHERE PRODNR = '0154'",
+   "ordered": false,
+   "hint": "谁供哪个产品的信息在 SUPPLIES 表里，不用 JOIN。",
+   "trap": "PRODNR 是 CHAR 类型，要写成 '0154'；写成数字 154 会丢掉前导 0。",
+   "keys": [
+    "supplier numbers",
+    "product 0154"
+   ]
+  },
+  {
+   "id": "sql-06",
+   "page": 60,
+   "chapter": "ch07a",
+   "difficulty": 2,
+   "title": "Inner join",
+   "prompt": "Retrieve the supplier name and the product name for every product a supplier supplies.",
+   "solution": "SELECT S.SUPNAME, P.PRODNAME FROM SUPPLIER S, SUPPLIES SU, PRODUCT P WHERE S.SUPNR = SU.SUPNR AND SU.PRODNR = P.PRODNR",
+   "ordered": false,
+   "hint": "三张表：SUPPLIER — SUPPLIES — PRODUCT，要写两个连接条件。",
+   "trap": "漏掉任何一个连接条件，结果就变成笛卡尔积。",
+   "keys": [
+    "supplier name",
+    "product name",
+    "every product"
+   ]
+  },
+  {
+   "id": "sql-07",
+   "page": 73,
+   "chapter": "ch07a",
+   "difficulty": 2,
+   "title": "Outer join",
+   "prompt": "Retrieve the number and name of all suppliers together with the numbers of their purchase orders, including suppliers without any purchase order.",
+   "solution": "SELECT S.SUPNR, S.SUPNAME, PO.PONR FROM SUPPLIER S LEFT OUTER JOIN PURCHASE_ORDER PO ON S.SUPNR = PO.SUPNR",
+   "ordered": false,
+   "hint": "「including … without」= 要保留配不上的行 → LEFT OUTER JOIN，SUPPLIER 放左边。",
+   "trap": "用普通 JOIN 会把没有订单的供应商（如 32、52）丢掉。",
+   "keys": [
+    "all suppliers",
+    "including",
+    "without any purchase order"
+   ]
+  },
+  {
+   "id": "sql-08",
+   "page": 78,
+   "chapter": "ch07a",
+   "difficulty": 2,
+   "title": "课件 Exercise (2)",
+   "prompt": "(Slide exercise 2) Retrieve the product numbers and names of the products that have a total ordered quantity of more than 10.",
+   "solution": "SELECT P.PRODNR, P.PRODNAME FROM PRODUCT P, PO_LINE POL WHERE P.PRODNR = POL.PRODNR GROUP BY P.PRODNR, P.PRODNAME HAVING SUM(POL.QUANTITY) > 10",
+   "ordered": false,
+   "hint": "总订购量 = SUM(QUANTITY)，按产品分组；聚合条件写在 HAVING。",
+   "trap": "「more than 10」是 > 10。SELECT 里的 PRODNAME 也要放进 GROUP BY。",
+   "keys": [
+    "total ordered quantity",
+    "more than 10"
+   ]
+  },
+  {
+   "id": "sql-09",
+   "page": 78,
+   "chapter": "ch07a",
+   "difficulty": 2,
+   "title": "课件 Exercise (3)",
+   "prompt": "(Slide exercise 3) Write a join query to retrieve all product numbers together with the number of the supplier supplying it, including the ones without a supplier.",
+   "solution": "SELECT P.PRODNR, S.SUPNR FROM PRODUCT P LEFT OUTER JOIN SUPPLIES S ON P.PRODNR = S.PRODNR",
+   "ordered": false,
+   "hint": "「all product numbers … including the ones without a supplier」→ PRODUCT 放在 LEFT JOIN 左边。",
+   "trap": "示例数据里产品 0306 没有任何供应商，它必须出现在结果里，SUPNR 是 NULL。",
+   "keys": [
+    "all product numbers",
+    "including",
+    "without a supplier"
+   ]
+  },
+  {
+   "id": "sql-10",
+   "page": 4,
+   "chapter": "ch07b",
+   "difficulty": 2,
+   "title": "嵌套查询（IN）",
+   "prompt": "Retrieve the names of the suppliers that supply the product 'Chateau Haut Brion, 2008', using a nested query.",
+   "solution": "SELECT SUPNAME FROM SUPPLIER WHERE SUPNR IN (SELECT SUPNR FROM SUPPLIES WHERE PRODNR IN (SELECT PRODNR FROM PRODUCT WHERE PRODNAME = 'Chateau Haut Brion, 2008'))",
+   "ordered": false,
+   "hint": "从里往外：先用名字找 PRODNR，再找谁供它，最后取名字。",
+   "trap": "子查询可能返回多个值，所以要用 IN，不能用 =。",
+   "keys": [
+    "names of the suppliers",
+    "nested query"
+   ]
+  },
+  {
+   "id": "sql-11",
+   "page": 10,
+   "chapter": "ch07b",
+   "difficulty": 3,
+   "title": "相关子查询",
+   "prompt": "Retrieve the supplier number, product number and purchase price of every supply whose purchase price is higher than the average purchase price of that same product.",
+   "solution": "SELECT SU1.SUPNR, SU1.PRODNR, SU1.PURCHASE_PRICE FROM SUPPLIES SU1 WHERE SU1.PURCHASE_PRICE > (SELECT AVG(SU2.PURCHASE_PRICE) FROM SUPPLIES SU2 WHERE SU2.PRODNR = SU1.PRODNR)",
+   "ordered": false,
+   "hint": "内层查询要引用外层的 PRODNR → 相关子查询，外层每一行都重算一次平均值。",
+   "trap": "关键词是「that same product」：漏掉 SU2.PRODNR = SU1.PRODNR 就成了跟全体平均比。",
+   "keys": [
+    "higher than",
+    "average",
+    "that same product"
+   ]
+  },
+  {
+   "id": "sql-12",
+   "page": 15,
+   "chapter": "ch07b",
+   "difficulty": 3,
+   "title": "ALL 的改写",
+   "prompt": "Retrieve the supplier number and name of the supplier(s) with the highest supplier status (ignore NULL status).",
+   "solution": "SELECT SUPNR, SUPNAME FROM SUPPLIER WHERE SUPSTATUS = (SELECT MAX(SUPSTATUS) FROM SUPPLIER)",
+   "ordered": false,
+   "hint": "课件写法是 SUPSTATUS >= ALL (SELECT SUPSTATUS …)。这个练习场用的是 SQLite，它不支持 ALL / ANY，请改写成和 MAX 子查询比较。",
+   "trap": "就算用支持 ALL 的数据库，子查询里有 NULL 时 >= ALL 的结果也会变成未知，查不出任何行，要先排除 NULL。",
+   "keys": [
+    "highest",
+    "ignore NULL"
+   ]
+  },
+  {
+   "id": "sql-13",
+   "page": 20,
+   "chapter": "ch07b",
+   "difficulty": 2,
+   "title": "NOT EXISTS",
+   "prompt": "Retrieve the number and name of all suppliers that have no purchase orders at all.",
+   "solution": "SELECT SUPNR, SUPNAME FROM SUPPLIER S WHERE NOT EXISTS (SELECT * FROM PURCHASE_ORDER PO WHERE PO.SUPNR = S.SUPNR)",
+   "ordered": false,
+   "hint": "「no … at all」→ NOT EXISTS，子查询里连回外层的 SUPNR。",
+   "trap": "NOT IN 遇到子查询里有 NULL 会出意外；NOT EXISTS 更稳。",
+   "keys": [
+    "no purchase orders at all"
+   ]
+  },
+  {
+   "id": "sql-14",
+   "page": 27,
+   "chapter": "ch07b",
+   "difficulty": 2,
+   "title": "集合运算 EXCEPT",
+   "prompt": "Retrieve the product numbers of the products that are supplied by at least one supplier but have never been ordered.",
+   "solution": "SELECT PRODNR FROM SUPPLIES EXCEPT SELECT PRODNR FROM PO_LINE",
+   "ordered": false,
+   "hint": "「被供应的」减去「被订过的」= EXCEPT。",
+   "trap": "EXCEPT 会自动去重；SQLite 支持 EXCEPT，课件里有的数据库叫 MINUS。",
+   "keys": [
+    "at least one supplier",
+    "never been ordered"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+export type Origin = 'past_exam' | 'generated'
+export type Kind = 'exam_style' | 'concept_check' | 'exercise_variant' | 'slide_exercise'
+export interface Option { text: string; note: string }
+export interface Step { label: string; text: string }
+export interface Ref { lesson: string; page: number; file: string; title: string }
+export interface Question {
+  id: string; stage: string; chapter: string; type: 'mcq'; difficulty: 1 | 2 | 3
+  origin: Origin; kind: Kind; source_file: string; source_page: number | null
+  q: string; options: Option[]; answer: number; oneLine: string
+  steps: Step[]; traps: string[]; refs: Ref[]; hint: string; keys: string[]
+}
+export interface SqlChallenge {
+  id: string; page: number; chapter: string; difficulty: 1 | 2 | 3; title: string
+  prompt: string; solution: string; ordered: boolean; hint: string; trap: string; keys: string[]
+}
+export type ErrorTag = 'misread' | 'confused' | 'skipped_step' | 'edge_case'
+export interface GraveEntry { qid: string; tag: ErrorTag; level: number; due: number; misses: number; since: number }
+export interface QStat { seen: number; correct: number; wrong: number; last: 0 | 1; at: number }
+export interface BossRun { at: number; score20: number; raw: number; correct: number; wrong: number; skipped: number; minutes: number }
+export interface Save {
+  v: 1
+  score: number; combo: number; bestCombo: number
+  hp: { day: string; value: number }
+  coins: string[]
+  sound: boolean; crt: boolean; theme: 'night' | 'paper'
+  stats: Record<string, QStat>
+  favorites: string[]
+  graveyard: Record<string, GraveEntry>
+  sqlSolved: Record<string, number>
+  best: Record<string, number>
+  bossRuns: BossRun[]
+}

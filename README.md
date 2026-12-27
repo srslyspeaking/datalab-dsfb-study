@@ -18,3 +18,9 @@ The optional AI tutor is connected through a rate-limited Cloudflare Worker. The
 Open: https://srslyspeaking.github.io/datalab-dsfb-study/pdbm/
 
 A separate study companion in the same Data+Lab style, kept in [`pdbm/`](pdbm/): 619 lecture slides page by page with short Chinese explanations, 61 checkpoints with quizzes, a 292-question bank with a wrong-answer book, a 20-question mock exam (+1 / −⅓ / 0), open exercises and flashcards. Progress is stored in the current browser only.
+
+## PDBM Arcade（像素街机复习站）
+
+- 线上地址：https://srslyspeaking.github.io/datalab-dsfb-study/arcade/
+- 源码在 `arcade-src/`（React + Vite + TypeScript + Tailwind），打包结果在 `arcade/`。
+- 改 `arcade-src/src/data/questions.json` 并 push 后，`.github/workflows/arcade.yml` 会自动重新打包并发布。完整步骤见 `arcade-src/README.md`。
