@@ -1,0 +1,111 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { CHAPTER_LABEL, KIND_LABEL, STAGES } from '../lib/config'
+import { QUESTIONS, QMAP, shuffle } from '../lib/data'
+import { useStore } from '../lib/store'
+import type { Question } from '../lib/types'
+import { QuestionCard, type Outcome } from '../components/QuestionCard'
+import { Arena } from '../components/Arena'
+import { FightLayout } from '../components/FightLayout'
+import { useBattle } from '../lib/battle'
+
+type Filter = { stage: string; kind: string; diff: string; origin: string; scope: string; order: string; n: number }
+
+export default function Practice() {
+  const [params] = useSearchParams()
+  const { save, setRunState } = useStore()
+  const [f, setF] = useState<Filter>({ stage: params.get('stage') || 'ALL', kind: 'ALL', diff: 'ALL', origin: 'ALL', scope: params.get('scope') || 'all', order: 'random', n: params.get('scope') === 'noted' ? 0 : 15 })
+  const [run, setRun] = useState<Question[] | null>(null)
+  const [i, setI] = useState(0)
+  const [log, setLog] = useState<Outcome[]>([])
+  const battle = useBattle()
+  const [streak, setStreak] = useState(0)
+
+  // resume the run in progress (after a refresh, or from another device): same questions, same order, same place,
+  // with the newest version of each question; an answered question counts as done
+  const restored = useRef(false)
+  useEffect(() => {
+    if (restored.current) return; restored.current = true
+    const r = save.run
+    if (!r || !r.ids?.length || params.get('scope')) return
+    const list = r.ids.map(id => QMAP[id]).filter(Boolean)
+    if (!list.length) return
+    const done = Math.min(list.length, Math.max(r.i, r.correct.length))
+    setF(x => ({ ...x, ...(r.filter as Partial<Filter>) }))
+    setRun(list); setI(done); setStreak(r.streak || 0)
+    setLog(r.correct.map(c => ({ correct: c, choice: null, hinted: false, mult: 1, gained: 0 })))
+    battle.reset({ foeMax: r.foeMax, foeHp: r.foeHp, heroHp: save.hp.value, heroMax: 5, tier: list[Math.min(done, list.length - 1)]?.difficulty || 1 })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!restored.current) return
+    if (!run) { if (save.run) setRunState(null); return }
+    setRunState({ ids: run.map(q => q.id), i, streak, correct: log.map(o => o.correct), filter: f, foeHp: battle.s.foeHp, foeMax: battle.s.foeMax, at: Date.now() })
+  }, [run, i, log, streak, battle.s.foeHp]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pool = useMemo(() => QUESTIONS.filter(q =>
+    (f.stage === 'ALL' || q.stage === f.stage) && (f.kind === 'ALL' || q.kind === f.kind) && (f.diff === 'ALL' || String(q.difficulty) === f.diff) &&
+    (f.origin === 'ALL' || q.origin === f.origin) &&
+    (f.scope === 'all' || (f.scope === 'new' && !save.stats[q.id]) || (f.scope === 'wrong' && save.stats[q.id]?.last === 0) || (f.scope === 'fav' && save.favorites.includes(q.id)) || (f.scope === 'noted' && !!save.notes[q.id]))
+  ), [f, save.stats, save.favorites, save.notes])
+
+  const start = () => {
+    const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
+    setRun(list); setI(0); setLog([]); setStreak(0)
+    battle.reset({ foeMax: list.length * 100, foeHp: list.length * 100, heroHp: save.hp.value, heroMax: 5, tier: list[0]?.difficulty || 1 })
+  }
+  const answered = (o: Outcome) => {
+    setLog(l => [...l, o])
+    if (o.correct) { const st = streak + 1; setStreak(st); battle.hit(100, st, st >= 3 ? 200 : 100) }
+    else { setStreak(0); battle.counter(Math.max(0, save.hp.value - 1), 'MISS!') }
+  }
+  const next = () => {
+    if (!run) return
+    if (i + 1 >= run.length) battle.ko(); else battle.setTier(run[i + 1].difficulty)
+    setI(i + 1)
+  }
+  const set = (k: keyof Filter) => (e: React.ChangeEvent<HTMLSelectElement>) => setF({ ...f, [k]: k === 'n' ? +e.target.value : e.target.value })
+  const Sel = ({ k, label, opts }: { k: keyof Filter; label: string; opts: [string, string][] }) => (
+    <label className="grid gap-1"><span className="px text-[12px] text-[var(--muted)]">{label}</span>
+      <select value={String(f[k])} onChange={set(k)} className="bg-[var(--panel2)] text-[var(--text)] p-2 mono text-[14px]" style={{ boxShadow: '0 0 0 2px var(--line)' }}>
+        {opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>)
+
+  if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
+    <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
+      <span>▶ 进度会自动保存，刷新或换设备都从这一题接着做</span>
+      <button className="btn sm ml-auto" onClick={() => { if (confirm('结束这一局，回到选题？已答的题记录都会保留。')) setRun(null) }}>结束这一局</button>
+    </div>
+    <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} />
+  </FightLayout>
+  if (run) {
+    const c = log.filter(o => o.correct).length
+    return <div className="grid gap-5">{save.fx !== 'off' && <Arena s={battle.s} chapter={run[run.length - 1]?.chapter} note="全部答完" />}<section className="frame green p-6 text-center">
+      <h2 className="px text-[23px] text-[var(--green)]">STAGE CLEAR</h2>
+      <p className="px text-[17px]">{c} / {run.length} 正确</p>
+      <p className="text-[var(--muted)]">答错的题都进了复活队列，按间隔重复再挑战。</p>
+      <div className="flex justify-center gap-3 mt-4"><button className="btn cyan" onClick={start}>再来一局</button><button className="btn" onClick={() => setRun(null)}>换筛选条件</button></div>
+    </section></div>
+  }
+  return (
+    <section className="frame p-5">
+      <h1 className="px text-[20px] text-[var(--cyan)] mt-0">PRACTICE · 真题训练器</h1>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Sel k="stage" label="关卡" opts={[['ALL', '全部关卡'], ...STAGES.map(s => [s.id, `${s.code} ${s.title}`] as [string, string])]} />
+        <Sel k="kind" label="题型" opts={[['ALL', '全部题型'], ...Object.entries(KIND_LABEL)]} />
+        <Sel k="diff" label="难度" opts={[['ALL', '全部难度'], ['1', '★ 概念'], ['2', '★★ 标准'], ['3', '★★★ BOSS']]} />
+        <Sel k="origin" label="来源" opts={[['ALL', '全部'], ['past_exam', 'past_exam'], ['generated', 'generated']]} />
+        <Sel k="scope" label="范围" opts={[['all', '所有题'], ['new', '没做过的'], ['wrong', '上次做错的'], ['fav', '道具箱（收藏）'], ['noted', '写过笔记的']]} />
+        <Sel k="order" label="顺序" opts={[['random', '随机'], ['seq', '按章节顺序']]} />
+        <Sel k="n" label="题数" opts={[['10', '10 题'], ['15', '15 题'], ['30', '30 题'], ['0', '全部']]} />
+      </div>
+      <div className="flex items-center gap-4 mt-6 flex-wrap">
+        <button className="btn cyan" disabled={!pool.length} onClick={start}>▶ START（{pool.length} 题可选）</button>
+        <span className="vt text-[14px] text-[var(--muted)]">全键盘：1–4 选择 · Enter 确认/下一题 · H 提示 · F 收藏 · 5–8 错因</span>
+      </div>
+      {f.origin === 'past_exam' && !pool.length && <p className="text-[var(--amber)] mt-4">你本地文件夹里没有往年真题，所以 past_exam 目前是空的。往 questions.json 里加题并标 origin: "past_exam" 后这里就会出现。</p>}
+      <details className="mt-6"><summary className="px text-[13px] text-[var(--muted)] cursor-pointer">各章题量</summary>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3 text-[14px]">
+          {Object.entries(CHAPTER_LABEL).map(([k, v]) => <div key={k}>{v}：{QUESTIONS.filter(q => q.chapter === k).length}</div>)}
+        </div></details>
+    </section>
+  )
+}

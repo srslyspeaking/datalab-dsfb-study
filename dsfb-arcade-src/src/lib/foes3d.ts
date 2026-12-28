@@ -1,0 +1,16 @@
+// Foe roster for the 3D arena: Kenney Cube Pets (+ the Mini Dungeon orc as a boss), all CC0.
+export type Tier = 1 | 2 | 3
+export interface FoeInfo { id: string; name: string; zh: string; file: string; scale: number }
+const pet = (id: string, zh: string, scale = 1): FoeInfo => ({ id, name: id.toUpperCase(), zh, file: `pets/animal-${id}.glb`, scale })
+export const POOLS: Record<Tier, FoeInfo[]> = {
+  1: [pet('chick', '小鸡'), pet('bunny', '兔兔'), pet('hamster', '仓鼠'), pet('mouse', '小鼠'), pet('bee', '蜜蜂'), pet('caterpillar', '毛毛虫'), pet('fish', '小鱼'),
+    pet('penguin', '企鹅'), pet('axolotl', '六角恐龙'), pet('mallard', '小野鸭'), pet('squirrel', '松鼠'), pet('crab', '螃蟹'), pet('beetle', '甲虫'), pet('parrot', '鹦鹉')],
+  2: [pet('fox', '狐狸'), pet('dog', '小狗'), pet('cat', '猫咪'), pet('raccoon', '浣熊'), pet('pig', '小猪'), pet('goat', '山羊'), pet('hog', '野猪'), pet('monkey', '猴子'),
+    pet('koala', '考拉'), pet('skunk', '臭鼬'), pet('cow', '奶牛'), pet('deer', '小鹿'), pet('donkey', '毛驴'), pet('zebra', '斑马'), pet('eagle', '老鹰'),
+    pet('tapir', '貘'), pet('platypus', '鸭嘴兽'), pet('beaver', '河狸'), pet('panda', '熊猫'), pet('jackalope', '鹿角兔'), pet('hyena', '鬣狗')],
+  3: [pet('dragon', '小龙', 1.55), pet('crystal-golem', '水晶魔像', 1.55), pet('yeti', '雪怪', 1.5), pet('lion', '狮子', 1.5), pet('tiger', '老虎', 1.5),
+    pet('buffalo', '水牛', 1.5), pet('elephant', '大象', 1.45), pet('unicorn', '独角兽', 1.5), pet('polar', '北极熊', 1.5), pet('giraffe', '长颈鹿', 1.35),
+    { id: 'orc', name: 'ORC', zh: '兽人', file: 'dungeon/character-orc.glb', scale: 1.5 }],
+}
+export function pickFoe(tier: Tier, seed: number): FoeInfo { const p = POOLS[tier]; return p[Math.abs(seed * 2654435761 | 0) % p.length] }
+

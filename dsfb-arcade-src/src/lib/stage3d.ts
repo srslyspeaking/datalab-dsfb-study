@@ -1,0 +1,589 @@
+// A small Three.js diorama for the battle arena. Every chapter gets its own scene built from Kenney packs (CC0):
+// floor tiles, a back row (walls, trees or terrain tiles) and props. Hero and weapon are chosen in the settings page.
+// Every hit follows the game-feel recipe: wind-up → dash → hit-stop → hit flash → debris → knockback → decaying camera shake.
+import * as THREE from 'three'
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import type { FoeInfo, Tier } from './foes3d'
+import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, WEAPONS, type Theme, type Prop, type Scatter, type Air } from './themes'
+export type { FoeInfo, Tier }
+
+const BASE = `${import.meta.env.BASE_URL}assets/3d/`
+const TIER_H: Record<Tier, number> = { 1: 0.7, 2: 0.9, 3: 1.25 }
+const HERO_H = 1.05
+// The stage is a long strip: each correct answer the hero runs RUN_STEP to the right (the world scrolls left),
+// side-scroller style; near the end of the strip a fresh one is built.
+const RUN_LEN = 44, RUN_STEP = 3.2, SEG = 10.5
+const READY_POSE = [-1.0, 0.9, 0.2, 0.5]   // arm-left x, arm-left z, torso y, weapon tilt
+const LANE = (z: number) => z > -1.25 && z < 1.9     // the running lane: nothing may stand here
+const loader = new GLTFLoader()
+const cache = new Map<string, Promise<GLTF>>()
+const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
+const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f)); return cache.get(f)! }
+const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
+const hash = (a: number, b: number) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x) }
+const shadowy = (o: THREE.Object3D) => { o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } }); return o }
+const boxOf = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o)
+
+class Actor {
+  root = new THREE.Group(); mixer: THREE.AnimationMixer; clips: Record<string, THREE.AnimationClip> = {}; current?: THREE.AnimationAction
+  mats: THREE.MeshStandardMaterial[] = []; home = new THREE.Vector3(); baseScale = 1; body: THREE.Object3D; dead = false
+  constructor(g: GLTF, skinned: boolean) {
+    const obj = skinned ? skClone(g.scene) : g.scene.clone(true)
+    obj.traverse(o => {
+      const m = o as THREE.Mesh
+      if (m.isMesh) {
+        m.castShadow = true; m.receiveShadow = true
+        const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.emissive = new THREE.Color(0); m.material = mat; this.mats.push(mat)
+      }
+    })
+    this.body = obj; this.root.add(obj)
+    this.mixer = new THREE.AnimationMixer(obj)
+    for (const c of g.animations) this.clips[c.name] = c
+  }
+  play(name: string, opt: { loop?: boolean; fade?: number; speed?: number } = {}) {
+    const clip = this.clips[name]; if (!clip) return 0
+    const a = this.mixer.clipAction(clip)
+    a.reset(); a.setLoop(opt.loop === false ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = true; a.timeScale = opt.speed || 1
+    if (this.current && this.current !== a) a.crossFadeFrom(this.current, opt.fade ?? 0.12, false)
+    a.play(); this.current = a
+    return clip.duration / (opt.speed || 1)
+  }
+  glow(color: number, k: number) { for (const m of this.mats) { m.emissive.setHex(color); m.emissiveIntensity = k } }
+  dispose() { this.mixer.stopAllAction(); for (const m of this.mats) m.dispose() }
+}
+
+export class Stage3D {
+  renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera: THREE.PerspectiveCamera
+  hero?: Actor; foe?: Actor; foeInfo?: FoeInfo; ready: Promise<void>
+  themeId = ''; heroId = ''; weaponId = ''
+  private world = new THREE.Group(); private bobbers: { o: THREE.Object3D; y: number; amp: number; ph: number }[] = []
+  private water?: THREE.Mesh; private air?: { pts: THREE.Points; vel: Float32Array; kind: Air['kind'] }
+  private swayers: { o: THREE.Object3D; ph: number }[] = []
+  private fogTarget = new THREE.Color(0x14121c); private themeFog = new THREE.Color(0x14121c); private moodBoss = new THREE.Color(0x3a0a12)
+  private shieldMesh?: THREE.Mesh; private shieldN = 0; private shieldPulse = 0
+  private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight
+  private clock = new THREE.Clock(); private raf = 0; private frozen = 0; private shakeT = 0; private shakeDur = 0; private shakeAmp = 0; private shakeDir = 1
+  private camBase = new THREE.Vector3(0.2, 2.6, 6.2); private fovBase = 32; private punchT = 0
+  private particles: { m: THREE.Mesh; v: THREE.Vector3; life: number; age: number; spin: THREE.Vector3; ring?: boolean }[] = []
+  private accent: THREE.PointLight; private accentBase = 10; private flicker = false; private bossLight: THREE.PointLight; private warn = false; private visible = true
+  private run = 0; private spawnToken = 0; private themeToken = 0; private heroToken = 0; private lastTier: Tier = 1
+  lite = false
+  private scroll = 0; private running = false; private pending = 0; private down = false
+  /** total distance run this session (shown as metres in the arena) */
+  dist = 0
+  private armL?: THREE.Object3D; private torso?: THREE.Object3D; private weapon?: THREE.Object3D
+  private readyK = 0; private readyTarget = 0
+  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot' | 'blocked' | 'coin' | 'revive' | 'ready' | 'run' | 'step') => void = () => {}
+  onFade: (hidden: boolean) => void = () => {}
+
+  constructor(canvas: HTMLCanvasElement, opts: { theme: string; hero: string; weapon: string }) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    this.camera = new THREE.PerspectiveCamera(this.fovBase, 2, 0.1, 60)
+    this.scene.fog = new THREE.Fog(0x14121c, 9, 18)
+    this.hemi = new THREE.HemisphereLight(0xcfd8ff, 0x2a2233, 1.25); this.scene.add(this.hemi)
+    this.sun = new THREE.DirectionalLight(0xffffff, 1.6); this.sun.position.set(2.5, 6, 4); this.sun.castShadow = true
+    this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -6, right: 6, top: 4, bottom: -4 }); this.sun.shadow.bias = -0.0015; this.scene.add(this.sun)
+    this.accent = new THREE.PointLight(0xffa24a, 10, 7, 1.6); this.scene.add(this.accent)
+    this.bossLight = new THREE.PointLight(0xff2a3a, 0, 5, 1.5); this.bossLight.position.set(1.8, 1.4, 0.8); this.scene.add(this.bossLight)
+    this.scene.add(this.world)
+    this.ready = Promise.all([this.setTheme(opts.theme, true), this.setHero(opts.hero, opts.weapon)]).then(() => undefined)
+    this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop)
+    ;(window as unknown as { __stage?: Stage3D }).__stage = this
+  }
+
+  /* ---------- scene building ---------- */
+  private async place(p: Prop, into: THREE.Group, opt: { center?: boolean; dark?: boolean; far?: boolean } = {}) {
+    const list = Array.isArray(p.m) ? p.m : [p.m]
+    const gs = await Promise.all(list.map(load))
+    const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); let y = 0
+    for (const m of gs) { const o = m.scene.clone(true); o.position.y = y; inner.add(o); const b = boxOf(o); y = b.max.y }
+    if (opt.center) { const b = boxOf(inner); inner.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2) }
+    const b = boxOf(g), hh = b.max.y - Math.min(0, b.min.y)
+    // scattered items: size by their largest side, so wide flat pieces (slabs, logs) don't blow up
+    const size = opt.center ? Math.max(hh, (b.max.x - b.min.x) * 0.8, (b.max.z - b.min.z) * 0.8) : hh
+    const s = p.s ?? (p.h ? p.h / Math.max(0.01, size) : 1)
+    g.scale.setScalar(s); g.rotation.y = p.ry || 0; g.position.set(p.x, p.y || 0, p.z)
+    if (opt.far) g.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = false; m.receiveShadow = false } })
+    else shadowy(g)
+    if (opt.dark) g.traverse(c => { // foreground: dark, out-of-focus silhouettes that frame the shot
+      const m = c as THREE.Mesh
+      if (m.isMesh) { const mats = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const k = (x as THREE.MeshStandardMaterial).clone(); k.color?.multiplyScalar(0.22); if (k.map) k.map = null; return k }); m.material = Array.isArray(m.material) ? mats : mats[0]; m.castShadow = false }
+    })
+    into.add(g)
+    if (p.bob) this.bobbers.push({ o: g, y: p.y || 0, amp: p.bob, ph: Math.random() * 6 })
+    if (list.some(m => /banner|flag/.test(m))) this.swayers.push({ o: g, ph: Math.random() * 6 })
+  }
+  /** Random, uneven scatter for one depth layer. Keeps the centre lane and the fighters' feet clear, and keeps items apart. */
+  private scatter(L: Scatter | undefined, w: THREE.Group, jobs: Promise<unknown>[], used: [number, number, number][], kind: 'mid' | 'fore' | 'far', indoor: boolean) {
+    if (!L) return
+    const span = kind === 'far' ? 4 : (RUN_LEN + 6) / 12   // the layer densities were written for a 12-unit-wide stage
+    const n = Math.round((this.lite ? Math.ceil(L.n / 2) : L.n) * span)
+    for (let i = 0, tries = 0; i < n && tries < n * 40; tries++) {
+      let x: number, z: number
+      if (kind === 'far') { x = -11 + Math.random() * (RUN_LEN + 22); z = -5.5 - Math.random() * 5 }
+      else if (kind === 'fore') { x = -4.2 + Math.random() * (RUN_LEN + 8); if (Math.abs(x) < 2.6) continue; z = 2.1 + Math.random() * 0.6 }
+      else { x = -6 + Math.random() * (RUN_LEN + 12); z = (indoor ? -2.15 : -2.3) + Math.random() * 4.3 }
+      if (kind === 'mid' && LANE(z)) continue       // the running lane, hero and monster
+      const h = L.h[0] + Math.random() * (L.h[1] - L.h[0]), r = kind === 'far' ? 1.1 : 0.22 + h * 0.22
+      if (!used.every(([a, b, rr]) => (a - x) ** 2 + (b - z) ** 2 > (r + rr) ** 2)) continue
+      used.push([x, z, r]); i++
+      const m = L.m[Math.floor(Math.random() * L.m.length)]
+      jobs.push(this.place({ m, x, z, h, ry: Math.random() * Math.PI * 2, y: kind === 'far' ? -0.1 : -Math.random() * 0.03 }, w, { center: true, dark: kind === 'fore', far: kind === 'far' }).catch(() => undefined))
+    }
+  }
+  private async buildWorld(t: Theme) {
+    const w = new THREE.Group(), jobs: Promise<unknown>[] = []
+    // floor: one tile per cell, scaled to 1×1, tops at y = 0
+    const cells: [number, number, string][] = []
+    for (let z = -2; z <= 4; z++) {
+      const row = t.floor.rows && z in t.floor.rows ? t.floor.rows[z] : t.floor.m
+      if (!row) continue
+      for (let x = -11; x <= RUN_LEN + 11; x++) { const m = row[Math.floor(hash(x, z) * row.length)]; if (m) cells.push([x, z, m]) }
+    }
+    const uniq = [...new Set(cells.map(c => c[2]))]
+    const gl = Object.fromEntries(await Promise.all(uniq.map(async m => [m, await load(m)] as const)))
+    for (const [x, z, m] of cells) {
+      const o = gl[m].scene.clone(true), b = boxOf(o), s = 1 / Math.max(0.01, b.max.x - b.min.x)
+      o.scale.setScalar(s); o.position.set(x, -b.max.y * s, z)
+      o.traverse(c => { const mm = c as THREE.Mesh; if (mm.isMesh) mm.receiveShadow = true }); w.add(o)
+    }
+    // back row
+    for (const bk of t.back || []) {
+      const z0 = bk.z ?? -2.5
+      if (bk.mode === 'scatter') {
+        for (let x = -11.5, i = 0; x <= RUN_LEN + 11.5; x += bk.step || 0.9, i++) {
+          const m = bk.m[Math.floor(hash(i, 3) * bk.m.length)]
+          jobs.push(this.place({ m, x: x + (hash(i, 7) - 0.5) * 0.4, z: z0 + (hash(i, 9) - 0.5) * 0.6, h: (bk.h || 1.8) * (0.8 + hash(i, 11) * 0.4), ry: hash(i, 13) * 6 }, w))
+        }
+      } else {
+        const samples = await Promise.all(bk.m.map(load))
+        let x = -11.5, i = 0
+        while (x < RUN_LEN + 11.6) {
+          const k = Math.floor(hash(i, 5) * bk.m.length), o = samples[k].scene.clone(true), b = boxOf(o)
+          const wdt = Math.max(0.01, b.max.x - b.min.x), s = bk.s ?? (bk.mode === 'tile' ? 1 / wdt : (bk.h || 1.4) / Math.max(0.01, b.max.y - b.min.y))
+          o.scale.setScalar(s); o.rotation.y = bk.ry || 0; o.position.set(x + wdt * s / 2, bk.mode === 'tile' ? -0.2 * s : 0, z0); w.add(shadowy(o))
+          if (bk.mode === 'tile') { const o2 = o.clone(true); o2.position.z = z0 - 1; o2.rotation.y = Math.PI; w.add(o2) }
+          x += wdt * s; i++
+        }
+      }
+    }
+    if (t.water) {
+      const geo = new THREE.PlaneGeometry(RUN_LEN + 50, 24, 90, 24); geo.rotateX(-Math.PI / 2)
+      const wm = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: t.water, roughness: 0.25, metalness: 0.1, flatShading: true }))
+      wm.position.set(RUN_LEN / 2, -0.22, -6); wm.receiveShadow = true; wm.userData.water = true; w.add(wm)
+    }
+    const used: [number, number, number][] = []
+    for (let k = 0; k * SEG < RUN_LEN + SEG; k++) for (const p0 of t.props) {
+      const flip = k % 2 === 1, x = k * SEG + (flip ? -p0.x : p0.x) + (k ? (hash(k, p0.x) - 0.5) * 0.8 : 0)
+      let z = p0.z
+      if (LANE(z) && Math.abs(p0.x) < 9) z = z < 0.6 ? -1.45 - hash(k, p0.z) * 0.4 : 2.0   // nothing in the running lane
+      const p = { ...p0, x, z, ry: (p0.ry || 0) * (flip ? -1 : 1) }
+      if (k && p0.x === 0) continue
+      jobs.push(this.place(p, w)); used.push([x, z, 0.5])
+    }
+    const indoor = !!t.back?.some(b => b.mode === 'wall')
+    this.scatter(t.mid, w, jobs, used, 'mid', indoor)
+    this.scatter(t.fore, w, jobs, used, 'fore', indoor)
+    if (!indoor) this.scatter(t.far, w, jobs, used, 'far', indoor)
+    if (t.ground) {
+      const g = new THREE.Mesh(new THREE.PlaneGeometry(RUN_LEN + 40, 16), new THREE.MeshStandardMaterial({ color: t.ground, roughness: 1 }))
+      g.rotation.x = -Math.PI / 2; g.position.set(RUN_LEN / 2, -0.01, -1); g.receiveShadow = true; w.add(g)
+    }
+    await Promise.all(jobs)
+    return w
+  }
+  private applyLook(t: Theme) {
+    const fog = this.scene.fog as THREE.Fog; fog.color.setHex(t.fog); this.themeFog.setHex(t.fog); this.fogTarget.setHex(t.fog); this.moodBoss.setHex(t.mood?.boss ?? 0x3a0a12)
+    fog.far = t.far ? 22 : 18
+    this.hemi.color.setHex(t.hemi[0]); this.hemi.groundColor.setHex(t.hemi[1]); this.hemi.intensity = t.hemi[2]
+    this.sun.color.setHex(t.sun[0]); this.sun.intensity = t.sun[1]
+    this.accent.color.setHex(t.accent.color); this.accentBase = t.accent.power; this.accent.intensity = t.accent.power
+    this.accent.position.set(...t.accent.pos); this.flicker = !!t.accent.flicker
+    this.water = undefined
+    this.world.traverse(o => { if (o.userData.water) this.water = o as THREE.Mesh })
+    if (this.air) { this.scene.remove(this.air.pts); this.air.pts.geometry.dispose(); (this.air.pts.material as THREE.Material).dispose(); this.air = undefined }
+    const air = t.air || (t.snow ? { kind: 'snow', color: 0xffffff, n: 260 } as Air : undefined)
+    if (air) {
+      const n = this.lite ? Math.ceil(air.n / 3) : air.n, pos = new Float32Array(n * 3), vel = new Float32Array(n * 3)
+      for (let i = 0; i < n; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 14; pos[i * 3 + 1] = Math.random() * 4.5; pos[i * 3 + 2] = -3 + Math.random() * 6.5
+        const k = air.kind
+        vel[i * 3] = (Math.random() - 0.5) * (k === 'embers' ? 0.25 : 0.12)
+        vel[i * 3 + 1] = k === 'snow' ? -(0.35 + Math.random() * 0.3) : k === 'embers' ? 0.3 + Math.random() * 0.45 : k === 'pollen' ? 0.02 + Math.random() * 0.05 : (Math.random() - 0.5) * 0.06
+        vel[i * 3 + 2] = (Math.random() - 0.5) * 0.08
+      }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+      const glow = air.kind === 'embers' || air.kind === 'sparkle'
+      const size = air.kind === 'snow' ? 0.06 : air.kind === 'embers' ? 0.055 : air.kind === 'pollen' ? 0.045 : 0.035
+      const mat = new THREE.PointsMaterial({ color: air.color, size, transparent: true, opacity: air.kind === 'dust' ? 0.45 : 0.85, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending })
+      this.air = { pts: new THREE.Points(geo, mat), vel, kind: air.kind }; this.scene.add(this.air.pts)
+    }
+  }
+  /** Swap the scenery. Loads first, then fades out, swaps, and fades back in. */
+  async setTheme(id: string, first = false) {
+    const t = THEME_BY_ID[id] || THEME_BY_ID.dungeon
+    if (t.id === this.themeId) return
+    const token = ++this.themeToken; this.themeId = t.id
+    const oldBob = this.bobbers; this.bobbers = []; const oldSway = this.swayers; this.swayers = []
+    const w = await this.buildWorld(t)
+    if (token !== this.themeToken) { this.disposeTree(w); this.swayers = oldSway; return }
+    if (!first && !this.lite) { this.onFade(true); await sleep(230) }
+    this.scene.remove(this.world); this.disposeTree(this.world); void oldBob
+    this.world = w; this.scene.add(w); this.applyLook(t); this.scroll = 0; w.position.x = 0
+    if (!first) this.onFade(false)
+  }
+  private disposeTree(o: THREE.Object3D) { o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) m.geometry?.dispose?.() }) }
+
+  async setHero(heroId: string, weaponId: string) {
+    const h = HERO_BY_ID[heroId] || HEROES[0], wp = WEAPON_BY_ID[weaponId] || WEAPONS[0]
+    if (h.id === this.heroId && wp.id === this.weaponId) return
+    const token = ++this.heroToken
+    const [g, wg] = await Promise.all([load(h.m), load(wp.m)])
+    if (token !== this.heroToken) return
+    this.heroId = h.id; this.weaponId = wp.id
+    const a = new Actor(g, true)
+    const bb = boxOf(a.root); a.baseScale = HERO_H / Math.max(0.01, bb.max.y - bb.min.y); a.root.scale.setScalar(a.baseScale)
+    a.root.position.set(-1.05, 0, 0.45); a.root.rotation.y = Math.PI / 2 - 0.45; a.home.copy(a.root.position)
+    // weapon in the right hand: normalise length along +y, put the grip at the hand
+    const wo = wg.scene.clone(true); shadowy(wo)
+    const holder = new THREE.Group(), tilt = new THREE.Group(); tilt.add(wo); holder.add(tilt)
+    if (wp.tilt) tilt.rotation.set(...wp.tilt)
+    const wb = boxOf(tilt), len = Math.max(0.01, wb.max.y - wb.min.y), ws = wp.len / len
+    tilt.scale.setScalar(ws); tilt.position.y = -(wb.min.y + len * wp.grip) * ws
+    let hand: THREE.Object3D | undefined; a.root.traverse(o => { if (o.name === 'arm-left') hand = o })   // the arm on the camera side, so the weapon stays in view
+    if (hand) { holder.position.set(0, -0.25, 0.05); holder.rotation.set(0.5, 0, 0.4); hand.add(holder) }   // held up in the fist, blade raised
+    this.armL = hand; this.weapon = holder; this.torso = undefined; a.root.traverse(o => { if (o.name === 'torso') this.torso = o })
+    const had = !!this.hero
+    if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
+    this.scene.add(a.root); this.hero = a; a.play('idle')
+    if (had) { a.play('emote-yes', { loop: false }); setTimeout(() => this.hero === a && a.play('idle', { fade: 0.2 }), 650) }
+  }
+
+  async spawn(info: FoeInfo, tier: Tier) {
+    const token = ++this.spawnToken; this.lastTier = tier
+    const g = await load(info.file); await this.ready
+    if (token !== this.spawnToken) return
+    if (this.foe && !this.foe.dead) { this.scene.remove(this.foe.root); this.foe.dispose() }   // a beaten one was left lying in the world
+    const a = new Actor(g, info.file.includes('character-'))
+    const bb = boxOf(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
+    a.baseScale = (TIER_H[tier] * (info.scale > 1.4 ? 1.1 : 1)) / hgt
+    a.root.scale.setScalar(a.baseScale)
+    a.root.position.set(1.1, 0, 0.45); a.root.rotation.y = -Math.PI / 2 + 0.45; a.home.copy(a.root.position)
+    this.scene.add(a.root); this.foe = a; this.foeInfo = info
+    this.bossLight.intensity = tier === 3 ? 6 : 0
+    this.fogTarget.copy(this.themeFog); if (tier === 3) this.fogTarget.lerp(this.moodBoss, 0.65)
+    a.play('idle')
+    if (this.lite) return
+    a.root.position.y = 2.2
+    await this.tween(260, t => { a.root.position.y = 2.2 * (1 - ease.in(t)); a.root.scale.set(a.baseScale * .85, a.baseScale * 1.2, a.baseScale * .85) })
+    this.burst(a.root.position.clone().add(new THREE.Vector3(0, 0.05, 0)), 8, [0x9a93b0, 0x6e6a80], -1, 0.6, 0.55, Math.PI)
+    await this.tween(200, t => { const k = Math.sin(t * Math.PI) * 0.25; a.root.scale.set(a.baseScale * (1 + k), a.baseScale * (1 - k), a.baseScale * (1 + k)) })
+    a.root.scale.setScalar(a.baseScale); a.play('positive', { loop: false }); setTimeout(() => this.foe === a && a.play('idle'), 300)
+  }
+
+  setWarn(w: boolean) { this.warn = w }
+  setVisible(v: boolean) { this.visible = v; if (v && !this.raf) { this.clock.getDelta(); this.raf = requestAnimationFrame(this.loop) } }
+
+  /* ---------- effects ---------- */
+  private tween(ms: number, f: (t: number) => void) {
+    return new Promise<void>(res => { const t0 = performance.now(); let paused = 0
+      const step = () => { if (this.frozen > 0) { paused += 16; requestAnimationFrame(step); return }
+        const t = Math.min(1, (performance.now() - t0 - paused) / ms); f(t); if (t < 1) requestAnimationFrame(step); else res() }
+      step() })
+  }
+  private async hitstop(ms: number) { if (this.lite) ms = Math.min(ms, 40); this.frozen++; await sleep(ms); this.frozen-- }
+  private shake(amp: number, ms: number, dir = 1) { if (this.lite) return; this.shakeAmp = amp; this.shakeDur = ms; this.shakeT = ms; this.shakeDir = dir }
+  private punch() { if (!this.lite) this.punchT = 1 }
+  private flash(a: Actor, color: number, ms: number) { a.glow(color, 1.6); setTimeout(() => a.glow(0, 0), ms) }
+  private burst(at: THREE.Vector3, n: number, colors: number[], dir: number, speed = 2.4, size = 0.09, spread = Math.PI / 2) {
+    if (this.lite) n = Math.ceil(n / 3)
+    for (let i = 0; i < n; i++) {
+      const s = size * (0.6 + Math.random() * 0.8)
+      const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), new THREE.MeshStandardMaterial({ color: colors[i % colors.length], emissive: colors[i % colors.length], emissiveIntensity: 0.35 }))
+      m.position.copy(at); m.castShadow = true; this.scene.add(m)
+      const a = (dir > 0 ? 0 : Math.PI) + (Math.random() - 0.5) * spread, up = 0.6 + Math.random() * 1.4
+      this.particles.push({ m, v: new THREE.Vector3(Math.cos(a) * speed * (0.5 + Math.random()), up * speed * 0.6, (Math.random() - 0.5) * speed * 0.8), life: 0.45 + Math.random() * 0.35, age: 0, spin: new THREE.Vector3(Math.random() * 9, Math.random() * 9, 0) })
+    }
+  }
+  private ring(at: THREE.Vector3, color: number) {
+    if (this.lite) return
+    const m = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.03, 6, 24), new THREE.MeshBasicMaterial({ color, transparent: true }))
+    m.position.copy(at); m.rotation.y = Math.PI / 2; this.scene.add(m); this.particles.push({ m, v: new THREE.Vector3(), life: 0.38, age: 0, spin: new THREE.Vector3(), ring: true })
+  }
+  private head(a: Actor) { const b = boxOf(a.root); return new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y + (b.max.y - b.min.y) * 0.55, (b.min.z + b.max.z) / 2) }
+
+  /** Loot: the food pops out of the monster, bounces, then flies into the hero. */
+  async dropFood(id: string) {
+    await this.ready; const H = this.hero; if (!H) return
+    const g = await load(`food:${id}`)
+    const o = shadowy(g.scene.clone(true)), b = boxOf(o), s = 0.42 / Math.max(0.01, b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)
+    const item = new THREE.Group(); item.add(o); o.scale.setScalar(s); o.position.y = -b.min.y * s
+    const from = (this.foe?.home ?? new THREE.Vector3(1.1, 0, 0.45)).clone(); item.position.copy(from).setY(0.6); this.scene.add(item)
+    const glow = new THREE.PointLight(0xffe08a, 4, 2, 1.5); glow.position.y = 0.3; item.add(glow)
+    const land = from.clone().add(new THREE.Vector3(-0.55, 0, 0.35))
+    await this.tween(this.lite ? 200 : 520, t => {
+      item.position.lerpVectors(from, land, t); item.position.y = 0.6 + Math.sin(t * Math.PI) * 1.0 - 0.6 * t
+      item.rotation.y = t * Math.PI * 3; const k = 0.4 + 0.6 * ease.out(Math.min(1, t * 2)); item.scale.setScalar(k)
+    })
+    this.burst(land.clone().setY(0.15), 8, [0xffe08a, 0xffffff, 0xffb347], 1, 1.4, 0.06, Math.PI * 2)
+    await this.tween(this.lite ? 80 : 160, t => { item.position.y = 0.18 * Math.sin(t * Math.PI) })
+    this.cue('loot')
+    const to = this.head(H)
+    await this.tween(this.lite ? 160 : 360, t => {
+      const e = ease.in(t); item.position.lerpVectors(land, to, e); item.position.y += Math.sin(t * Math.PI) * 0.5
+      item.scale.setScalar(1 - 0.85 * e); item.rotation.y += 0.25
+    })
+    this.scene.remove(item); glow.dispose()
+    if (!this.lite) { this.flash(H, 0xffe08a, 120); this.ring(to, 0xffe08a) }
+    H.play('emote-yes', { loop: false }); setTimeout(() => this.hero === H && H.play('idle', { fade: 0.2 }), 650)
+  }
+
+  /* ---------- rewards: healing, gold, potion, shield ---------- */
+  private crossTo(from: THREE.Vector3, item: THREE.Object3D, ms: number, arc = 1, done?: () => void) {
+    const H = this.hero; if (!H) return
+    const to = this.head(H); item.position.copy(from); this.scene.add(item)
+    this.tween(this.lite ? ms * 0.5 : ms, t => {
+      const e = ease.inOut(t); item.position.lerpVectors(from, to, e); item.position.y += Math.sin(t * Math.PI) * arc
+      item.rotation.y += 0.3; item.scale.setScalar(Math.max(0.05, 1 - 0.7 * e))
+    }).then(() => { this.scene.remove(item); done?.() })
+  }
+  /** Green sparkles rising around the hero. */
+  heal(big = false) {
+    const H = this.hero; if (!H) return
+    const p = H.home.clone(); p.y = 0.1
+    for (let i = 0; i < (big ? 3 : 1); i++) setTimeout(() => this.burst(p.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.3, 0.2 + i * 0.25, 0)), big ? 14 : 8, [0x3dff8a, 0xb8ffd0, 0xffffff], 1, 1.1, 0.06, Math.PI * 2), i * 120)
+    if (!this.lite) this.ring(this.head(H), 0x3dff8a)
+    H.glow(0x3dff8a, 0.6); setTimeout(() => H.glow(0, 0), 160)
+  }
+  /** Coins arc from the monster into the hero. */
+  async coins(n: number) {
+    await this.ready; if (!this.hero) return
+    const g = await load('dungeon:coin'), from = (this.foe?.home ?? new THREE.Vector3(1.1, 0, 0.45)).clone().setY(0.6)
+    n = Math.min(this.lite ? 3 : 10, n)
+    for (let i = 0; i < n; i++) setTimeout(() => {
+      const c = g.scene.clone(true), b = boxOf(c), s = 0.16 / Math.max(0.01, b.max.y - b.min.y); c.scale.setScalar(s)
+      const item = new THREE.Group(); item.add(c)
+      const f = from.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.5, Math.random() * 0.3, (Math.random() - 0.5) * 0.4))
+      this.crossTo(f, item, 520 + Math.random() * 200, 0.7 + Math.random() * 0.6, i === n - 1 ? () => { this.cue('coin') } : undefined)
+    }, i * 55)
+  }
+  /** A potion flies from the monster to the hero, then heals. */
+  async potion(big: boolean) {
+    await this.ready; if (!this.hero) return
+    const g = await load('dungeon:potion'), p = g.scene.clone(true), b = boxOf(p), s = (big ? 0.38 : 0.28) / Math.max(0.01, b.max.y - b.min.y)
+    p.scale.setScalar(s); const item = new THREE.Group(); item.add(p)
+    const light = new THREE.PointLight(0x3dff8a, 3, 1.5); item.add(light)
+    this.crossTo((this.foe?.home ?? new THREE.Vector3(1.1, 0, 0.45)).clone().setY(0.7), item, 650, 1.2, () => { light.dispose(); this.heal(true) })
+  }
+  setShield(n: number) {
+    if (!this.shieldMesh) {
+      this.shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 16), new THREE.MeshBasicMaterial({ color: 0x7fdcff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))
+      this.scene.add(this.shieldMesh)
+    }
+    if (n > this.shieldN) this.shieldPulse = 1
+    this.shieldN = n
+  }
+  /** Hero drops to the floor, then gets back up — a wrong streak never ends the run. */
+  async knockdown() {
+    await this.ready; const H = this.hero; if (!H) return
+    const id = ++this.run; this.down = true; this.pending = 0
+    H.play('static', { fade: 0.1 })
+    await this.tween(380, t => { H.root.rotation.z = ease.out(t) * Math.PI / 2.2; H.root.position.y = -0.04 * t })
+    await sleep(this.lite ? 200 : 650); if (id !== this.run) { H.root.rotation.z = 0; H.root.position.y = 0; this.down = false; return }
+    this.cue('revive')
+    const p = H.home.clone(); p.y = 0.05
+    this.burst(p, 20, [0x3dff8a, 0xffffff, 0xfff3a0], 1, 1.6, 0.07, Math.PI * 2)
+    await this.tween(420, t => { H.root.rotation.z = (1 - ease.out(t)) * Math.PI / 2.2; H.root.position.y = -0.04 * (1 - t) + Math.sin(t * Math.PI) * 0.15 })
+    H.root.rotation.z = 0; H.root.position.y = 0; this.down = false; this.heal(true)
+    H.play('emote-yes', { loop: false }); setTimeout(() => this.hero === H && H.play('idle', { fade: 0.2 }), 650)
+  }
+
+  /** Battle stance: as soon as an answer is picked the hero raises the weapon, with a glint. */
+  setReady(on: boolean) {
+    const H = this.hero; if (!H) return
+    if (on && this.readyTarget === 0 && !this.running) {
+      H.play('holding-left', { fade: 0.15 })
+      if (this.weapon && !this.lite) { const p = new THREE.Vector3(); this.weapon.getWorldPosition(p); p.y += 0.2; this.burst(p, 8, [0xffffff, 0xfff3a0], 1, 0.9, 0.04, Math.PI * 2); this.ring(p, 0xffffff) }
+      this.cue('ready')
+    }
+    if (!on && this.readyTarget) H.play('idle', { fade: 0.25 })
+    this.readyTarget = on ? 1 : 0
+  }
+  /** Side-scroller run: the hero runs forward `steps` stretches; the monster keeps its distance; scenery slides by. */
+  async advance(steps = 1) {
+    await this.ready; if (this.down) return; this.pending += steps
+    if (this.running) return                      // already running: the extra steps are queued and run on
+    const H = this.hero; if (!H) { this.pending = 0; return }
+    this.running = true
+    while (this.pending > 0.01 && !this.down) {
+      const n = Math.min(this.pending, 2); this.pending -= n
+      this.readyTarget = 0
+      const F = this.foe && !this.foe.dead ? this.foe : undefined, from = this.scroll, dist = RUN_STEP * n, ms = (this.lite ? 380 : 720) * Math.max(0.6, n)
+      H.play('sprint', { fade: 0.1 }); F?.play(F.clips['run'] ? 'run' : 'walk', { fade: 0.1 })
+      this.cue('run')
+      const d0 = this.dist
+      await this.tween(ms, t => {
+        const e = ease.inOut(t); this.scroll = from + dist * e; this.world.position.x = -this.scroll; this.dist = d0 + dist * e
+        const hop = Math.abs(Math.sin(t * Math.PI * 2 * Math.max(1, n)))
+        H.root.position.y = hop * 0.1; if (F) F.root.position.y = Math.abs(Math.sin(t * Math.PI * 2 * n + 0.8)) * 0.06
+      })
+      this.burst(new THREE.Vector3(H.root.position.x - 0.2, 0.06, H.root.position.z), 5, [0xcfc6b0, 0x9a93b0], -1, 0.8, 0.1, Math.PI / 2)   // dust as it stops
+      H.root.position.y = 0; if (F) F.root.position.y = 0
+      this.cue('step')
+      if (this.scroll > RUN_LEN - 12) { const id = this.themeId; this.themeId = ''; await this.setTheme(id) }   // end of the strip: a fresh stretch
+    }
+    this.hero?.play('idle', { fade: 0.2 }); if (this.foe && !this.foe.dead) this.foe.play('idle', { fade: 0.2 })
+    this.running = false
+  }
+
+  /* ---------- choreography ---------- */
+  async strike(crit: boolean, ko: boolean) {
+    try { await this.strikeAnim(crit, ko) } finally { this.advance(ko ? 2 : 1) }
+  }
+  private async strikeAnim(crit: boolean, ko: boolean) {
+    await this.ready; const H = this.hero!, F = this.foe; if (!F) return
+    const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
+    H.root.position.copy(H.home); F.root.position.copy(F.home)
+    const reach = F.home.x - H.home.x - 0.9
+    this.readyTarget = 0
+    H.play('crouch', { loop: false, fade: 0.05 })
+    await this.tween(heavy ? 170 : 120, t => { H.root.position.x = H.home.x - 0.18 * ease.out(t) }); if (!alive()) return
+    this.cue('whoosh')
+    H.play('attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
+    await this.tween(110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t) }); if (!alive()) return
+    const at = this.head(F)
+    this.cue(crit ? 'crit' : ko ? 'heavy' : 'impact'); this.cue('hit')
+    this.flash(F, 0xffffff, heavy ? 90 : 55)
+    this.burst(at, heavy ? 18 : 11, crit ? [0xffd60a, 0xffffff, 0xff8a00] : [0xffffff, 0xbfe9ff, 0x9fd8ff], 1)
+    this.ring(at, crit ? 0xffd60a : 0xffffff); this.punch()
+    await this.hitstop(heavy ? 110 : 75); if (!alive()) return
+    F.play('hurt', { loop: false, fade: 0.03, speed: 1.4 })
+    this.shake(ko ? 0.16 : crit ? 0.1 : 0.045, ko ? 340 : crit ? 240 : 120, 1)
+    const kb = heavy ? 0.55 : 0.3
+    this.tween(heavy ? 420 : 320, t => { F.root.position.x = F.home.x + kb * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * (1 - ease.out(Math.max(0, t - 0.3) / 0.7)) })
+    await this.tween(300, t => { H.root.position.x = H.home.x + reach * (1 - ease.inOut(t)) })
+    if (!alive()) return
+    if (ko) {
+      const k = this.head(F)
+      this.cue('boom'); this.cue('ko')
+      this.burst(k, 26, [0xff3b6b, 0xffd60a, 0xffffff, 0xff8a00], 1, 3.2, 0.11, Math.PI * 2)
+      this.burst(k.clone().setY(0.1), 10, [0x6b6680, 0x9a93b0], -1, 1.4, 0.14, Math.PI)
+      this.shake(0.12, 300, -1)
+      F.play('static', { fade: 0.1 })
+      await this.tween(520, t => { F.root.rotation.z = -ease.out(t) * Math.PI / 2; F.root.position.y = -0.05 * t })
+      F.dead = true; this.world.attach(F.root)              // it stays where it fell and scrolls away
+      H.play('emote-yes', { loop: false }); await sleep(500)
+      return
+    }
+    H.play('idle', { fade: 0.2 }); await sleep(150); if (alive()) F.play('idle', { fade: 0.2 })
+  }
+
+  async counter(blocked = false) {
+    try { await this.counterAnim(blocked) } finally { this.advance(0.5) }   // a wrong answer still stumbles half a step on
+  }
+  private async counterAnim(blocked = false) {
+    await this.ready; const H = this.hero!, F = this.foe; if (!F) return
+    const id = ++this.run, alive = () => id === this.run
+    H.root.position.copy(H.home); F.root.position.copy(F.home)
+    const reach = F.home.x - H.home.x - 0.95
+    this.readyTarget = 0
+    F.play(F.clips['jump'] ? 'jump' : 'attack-melee-right', { loop: false, fade: 0.05, speed: 1.6 })
+    let g = 0; const glow = setInterval(() => F.glow(0xff2a3a, 0.35 + 0.35 * Math.sin((g += 0.6))), 30)
+    await this.tween(this.lite ? 140 : 300, t => { F.root.position.x = F.home.x + 0.2 * ease.out(t); F.root.position.y = 0.35 * Math.sin(t * Math.PI / 2) }); clearInterval(glow); F.glow(0, 0)
+    if (!alive()) return
+    this.cue('whoosh')
+    await this.tween(120, t => { F.root.position.x = F.home.x + 0.2 - (reach + 0.2) * ease.in(t); F.root.position.y = 0.35 * (1 - t) }); if (!alive()) return
+    const at = this.head(H)
+    if (blocked) { // the shield takes it: bright blue burst, monster bounces off
+      this.cue('impact'); this.cue('blocked')
+      this.shieldPulse = 1; this.ring(at, 0x7fdcff); this.burst(at, 14, [0x7fdcff, 0xffffff], 1, 2.2)
+      await this.hitstop(70); if (!alive()) return
+      this.shake(0.04, 140, 1)
+      await this.tween(380, t => { F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
+      if (alive()) F.play('idle', { fade: 0.2 })
+      return
+    }
+    this.cue('heavy'); this.cue('hurt')
+    this.flash(H, 0xff2a3a, 100); this.ring(at, 0xff3b6b)
+    this.burst(at, 10, [0xff3b6b, 0xffffff], -1)
+    this.burst(new THREE.Vector3(H.root.position.x, 0.08, H.root.position.z), 9, [0x8d88a0, 0x5f5a70], -1, 1.2, 0.12, Math.PI / 1.5)
+    await this.hitstop(95); if (!alive()) return
+    H.play('emote-no', { loop: false, fade: 0.03, speed: 1.3 })
+    this.shake(0.11, 260, -1)
+    this.tween(380, t => { H.root.position.x = H.home.x - 0.45 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * (1 - ease.out(Math.max(0, t - 0.3) / 0.7)); H.root.rotation.z = 0.18 * Math.sin(t * Math.PI) })
+    await this.tween(320, t => { F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
+    if (!alive()) return
+    H.root.rotation.z = 0; H.play('idle', { fade: 0.2 }); F.play('idle', { fade: 0.2 })
+  }
+
+  /* ---------- frame loop ---------- */
+  private loop() {
+    this.raf = 0
+    if (!this.visible) return
+    const dt = Math.min(0.05, this.clock.getDelta()), live = this.frozen > 0 ? 0 : dt
+    this.hero?.mixer.update(live); this.foe?.mixer.update(live)
+    this.readyK += (this.readyTarget - this.readyK) * Math.min(1, dt * 12)
+    if (this.armL && this.readyK > 0.001) {   // weapon arm raised up in front, body turned a little toward the foe
+      const W = (window as unknown as { __readyPose?: number[] }).__readyPose || READY_POSE, k = this.readyK
+      this.armL.rotation.x = THREE.MathUtils.lerp(this.armL.rotation.x, W[0], k); this.armL.rotation.z = THREE.MathUtils.lerp(this.armL.rotation.z, W[1], k)
+      if (this.torso) this.torso.rotation.y = THREE.MathUtils.lerp(this.torso.rotation.y, W[2], k)
+      if (this.hero) this.hero.body.position.y = -0.03 * k
+      if (this.weapon) this.weapon.rotation.x = THREE.MathUtils.lerp(0.5, W[3] ?? 0.5, k)   // blade tips up in the stance
+    }
+    const t = performance.now() / 1000
+    this.accent.intensity = this.flicker ? this.accentBase * (0.92 + Math.sin(t * 9) * 0.06 + Math.sin(t * 23) * 0.04) : this.accentBase
+    for (const b of this.bobbers) { b.o.position.y = b.y + Math.sin(t * 1.6 + b.ph) * b.amp; b.o.rotation.z = Math.sin(t * 1.1 + b.ph) * b.amp * 0.6 }
+    if (this.water) { const p = this.water.geometry.attributes.position as THREE.BufferAttribute
+      for (let i = 0; i < p.count; i++) p.setY(i, Math.sin(p.getX(i) * 1.3 + t * 1.6) * 0.04 + Math.cos(p.getZ(i) * 1.7 + t * 1.2) * 0.04)
+      p.needsUpdate = true; this.water.geometry.computeVertexNormals() }
+    if (this.air) {
+      const p = this.air.pts.geometry.attributes.position as THREE.BufferAttribute, v = this.air.vel, k = this.air.kind
+      for (let i = 0; i < p.count; i++) {
+        let x = p.getX(i) + (v[i * 3] + Math.sin(t * 0.7 + i) * 0.05) * dt, y = p.getY(i) + v[i * 3 + 1] * dt, z = p.getZ(i) + v[i * 3 + 2] * dt
+        if (y < 0) y += 4.5; if (y > 4.5) { y -= 4.5; if (k === 'embers') { x = (Math.random() - 0.5) * 14 } }
+        if (x > 7) x -= 14; if (x < -7) x += 14; if (z > 3.5) z -= 6.5; if (z < -3) z += 6.5
+        p.setXYZ(i, x, y, z)
+      }
+      p.needsUpdate = true
+      const m = this.air.pts.material as THREE.PointsMaterial
+      if (k === 'embers') m.opacity = 0.7 + Math.sin(t * 11) * 0.15; else if (k === 'sparkle') m.opacity = 0.55 + Math.sin(t * 3) * 0.3
+    }
+    for (const w of this.swayers) w.o.rotation.z = Math.sin(t * 1.8 + w.ph) * 0.05
+    const fog = this.scene.fog as THREE.Fog; fog.color.lerp(this.fogTarget, Math.min(1, dt * 2))
+    if (this.shieldMesh && this.hero) {
+      const b = this.hero.root.position; this.shieldMesh.position.set(b.x, 0.55, b.z)
+      this.shieldPulse = Math.max(0, this.shieldPulse - dt * 2.5)
+      const mat = this.shieldMesh.material as THREE.MeshBasicMaterial
+      mat.opacity = this.shieldN ? 0.1 + 0.06 * this.shieldN + Math.sin(t * 3) * 0.03 + this.shieldPulse * 0.5 : this.shieldPulse * 0.6
+      this.shieldMesh.scale.setScalar(1 + this.shieldPulse * 0.25); this.shieldMesh.visible = mat.opacity > 0.01
+    }
+    if (this.foe && this.warn) { const k = 0.5 + 0.5 * Math.sin(t * 14); this.foe.glow(0xff2a3a, 0.25 + 0.35 * k); this.bossLight.intensity = 4 + 5 * k }
+    else if (this.bossLight.intensity > 6.5) this.bossLight.intensity = this.lastTier === 3 ? 6 : 0
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i]; p.age += live
+      if (p.ring) { const k = p.age / p.life; p.m.scale.setScalar(1 + k * 5); (p.m.material as THREE.MeshBasicMaterial).opacity = 1 - k }
+      else { p.v.y -= 7 * live; p.m.position.addScaledVector(p.v, live); if (p.m.position.y < 0.04) { p.m.position.y = 0.04; p.v.y *= -0.35; p.v.x *= 0.6 }
+        p.m.rotation.x += p.spin.x * live; p.m.rotation.y += p.spin.y * live; p.m.scale.setScalar(Math.max(0.01, 1 - (p.age / p.life) ** 2)) }
+      if (p.age >= p.life) { this.scene.remove(p.m); p.m.geometry.dispose(); (p.m.material as THREE.Material).dispose(); this.particles.splice(i, 1) }
+    }
+    const c = this.camera
+    c.position.copy(this.camBase)
+    if (this.shakeT > 0) { this.shakeT -= dt * 1000; const d = Math.max(0, this.shakeT / this.shakeDur) ** 2, j = this.shakeAmp * d
+      c.position.x += (Math.random() * 2 - 1) * j + this.shakeDir * j * 0.6; c.position.y += (Math.random() * 2 - 1) * j * 0.6 }
+    if (this.punchT > 0) this.punchT = Math.max(0, this.punchT - dt * 5)
+    c.fov = this.fovBase - 2.2 * Math.sin(this.punchT * Math.PI); c.updateProjectionMatrix()
+    c.lookAt(0.05, 0.6, 0.2)
+    this.renderer.render(this.scene, c)
+    this.raf = requestAnimationFrame(this.loop)
+  }
+  resize(w: number, h: number) {
+    this.renderer.setSize(w, h, false); this.camera.aspect = w / h
+    const k = Math.max(1, 1.75 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
+  }
+  dispose() { cancelAnimationFrame(this.raf); this.visible = false; this.renderer.dispose() }
+}

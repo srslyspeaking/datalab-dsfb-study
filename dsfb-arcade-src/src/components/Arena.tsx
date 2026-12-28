@@ -1,0 +1,188 @@
+import { useEffect, useRef, useState } from 'react'
+import { pickFoe, type Tier } from '../lib/foes3d'
+import { THEMES, themeForChapter, pickFood, FOOD_BY_ID, HERO_BY_ID, WEAPON_BY_ID, THEME_BY_ID } from '../lib/themes'
+import type { Stage3D } from '../lib/stage3d'
+import type { BattleState } from '../lib/battle'
+import { useStore, SHOP, CHP_MAX, type ShopItem } from '../lib/store'
+import { sfx } from '../lib/sound'
+import { hitSfx } from '../lib/sound'
+
+/** Health bar with a "ghost" segment that stays for a moment and then drains, as in fighting games. */
+function Bar({ label, v, max, color, right }: { label: string; v: number; max: number; color: string; right?: boolean }) {
+  const [ghost, setGhost] = useState(v)
+  useEffect(() => {
+    if (v >= ghost) { setGhost(v); return }
+    const t = setTimeout(() => setGhost(v), 450)
+    return () => clearTimeout(t)
+  }, [v]) // eslint-disable-line react-hooks/exhaustive-deps
+  const pct = (x: number) => `${max ? Math.max(0, x / max) * 100 : 0}%`
+  const side = right ? { right: 0, left: 'auto' } : { left: 0 }
+  return (
+    <div className={`flex-1 grid gap-1 ${right ? 'justify-items-end' : ''}`}>
+      <span className="px text-[12px]" style={{ color }}>{label}</span>
+      <div className="bar w-full" style={{ height: 12 }}>
+        <i style={{ ...side, width: pct(ghost), background: '#FFF4D6', transition: 'width .5s ease-in' }} />
+        <i style={{ ...side, width: pct(v), background: `repeating-linear-gradient(90deg, ${color} 0 8px, color-mix(in srgb, ${color} 65%, #000) 8px 10px)` }} />
+      </div>
+    </div>
+  )
+}
+
+type Pop = { id: number; text: string; cls: string; side: 'hero' | 'foe' }
+// rewards per monster tier
+const GOLD_HIT = [0, 5, 8, 12], GOLD_KO = [0, 30, 60, 150], HEAL_KO = [0, 20, 35, CHP_MAX], DMG = [0, 12, 18, 26]
+const SEED = Math.floor(Math.random() * 1000)
+const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
+
+/** Turn-based fight shown beside the question, as a small 3D diorama (Kenney packs, CC0). Each chapter has its own scene;
+ *  the hero and weapon come from the settings page; beaten monsters drop food that goes into the pantry.
+ *  Each hit follows the usual "game feel" recipe: wind-up → dash → hit-stop → hit-flash → debris → knockback → decaying camera shake → recovery. */
+export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boolean; note?: string; chapter?: string }) {
+  const { save, addFood, addGold, setChp, buy } = useStore()
+  const fx = save.fx
+  const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), stage = useRef<Stage3D | null>(null)
+  const [pops, setPops] = useState<Pop[]>([])
+  const [bubble, setBubble] = useState<{ id: number; text: string } | null>(null)
+  const [loot, setLoot] = useState<{ id: number; food: string } | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [hidden, setHidden] = useState(false)
+  const foeInfo = pickFoe(s.tier as Tier, s.kos * 7 + s.tier + SEED)
+  const theme = save.scene === 'chapter' ? themeForChapter(chapter) : save.scene === 'shuffle' ? THEMES[(s.kos + SEED) % THEMES.length] : (THEME_BY_ID[save.scene] || themeForChapter(chapter))
+  const hero = HERO_BY_ID[save.hero] || HERO_BY_ID.mint, weapon = WEAPON_BY_ID[save.weapon] || WEAPON_BY_ID.sword
+  const live = useRef({ ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, addFood, addGold, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
+  live.current = { ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, addFood, addGold, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
+  const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
+  useEffect(() => { const f = () => { blockedAt.current = Date.now() }; window.addEventListener('pdbm-shield', f); return () => window.removeEventListener('pdbm-shield', f) }, [])
+  // picking an answer puts the hero in battle stance
+  useEffect(() => { const f = () => stage.current?.setReady(true); window.addEventListener('pdbm-ready', f); return () => window.removeEventListener('pdbm-ready', f) }, [])
+  const pendingLoot = useRef<string[]>([])
+  // the scene changes together with the monster (not on every question), so fast modes don't flicker between places
+  const [shown, setShown] = useState(theme.id)
+  const [dist, setDist] = useState(0)   // metres run (1 unit = 2 m)
+  const scene = THEME_BY_ID[shown] || theme
+
+  useEffect(() => {
+    if (fx === 'off' || !canvas.current || !box.current) return
+    let st: Stage3D | null = null, gone = false
+    const ro = new ResizeObserver(([e]) => st?.resize(Math.max(1, e.contentRect.width), Math.max(1, e.contentRect.height)))
+    const io = new IntersectionObserver(([e]) => st?.setVisible(e.isIntersecting && !document.hidden))
+    const vis = () => st?.setVisible(!document.hidden)
+    const el = canvas.current, holder = box.current
+    import('../lib/stage3d').then(({ Stage3D }) => {
+      if (gone) return
+      const L = live.current
+      setShown(L.theme)
+      try { st = new Stage3D(el, { theme: L.theme, hero: L.hero, weapon: L.weapon }) } catch { setFailed(true); return }
+      stage.current = st
+      setup(st)
+      ro.observe(holder); io.observe(holder); document.addEventListener('visibilitychange', vis)
+    }, () => setFailed(true))
+    return () => { gone = true; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', vis); st?.dispose(); stage.current = null }
+  }, [fx])
+
+  function setup(st: Stage3D) {
+    st.lite = fx === 'lite' || matchMedia('(prefers-reduced-motion: reduce)').matches
+    st.spawn(live.current.foeInfo, live.current.tier)
+    st.ready.catch(() => setFailed(true))
+    st.onFade = h => setHidden(h)
+    st.setShield(live.current.shield)
+    const pop = (text: string, side: 'hero' | 'foe', cls: string) => setPops(p => [...p.slice(-3), { id: Date.now() + Math.random(), text, cls, side }])
+    const drop = (food: string) => { live.current.addFood(food); pendingLoot.current.push(food); setTimeout(() => st.dropFood(food), 450) }   // saved at once, shown when it lands
+    st.cue = k => {
+      const L = live.current, ev = L.ev
+      if (k === 'whoosh' || k === 'impact' || k === 'crit' || k === 'heavy' || k === 'boom') hitSfx(k)
+      else if (k === 'hit') {
+        if (ev.text && ev.text !== 'K.O.') pop(ev.text, 'foe', ev.kind === 'crit' ? 'crit' : 'hit')
+        if (ev.kind !== 'ko' && L.combo > 0 && L.combo % 5 === 0) drop(pickFood(1).id)       // combo bonus: a snack
+        // every correct answer heals a little and pays gold; a 3+ streak steals life, a 5+ streak doubles the bounty
+        const steal = L.combo >= 3, double = L.combo >= 5
+        const heal = 6 + (steal ? 12 : 0), gold = GOLD_HIT[L.tier] * (double ? 2 : 1)
+        L.setChp(v => v + heal); L.addGold(gold)
+        setTimeout(() => { pop(`${steal ? '吸血 ' : ''}+${heal} HP`, 'hero', 'heal'); st.heal(steal) }, 120)
+        setTimeout(() => { pop(`${double ? '赏金翻倍 ' : ''}+${gold} G`, 'hero', 'gold'); st.coins(Math.ceil(gold / 5)) }, 260)
+      }
+      else if (k === 'ko') {                                                                     // every KO: food, a pile of gold, a potion
+        pop('K.O.', 'foe', 'ko'); drop(pickFood(L.tier).id)
+        const gold = GOLD_KO[L.tier], heal = HEAL_KO[L.tier]
+        L.addGold(gold); setTimeout(() => { st.coins(10); pop(`+${gold} G`, 'hero', 'gold') }, 300)
+        setTimeout(() => { st.potion(L.tier === 3); L.setChp(v => v + heal); pop(L.tier === 3 ? '满血药剂！' : `药剂 +${heal} HP`, 'hero', 'heal') }, 900)
+      }
+      else if (k === 'hurt') {
+        const dmg = DMG[L.tier], left = L.chp - dmg
+        pop(`-${dmg} HP`, 'hero', 'hurt'); if (ev.text) setBubble({ id: Date.now(), text: ev.text })
+        if (left <= 0) { L.setChp(0); setTimeout(() => st.knockdown(), 500) }                     // down, but never out
+        else L.setChp(left)
+      }
+      else if (k === 'blocked') { pop('护盾抵挡！', 'hero', 'shield'); sfx('shield') }
+      else if (k === 'coin') sfx('gold')
+      else if (k === 'ready') sfx('ready')
+      else if (k === 'run') hitSfx('whoosh')
+      else if (k === 'step') setDist(Math.round(st.dist * 2))
+      else if (k === 'revive') { L.setChp(50); pop('再战！+50 HP', 'hero', 'heal'); sfx('revive') }
+      else if (k === 'loot') { const f = pendingLoot.current.shift(); if (f) { setLoot({ id: Date.now(), food: f }); hitSfx('whoosh') } }
+    }
+  }
+
+  useEffect(() => { const st = stage.current; if (st) st.lite = fx === 'lite' || matchMedia('(prefers-reduced-motion: reduce)').matches }, [fx])
+  useEffect(() => {
+    const st = stage.current; if (!st) return
+    if (live.current.theme !== st.themeId) { st.setTheme(live.current.theme); setShown(live.current.theme) }
+    st.spawn(foeInfo, s.tier as Tier)
+  }, [foeInfo.id, s.tier, s.kos, fx]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const st = stage.current; if (st && st.themeId && theme.id !== st.themeId) { st.setTheme(theme.id); setShown(theme.id) } }, [save.scene]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { stage.current?.setHero(hero.id, weapon.id) }, [hero.id, weapon.id])
+  useEffect(() => { stage.current?.setWarn(!!warn && s.foeHp > 0) }, [warn, s.foeHp])
+  useEffect(() => { stage.current?.setShield(save.shield || 0) }, [save.shield, stage.current])
+
+  useEffect(() => {
+    const ev = s.event, st = stage.current
+    if (ev.id === 0 || fx === 'off' || !st) return
+    if (ev.kind === 'attack') st.strike(false, false)
+    else if (ev.kind === 'crit') st.strike(true, false)
+    else if (ev.kind === 'ko') st.strike(true, true)
+    else if (ev.kind === 'counter') st.counter(Date.now() - blockedAt.current < 2500)
+    else if (ev.kind === 'taunt' && ev.text) setBubble({ id: Date.now(), text: ev.text })
+  }, [s.event, fx])
+
+  useEffect(() => { if (!bubble) return; const t = setTimeout(() => setBubble(null), 1500); return () => clearTimeout(t) }, [bubble])
+  useEffect(() => { if (!loot) return; const t = setTimeout(() => setLoot(null), 1800); return () => clearTimeout(t) }, [loot])
+  useEffect(() => { if (!pops.length) return; const t = setTimeout(() => setPops(p => p.slice(1)), 1000); return () => clearTimeout(t) }, [pops])
+
+  if (fx === 'off') return null
+  const down = s.foeHp <= 0, boss = s.tier === 3
+  const foeName = `${foeInfo.name} ${foeInfo.zh}`
+  const food = loot ? FOOD_BY_ID[loot.food] : null
+  const chp = save.chp ?? CHP_MAX, gold = save.gold || 0, shields = save.shield || 0
+  const tryBuy = (it: ShopItem) => { if (!buy(it)) { sfx('wrong'); return } if (it !== 'shield') { stage.current?.heal(true); setPops(p => [...p.slice(-3), { id: Date.now(), text: it === 'elixir' ? '满血！' : '+40 HP', cls: 'heal', side: 'hero' }]) } }
+  return (
+    <section aria-label="battle" className={`arena frame ${boss ? 'violet' : ''} ${fx === 'lite' ? 'lite' : ''}`} style={{ height: 'clamp(250px, 34vh, 320px)' }}>
+      <div className="flex items-end gap-3 px-3 pt-2">
+        <Bar label={`${hero.en} ${Math.round(chp)}/${CHP_MAX}`} v={chp} max={CHP_MAX} color="var(--green)" />
+        <span className={`px text-[16px] ${down ? 'text-[var(--red)] blink' : 'text-[var(--amber)]'}`}>{down ? 'K.O.' : 'VS'}</span>
+        <Bar label={`${foeInfo.name}${boss ? ' · BOSS' : ''}`} v={s.foeHp} max={s.foeMax} color={boss ? 'var(--red)' : 'var(--amber)'} right />
+      </div>
+      <div className="flex justify-between px-3 mt-1 vt text-[13px] text-[var(--muted)]">
+        <span>{hero.zh} · {weapon.zh}{s.combo > 1 ? <b className="text-[var(--green)]"> COMBO x{s.combo}</b> : ''}</span>
+        <span>{note ?? foeName}{s.kos ? ` · KO ×${s.kos}` : ''}</span>
+      </div>
+      <div className="stage stage3d" ref={box} style={{ background: `radial-gradient(120% 90% at 50% 20%, ${scene.bg[0]} 0%, ${scene.bg[1]} 72%)`, transition: 'background .4s' }}>
+        {failed ? <div className="vt text-[14px] text-[var(--muted)] m-auto">3D 场景加载失败 · 题目不受影响</div> : <canvas ref={canvas} aria-hidden="true" className={hidden ? 'fading' : ''} />}
+        <div className="scene-tag px">{scene.en} · {scene.zh}{dist > 0 ? ` · ▶ ${dist}M` : ""}</div>
+        {bubble && <div className="bubble" key={bubble.id}>{bubble.text}</div>}
+        {food && <div className="loot" key={loot!.id}><img src={`${ASSETS}previews/food/${food.id}.png`} alt="" />获得 {food.zh}{food.tier === 3 ? ' ★稀有' : ''}</div>}
+        <div className="fxlayer">
+          {pops.map((p, i) => <div key={p.id} className={`dmgpop ${p.cls} ${p.side}`} style={{ marginTop: (i % 3) * 18 }}>{p.text}</div>)}
+        </div>
+      </div>
+      <div className="shopbar flex items-center gap-2 px-2 py-1">
+        <span className="px text-[13px] text-[var(--amber)]" title="金币：答对、连击、击败怪物都会掉">◉ {gold}G</span>
+        <span className="px text-[13px] text-[var(--cyan)]" title="护盾层数：每层抵挡一次答错">{'🛡'.repeat(shields) || '🛡0'}</span>
+        <span className="flex-1" />
+        {(Object.keys(SHOP) as ShopItem[]).map(it => {
+          const x = SHOP[it], off = gold < x.cost || (it === 'shield' && shields >= 3) || (it === 'potion' && chp >= CHP_MAX)
+          return <button key={it} className={`btn sm shopbtn ${off ? '' : 'amber'}`} disabled={off} title={`${x.zh}：${x.desc}`} onClick={() => tryBuy(it)}>{x.icon} {x.cost}G</button>
+        })}
+      </div>
+    </section>
+  )
+}

@@ -203,7 +203,7 @@
       else if (r === b) M[k] = l            // only this device changed
       else if (l === undefined) M[k] = r
       else if (r === undefined) M[k] = l
-      else if (k === ARCADE) M[k] = mergeArcade(l, r, b)
+      else if (k === ARCADE || k === 'dsfb-arcade-v1') M[k] = mergeArcade(l, r, b)
       else { var pl = parse(l, null), pr = parse(r, null), pb = parse(b, undefined); M[k] = isObj(pl) && isObj(pr) ? JSON.stringify(merge3obj(pl, pr, b === undefined ? undefined : pb)) : (b === undefined ? r : l) }
       if (M[k] === undefined) delete M[k]
     }

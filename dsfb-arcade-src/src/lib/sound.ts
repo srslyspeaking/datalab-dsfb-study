@@ -1,0 +1,64 @@
+// Tiny 8-bit sound effects synthesised with the Web Audio API (no audio files).
+let ctx: AudioContext | null = null
+let muted = false
+export const setMuted = (m: boolean) => { muted = m }
+type Tone = [freq: number, dur: number, type?: OscillatorType, gain?: number]
+const SEQ: Record<string, Tone[]> = {
+  key: [[880, 0.03, 'square', 0.04]],
+  right: [[988, 0.06], [1319, 0.12]],
+  combo: [[784, 0.05], [988, 0.05], [1319, 0.05], [1568, 0.14]],
+  wrong: [[196, 0.12, 'sawtooth', 0.06], [147, 0.22, 'sawtooth', 0.06]],
+  tick: [[1760, 0.025, 'square', 0.03]],
+  coin: [[988, 0.07], [1319, 0.25]],
+  heal: [[523, 0.05], [659, 0.05], [784, 0.12]],
+  gold: [[1319, 0.04], [1760, 0.08]],
+  shield: [[440, 0.04], [880, 0.05], [1175, 0.14]],
+  revive: [[392, 0.08], [523, 0.08], [659, 0.08], [784, 0.2]],
+  start: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.18]],
+  click: [[1175, 0.022, 'square', 0.03], [1568, 0.03, 'square', 0.025]],
+  nav: [[659, 0.035, 'triangle', 0.06], [988, 0.06, 'triangle', 0.05]],
+  toggle: [[523, 0.03, 'square', 0.035], [784, 0.045, 'square', 0.03]],
+  ready: [[220, 0.04, 'sawtooth', 0.035], [440, 0.05, 'square', 0.03], [880, 0.08, 'triangle', 0.04]],
+  over: [[523, 0.15], [392, 0.15], [262, 0.35]],
+}
+export function sfx(name: keyof typeof SEQ | string) {
+  if (muted) return
+  const seq = SEQ[name]; if (!seq) return
+  try {
+    ctx = ctx || new AudioContext()
+    let t = ctx.currentTime
+    for (const [f, d, type = 'square', g = 0.05] of seq) {
+      const o = ctx.createOscillator(), v = ctx.createGain()
+      o.type = type; o.frequency.value = f
+      v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d)
+      o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + d + 0.02)
+      t += d * 0.9
+    }
+  } catch { /* audio not available */ }
+}
+
+// Short noise-based layers for hits: a whoosh just before contact, a crunchy impact, a heavy thud and an explosion.
+// (Layering a pre-hit whoosh, a sharp impact and a short tail is what makes a hit read as heavy.)
+function noise(c: AudioContext, t: number, d: number, g: number, type: BiquadFilterType, f: number, to?: number) {
+  const n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0)
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n)
+  const s = c.createBufferSource(), fl = c.createBiquadFilter(), v = c.createGain()
+  s.buffer = b; fl.type = type; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d)
+  v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d)
+  s.connect(fl).connect(v).connect(c.destination); s.start(t); s.stop(t + d)
+}
+function sq(c: AudioContext, t: number, f: number, d: number, g: number, to?: number, type: OscillatorType = 'square') {
+  const o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d)
+  v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(v).connect(c.destination); o.start(t); o.stop(t + d + 0.02)
+}
+export function hitSfx(kind: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom') {
+  if (muted) return
+  try {
+    const c = (ctx = ctx || new AudioContext()), t = c.currentTime
+    if (kind === 'whoosh') noise(c, t, 0.09, 0.12, 'bandpass', 900, 5000)
+    if (kind === 'impact' || kind === 'crit') { noise(c, t, 0.06, 0.25, 'highpass', 2000); sq(c, t, 220, 0.12, 0.08, 70); noise(c, t + 0.02, 0.2, 0.08, 'lowpass', 800) }
+    if (kind === 'crit') { sq(c, t, 1568, 0.08, 0.04); sq(c, t + 0.05, 2093, 0.16, 0.035) }
+    if (kind === 'heavy') { sq(c, t, 110, 0.25, 0.14, 40, 'sawtooth'); noise(c, t, 0.3, 0.22, 'lowpass', 600, 120) }
+    if (kind === 'boom') { noise(c, t, 0.6, 0.3, 'lowpass', 1500, 80); sq(c, t, 80, 0.5, 0.16, 30, 'triangle') }
+  } catch { /* audio not available */ }
+}
