@@ -20,6 +20,7 @@ export default function Practice() {
   const [log, setLog] = useState<Outcome[]>([])
   const battle = useBattle()
   const [streak, setStreak] = useState(0)
+  const [ready, setReady] = useState(false)
 
   // resume the run in progress (after a refresh, or from another device): same questions, same order, same place,
   // with the newest version of each question; an answered question counts as done
@@ -63,6 +64,16 @@ export default function Practice() {
     if (i + 1 >= run.length) battle.ko(); else battle.setTier(run[i + 1].difficulty)
     setI(i + 1)
   }
+  // 结算 lives in the bar above the card, away from 下一题: after the last question it lights up;
+  // before that it settles early with only the answered questions
+  const settle = () => {
+    if (!run) return
+    if (ready) return next()
+    const n = log.length, left = run.length - n
+    if (!n) { if (confirm('还一题都没答，直接结束这一局？')) setRun(null); return }
+    if (!confirm(`还有 ${left} 题没做，现在就结算前 ${n} 题？没做的题不算错。`)) return
+    battle.ko(); setRun(run.slice(0, n)); setI(n)
+  }
   const set = (k: keyof Filter) => (e: React.ChangeEvent<HTMLSelectElement>) => setF({ ...f, [k]: k === 'n' ? +e.target.value : e.target.value })
   const Sel = ({ k, label, opts }: { k: keyof Filter; label: string; opts: [string, string][] }) => (
     <label className="grid gap-1"><span className="px text-[12px] text-[var(--muted)]">{label}</span>
@@ -72,9 +83,9 @@ export default function Practice() {
   if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
     <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
       <span>▶ 进度会自动保存，刷新或换设备都从这一题接着做</span>
-      <button className="btn sm ml-auto" onClick={() => { if (confirm('结束这一局，回到选题？已答的题记录都会保留。')) setRun(null) }}>结束这一局</button>
+      <button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>🏁 结算{ready ? ' ▶' : ''}</button>
     </div>
-    <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} />
+    <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} onSettleReady={setReady} />
   </FightLayout>
   if (run) {
     const c = log.filter(o => o.correct).length

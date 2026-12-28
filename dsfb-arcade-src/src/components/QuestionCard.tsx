@@ -15,8 +15,10 @@ const SITE = import.meta.env.DEV ? '/' : '../'
 let zhOpen = false   // 中文翻译：默认折叠，本次打开期间记住
 export interface Outcome { correct: boolean; choice: number | null; hinted: boolean; mult: number; gained: number }
 
-export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, revive }: {
+export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, revive, onSettleReady }: {
   q: Question; index: number; total: number; onNext: () => void; onAnswered?: (o: Outcome) => void; onTag?: (label: string) => void; revive?: boolean
+  /** the last question is answered (and tagged if wrong): the page's own 结算 button may light up */
+  onSettleReady?: (ready: boolean) => void
 }) {
   const { save, record, bury, revive: reviveFn, toggleFav } = useStore()
   const [sel, setSel] = useState<number | null>(null)
@@ -48,6 +50,8 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
 
   const pickTag = useCallback((t: ErrorTag) => { setTag(t); bury(q.id, t); onTag?.(ERROR_TAGS.find(x => x.id === t)!.label + '！') }, [bury, q.id, onTag])
   const canNext = done && (sel === q.answer || !!tag)
+  const last = index + 1 >= total
+  useEffect(() => { onSettleReady?.(last && canNext) }, [last, canNext, onSettleReady])
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -55,7 +59,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       const k = e.key.toLowerCase()
       if (!done && ['1', '2', '3', '4'].includes(k)) { const i = +k - 1; if (i < q.options.length && i !== gone) { setSel(i); sfx('key'); window.dispatchEvent(new CustomEvent('pdbm-ready')) } }
       else if (done && sel !== q.answer && ['5', '6', '7', '8'].includes(k)) pickTag(ERROR_TAGS[+k - 5].id)
-      else if (k === 'enter') { e.preventDefault(); if (!done) submit(); else if (canNext) onNext() }
+      else if (k === 'enter') { e.preventDefault(); if (!done) submit(); else if (canNext && !last) onNext() }
       else if (k === 'h' && !done) { setHint(true); sfx('key') }
       else if (k === 't' && q.zh) { setZh(!zh); sfx('toggle') }
       else if (k === 'f') toggleFav(q.id)
@@ -98,8 +102,9 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
           <button className="btn amber" disabled={hint} onClick={() => setHint(true)}>提示 H</button>
           <span className="vt text-[14px] text-[var(--muted)]">1–4 选择 · Enter 确认 · H 提示 · F 收藏{q.zh ? ' · T 中文' : ''}</span>
         </> : <>
-          <button className="btn green" disabled={!canNext} onClick={onNext}>{index + 1 >= total ? '结算 ENTER' : '下一题 ENTER ▶'}</button>
+          {!last && <button className="btn green" disabled={!canNext} onClick={onNext}>下一题 ENTER ▶</button>}
           {!canNext && <span className="vt text-[14px] text-[var(--red)]">先按 5–8 标错因（笔记可写可不写）</span>}
+          {last && canNext && <span className="vt text-[14px] text-[var(--green)]">✓ 最后一题答完了 · 笔记、解析慢慢看，看完点右上角「🏁 结算」</span>}
           <span className="vt text-[14px] text-[var(--muted)]">N 写笔记</span>
         </>}
       </div>

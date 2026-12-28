@@ -15,12 +15,15 @@ export default function Graveyard() {
   const [run, setRun] = useState<string[] | null>(null)
   const [i, setI] = useState(0)
   const battle = useBattle()
+  const [ready, setReady] = useState(false)
   const all = Object.values(save.graveyard).sort((a, b) => a.due - b.due)
   const due = all.filter(g => g.due <= Date.now())
   const byTag = useMemo(() => Object.fromEntries(ERROR_TAGS.map(t => [t.id, all.filter(g => g.tag === t.id).length])), [all])
 
   if (run && i < run.length && QMAP[run[i]]) return <FightLayout arena={<Arena s={battle.s} chapter={QMAP[run[i]].chapter} note="复活的错题" />}>
-    <QuestionCard revive q={QMAP[run[i]]} index={i} total={run.length} onTag={battle.taunt}
+    <div className="flex items-center mb-3"><button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`}
+      onClick={() => { if (ready || confirm(`还有 ${run.length - i} 题没复活，现在就结束？`)) { battle.ko(); setI(run.length) } }}>🏁 结算{ready ? ' ▶' : ''}</button></div>
+    <QuestionCard revive q={QMAP[run[i]]} index={i} total={run.length} onTag={battle.taunt} onSettleReady={setReady}
       onAnswered={o => o.correct ? battle.hit(100, 0) : battle.counter(Math.max(0, save.hp.value - 1), 'STILL DEAD')}
       onNext={() => { if (i + 1 >= run.length) battle.ko(); else battle.setTier(QMAP[run[i + 1]]?.difficulty || 1); setI(i + 1) }} />
   </FightLayout>
