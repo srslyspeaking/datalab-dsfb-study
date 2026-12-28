@@ -6,8 +6,8 @@ require(path.join(SITE, 'practice-data.js')); require(path.join(SITE, 'extra-que
 const STAGE = { 'dsfb-01': 'S1', 'dsfb-02': 'S1', 'dsfb-03': 'S2', 'dsfb-04': 'S2', 'dsfb-05': 'S3', 'dsfb-06': 'S3',
   'dsfb-07': 'S4', 'dsfb-08': 'S4', 'dsfb-09': 'S5', 'dsfb-10': 'S5', 'credit-01': 'S6', 'credit-02': 'S6',
   'guest-03': 'S7', 'guest-04': 'S7', 'guest-05': 'S7' }
-const DIFF = { 'exam-photo': 3, official: 3, mock: 2, 'exam-style': 2, scenario: 2, generated: 1 }
-const KIND = { 'exam-photo': 'exam_style', official: 'exam_style', mock: 'exam_style', 'exam-style': 'exam_style', scenario: 'exercise_variant', generated: 'concept_check' }
+const DIFF = { 'exam-photo': 3, official: 3, mock: 2, 'exam-style': 2, scenario: 2, generated: 1, calc: 3 }
+const KIND = { 'exam-photo': 'exam_style', official: 'exam_style', mock: 'exam_style', 'exam-style': 'exam_style', scenario: 'exercise_variant', generated: 'concept_check', calc: 'exercise_variant' }
 const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
 const firstSentence = e => { const m = String(e).match(/^.*?[。！？!?](?=\s|$)|^.{0,120}/); return (m ? m[0] : e).trim() }
 const out = [], seen = new Set(), stats = { skipped: 0, dup: 0 }

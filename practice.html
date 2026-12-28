@@ -45,6 +45,7 @@ a{color:inherit}
 .tag.src-exam-photo{background:#f3d9d4;color:#8f2f22}
 .tag.src-exam-style{background:#e6f0d5;color:#45601b}
 .tag.src-scenario{background:#e2e7f7;color:#2f3d7a}
+.tag.src-calc{background:#fbe6c9;color:#8a4b0f}
 .tag.hist-w{background:var(--badbg);color:var(--bad)}
 .tag.hist-r{background:var(--okbg);color:var(--ok)}
 .tag.wb{background:var(--warnbg);color:var(--warn)}
@@ -248,8 +249,8 @@ var BY = {}; DATA.forEach(function(q){ BY[q.i] = q; });
 var LESSONS = ['dsfb-01','dsfb-02','dsfb-03','guest-03','dsfb-04','guest-04','dsfb-05','guest-05','dsfb-06','dsfb-07','dsfb-08','dsfb-09','dsfb-10','credit-01','credit-02'];
 var CH = {'dsfb-01':'第 1 章 · 商业数据科学','dsfb-02':'第 2 章 · 预处理','dsfb-03':'第 3 章 · 决策树','dsfb-04':'第 4 章 · 评估与后处理','dsfb-05':'第 5 章 · 近邻与集成','dsfb-06':'第 6 章 · 回归与神经网络','dsfb-07':'第 7 章 · 时间序列预测','dsfb-08':'第 8 章 · 聚类 / 关联 / 序列','dsfb-09':'第 9 章 · Uplift 与因果','dsfb-10':'第 10 章 · 成本敏感','credit-01':'信用风险 1 · Basel / IFRS 9','credit-02':'信用风险 2 · PD / LGD / EAD','guest-03':'嘉宾 · 安联保险 AI','guest-04':'嘉宾 · Telenet 因果','guest-05':'嘉宾 · SAS 海关欺诈'};
 var CH_ORDER = ['dsfb-01','dsfb-02','dsfb-03','dsfb-04','dsfb-05','dsfb-06','dsfb-07','dsfb-08','dsfb-09','dsfb-10','credit-01','credit-02','guest-03','guest-04','guest-05'];
-var SRC = {'exam-photo':'真实考题','exam-style':'真题同型','official':'资料样题','generated':'衍生练习','scenario':'情境题','mock':'模拟卷考点'};
-var SRC_ORDER = ['exam-photo','mock','exam-style','official','generated','scenario'];
+var SRC = {'exam-photo':'真实考题','exam-style':'真题同型','official':'资料样题','generated':'衍生练习','scenario':'情境题','mock':'模拟卷考点','calc':'场景计算题'};
+var SRC_ORDER = ['exam-photo','mock','calc','exam-style','official','generated','scenario'];
 var KEY = 'dsfb-practice-v1';
 var DAY = 86400000;
 
