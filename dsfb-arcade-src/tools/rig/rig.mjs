@@ -1,0 +1,76 @@
+// Auto-rig a standing figurine: a humanoid skeleton placed at hand-picked landmarks, skin weights from distance to each bone.
+import { NodeIO } from '@gltf-transform/core'
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
+import { meshopt, prune } from '@gltf-transform/functions'
+import { MeshoptEncoder } from 'meshoptimizer'
+import fs from 'fs'
+await MeshoptEncoder.ready
+const [name, src, out] = process.argv.slice(2)
+const M = JSON.parse(fs.readFileSync('marks.json', 'utf8'))[name]
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
+const doc = await io.read(src), root = doc.getRoot(), buf = root.listBuffers()[0]
+const meshNode = root.listNodes().find(n => n.getMesh()), prim = meshNode.getMesh().listPrimitives()[0]
+// bake the node transform (scale .5, y+.5) into the vertices: feet at y=0, height 1
+const mat = meshNode.getMatrix(), P = prim.getAttribute('POSITION'), N = prim.getAttribute('NORMAL')
+const tf = (p) => [p[0] * mat[0] + mat[12], p[1] * mat[5] + mat[13], p[2] * mat[10] + mat[14]]
+const pos = P.getArray(), nrm = N && N.getArray(), rot = (M.rot || 0) * Math.PI / 180, cr = Math.cos(rot), sr = Math.sin(rot)
+const ry = (x, z) => [x * cr + z * sr, -x * sr + z * cr]     // turn the figure so she faces +x
+for (let i = 0; i < pos.length; i += 3) { const [x, z] = ry(pos[i], pos[i + 2]); const q = tf([x, pos[i + 1], z]); pos.set(q, i)
+  if (nrm) { const [nx, nz] = ry(nrm[i], nrm[i + 2]); nrm[i] = nx; nrm[i + 2] = nz } }
+if (nrm) N.setArray(nrm)
+let y0 = 1e9, y1 = -1e9; for (let i = 1; i < pos.length; i += 3) { y0 = Math.min(y0, pos[i]); y1 = Math.max(y1, pos[i]) }
+const K = 1 / (y1 - y0); for (let i = 0; i < pos.length; i += 3) { pos[i] *= K; pos[i + 1] = (pos[i + 1] - y0) * K; pos[i + 2] *= K }
+const tf0 = tf; const tfn = p => { const q = tf0(p); return [q[0] * K, (q[1] - y0) * K, q[2] * K] }
+P.setArray(pos); meshNode.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
+const L = {}; for (const k in M) if (k !== 'rot') L[k] = tfn(M[k])
+// skeleton: [name, head landmark, tail landmark, parent, falloff]
+const B = [
+  ['Hips', 'hips', 'spine', null, 0.11], ['Spine', 'spine', 'chest', 'Hips', 0.1], ['Chest', 'chest', 'neck', 'Spine', 0.1],
+  ['Neck', 'neck', 'head', 'Chest', 0.05], ['Head', 'head', 'headTop', 'Neck', 0.13],
+  ['ShoulderL', 'shoulderL', 'armL', 'Chest', 0.04], ['UpperArmL', 'armL', 'elbowL', 'ShoulderL', 0.045], ['LowerArmL', 'elbowL', 'wristL', 'UpperArmL', 0.04], ['HandL', 'wristL', 'handEndL', 'LowerArmL', 0.04],
+  ['ShoulderR', 'shoulderR', 'armR', 'Chest', 0.04], ['UpperArmR', 'armR', 'elbowR', 'ShoulderR', 0.045], ['LowerArmR', 'elbowR', 'wristR', 'UpperArmR', 0.04], ['HandR', 'wristR', 'handEndR', 'LowerArmR', 0.04],
+  ['UpperLegL', 'legL', 'kneeL', 'Hips', 0.07], ['LowerLegL', 'kneeL', 'ankleL', 'UpperLegL', 0.06], ['FootL', 'ankleL', 'toeL', 'LowerLegL', 0.05],
+  ['UpperLegR', 'legR', 'kneeR', 'Hips', 0.07], ['LowerLegR', 'kneeR', 'ankleR', 'UpperLegR', 0.06], ['FootR', 'ankleR', 'toeR', 'LowerLegR', 0.05],
+]
+const nodes = {}, scene = root.listScenes()[0]
+for (const [nm, h, , par] of B) {
+  const n = doc.createNode(nm); nodes[nm] = n
+  const hp = L[h], pp = par ? L[B.find(b => b[0] === par)[1]] : [0, 0, 0]
+  n.setTranslation([hp[0] - pp[0], hp[1] - pp[1], hp[2] - pp[2]])
+  if (par) nodes[par].addChild(n); else scene.addChild(n)
+}
+const ibm = new Float32Array(B.length * 16)
+B.forEach(([, h], j) => { const p = L[h]; ibm.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -p[0], -p[1], -p[2], 1], j * 16) })
+const skin = doc.createSkin('figure').setSkeleton(nodes.Hips).setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(ibm).setBuffer(buf))
+B.forEach(([nm]) => skin.addJoint(nodes[nm])); meshNode.setSkin(skin)
+// weights
+const segD = (p, a, b) => { const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]]
+  const t = Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1)))
+  return Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t) }
+const cz = L.hips[2], n = P.getCount(), J = new Uint16Array(n * 4), W = new Float32Array(n * 4)
+const isL = nm => nm.endsWith('L'), isR = nm => nm.endsWith('R') && !nm.startsWith('Chest')
+// bone "radius": a vertex belongs to the bone whose surface it is nearest to; blends only near the joints
+const RAD = { Hips: 0.085, Spine: 0.08, Chest: 0.085, Neck: 0.03, Head: 0.075, ShoulderL: 0.03, ShoulderR: 0.03, UpperArmL: 0.028, UpperArmR: 0.028, LowerArmL: 0.024, LowerArmR: 0.024,
+  HandL: 0.022, HandR: 0.022, UpperLegL: 0.05, UpperLegR: 0.05, LowerLegL: 0.035, LowerLegR: 0.035, FootL: 0.03, FootR: 0.03 }
+for (let i = 0; i < n; i++) {
+  const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]
+  const de = B.map(([nm, h, t]) => {
+    let d = segD(p, L[h], L[t]) - RAD[nm]
+    if (isL(nm) && p[2] > cz + 0.02) d += 0.15
+    if (isR(nm) && p[2] < cz - 0.02) d += 0.15
+    if (/Arm|Hand|Shoulder/.test(nm)) { const bx = L[h][0]; if (p[0] < bx - 0.035) d += (bx - 0.035 - p[0]) * 3 }
+    if (/Hand/.test(nm) && p[1] < L[t][1] - 0.02) d += 0.2
+    if (/Hand/.test(nm)) { const raw = d + RAD[nm]; if (raw > 0.05) d += (raw - 0.05) * 4 }   // tails, ribbons, sleeves beyond the hand stay put
+    if (/LowerArm/.test(nm)) { const raw = d + RAD[nm]; if (raw > 0.06) d += (raw - 0.06) * 2 }
+    return d
+  })
+  const mn = Math.min(...de)
+  const sc = de.map((d, j) => [j, Math.exp(-(d - mn) / 0.012)]).sort((a, b) => b[1] - a[1]).slice(0, 4)
+  const s = sc.reduce((a, b) => a + b[1], 0)
+  sc.forEach(([j, w], k) => { J[i * 4 + k] = j; W[i * 4 + k] = w / s })
+}
+prim.setAttribute('JOINTS_0', doc.createAccessor().setType('VEC4').setArray(J).setBuffer(buf))
+prim.setAttribute('WEIGHTS_0', doc.createAccessor().setType('VEC4').setArray(W).setBuffer(buf))
+await doc.transform(prune(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }))
+await io.write(out, doc)
+console.log(name, 'rigged', n, 'verts', B.length, 'bones', (fs.statSync(out).size / 1e6).toFixed(2) + 'MB')

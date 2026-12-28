@@ -9,7 +9,7 @@ export default function Credits() {
       <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">二次元角色（Sketchfab · CC BY 4.0）</h2>
         <ul className="m-0 pl-5 grid gap-1">
-          {anime.map(h => <li key={h.id}>{h.zh}（{h.en}）· 作者 {h.by} · <a href={h.src} target="_blank" rel="noreferrer">原模型页 ↗</a> · 许可 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · 改动：减面、压缩贴图、去掉法线贴图</li>)}
+          {anime.map(h => <li key={h.id}>{h.zh}（{h.en}）· 作者 {h.by} · <a href={h.src} target="_blank" rel="noreferrer">原模型页 ↗</a> · 许可 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · 改动：减面、压缩贴图、去掉法线贴图、自动绑定骨骼并加上程序动画</li>)}
         </ul>
       </div>
       <div>

@@ -27,11 +27,59 @@ const hash = (a: number, b: number) => { const x = Math.sin(a * 127.1 + b * 311.
 const shadowy = (o: THREE.Object3D) => { o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true } }); return o }
 const boxOf = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o)
 
+/* ---------- procedural animation for the auto-rigged heroines ----------
+   Bones (rest = identity rotation, figure faces +x, +z is her camera-side arm "R"):
+   rotating an arm about z by +a swings it forward and up; a leg the same way; the spine by -a leans forward. */
+export type FightStyle = 'sword' | 'gun' | 'magic'
+type E3 = [number, number, number]
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k
+function rigPose(pose: string, t: number, style: FightStyle, cast: 'L' | 'R'): Record<string, E3> {
+  const s = Math.sin, e = Math.exp, A = `UpperArm${cast}`, F = `LowerArm${cast}`, O = cast === 'R' ? 'L' : 'R'
+  const stance = (k = 1): Record<string, E3> => ({ UpperLegL: [0, 0, 0.38 * k], LowerLegL: [0, 0, -0.5 * k], UpperLegR: [0, 0, -0.28 * k], LowerLegR: [0, 0, -0.22 * k], Spine: [0, 0, -0.05 * k] })
+  switch (pose) {
+    case 'idle': case 'static':
+      return { Chest: [0, 0, 0.03 * s(t * 2)], Spine: [0, 0.05 * s(t * 1.1), 0], Head: [0, 0.1 * s(t * 0.8), 0.04 * s(t * 1.6)],
+        UpperArmR: [0, 0, 0.06 + 0.05 * s(t * 2)], UpperArmL: [0, 0, 0.05 * s(t * 2 + 1)], LowerArmR: [0, 0, 0.1], LowerArmL: [0, 0, 0.1] }
+    case 'holding-left': {   // battle stance, the moment an answer is picked
+      const bob = 0.03 * s(t * 6)
+      if (style === 'sword') return { ...stance(), UpperArmR: [0, 0, 1.55 + bob], LowerArmR: [0, 0, 1.15], HandR: [0, 0, 0.35], Chest: [0, -0.3, -0.06], UpperArmL: [0, 0, 0.55], LowerArmL: [0, 0, 0.7], Head: [0, 0.15, 0] }
+      if (style === 'gun') return { ...stance(0.7), UpperArmR: [0, 0, -0.45 + bob], Chest: [0, -0.2, -0.04], Head: [0, 0.1, -0.05] }
+      return { ...stance(0.6), [A]: [0, 0, 1.35 + bob], [F]: [0, 0, 0.25], [`UpperArm${O}`]: [0, 0, 0.45], Chest: [0, 0, -0.05], Head: [0, 0, 0.05] }
+    }
+    case 'crouch': {           // wind-up
+      if (style === 'sword') return { ...stance(1.25), UpperArmR: [0, 0, 2.95], LowerArmR: [0, 0, 0.6], HandR: [0, 0, 0.3], Chest: [0, 0.4, 0.2], Spine: [0, 0, 0.1], UpperArmL: [0, 0, -0.3] }
+      if (style === 'gun') return { ...stance(0.9), UpperArmR: [0, 0, -0.5], Chest: [0, -0.25, 0.04] }
+      return { ...stance(0.9), [A]: [0, 0, 2.3], [F]: [0, 0, 0.5], Chest: [0, 0.25, 0.14], [`UpperArm${O}`]: [0, 0, -0.35] }
+    }
+    case 'attack-melee-left': case 'attack-melee-right': case 'jump': {   // the strike
+      const k = ease.out(Math.min(1, t / 0.15))
+      if (style === 'sword') return { UpperLegL: [0, 0, lerp(0.45, 0.8, k)], LowerLegL: [0, 0, -0.35], UpperLegR: [0, 0, lerp(-0.3, -0.55, k)], LowerLegR: [0, 0, -0.1],
+        UpperArmR: [0, 0, lerp(2.95, 0.45, k)], LowerArmR: [0, 0, lerp(0.6, 0, k)], HandR: [0, 0, lerp(0.3, -0.2, k)],
+        Chest: [0, lerp(0.4, -0.5, k), lerp(0.2, -0.32, k)], Spine: [0, 0, lerp(0.1, -0.18, k)], UpperArmL: [0, 0, lerp(-0.3, -0.6, k)], Head: [0, 0, -0.1] }
+      if (style === 'gun') { const kick = 0.32 * e(-((t * 9) % 1) * 6) * (t < 0.36 ? 1 : 0)
+        return { ...stance(0.9), UpperArmR: [0, 0, -0.45 + kick], LowerArmR: [0, 0, kick * 0.6], Chest: [0, -0.25, 0.04 + kick * 0.25], Head: [0, 0, kick * 0.2] } }
+      return { ...stance(1.1), [A]: [0, 0, lerp(2.3, 1.25, k)], [F]: [0, 0, lerp(0.5, 0, k)], Chest: [0, lerp(0.25, -0.2, k), lerp(0.14, -0.25, k)], [`UpperArm${O}`]: [0, 0, -0.5], Spine: [0, 0, -0.12] }
+    }
+    case 'hurt': case 'emote-no': { const k = e(-t * 5)
+      return { Chest: [0, 0, 0.45 * k], Spine: [0, 0, 0.18 * k], Head: [0.15 * k, 0, 0.35 * k], UpperArmR: [0, 0, -0.55 * k], UpperArmL: [0, 0, -0.55 * k], LowerArmR: [0, 0, 0.5 * k], LowerArmL: [0, 0, 0.5 * k], UpperLegL: [0, 0, -0.2 * k], UpperLegR: [0, 0, 0.25 * k] } }
+    case 'sprint': case 'run': case 'walk': { const w = s(t * 12)
+      return { UpperLegL: [0, 0, 0.85 * w], UpperLegR: [0, 0, -0.85 * w], LowerLegL: [0, 0, -0.25 - Math.max(0, -w) * 1.2], LowerLegR: [0, 0, -0.25 - Math.max(0, w) * 1.2],
+        UpperArmR: style === 'sword' ? [0, 0, 0.9] : [0, 0, -0.6 * w], LowerArmR: style === 'sword' ? [0, 0, 0.9] : [0, 0, 0.5], UpperArmL: [0, 0, 0.6 * w], LowerArmL: [0, 0, 0.5],
+        Spine: [0, 0.1 * w, -0.28], Head: [0, 0, 0.15] } }
+    case 'emote-yes': case 'positive': { const k = Math.min(1, t / 0.6)
+      return { [style === 'sword' ? 'UpperArmR' : A]: [0, 0, 3.0 * Math.sin(Math.min(1, k * 1.6) * Math.PI / 2)], [style === 'sword' ? 'LowerArmR' : F]: [0, 0, 0.2], Chest: [0, 0, 0.12 * s(k * Math.PI)], Head: [0, 0, 0.15], UpperLegL: [0, 0, 0.4 * s(k * Math.PI)], LowerLegL: [0, 0, -0.7 * s(k * Math.PI)] } }
+  }
+  return {}
+}
+
 class Actor {
   root = new THREE.Group(); mixer: THREE.AnimationMixer; clips: Record<string, THREE.AnimationClip> = {}; current?: THREE.AnimationAction
   mats: THREE.MeshStandardMaterial[] = []; home = new THREE.Vector3(); baseScale = 1; body: THREE.Object3D; dead = false
   /** a figurine without a skeleton (the anime heroines): moves as a whole, procedurally */
   statue = false; pose = 'idle'; poseT = 0
+  bones: Record<string, THREE.Bone> = {}; rest: Record<string, THREE.Quaternion> = {}; cur: Record<string, E3> = {}
+  style: FightStyle = 'sword'; cast: 'L' | 'R' = 'R'
+  get rigged() { return !!this.bones.Hips }
   constructor(g: GLTF, skinned: boolean, statue = false) {
     this.statue = statue
     const obj = skinned ? skClone(g.scene) : g.scene.clone(true)
@@ -43,6 +91,7 @@ class Actor {
       }
     })
     this.body = obj; this.root.add(obj)
+    if (statue) obj.traverse(o => { const b = o as THREE.Bone; if (b.isBone) { this.bones[b.name] = b; this.rest[b.name] = b.quaternion.clone() } })
     this.mixer = new THREE.AnimationMixer(obj)
     for (const c of g.animations) this.clips[c.name] = c
   }
@@ -69,9 +118,22 @@ class Actor {
       case 'hurt': case 'emote-no': { const k = Math.exp(-t * 7); lean = 0.28 * k; sway = 0.05 * Math.sin(t * 40) * k; break }
       case 'emote-yes': case 'positive': { const k = Math.min(1, t / 0.6); y = Math.sin(k * P) * 0.18; spin = ease.inOut(k) * P * 2; sy = 1 + 0.05 * Math.sin(k * P); break }
     }
+    if (this.rigged) {   // the skeleton carries the motion; the whole body only bobs and hops
+      lean *= 0.25; if (this.pose === 'attack-melee-left') spin = 0
+      const tgt = rigPose(this.pose, t, this.style, this.cast), fast = /attack|hurt|emote-no/.test(this.pose)
+      const k = Math.min(1, dt * (fast ? 45 : 14)), q = new THREE.Quaternion(), eu = new THREE.Euler()
+      for (const n of new Set([...Object.keys(tgt), ...Object.keys(this.cur)])) {
+        const bone = this.bones[n]; if (!bone) continue
+        const c = this.cur[n] || [0, 0, 0], g = tgt[n] || [0, 0, 0]
+        for (let i = 0; i < 3; i++) c[i] = lerp(c[i], g[i], k)
+        this.cur[n] = c; bone.quaternion.copy(this.rest[n]).multiply(q.setFromEuler(eu.set(c[0], c[1], c[2])))
+      }
+    }
     b.position.set(0, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
   }
-  glow(color: number, k: number) { for (const m of this.mats) { m.emissive.setHex(color); m.emissiveIntensity = k } }
+  /** world position of a bone (the casting hand, the muzzle) */
+  bonePos(name: string, out = new THREE.Vector3()) { const b = this.bones[name]; if (b) b.getWorldPosition(out); else out.copy(this.root.position).setY(0.8); return out }
+  glow(color: number, k: number) { for (const m of this.mats) { m.emissive.setHex(color); m.emissiveIntensity = k * (this.statue ? 0.45 : 1) } }
   dispose() { this.mixer.stopAllAction(); for (const m of this.mats) m.dispose() }
 }
 
@@ -267,11 +329,20 @@ export class Stage3D {
     const [g, wg] = await Promise.all([load(h.m), load(wp.m)])
     if (token !== this.heroToken) return
     this.heroId = h.id; this.weaponId = wp.id
-    const a = new Actor(g, !h.statue, !!h.statue)
+    const a = new Actor(g, true, !!h.statue)
+    if (h.statue) { a.style = h.style || 'sword'; a.cast = h.cast || 'R'; this.heroFx = h.fx || 0 }
     const bb = boxOf(a.root); a.baseScale = (h.h || HERO_H) / Math.max(0.01, bb.max.y - bb.min.y); a.root.scale.setScalar(a.baseScale)
     a.root.position.set(-1.05, 0, 0.45); a.root.rotation.y = (h.yaw ?? Math.PI / 2) - 0.45; a.home.copy(a.root.position)
-    if (h.statue) {   // the figurine already holds her own weapon
+    if (h.statue) {
       const had = !!this.hero; this.armL = undefined; this.weapon = undefined; this.torso = undefined
+      const hand = a.bones.HandR
+      if (a.style === 'sword' && hand) {   // a real weapon in her right hand, blade forward
+        const w = wg.scene.clone(true); shadowy(w)
+        const wb = boxOf(w), len = Math.max(wb.max.y - wb.min.y, 0.01), holder = new THREE.Group(), inner = new THREE.Group()
+        inner.add(w); w.position.set(-(wb.min.x + wb.max.x) / 2, -wb.min.y - len * (wp.grip ?? 0.12), -(wb.min.z + wb.max.z) / 2)
+        inner.scale.setScalar((0.36 * (wp.len ?? 1)) / len); inner.rotation.z = -Math.PI / 2 + 0.25
+        holder.add(inner); holder.position.set(0.012, -0.045, 0); hand.add(holder); this.weapon = holder
+      }
       if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
       this.scene.add(a.root); this.hero = a; a.play(had ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.play('idle'), 650)
       return
@@ -296,7 +367,7 @@ export class Stage3D {
     const g = await load(info.file); await this.ready
     if (token !== this.spawnToken) return
     if (this.foe && !this.foe.dead) { this.scene.remove(this.foe.root); this.foe.dispose() }   // a beaten one was left lying in the world
-    const a = new Actor(g, info.file.includes('character-'), !!info.statue)
+    const a = new Actor(g, info.file.includes('character-') || !!info.statue, !!info.statue)
     const bb = boxOf(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
     a.baseScale = (info.statue ? info.scale : TIER_H[tier] * (info.scale > 1.4 ? 1.1 : 1)) / hgt
     a.root.scale.setScalar(a.baseScale)
@@ -436,6 +507,7 @@ export class Stage3D {
     if (on && this.readyTarget === 0 && !this.running) {
       H.play('holding-left', { fade: 0.15 })
       if (this.weapon && !this.lite) { const p = new THREE.Vector3(); this.weapon.getWorldPosition(p); p.y += 0.2; this.burst(p, 8, [0xffffff, 0xfff3a0], 1, 0.9, 0.04, Math.PI * 2); this.ring(p, 0xffffff) }
+      else if (H.rigged && !this.lite) setTimeout(() => { if (this.hero !== H) return; const p = H.bonePos(H.style === 'gun' ? 'HandR' : 'Hand' + H.cast); this.burst(p, 10, [this.heroFx || 0xff7ad9, 0xffffff], 1, 0.8, 0.045, Math.PI * 2); this.ring(p, this.heroFx || 0xff7ad9); this.starPop(p, this.heroFx || 0xff7ad9, 0.6) }, 160)
       this.cue('ready')
     }
     if (!on && this.readyTarget) H.play('idle', { fade: 0.25 })
@@ -476,30 +548,46 @@ export class Stage3D {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
     H.root.position.copy(H.home); F.root.position.copy(F.home)
-    const reach = F.home.x - H.home.x - 0.9
+    const reach = F.home.x - H.home.x - 0.9, ranged = H.rigged && H.style !== 'sword'
+    const tint = crit ? 0xffd60a : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
     this.readyTarget = 0
     H.play('crouch', { loop: false, fade: 0.05 })
-    await this.tween(heavy ? 170 : 120, t => { H.root.position.x = H.home.x - 0.18 * ease.out(t) }); if (!alive()) return
+    await this.tween(heavy ? 170 : 120, t => { H.root.position.x = H.home.x - (ranged ? 0.08 : 0.18) * ease.out(t) }); if (!alive()) return
     this.cue('whoosh')
     H.play('attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
-    await this.tween(110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t) }); if (!alive()) return
     const at = this.head(F)
+    if (!ranged) {
+      await this.tween(110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t) }); if (!alive()) return
+      if (H.rigged) { this.slashArc(at, tint, 1); if (heavy) setTimeout(() => this.slashArc(at, 0xffffff, -1), 70) }
+    } else if (H.style === 'gun') {
+      for (let i = 0; i < (heavy ? 4 : 3); i++) {
+        const from = H.bonePos('HandR'); from.x += 0.08; from.y += 0.06
+        this.muzzle(from, at.clone().add(new THREE.Vector3(0, (Math.random() - 0.5) * 0.25, 0)), crit ? 0xffd60a : 0xfff1b0)
+        this.cue('whoosh'); await sleep(65); if (!alive()) return
+      }
+    } else {
+      const from = H.bonePos('Hand' + H.cast); from.x += 0.06
+      await this.bolt(from, at, tint, heavy ? 260 : 200); if (!alive()) return
+    }
     this.cue(crit ? 'crit' : ko ? 'heavy' : 'impact'); this.cue('hit')
     this.flash(F, 0xffffff, heavy ? 90 : 55)
-    this.burst(at, heavy ? 18 : 11, crit ? [0xffd60a, 0xffffff, 0xff8a00] : [0xffffff, 0xbfe9ff, 0x9fd8ff], 1)
-    this.ring(at, crit ? 0xffd60a : 0xffffff); this.punch()
-    await this.hitstop(heavy ? 110 : 75); if (!alive()) return
+    this.burst(at, heavy ? 22 : 13, crit ? [0xffd60a, 0xffffff, 0xff8a00] : ranged ? [tint, 0xffffff, 0xffe0f4] : [0xffffff, 0xbfe9ff, 0x9fd8ff], 1, ranged ? 2.8 : 2.4)
+    this.ring(at, crit ? 0xffd60a : ranged ? tint : 0xffffff); this.punch()
+    if (H.rigged) this.starPop(at, crit ? 0xffd60a : tint, heavy ? 1.4 : 1)
+    await this.hitstop(heavy ? 120 : 80); if (!alive()) return
     F.play('hurt', { loop: false, fade: 0.03, speed: 1.4 })
-    this.shake(ko ? 0.16 : crit ? 0.1 : 0.045, ko ? 340 : crit ? 240 : 120, 1)
+    this.shake(ko ? 0.16 : crit ? 0.1 : 0.05, ko ? 340 : crit ? 240 : 130, 1)
     const kb = heavy ? 0.55 : 0.3
     this.tween(heavy ? 420 : 320, t => { F.root.position.x = F.home.x + kb * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * (1 - ease.out(Math.max(0, t - 0.3) / 0.7)) })
-    await this.tween(300, t => { H.root.position.x = H.home.x + reach * (1 - ease.inOut(t)) })
+    const back = H.root.position.x - H.home.x
+    await this.tween(300, t => { H.root.position.x = H.home.x + back * (1 - ease.inOut(t)) })
     if (!alive()) return
     if (ko) {
       const k = this.head(F)
       this.cue('boom'); this.cue('ko')
       this.burst(k, 26, [0xff3b6b, 0xffd60a, 0xffffff, 0xff8a00], 1, 3.2, 0.11, Math.PI * 2)
       this.burst(k.clone().setY(0.1), 10, [0x6b6680, 0x9a93b0], -1, 1.4, 0.14, Math.PI)
+      if (H.rigged) { this.starPop(k, 0xffd60a, 2); this.slashArc(k, 0xff6fb5, 1, 1.8) }
       this.shake(0.12, 300, -1)
       F.play('static', { fade: 0.1 })
       await this.tween(520, t => { F.root.rotation.z = -ease.out(t) * Math.PI / 2; F.root.position.y = -0.05 * t })
@@ -508,6 +596,56 @@ export class Stage3D {
       return
     }
     H.play('idle', { fade: 0.2 }); await sleep(150); if (alive()) F.play('idle', { fade: 0.2 })
+  }
+
+  /* ---------- flashy hit effects for the heroines ---------- */
+  heroFx = 0
+  private glowMat(color: number, opacity = 1) { return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }) }
+  /** a crescent sword trail sweeping across the target */
+  private slashArc(at: THREE.Vector3, color: number, dir = 1, size = 1) {
+    if (this.lite) return
+    const g = new THREE.Group(), outer = new THREE.Mesh(new THREE.RingGeometry(0.3 * size, 0.52 * size, 40, 1, -1.1, 2.3), this.glowMat(color, 0.95))
+    const core = new THREE.Mesh(new THREE.RingGeometry(0.44 * size, 0.5 * size, 40, 1, -1.1, 2.3), this.glowMat(0xffffff, 1))
+    g.add(outer, core); g.position.copy(at).add(new THREE.Vector3(0, 0, 0.25)); g.rotation.z = dir > 0 ? 0.9 : -0.9; if (dir < 0) g.scale.x = -1
+    this.scene.add(g)
+    this.tween(260, t => { const k = ease.out(t); g.rotation.z = (dir > 0 ? 0.9 : -0.9) - dir * 1.4 * k; g.scale.setScalar(0.7 + 0.6 * k); if (dir < 0) g.scale.x *= -1
+      ;(outer.material as THREE.MeshBasicMaterial).opacity = 0.95 * (1 - t); (core.material as THREE.MeshBasicMaterial).opacity = 1 - t })
+      .then(() => { this.scene.remove(g); outer.geometry.dispose(); core.geometry.dispose() })
+  }
+  /** a magic bolt from the casting hand, with a sparkling trail */
+  private async bolt(from: THREE.Vector3, to: THREE.Vector3, color: number, ms: number) {
+    const orb = new THREE.Group(), halo = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), this.glowMat(color, 0.7)), core = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), this.glowMat(0xffffff, 1))
+    orb.add(halo, core); orb.position.copy(from); this.scene.add(orb)
+    this.ring(from, color)
+    let last = 0
+    await this.tween(ms, t => {
+      orb.position.lerpVectors(from, to, ease.in(t) * 0.6 + t * 0.4); orb.position.y += Math.sin(t * Math.PI) * 0.18
+      halo.scale.setScalar(1 + 0.25 * Math.sin(t * 30))
+      if (!this.lite && t - last > 0.12) { last = t; this.burst(orb.position.clone(), 3, [color, 0xffffff], -1, 0.4, 0.04, Math.PI * 2) }
+    })
+    this.scene.remove(orb); halo.geometry.dispose(); core.geometry.dispose()
+  }
+  /** muzzle flash + tracer for the gunner */
+  private muzzle(from: THREE.Vector3, to: THREE.Vector3, color: number) {
+    const flashM = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), this.glowMat(0xffffff, 1)); flashM.position.copy(from); flashM.scale.set(1.6, 0.8, 0.8)
+    const d = to.clone().sub(from), len = d.length(), tr = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 5), this.glowMat(color, 0.9))
+    tr.position.copy(from).addScaledVector(d, 0.5); tr.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())
+    this.scene.add(flashM, tr)
+    if (!this.lite) this.burst(to.clone(), 5, [color, 0xffffff], 1, 1.8, 0.035, Math.PI)
+    this.tween(110, t => { flashM.scale.setScalar(1.6 * (1 - t) + 0.2); (tr.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - t) })
+      .then(() => { this.scene.remove(flashM, tr); flashM.geometry.dispose(); tr.geometry.dispose() })
+  }
+  /** a burst of star-shaped sparkles, anime style */
+  private starPop(at: THREE.Vector3, color: number, k = 1) {
+    if (this.lite) return
+    const n = Math.round(6 * k)
+    for (let i = 0; i < n; i++) {
+      const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.06 * k, 0), this.glowMat(i % 2 ? 0xffffff : color, 1))
+      const a = (i / n) * Math.PI * 2, v = new THREE.Vector3(Math.cos(a), Math.sin(a), 0.3).multiplyScalar(0.55 * k)
+      st.position.copy(at); this.scene.add(st)
+      this.tween(380, t => { const e2 = ease.out(t); st.position.copy(at).addScaledVector(v, e2); st.rotation.z = t * 6; st.scale.setScalar(1 - t * 0.9); (st.material as THREE.MeshBasicMaterial).opacity = 1 - t })
+        .then(() => { this.scene.remove(st); st.geometry.dispose() })
+    }
   }
 
   async counter(blocked = false) {

@@ -13,7 +13,7 @@ export const POOLS: Record<Tier, FoeInfo[]> = {
   3: [pet('dragon', '小龙', 1.55), pet('crystal-golem', '水晶魔像', 1.55), pet('yeti', '雪怪', 1.5), pet('lion', '狮子', 1.5), pet('tiger', '老虎', 1.5),
     pet('buffalo', '水牛', 1.5), pet('elephant', '大象', 1.45), pet('unicorn', '独角兽', 1.5), pet('polar', '北极熊', 1.5), pet('giraffe', '长颈鹿', 1.35),
     { id: 'orc', name: 'ORC', zh: '兽人', file: 'dungeon/character-orc.glb', scale: 1.5 },
-    rival('neon', '霓虹赛车少女'), rival('shinobi', '紫发忍者'), rival('phoenix', '凤凰舞姬'), rival('neon', '霓虹赛车少女'), rival('shinobi', '紫发忍者'), rival('phoenix', '凤凰舞姬')],
+    rival('neon', '霓虹赛车少女'), rival('shinobi', '紫发忍者'), rival('phoenix', '凤凰舞姬'), rival('maid', '猫耳女仆枪手'), rival('sorceress', '沙漠女术士'), rival('mielsie', '雪莓甜心')],
 }
 export function pickFoe(tier: Tier, seed: number, heroModel = ''): FoeInfo {
   const p = POOLS[tier].filter(f => !heroModel || f.file !== heroModel.replace(':', '/') + '.glb')
