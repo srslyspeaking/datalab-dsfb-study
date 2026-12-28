@@ -114,6 +114,7 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
         else L.setChp(left)
       }
       else if (k === 'blocked') { pop('护盾抵挡！', 'hero', 'shield'); sfx('shield') }
+      else if (k === 'retreat') pop('◀ 后退', 'hero', 'hurt')
       else if (k === 'coin') sfx('gold')
       else if (k === 'ready') sfx('ready')
       else if (k === 'run') hitSfx('whoosh')

@@ -20,7 +20,8 @@ const LANE = (z: number) => z > -1.25 && z < 1.9     // the running lane: nothin
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
-const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f)); return cache.get(f)! }
+const MODEL_V = '?v=rig3'   // bump when model files change, so browsers don't keep an old copy
+const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
 const hash = (a: number, b: number) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -35,16 +36,16 @@ type E3 = [number, number, number]
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k
 function rigPose(pose: string, t: number, style: FightStyle, cast: 'L' | 'R'): Record<string, E3> {
   const s = Math.sin, e = Math.exp, A = `UpperArm${cast}`, F = `LowerArm${cast}`, O = cast === 'R' ? 'L' : 'R'
-  const stance = (k = 1): Record<string, E3> => ({ UpperLegL: [0, 0, 0.38 * k], LowerLegL: [0, 0, -0.5 * k], UpperLegR: [0, 0, -0.28 * k], LowerLegR: [0, 0, -0.22 * k], Spine: [0, 0, -0.05 * k] })
+  const stance = (k = 1): Record<string, E3> => ({ UpperLegL: [0, 0, 0.42 * k], LowerLegL: [0, 0, -0.6 * k], UpperLegR: [0, 0, -0.32 * k], LowerLegR: [0, 0, -0.3 * k], Spine: [0, 0, -0.08 * k], Hips: [0, 0, 0] })
   switch (pose) {
     case 'idle': case 'static':
       return { Chest: [0, 0, 0.03 * s(t * 2)], Spine: [0, 0.05 * s(t * 1.1), 0], Head: [0, 0.1 * s(t * 0.8), 0.04 * s(t * 1.6)],
         UpperArmR: [0, 0, 0.06 + 0.05 * s(t * 2)], UpperArmL: [0, 0, 0.05 * s(t * 2 + 1)], LowerArmR: [0, 0, 0.1], LowerArmL: [0, 0, 0.1] }
     case 'holding-left': {   // battle stance, the moment an answer is picked
       const bob = 0.03 * s(t * 6)
-      if (style === 'sword') return { ...stance(), UpperArmR: [0, 0, 1.55 + bob], LowerArmR: [0, 0, 1.15], HandR: [0, 0, 0.35], Chest: [0, -0.3, -0.06], UpperArmL: [0, 0, 0.55], LowerArmL: [0, 0, 0.7], Head: [0, 0.15, 0] }
-      if (style === 'gun') return { ...stance(0.7), UpperArmR: [0, 0, -0.45 + bob], Chest: [0, -0.2, -0.04], Head: [0, 0.1, -0.05] }
-      return { ...stance(0.6), [A]: [0, 0, 1.35 + bob], [F]: [0, 0, 0.25], [`UpperArm${O}`]: [0, 0, 0.45], Chest: [0, 0, -0.05], Head: [0, 0, 0.05] }
+      if (style === 'sword') return { ...stance(1.4), UpperArmR: [0, 0, 2.3 + bob], LowerArmR: [0, 0, 1.0], HandR: [0, 0, 0.4], Chest: [0, -0.45, -0.1], UpperArmL: [-0.5, 0, 0.9], LowerArmL: [0, 0, 0.9], Head: [0, 0.2, 0] }
+      if (style === 'gun') return { ...stance(1.1), UpperArmR: [0, 0, -0.55 + bob], UpperArmL: [-0.3, 0, 0.8], LowerArmL: [0, 0, 0.9], Chest: [0, -0.3, -0.06], Head: [0, 0.1, -0.05] }
+      return { ...stance(1.0), [A]: [0, 0, 1.7 + bob], [F]: [0, 0, 0.2], [`UpperArm${O}`]: [-0.4, 0, 0.7], [`LowerArm${O}`]: [0, 0, 0.8], Chest: [0, 0.2, -0.08], Head: [0, 0, 0.05] }
     }
     case 'crouch': {           // wind-up
       if (style === 'sword') return { ...stance(1.25), UpperArmR: [0, 0, 2.95], LowerArmR: [0, 0, 0.6], HandR: [0, 0, 0.3], Chest: [0, 0.4, 0.2], Spine: [0, 0, 0.1], UpperArmL: [0, 0, -0.3] }
@@ -52,7 +53,7 @@ function rigPose(pose: string, t: number, style: FightStyle, cast: 'L' | 'R'): R
       return { ...stance(0.9), [A]: [0, 0, 2.3], [F]: [0, 0, 0.5], Chest: [0, 0.25, 0.14], [`UpperArm${O}`]: [0, 0, -0.35] }
     }
     case 'attack-melee-left': case 'attack-melee-right': case 'jump': {   // the strike
-      const k = ease.out(Math.min(1, t / 0.15))
+      const k = ease.out(Math.min(1, Math.max(0, t - 0.12) / 0.2))   // the blade waits up high during the dash, then cuts
       if (style === 'sword') return { UpperLegL: [0, 0, lerp(0.45, 0.8, k)], LowerLegL: [0, 0, -0.35], UpperLegR: [0, 0, lerp(-0.3, -0.55, k)], LowerLegR: [0, 0, -0.1],
         UpperArmR: [0, 0, lerp(2.95, 0.45, k)], LowerArmR: [0, 0, lerp(0.6, 0, k)], HandR: [0, 0, lerp(0.3, -0.2, k)],
         Chest: [0, lerp(0.4, -0.5, k), lerp(0.2, -0.32, k)], Spine: [0, 0, lerp(0.1, -0.18, k)], UpperArmL: [0, 0, lerp(-0.3, -0.6, k)], Head: [0, 0, -0.1] }
@@ -158,7 +159,7 @@ export class Stage3D {
   dist = 0
   private armL?: THREE.Object3D; private torso?: THREE.Object3D; private weapon?: THREE.Object3D
   private readyK = 0; private readyTarget = 0
-  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot' | 'blocked' | 'coin' | 'revive' | 'ready' | 'run' | 'step') => void = () => {}
+  cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot' | 'blocked' | 'coin' | 'revive' | 'ready' | 'run' | 'step' | 'retreat') => void = () => {}
   onFade: (hidden: boolean) => void = () => {}
 
   constructor(canvas: HTMLCanvasElement, opts: { theme: string; hero: string; weapon: string }) {
@@ -514,28 +515,38 @@ export class Stage3D {
     this.readyTarget = on ? 1 : 0
   }
   /** Side-scroller run: the hero runs forward `steps` stretches; the monster keeps its distance; scenery slides by. */
+  /** steps > 0: run forward (scene scrolls right). steps < 0: retreat (the hero turns and runs back left). */
   async advance(steps = 1) {
     await this.ready; if (this.down) return; this.pending += steps
     if (this.running) return                      // already running: the extra steps are queued and run on
     const H = this.hero; if (!H) { this.pending = 0; return }
     this.running = true
-    while (this.pending > 0.01 && !this.down) {
-      const n = Math.min(this.pending, 2); this.pending -= n
+    while (Math.abs(this.pending) > 0.01 && !this.down) {
+      const back = this.pending < 0
+      let n = Math.sign(this.pending) * Math.min(Math.abs(this.pending), 2); this.pending -= n
+      if (back && this.scroll + RUN_STEP * n < -6) n = Math.min(0, (-6 - this.scroll) / RUN_STEP)   // the strip starts here
+      if (Math.abs(n) < 0.01) continue
       this.readyTarget = 0
-      const F = this.foe && !this.foe.dead ? this.foe : undefined, from = this.scroll, dist = RUN_STEP * n, ms = (this.lite ? 380 : 720) * Math.max(0.6, n)
+      const F = this.foe && !this.foe.dead ? this.foe : undefined, from = this.scroll, dist = RUN_STEP * n, an = Math.abs(n)
+      const ms = (this.lite ? 380 : back ? 640 : 720) * Math.max(0.6, an)
+      const yaw0 = H.root.rotation.y
+      if (back) { this.cue('retreat'); await this.tween(140, t => { H.root.rotation.y = yaw0 + Math.PI * ease.inOut(t) }) }   // turn around
       H.play('sprint', { fade: 0.1 }); F?.play(F.clips['run'] ? 'run' : 'walk', { fade: 0.1 })
       this.cue('run')
       const d0 = this.dist
       await this.tween(ms, t => {
-        const e = ease.inOut(t); this.scroll = from + dist * e; this.world.position.x = -this.scroll; this.dist = d0 + dist * e
-        const hop = Math.abs(Math.sin(t * Math.PI * 2 * Math.max(1, n)))
-        H.root.position.y = hop * 0.1; if (F) F.root.position.y = Math.abs(Math.sin(t * Math.PI * 2 * n + 0.8)) * 0.06
+        const e = ease.inOut(t); this.scroll = from + dist * e; this.world.position.x = -this.scroll; this.dist = Math.max(0, d0 + dist * e)
+        const hop = Math.abs(Math.sin(t * Math.PI * 2 * Math.max(1, an)))
+        H.root.position.y = hop * 0.1; if (F) F.root.position.y = Math.abs(Math.sin(t * Math.PI * 2 * an + 0.8)) * 0.06
       })
-      this.burst(new THREE.Vector3(H.root.position.x - 0.2, 0.06, H.root.position.z), 5, [0xcfc6b0, 0x9a93b0], -1, 0.8, 0.1, Math.PI / 2)   // dust as it stops
+      this.burst(new THREE.Vector3(H.root.position.x + (back ? 0.2 : -0.2), 0.06, H.root.position.z), 5, [0xcfc6b0, 0x9a93b0], -1, 0.8, 0.1, Math.PI / 2)   // dust as it stops
       H.root.position.y = 0; if (F) F.root.position.y = 0
+      if (back) await this.tween(160, t => { H.root.rotation.y = yaw0 + Math.PI * (1 - ease.inOut(t)) })   // face the foe again
+      H.root.rotation.y = yaw0
       this.cue('step')
       if (this.scroll > RUN_LEN - 12) { const id = this.themeId; this.themeId = ''; await this.setTheme(id) }   // end of the strip: a fresh stretch
     }
+    this.pending = 0
     this.hero?.play('idle', { fade: 0.2 }); if (this.foe && !this.foe.dead) this.foe.play('idle', { fade: 0.2 })
     this.running = false
   }
@@ -552,13 +563,13 @@ export class Stage3D {
     const tint = crit ? 0xffd60a : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
     this.readyTarget = 0
     H.play('crouch', { loop: false, fade: 0.05 })
-    await this.tween(heavy ? 170 : 120, t => { H.root.position.x = H.home.x - (ranged ? 0.08 : 0.18) * ease.out(t) }); if (!alive()) return
+    await this.tween(H.rigged ? (heavy ? 300 : 240) : heavy ? 170 : 120, t => { H.root.position.x = H.home.x - (ranged ? 0.08 : 0.18) * ease.out(t) }); if (!alive()) return
     this.cue('whoosh')
     H.play('attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
     const at = this.head(F)
     if (!ranged) {
-      await this.tween(110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t) }); if (!alive()) return
-      if (H.rigged) { this.slashArc(at, tint, 1); if (heavy) setTimeout(() => this.slashArc(at, 0xffffff, -1), 70) }
+      await this.tween(H.rigged ? 150 : 110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t) }); if (!alive()) return
+      if (H.rigged) { await sleep(90); this.slashArc(at, tint, 1); if (heavy) setTimeout(() => this.slashArc(at, 0xffffff, -1), 70) }
     } else if (H.style === 'gun') {
       for (let i = 0; i < (heavy ? 4 : 3); i++) {
         const from = H.bonePos('HandR'); from.x += 0.08; from.y += 0.06
@@ -649,7 +660,7 @@ export class Stage3D {
   }
 
   async counter(blocked = false) {
-    try { await this.counterAnim(blocked) } finally { this.advance(0.5) }   // a wrong answer still stumbles half a step on
+    try { await this.counterAnim(blocked) } finally { this.advance(-0.6) }   // a wrong answer: pushed back, the scene scrolls left
   }
   private async counterAnim(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
