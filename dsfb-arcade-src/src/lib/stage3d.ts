@@ -150,6 +150,8 @@ export class Stage3D {
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight
   private clock = new THREE.Clock(); private raf = 0; private frozen = 0; private shakeT = 0; private shakeDur = 0; private shakeAmp = 0; private shakeDir = 1
   private camBase = new THREE.Vector3(0.2, 2.6, 6.2); private fovBase = 32; private punchT = 0
+  /** cinematic close-up during a fight move (0 = normal view, 1 = close on both fighters) */
+  private zoom = 0; private zoomTo = 0
   private particles: { m: THREE.Mesh; v: THREE.Vector3; life: number; age: number; spin: THREE.Vector3; ring?: boolean }[] = []
   private accent: THREE.PointLight; private accentBase = 10; private flicker = false; private bossLight: THREE.PointLight; private warn = false; private visible = true
   private run = 0; private spawnToken = 0; private themeToken = 0; private heroToken = 0; private lastTier: Tier = 1
@@ -553,7 +555,7 @@ export class Stage3D {
 
   /* ---------- choreography ---------- */
   async strike(crit: boolean, ko: boolean) {
-    try { await this.strikeAnim(crit, ko) } finally { this.advance(ko ? 2 : 1) }
+    try { await this.strikeAnim(crit, ko) } finally { this.zoomTo = 0; this.advance(ko ? 2 : 1) }
   }
   private async strikeAnim(crit: boolean, ko: boolean) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
@@ -561,7 +563,7 @@ export class Stage3D {
     H.root.position.copy(H.home); F.root.position.copy(F.home)
     const reach = F.home.x - H.home.x - 0.9, ranged = H.rigged && H.style !== 'sword'
     const tint = crit ? 0xffd60a : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
-    this.readyTarget = 0
+    this.readyTarget = 0; if (H.rigged) this.zoomTo = 1
     H.play('crouch', { loop: false, fade: 0.05 })
     await this.tween(H.rigged ? (heavy ? 300 : 240) : heavy ? 170 : 120, t => { H.root.position.x = H.home.x - (ranged ? 0.08 : 0.18) * ease.out(t) }); if (!alive()) return
     this.cue('whoosh')
@@ -660,7 +662,8 @@ export class Stage3D {
   }
 
   async counter(blocked = false) {
-    try { await this.counterAnim(blocked) } finally { this.advance(-0.6) }   // a wrong answer: pushed back, the scene scrolls left
+    if (this.hero?.rigged) this.zoomTo = 0.7
+    try { await this.counterAnim(blocked) } finally { this.zoomTo = 0; this.advance(-0.6) }   // a wrong answer: pushed back, the scene scrolls left
   }
   private async counterAnim(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
@@ -748,12 +751,14 @@ export class Stage3D {
       if (p.age >= p.life) { this.scene.remove(p.m); p.m.geometry.dispose(); (p.m.material as THREE.Material).dispose(); this.particles.splice(i, 1) }
     }
     const c = this.camera
-    c.position.copy(this.camBase)
+    this.zoom += (this.zoomTo - this.zoom) * Math.min(1, dt * (this.zoomTo > this.zoom ? 9 : 4))
+    const z = this.lite ? 0 : this.zoom, fx = this.hero && this.foe ? (this.hero.root.position.x + this.foe.root.position.x) / 2 : 0.05
+    c.position.copy(this.camBase).lerp(new THREE.Vector3(fx + 0.1, 1.4, 3.2), z * 0.42)
     if (this.shakeT > 0) { this.shakeT -= dt * 1000; const d = Math.max(0, this.shakeT / this.shakeDur) ** 2, j = this.shakeAmp * d
       c.position.x += (Math.random() * 2 - 1) * j + this.shakeDir * j * 0.6; c.position.y += (Math.random() * 2 - 1) * j * 0.6 }
     if (this.punchT > 0) this.punchT = Math.max(0, this.punchT - dt * 5)
     c.fov = this.fovBase - 2.2 * Math.sin(this.punchT * Math.PI); c.updateProjectionMatrix()
-    c.lookAt(0.05, 0.6, 0.2)
+    c.lookAt(lerp(0.05, fx, z * 0.6), lerp(0.6, 0.72, z), 0.2)
     this.renderer.render(this.scene, c)
     this.raf = requestAnimationFrame(this.loop)
   }

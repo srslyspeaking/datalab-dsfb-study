@@ -74,9 +74,13 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
       setShown(L.theme)
       try { st = new Stage3D(el, { theme: L.theme, hero: L.hero, weapon: L.weapon }) } catch { setFailed(true); return }
       stage.current = st
+      try { sessionStorage.removeItem('arena-reload') } catch { /* storage off */ }
       setup(st)
       ro.observe(holder); io.observe(holder); document.addEventListener('visibilitychange', vis)
-    }, () => setFailed(true))
+    }, () => {   // an old cached page asks for a script file that a newer deploy replaced: reload once to get the new one
+      try { if (!sessionStorage.getItem('arena-reload')) { sessionStorage.setItem('arena-reload', '1'); location.reload(); return } } catch { /* storage off */ }
+      setFailed(true)
+    })
     return () => { gone = true; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', vis); st?.dispose(); stage.current = null }
   }, [fx])
 
