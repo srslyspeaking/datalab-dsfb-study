@@ -1,0 +1,88 @@
+import * as THREE from 'three'
+
+/**
+ * Hand-held weapons built from simple shapes (no model files): guns, bows, a staff.
+ * Weapon frame: the grip is at the origin, +y points along the barrel / arrow / staff,
+ * +x points "down" (the hand holder turns +y forward and +x down).
+ * Sizes are in the heroine's own units (she is 1 tall).
+ */
+export type ProcKind = 'pistol' | 'rifle' | 'blaster' | 'bow' | 'crossbow' | 'staff' | 'wand'
+
+const std = (color: number, metal = 0.3, rough = 0.5, emissive = 0, ei = 0) =>
+  new THREE.MeshStandardMaterial({ color, metalness: metal, roughness: rough, emissive, emissiveIntensity: ei })
+const box = (w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0) => {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; return o
+}
+const cyl = (r: number, h: number, m: THREE.Material, x = 0, y = 0, z = 0, seg = 10) => {
+  const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = true; return o
+}
+
+export interface BuiltWeapon { obj: THREE.Group; tip: THREE.Object3D; arrow?: THREE.Object3D }
+
+export function buildWeapon(kind: ProcKind): BuiltWeapon {
+  const g = new THREE.Group(), tip = new THREE.Object3D()
+  const dark = std(0x2b2540, 0.6, 0.35), metal = std(0xc9cfe0, 0.9, 0.25), wood = std(0x8a5a35, 0.1, 0.7)
+  let arrow: THREE.Object3D | undefined
+  switch (kind) {
+    case 'pistol': {
+      g.add(box(0.026, 0.15, 0.024, dark, -0.012, 0.05), box(0.03, 0.03, 0.02, metal, -0.012, 0.13))
+      g.add(box(0.05, 0.026, 0.02, dark, 0.02, -0.005)); g.add(box(0.012, 0.03, 0.016, std(0xff6fb5, 0.4, 0.4, 0xff6fb5, 0.6), -0.03, 0.04))
+      tip.position.set(-0.012, 0.15, 0); break
+    }
+    case 'rifle': {
+      g.add(box(0.03, 0.34, 0.026, dark, -0.01, 0.1), cyl(0.008, 0.14, metal, -0.016, 0.33), box(0.034, 0.12, 0.024, wood, 0.0, -0.11))
+      g.add(box(0.05, 0.024, 0.02, dark, 0.03, 0.0), box(0.018, 0.08, 0.018, metal, -0.035, 0.12))   // grip, scope
+      tip.position.set(-0.016, 0.4, 0); break
+    }
+    case 'blaster': {
+      const glow = std(0x7fd8ff, 0.2, 0.3, 0x7fd8ff, 1.4)
+      g.add(box(0.04, 0.2, 0.034, std(0xf4f1ff, 0.5, 0.3), -0.01, 0.07), box(0.05, 0.026, 0.024, dark, 0.025, 0.0))
+      for (let i = 0; i < 3; i++) g.add(cyl(0.022, 0.012, glow, -0.01, 0.06 + i * 0.04))
+      g.add(cyl(0.012, 0.05, glow, -0.01, 0.19)); tip.position.set(-0.01, 0.22, 0); break
+    }
+    case 'bow': {
+      const r = 0.24, arc = 2.1, bowM = std(0xd6a0ff, 0.3, 0.45, 0x9a5cff, 0.25)
+      const limb = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 6, 28, arc), bowM)
+      limb.position.set(0, -r, 0); limb.rotation.z = Math.PI / 2 - arc / 2   // the arc's middle sits in the hand and bulges forward
+      // tips of the arc, in the weapon frame
+      const a0 = limb.rotation.z, a1 = a0 + arc, p0 = new THREE.Vector3(Math.cos(a0) * r, Math.sin(a0) * r - r, 0), p1 = new THREE.Vector3(Math.cos(a1) * r, Math.sin(a1) * r - r, 0)
+      const str = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, p0.distanceTo(p1), 4), std(0xffffff, 0, 0.9))
+      str.position.copy(p0).add(p1).multiplyScalar(0.5); str.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize())
+      g.add(limb, str, box(0.03, 0.05, 0.02, wood, 0, 0.0))
+      // a nocked arrow, hidden while it flies
+      const ar = makeArrow(); ar.position.set(0, str.position.y - 0.02, 0); g.add(ar); arrow = ar
+      tip.position.set(0, 0.06, 0); break
+    }
+    case 'crossbow': {
+      g.add(box(0.03, 0.26, 0.03, wood, 0, 0.06), box(0.05, 0.026, 0.02, dark, 0.03, -0.02))
+      const r = 0.13, arc = 2.0, limb = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 6, 22, arc), std(0x3d3555, 0.7, 0.4))
+      limb.rotation.set(0, Math.PI / 2, Math.PI / 2 - arc / 2); limb.position.set(0, 0.2 - r, 0)
+      g.add(limb)
+      const ar = makeArrow(0.18); ar.position.set(-0.02, 0.06, 0); g.add(ar); arrow = ar
+      tip.position.set(-0.02, 0.22, 0); break
+    }
+    case 'staff': {
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), std(0xff9ed2, 0.2, 0.2, 0xff6fb5, 1.6))
+      gem.position.set(0, 0.47, 0)
+      g.add(cyl(0.011, 0.62, wood, 0, 0.16), new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.006, 6, 16), std(0xffd36e, 0.9, 0.3)).translateY(0.44), gem)
+      tip.position.set(0, 0.47, 0); break
+    }
+    case 'wand': {
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.03, 0), std(0xffe27a, 0.3, 0.2, 0xffd36e, 1.8))
+      star.position.set(0, 0.17, 0); star.scale.set(1, 1, 0.4)
+      g.add(cyl(0.007, 0.2, std(0xf4f1ff, 0.3, 0.4), 0, 0.06), star); tip.position.set(0, 0.17, 0); break
+    }
+  }
+  g.add(tip)
+  return { obj: g, tip, arrow }
+}
+
+/** an arrow pointing along +y, tail at the origin */
+export function makeArrow(len = 0.26) {
+  const a = new THREE.Group()
+  const shaft = cyl(0.004, len, std(0xf4e2c4, 0, 0.8), 0, len / 2, 0, 5)
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.035, 6), std(0xc9cfe0, 0.9, 0.25, 0x7fd8ff, 0.4)); head.position.y = len + 0.015
+  const fl = std(0xff9ed2, 0, 0.6)
+  a.add(shaft, head, box(0.002, 0.04, 0.02, fl, 0, 0.025), box(0.02, 0.04, 0.002, fl, 0, 0.025))
+  return a
+}

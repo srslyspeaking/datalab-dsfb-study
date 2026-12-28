@@ -56,11 +56,14 @@ export default function Settings() {
             </div>
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">武器</h2>
-              {HERO_BY_ID[save.hero]?.statue && <p className="m-0 text-[13px] text-[var(--muted)]">二次元主角自带武器，这里的武器只给方块小人用。</p>}
+              <p className="m-0 text-[13px] text-[var(--muted)]">{HERO_BY_ID[save.hero]?.statue
+                ? '近战会冲上去砍，枪会开火，弓会射箭，法杖和魔杖会放法术。“自带”= 她原本的打法。手里本来拿着东西（头盔、宝珠、敬礼）的那只手不会乱动，武器会拿在另一只手。'
+                : '方块小人只能用近战武器；枪、弓和法杖给二次元主角用。'}</p>
               <div className="flex gap-2 flex-wrap">
-                {WEAPONS.map(w => (
+                {WEAPONS.filter(w => HERO_BY_ID[save.hero]?.statue || w.kind === 'melee').map(w => (
                   <button key={w.id} className={`btn sm ${save.weapon === w.id ? 'cyan' : ''} flex items-center gap-2`} onClick={() => setLook({ weapon: w.id })} aria-pressed={save.weapon === w.id}>
-                    <img src={`${ASSETS}previews/weapons/${w.id}.png`} alt="" width={28} height={28} />{w.zh}
+                    {w.m ? <img src={`${ASSETS}previews/weapons/${w.id}.png`} alt="" width={28} height={28} /> : <span className="text-[20px] leading-none w-[28px] text-center">{w.icon}</span>}{w.zh}
+                    <small className="opacity-60">{w.kind === 'gun' ? '射击' : w.kind === 'bow' ? '弓箭' : w.kind === 'magic' ? '法术' : w.kind === 'own' ? '' : '近战'}</small>
                   </button>))}
               </div>
             </div>

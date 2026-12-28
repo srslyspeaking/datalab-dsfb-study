@@ -167,7 +167,7 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
         <Bar label={`${foeInfo.name}${boss ? ' · BOSS' : ''}`} v={s.foeHp} max={s.foeMax} color={boss ? 'var(--red)' : 'var(--amber)'} right />
       </div>
       <div className="flex justify-between px-3 mt-1 vt text-[13px] text-[var(--muted)]">
-        <span>{hero.zh} · {hero.statue ? '自带武器' : weapon.zh}{s.combo > 1 ? <b className="text-[var(--green)]"> COMBO x{s.combo}</b> : ''}</span>
+        <span>{hero.zh} · {weapon.kind === 'own' ? '自带武器' : weapon.zh}{s.combo > 1 ? <b className="text-[var(--green)]"> COMBO x{s.combo}</b> : ''}</span>
         <span>{note ?? foeName}{s.kos ? ` · KO ×${s.kos}` : ''}</span>
       </div>
       <div className="stage stage3d" ref={box} style={{ background: `radial-gradient(120% 90% at 50% 20%, ${scene.bg[0]} 0%, ${scene.bg[1]} 72%)`, transition: 'background .4s' }}>

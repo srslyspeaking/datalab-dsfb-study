@@ -6,7 +6,8 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { FoeInfo, Tier } from './foes3d'
-import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, WEAPONS, type Theme, type Prop, type Scatter, type Air } from './themes'
+import { buildWeapon, makeArrow, type BuiltWeapon } from './weapons3d'
+import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, type Theme, type Prop, type Scatter, type Air } from './themes'
 export type { FoeInfo, Tier }
 
 const BASE = `${import.meta.env.BASE_URL}assets/3d/`
@@ -20,7 +21,7 @@ const LANE = (z: number) => z > -1.25 && z < 1.9     // the running lane: nothin
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
-const MODEL_V = '?v=rig3'   // bump when model files change, so browsers don't keep an old copy
+const MODEL_V = '?v=rig4'   // bump when model files change, so browsers don't keep an old copy
 const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
@@ -31,44 +32,55 @@ const boxOf = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o)
 /* ---------- procedural animation for the auto-rigged heroines ----------
    Bones (rest = identity rotation, figure faces +x, +z is her camera-side arm "R"):
    rotating an arm about z by +a swings it forward and up; a leg the same way; the spine by -a leans forward. */
-export type FightStyle = 'sword' | 'gun' | 'magic'
+export type FightStyle = 'sword' | 'gun' | 'magic' | 'bow'
 type E3 = [number, number, number]
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k
-function rigPose(pose: string, t: number, style: FightStyle, cast: 'L' | 'R'): Record<string, E3> {
-  const s = Math.sin, e = Math.exp, A = `UpperArm${cast}`, F = `LowerArm${cast}`, O = cast === 'R' ? 'L' : 'R'
-  const stance = (k = 1): Record<string, E3> => ({ UpperLegL: [0, 0, 0.42 * k], LowerLegL: [0, 0, -0.6 * k], UpperLegR: [0, 0, -0.32 * k], LowerLegR: [0, 0, -0.3 * k], Spine: [0, 0, -0.08 * k], Hips: [0, 0, 0] })
+/** W: the weapon / casting hand. native: she fights with what the figure already holds (the maid's own gun). */
+function rigPose(pose: string, t: number, style: FightStyle, W: 'L' | 'R', native: boolean): Record<string, E3> {
+  const s = Math.sin, e = Math.exp, O = W === 'R' ? 'L' : 'R'
+  const UA = `UpperArm${W}`, LA = `LowerArm${W}`, HA = `Hand${W}`, UO = `UpperArm${O}`, LO = `LowerArm${O}`
+  const stance = (k = 1): Record<string, E3> => ({ UpperLegL: [0, 0, 0.42 * k], LowerLegL: [0, 0, -0.6 * k], UpperLegR: [0, 0, -0.32 * k], LowerLegR: [0, 0, -0.3 * k], Spine: [0, 0, -0.08 * k] })
+  const nativeGun = style === 'gun' && native
+  const tw = (k: number) => (W === 'R' ? k : -k)   // turning the chest brings the weapon shoulder forward
   switch (pose) {
     case 'idle': case 'static':
       return { Chest: [0, 0, 0.03 * s(t * 2)], Spine: [0, 0.05 * s(t * 1.1), 0], Head: [0, 0.1 * s(t * 0.8), 0.04 * s(t * 1.6)],
         UpperArmR: [0, 0, 0.06 + 0.05 * s(t * 2)], UpperArmL: [0, 0, 0.05 * s(t * 2 + 1)], LowerArmR: [0, 0, 0.1], LowerArmL: [0, 0, 0.1] }
     case 'holding-left': {   // battle stance, the moment an answer is picked
       const bob = 0.03 * s(t * 6)
-      if (style === 'sword') return { ...stance(1.4), UpperArmR: [0, 0, 2.3 + bob], LowerArmR: [0, 0, 1.0], HandR: [0, 0, 0.4], Chest: [0, -0.45, -0.1], UpperArmL: [-0.5, 0, 0.9], LowerArmL: [0, 0, 0.9], Head: [0, 0.2, 0] }
-      if (style === 'gun') return { ...stance(1.1), UpperArmR: [0, 0, -0.55 + bob], UpperArmL: [-0.3, 0, 0.8], LowerArmL: [0, 0, 0.9], Chest: [0, -0.3, -0.06], Head: [0, 0.1, -0.05] }
-      return { ...stance(1.0), [A]: [0, 0, 1.7 + bob], [F]: [0, 0, 0.2], [`UpperArm${O}`]: [-0.4, 0, 0.7], [`LowerArm${O}`]: [0, 0, 0.8], Chest: [0, 0.2, -0.08], Head: [0, 0, 0.05] }
+      if (style === 'sword') return { ...stance(1.4), [UA]: [0, 0, 2.3 + bob], [LA]: [0, 0, 1.0], [HA]: [0, 0, 0.4], Chest: [0, -0.45, -0.1], [UO]: [-0.5, 0, 0.9], [LO]: [0, 0, 0.9], Head: [0, 0.2, 0] }
+      if (nativeGun) return { ...stance(1.1), [UA]: [0, 0, -0.55 + bob], [UO]: [-0.3, 0, 0.8], [LO]: [0, 0, 0.9], Chest: [0, -0.3, -0.06], Head: [0, 0.1, -0.05] }
+      if (style === 'gun') return { ...stance(1.1), [UA]: [0, 0, 1.5 + bob], [LA]: [0, 0, 0.05], [HA]: [0, 0, -1.55 - bob], [UO]: [0, 0, 1.15], [LO]: [0, 0, 0.5], Chest: [0, tw(0.14), -0.04], Head: [0, 0.15, 0] }
+      if (style === 'bow') return { ...stance(1.2), [UA]: [0, 0, 1.5 + bob * 0.5], [LA]: [0, 0, 0], [HA]: [0, 0, -1.5 - bob * 0.5], [UO]: [0, 0, 1.35], [LO]: [0, 0, 1.6], Chest: [0, tw(0.22), 0], Head: [0, 0.3, 0] }
+      return { ...stance(1.0), [UA]: [0, 0, 1.7 + bob], [LA]: [0, 0, 0.2], [UO]: [-0.4, 0, 0.7], [LO]: [0, 0, 0.8], Chest: [0, 0.2, -0.08], Head: [0, 0, 0.05] }
     }
     case 'crouch': {           // wind-up
-      if (style === 'sword') return { ...stance(1.25), UpperArmR: [0, 0, 2.95], LowerArmR: [0, 0, 0.6], HandR: [0, 0, 0.3], Chest: [0, 0.4, 0.2], Spine: [0, 0, 0.1], UpperArmL: [0, 0, -0.3] }
-      if (style === 'gun') return { ...stance(0.9), UpperArmR: [0, 0, -0.5], Chest: [0, -0.25, 0.04] }
-      return { ...stance(0.9), [A]: [0, 0, 2.3], [F]: [0, 0, 0.5], Chest: [0, 0.25, 0.14], [`UpperArm${O}`]: [0, 0, -0.35] }
+      if (style === 'sword') return { ...stance(1.25), [UA]: [0, 0, 2.95], [LA]: [0, 0, 0.6], [HA]: [0, 0, 0.3], Chest: [0, 0.4, 0.2], Spine: [0, 0, 0.1], [UO]: [0, 0, -0.3] }
+      if (nativeGun) return { ...stance(0.9), [UA]: [0, 0, -0.5], Chest: [0, -0.25, 0.04] }
+      if (style === 'gun') return { ...stance(1.0), [UA]: [0, 0, 1.52], [LA]: [0, 0, 0], [HA]: [0, 0, -1.52], [UO]: [0, 0, 1.2], [LO]: [0, 0, 0.45], Chest: [0, tw(0.16), 0.02], Head: [0, 0.2, 0.05] }
+      if (style === 'bow') return { ...stance(1.3), [UA]: [0, 0, 1.52], [LA]: [0, 0, 0], [HA]: [0, 0, -1.52], [UO]: [0, 0, 1.4], [LO]: [0, 0, 2.3], Chest: [0, tw(0.26), 0.04], Head: [0, 0.35, 0] }
+      return { ...stance(0.9), [UA]: [0, 0, 2.3], [LA]: [0, 0, 0.5], Chest: [0, 0.25, 0.14], [UO]: [0, 0, -0.35] }
     }
     case 'attack-melee-left': case 'attack-melee-right': case 'jump': {   // the strike
       const k = ease.out(Math.min(1, Math.max(0, t - 0.12) / 0.2))   // the blade waits up high during the dash, then cuts
       if (style === 'sword') return { UpperLegL: [0, 0, lerp(0.45, 0.8, k)], LowerLegL: [0, 0, -0.35], UpperLegR: [0, 0, lerp(-0.3, -0.55, k)], LowerLegR: [0, 0, -0.1],
-        UpperArmR: [0, 0, lerp(2.95, 0.45, k)], LowerArmR: [0, 0, lerp(0.6, 0, k)], HandR: [0, 0, lerp(0.3, -0.2, k)],
-        Chest: [0, lerp(0.4, -0.5, k), lerp(0.2, -0.32, k)], Spine: [0, 0, lerp(0.1, -0.18, k)], UpperArmL: [0, 0, lerp(-0.3, -0.6, k)], Head: [0, 0, -0.1] }
-      if (style === 'gun') { const kick = 0.32 * e(-((t * 9) % 1) * 6) * (t < 0.36 ? 1 : 0)
-        return { ...stance(0.9), UpperArmR: [0, 0, -0.45 + kick], LowerArmR: [0, 0, kick * 0.6], Chest: [0, -0.25, 0.04 + kick * 0.25], Head: [0, 0, kick * 0.2] } }
-      return { ...stance(1.1), [A]: [0, 0, lerp(2.3, 1.25, k)], [F]: [0, 0, lerp(0.5, 0, k)], Chest: [0, lerp(0.25, -0.2, k), lerp(0.14, -0.25, k)], [`UpperArm${O}`]: [0, 0, -0.5], Spine: [0, 0, -0.12] }
+        [UA]: [0, 0, lerp(2.95, 0.45, k)], [LA]: [0, 0, lerp(0.6, 0, k)], [HA]: [0, 0, lerp(0.3, -0.2, k)],
+        Chest: [0, lerp(0.4, -0.5, k), lerp(0.2, -0.32, k)], Spine: [0, 0, lerp(0.1, -0.18, k)], [UO]: [0, 0, lerp(-0.3, -0.6, k)], Head: [0, 0, -0.1] }
+      const kick = 0.3 * e(-((t * 9) % 1) * 6) * (t < 0.4 ? 1 : 0)
+      if (nativeGun) return { ...stance(0.9), [UA]: [0, 0, -0.45 + kick], [LA]: [0, 0, kick * 0.6], Chest: [0, -0.25, 0.04 + kick * 0.25], Head: [0, 0, kick * 0.2] }
+      if (style === 'gun') return { ...stance(1.0), [UA]: [0, 0, 1.52 + kick], [LA]: [0, 0, kick * 0.5], [HA]: [0, 0, -1.52 - kick * 0.4], [UO]: [0, 0, 1.2 + kick * 0.6], [LO]: [0, 0, 0.45], Chest: [0, tw(0.16), 0.02 + kick * 0.3], Head: [0, 0.2, kick * 0.2] }
+      if (style === 'bow') { const rel = ease.out(Math.min(1, t / 0.12))   // let go: the drawing hand flies back
+        return { ...stance(1.3), [UA]: [0, 0, 1.52 + 0.12 * e(-t * 8)], [LA]: [0, 0, 0], [HA]: [0, 0, -1.52], [UO]: [0, 0, lerp(1.4, 1.0, rel)], [LO]: [0, 0, lerp(2.3, 0.7, rel)], Chest: [0, tw(0.24), 0.04], Head: [0, 0.35, 0] } }
+      return { ...stance(1.1), [UA]: [0, 0, lerp(2.3, 1.25, k)], [LA]: [0, 0, lerp(0.5, 0, k)], Chest: [0, lerp(0.25, -0.2, k), lerp(0.14, -0.25, k)], [UO]: [0, 0, -0.5], Spine: [0, 0, -0.12] }
     }
     case 'hurt': case 'emote-no': { const k = e(-t * 5)
       return { Chest: [0, 0, 0.45 * k], Spine: [0, 0, 0.18 * k], Head: [0.15 * k, 0, 0.35 * k], UpperArmR: [0, 0, -0.55 * k], UpperArmL: [0, 0, -0.55 * k], LowerArmR: [0, 0, 0.5 * k], LowerArmL: [0, 0, 0.5 * k], UpperLegL: [0, 0, -0.2 * k], UpperLegR: [0, 0, 0.25 * k] } }
-    case 'sprint': case 'run': case 'walk': { const w = s(t * 12)
+    case 'sprint': case 'run': case 'walk': { const w = s(t * 12), carry = style === 'sword' || (style !== 'magic' && !native)
       return { UpperLegL: [0, 0, 0.85 * w], UpperLegR: [0, 0, -0.85 * w], LowerLegL: [0, 0, -0.25 - Math.max(0, -w) * 1.2], LowerLegR: [0, 0, -0.25 - Math.max(0, w) * 1.2],
-        UpperArmR: style === 'sword' ? [0, 0, 0.9] : [0, 0, -0.6 * w], LowerArmR: style === 'sword' ? [0, 0, 0.9] : [0, 0, 0.5], UpperArmL: [0, 0, 0.6 * w], LowerArmL: [0, 0, 0.5],
+        [UA]: carry ? [0, 0, 0.9] : [0, 0, (W === 'R' ? -0.6 : 0.6) * w], [LA]: carry ? [0, 0, 0.9] : [0, 0, 0.5], [UO]: [0, 0, (O === 'L' ? 0.6 : -0.6) * w], [LO]: [0, 0, 0.5],
         Spine: [0, 0.1 * w, -0.28], Head: [0, 0, 0.15] } }
     case 'emote-yes': case 'positive': { const k = Math.min(1, t / 0.6)
-      return { [style === 'sword' ? 'UpperArmR' : A]: [0, 0, 3.0 * Math.sin(Math.min(1, k * 1.6) * Math.PI / 2)], [style === 'sword' ? 'LowerArmR' : F]: [0, 0, 0.2], Chest: [0, 0, 0.12 * s(k * Math.PI)], Head: [0, 0, 0.15], UpperLegL: [0, 0, 0.4 * s(k * Math.PI)], LowerLegL: [0, 0, -0.7 * s(k * Math.PI)] } }
+      return { [UA]: [0, 0, 3.0 * Math.sin(Math.min(1, k * 1.6) * Math.PI / 2)], [LA]: [0, 0, 0.2], Chest: [0, 0, 0.12 * s(k * Math.PI)], Head: [0, 0, 0.15], UpperLegL: [0, 0, 0.4 * s(k * Math.PI)], LowerLegL: [0, 0, -0.7 * s(k * Math.PI)] } }
   }
   return {}
 }
@@ -79,7 +91,11 @@ class Actor {
   /** a figurine without a skeleton (the anime heroines): moves as a whole, procedurally */
   statue = false; pose = 'idle'; poseT = 0
   bones: Record<string, THREE.Bone> = {}; rest: Record<string, THREE.Quaternion> = {}; cur: Record<string, E3> = {}
-  style: FightStyle = 'sword'; cast: 'L' | 'R' = 'R'
+  style: FightStyle = 'sword'; cast: 'L' | 'R' = 'R'; native = true
+  /** arms already holding something in the sculpt (a helmet, an orb, a salute): they stay as they are */
+  busy: string[] = []
+  /** a standing correction applied under every pose (lowers the nurse's saluting arm) */
+  base: Record<string, THREE.Quaternion> = {}
   get rigged() { return !!this.bones.Hips }
   constructor(g: GLTF, skinned: boolean, statue = false) {
     this.statue = statue
@@ -121,13 +137,14 @@ class Actor {
     }
     if (this.rigged) {   // the skeleton carries the motion; the whole body only bobs and hops
       lean *= 0.25; if (this.pose === 'attack-melee-left') spin = 0
-      const tgt = rigPose(this.pose, t, this.style, this.cast), fast = /attack|hurt|emote-no/.test(this.pose)
+      const tgt = rigPose(this.pose, t, this.style, this.cast, this.native), fast = /attack|hurt|emote-no/.test(this.pose)
+      for (const side of this.busy) for (const n of ['Shoulder', 'UpperArm', 'LowerArm', 'Hand']) delete tgt[n + side]
       const k = Math.min(1, dt * (fast ? 45 : 14)), q = new THREE.Quaternion(), eu = new THREE.Euler()
-      for (const n of new Set([...Object.keys(tgt), ...Object.keys(this.cur)])) {
+      for (const n of new Set([...Object.keys(tgt), ...Object.keys(this.cur), ...Object.keys(this.base)])) {
         const bone = this.bones[n]; if (!bone) continue
         const c = this.cur[n] || [0, 0, 0], g = tgt[n] || [0, 0, 0]
         for (let i = 0; i < 3; i++) c[i] = lerp(c[i], g[i], k)
-        this.cur[n] = c; bone.quaternion.copy(this.rest[n]).multiply(q.setFromEuler(eu.set(c[0], c[1], c[2])))
+        this.cur[n] = c; bone.quaternion.copy(this.rest[n]).multiply(q.setFromEuler(eu.set(c[0], c[1], c[2]))); if (this.base[n]) bone.quaternion.multiply(this.base[n])
       }
     }
     b.position.set(0, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
@@ -215,7 +232,7 @@ export class Stage3D {
       else if (kind === 'fore') { x = -4.2 + Math.random() * (RUN_LEN + 8); if (Math.abs(x) < 2.6) continue; z = 2.1 + Math.random() * 0.6 }
       else { x = -6 + Math.random() * (RUN_LEN + 12); z = (indoor ? -2.15 : -2.3) + Math.random() * 4.3 }
       if (kind === 'mid' && LANE(z)) continue       // the running lane, hero and monster
-      const h = L.h[0] + Math.random() * (L.h[1] - L.h[0]), r = kind === 'far' ? 1.1 : 0.22 + h * 0.22
+      const h = Math.min(kind === 'fore' ? 0.32 : 99, L.h[0] + Math.random() * (L.h[1] - L.h[0])), r = kind === 'far' ? 1.1 : 0.22 + h * 0.22
       if (!used.every(([a, b, rr]) => (a - x) ** 2 + (b - z) ** 2 > (r + rr) ** 2)) continue
       used.push([x, z, r]); i++
       const m = L.m[Math.floor(Math.random() * L.m.length)]
@@ -326,24 +343,43 @@ export class Stage3D {
   private disposeTree(o: THREE.Object3D) { o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) m.geometry?.dispose?.() }) }
 
   async setHero(heroId: string, weaponId: string) {
-    const h = HERO_BY_ID[heroId] || HEROES[0], wp = WEAPON_BY_ID[weaponId] || WEAPONS[0]
-    if (h.id === this.heroId && wp.id === this.weaponId) return
+    const h = HERO_BY_ID[heroId] || HEROES[0], wp0 = WEAPON_BY_ID[weaponId] || WEAPON_BY_ID.sword
+    if (h.id === this.heroId && wp0.id === this.weaponId) return
+    // block figures can only swing the melee models; the heroines can use anything
+    const wp = !h.statue && !wp0.m ? WEAPON_BY_ID.sword : wp0
+    // "自带" for a sword heroine means her usual short sword
+    const wm = wp.kind === 'own' && (h.style || 'sword') === 'sword' ? WEAPON_BY_ID.sword : wp
     const token = ++this.heroToken
-    const [g, wg] = await Promise.all([load(h.m), load(wp.m)])
+    const [g, wg] = await Promise.all([load(h.m), wm.m ? load(wm.m) : Promise.resolve(null)])
     if (token !== this.heroToken) return
     this.heroId = h.id; this.weaponId = wp.id
     const a = new Actor(g, true, !!h.statue)
-    if (h.statue) { a.style = h.style || 'sword'; a.cast = h.cast || 'R'; this.heroFx = h.fx || 0 }
+    let built: BuiltWeapon | undefined
+    if (h.statue) {
+      a.busy = h.busy || []; this.heroFx = h.fx || 0
+      for (const [n, e3] of Object.entries(h.base || {})) a.base[n] = new THREE.Quaternion().setFromEuler(new THREE.Euler(...e3))
+      const free = (['R', 'L'] as const).filter(x => !a.busy.includes(x))
+      if (wp.kind === 'own' || !free.length) { a.style = h.style || 'sword'; a.cast = h.cast || 'R'; a.native = true }
+      else {
+        a.native = false; a.cast = free[0]
+        a.style = wp.kind === 'gun' ? 'gun' : wp.kind === 'bow' ? 'bow' : wp.kind === 'magic' ? 'magic' : 'sword'
+        if (wp.proc) built = buildWeapon(wp.proc)
+      }
+    }
     const bb = boxOf(a.root); a.baseScale = (h.h || HERO_H) / Math.max(0.01, bb.max.y - bb.min.y); a.root.scale.setScalar(a.baseScale)
     a.root.position.set(-1.05, 0, 0.45); a.root.rotation.y = (h.yaw ?? Math.PI / 2) - 0.45; a.home.copy(a.root.position)
     if (h.statue) {
       const had = !!this.hero; this.armL = undefined; this.weapon = undefined; this.torso = undefined
-      const hand = a.bones.HandR
-      if (a.style === 'sword' && hand) {   // a real weapon in her right hand, blade forward
+      const hand = a.bones['Hand' + a.cast]; this.weaponTip = undefined; this.nockedArrow = undefined
+      if (built && hand) {   // gun / bow / staff in her free hand, pointing forward
+        const holder = new THREE.Group(), inner = new THREE.Group(); inner.add(built.obj)
+        inner.rotation.z = -Math.PI / 2 + (a.style === 'magic' ? 0.9 : 0.05); holder.add(inner); holder.position.set(0.012, -0.04, 0)
+        hand.add(holder); this.weapon = holder; this.weaponTip = built.tip; this.nockedArrow = built.arrow
+      } else if (a.style === 'sword' && hand && wg) {   // a real weapon in her hand, blade forward
         const w = wg.scene.clone(true); shadowy(w)
         const wb = boxOf(w), len = Math.max(wb.max.y - wb.min.y, 0.01), holder = new THREE.Group(), inner = new THREE.Group()
-        inner.add(w); w.position.set(-(wb.min.x + wb.max.x) / 2, -wb.min.y - len * (wp.grip ?? 0.12), -(wb.min.z + wb.max.z) / 2)
-        inner.scale.setScalar((0.36 * (wp.len ?? 1)) / len); inner.rotation.z = -Math.PI / 2 + 0.25
+        inner.add(w); w.position.set(-(wb.min.x + wb.max.x) / 2, -wb.min.y - len * (wm.grip ?? 0.12), -(wb.min.z + wb.max.z) / 2)
+        inner.scale.setScalar((0.36 * (wm.len ?? 1)) / len); inner.rotation.z = -Math.PI / 2 + 0.25
         holder.add(inner); holder.position.set(0.012, -0.045, 0); hand.add(holder); this.weapon = holder
       }
       if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
@@ -351,7 +387,7 @@ export class Stage3D {
       return
     }
     // weapon in the right hand: normalise length along +y, put the grip at the hand
-    const wo = wg.scene.clone(true); shadowy(wo)
+    const wo = wg!.scene.clone(true); shadowy(wo)
     const holder = new THREE.Group(), tilt = new THREE.Group(); tilt.add(wo); holder.add(tilt)
     if (wp.tilt) tilt.rotation.set(...wp.tilt)
     const wb = boxOf(tilt), len = Math.max(0.01, wb.max.y - wb.min.y), ws = wp.len / len
@@ -572,14 +608,23 @@ export class Stage3D {
     if (!ranged) {
       await this.tween(H.rigged ? 150 : 110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t) }); if (!alive()) return
       if (H.rigged) { await sleep(90); this.slashArc(at, tint, 1); if (heavy) setTimeout(() => this.slashArc(at, 0xffffff, -1), 70) }
+    } else if (H.style === 'bow') {
+      const n = heavy ? 3 : 1
+      if (this.nockedArrow) this.nockedArrow.visible = false
+      for (let i = 0; i < n; i++) {
+        const from = this.tipPos(H)
+        this.cue('whoosh'); this.fireArrow(from, at.clone().add(new THREE.Vector3(0, (i - (n - 1) / 2) * 0.12, 0)), crit ? 0xffd60a : tint)
+        await sleep(i < n - 1 ? 70 : 150); if (!alive()) return
+      }
+      setTimeout(() => { if (this.nockedArrow) this.nockedArrow.visible = true }, 500)
     } else if (H.style === 'gun') {
       for (let i = 0; i < (heavy ? 4 : 3); i++) {
-        const from = H.bonePos('HandR'); from.x += 0.08; from.y += 0.06
+        const from = this.tipPos(H)
         this.muzzle(from, at.clone().add(new THREE.Vector3(0, (Math.random() - 0.5) * 0.25, 0)), crit ? 0xffd60a : 0xfff1b0)
         this.cue('whoosh'); await sleep(65); if (!alive()) return
       }
     } else {
-      const from = H.bonePos('Hand' + H.cast); from.x += 0.06
+      const from = this.tipPos(H)
       await this.bolt(from, at, tint, heavy ? 260 : 200); if (!alive()) return
     }
     this.cue(crit ? 'crit' : ko ? 'heavy' : 'impact'); this.cue('hit')
@@ -612,7 +657,7 @@ export class Stage3D {
   }
 
   /* ---------- flashy hit effects for the heroines ---------- */
-  heroFx = 0
+  heroFx = 0; private weaponTip?: THREE.Object3D; private nockedArrow?: THREE.Object3D
   private glowMat(color: number, opacity = 1) { return new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }) }
   /** a crescent sword trail sweeping across the target */
   private slashArc(at: THREE.Vector3, color: number, dir = 1, size = 1) {
@@ -647,6 +692,26 @@ export class Stage3D {
     if (!this.lite) this.burst(to.clone(), 5, [color, 0xffffff], 1, 1.8, 0.035, Math.PI)
     this.tween(110, t => { flashM.scale.setScalar(1.6 * (1 - t) + 0.2); (tr.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - t) })
       .then(() => { this.scene.remove(flashM, tr); flashM.geometry.dispose(); tr.geometry.dispose() })
+  }
+  /** where shots and spells leave from: the weapon's muzzle / gem, or else the hand */
+  private tipPos(H: Actor) {
+    if (this.weaponTip && H === this.hero) return this.weaponTip.getWorldPosition(new THREE.Vector3())
+    const p = H.bonePos(H.style === 'gun' ? 'HandR' : 'Hand' + H.cast); p.x += 0.07; p.y += H.style === 'gun' ? 0.06 : 0; return p
+  }
+  /** an arrow (or bolt) streaking to the target */
+  private fireArrow(from: THREE.Vector3, to: THREE.Vector3, color: number) {
+    const ar = makeArrow(0.3), d = to.clone().sub(from), len = d.length()
+    ar.scale.setScalar(1.4); ar.position.copy(from); ar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())
+    const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.0, 0.5, 5), this.glowMat(color, 0.8))
+    this.scene.add(ar, trail)
+    this.tween(Math.max(90, len * 70), t => {
+      ar.position.copy(from).addScaledVector(d, t)
+      trail.position.copy(ar.position).addScaledVector(d, -0.25 / len); trail.quaternion.copy(ar.quaternion)
+    }).then(() => {
+      this.scene.remove(trail); trail.geometry.dispose()
+      if (!this.lite) this.burst(to.clone(), 6, [color, 0xffffff], 1, 1.6, 0.035, Math.PI)
+      setTimeout(() => this.scene.remove(ar), 120)
+    })
   }
   /** a burst of star-shaped sparkles, anime style */
   private starPop(at: THREE.Vector3, color: number, k = 1) {
@@ -753,7 +818,7 @@ export class Stage3D {
     const c = this.camera
     this.zoom += (this.zoomTo - this.zoom) * Math.min(1, dt * (this.zoomTo > this.zoom ? 9 : 4))
     const z = this.lite ? 0 : this.zoom, fx = this.hero && this.foe ? (this.hero.root.position.x + this.foe.root.position.x) / 2 : 0.05
-    c.position.copy(this.camBase).lerp(new THREE.Vector3(fx + 0.1, 1.4, 3.2), z * 0.42)
+    c.position.copy(this.camBase).lerp(new THREE.Vector3(fx + 0.1, 1.5, 4.1), z * 0.5)
     if (this.shakeT > 0) { this.shakeT -= dt * 1000; const d = Math.max(0, this.shakeT / this.shakeDur) ** 2, j = this.shakeAmp * d
       c.position.x += (Math.random() * 2 - 1) * j + this.shakeDir * j * 0.6; c.position.y += (Math.random() * 2 - 1) * j * 0.6 }
     if (this.punchT > 0) this.punchT = Math.max(0, this.punchT - dt * 5)

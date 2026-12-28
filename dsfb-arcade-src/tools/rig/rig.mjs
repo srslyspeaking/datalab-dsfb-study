@@ -22,7 +22,8 @@ let y0 = 1e9, y1 = -1e9; for (let i = 1; i < pos.length; i += 3) { y0 = Math.min
 const K = 1 / (y1 - y0); for (let i = 0; i < pos.length; i += 3) { pos[i] *= K; pos[i + 1] = (pos[i + 1] - y0) * K; pos[i + 2] *= K }
 const tf0 = tf; const tfn = p => { const q = tf0(p); return [q[0] * K, (q[1] - y0) * K, q[2] * K] }
 P.setArray(pos); meshNode.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-const L = {}; for (const k in M) if (k !== 'rot') L[k] = tfn(M[k])
+const L = {}; for (const k in M) if (k !== 'rot' && k !== 'rad') L[k] = tfn(M[k])
+if (process.env.BAKED_OUT) fs.writeFileSync(process.env.BAKED_OUT, Buffer.from(pos.buffer, pos.byteOffset, pos.byteLength))
 // skeleton: [name, head landmark, tail landmark, parent, falloff]
 const B = [
   ['Hips', 'hips', 'spine', null, 0.11], ['Spine', 'spine', 'chest', 'Hips', 0.1], ['Chest', 'chest', 'neck', 'Spine', 0.1],
@@ -51,7 +52,7 @@ const cz = L.hips[2], n = P.getCount(), J = new Uint16Array(n * 4), W = new Floa
 const isL = nm => nm.endsWith('L'), isR = nm => nm.endsWith('R') && !nm.startsWith('Chest')
 // bone "radius": a vertex belongs to the bone whose surface it is nearest to; blends only near the joints
 const RAD = { Hips: 0.085, Spine: 0.08, Chest: 0.085, Neck: 0.03, Head: 0.075, ShoulderL: 0.03, ShoulderR: 0.03, UpperArmL: 0.028, UpperArmR: 0.028, LowerArmL: 0.024, LowerArmR: 0.024,
-  HandL: 0.022, HandR: 0.022, UpperLegL: 0.05, UpperLegR: 0.05, LowerLegL: 0.035, LowerLegR: 0.035, FootL: 0.03, FootR: 0.03 }
+  HandL: 0.022, HandR: 0.022, UpperLegL: 0.05, UpperLegR: 0.05, LowerLegL: 0.035, LowerLegR: 0.035, FootL: 0.03, FootR: 0.03, ...(M.rad || {}) }
 for (let i = 0; i < n; i++) {
   const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]
   const de = B.map(([nm, h, t]) => {
@@ -60,6 +61,7 @@ for (let i = 0; i < n; i++) {
     if (isR(nm) && p[2] < cz - 0.02) d += 0.15
     if (/Arm|Hand|Shoulder/.test(nm)) { const bx = L[h][0]; if (p[0] < bx - 0.035) d += (bx - 0.035 - p[0]) * 3 }
     if (/Hand/.test(nm) && p[1] < L[t][1] - 0.02) d += 0.2
+    if (M.armMaxY && /Arm|Hand/.test(nm) && p[1] > M.armMaxY) d += 0.3   // a hand touching the hat: the hat stays on the head
     if (/Hand/.test(nm)) { const raw = d + RAD[nm]; if (raw > 0.05) d += (raw - 0.05) * 4 }   // tails, ribbons, sleeves beyond the hand stay put
     if (/LowerArm/.test(nm)) { const raw = d + RAD[nm]; if (raw > 0.06) d += (raw - 0.06) * 2 }
     return d
@@ -68,6 +70,21 @@ for (let i = 0; i < n; i++) {
   const sc = de.map((d, j) => [j, Math.exp(-(d - mn) / 0.012)]).sort((a, b) => b[1] - a[1]).slice(0, 4)
   const s = sc.reduce((a, b) => a + b[1], 0)
   sc.forEach(([j, w], k) => { J[i * 4 + k] = j; W[i * 4 + k] = w / s })
+}
+// cut triangles that glue two parts which must come apart (a hand touching the hat): they would stretch into a sheet
+if (M.seam) {
+  const [ga, gb] = M.seam.map(g => new Set(g.map(nm => B.findIndex(b => b[0] === nm)))); let cut = 0
+  const I = prim.getIndices(), idx = I ? I.getArray() : null, nt = idx ? idx.length / 3 : n / 3
+  const vi = (t, k) => idx ? idx[t * 3 + k] : t * 3 + k
+  for (let t = 0; t < nt; t++) {
+    let a = false, b = false
+    for (let k = 0; k < 3; k++) { const j = J[vi(t, k) * 4]; if (ga.has(j)) a = true; if (gb.has(j)) b = true }
+    if (!(a && b)) continue
+    cut++
+    if (idx) { idx[t * 3 + 1] = idx[t * 3]; idx[t * 3 + 2] = idx[t * 3] } else for (let k = 1; k < 3; k++) for (let c = 0; c < 3; c++) pos[(t * 3 + k) * 3 + c] = pos[t * 3 * 3 + c]
+  }
+  if (idx) I.setArray(idx); else P.setArray(pos)
+  console.log('seam cut', cut, 'triangles')
 }
 prim.setAttribute('JOINTS_0', doc.createAccessor().setType('VEC4').setArray(J).setBuffer(buf))
 prim.setAttribute('WEIGHTS_0', doc.createAccessor().setType('VEC4').setArray(W).setBuffer(buf))

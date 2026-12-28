@@ -1,3 +1,4 @@
+import type { ProcKind } from './weapons3d'
 // Scenes, heroes, weapons and food rewards for the 3D arena. All models are Kenney packs (CC0).
 // A model is named 'pack:file', e.g. 'shop:shelf-boxes' → assets/3d/shop/shelf-boxes.glb.
 
@@ -192,28 +193,38 @@ export function themeForChapter(ch?: string) {
   return THEMES.find(t => t.chapters.includes(key)) || THEME_BY_ID.dungeon
 }
 
-export interface Hero { id: string; zh: string; en: string; m: string; preview: string; statue?: boolean; h?: number; yaw?: number; by?: string; src?: string; style?: 'sword' | 'gun' | 'magic'; cast?: 'L' | 'R'; fx?: number }
+export interface Hero { id: string; zh: string; en: string; m: string; preview: string; statue?: boolean; h?: number; yaw?: number; by?: string; src?: string; style?: 'sword' | 'gun' | 'magic' | 'bow'; cast?: 'L' | 'R'; fx?: number; busy?: ('L' | 'R')[]; base?: Record<string, [number, number, number]> }
 export const HEROES: Hero[] = [
   // anime heroines (Sketchfab, CC BY; auto-rigged here; the credits page lists the authors)
-  { id: 'neon', zh: '霓虹赛车少女', en: 'NEON', m: 'anime:neon', preview: 'heroes/neon.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xff7ad9, by: 'hfischer7', src: 'https://sketchfab.com/3d-models/neon-racer-girl-image-to-3d-snapshapy-1733723cb5a0410e90fca9a55667d4d1' },
+  { id: 'neon', busy: ['L'], zh: '霓虹赛车少女', en: 'NEON', m: 'anime:neon', preview: 'heroes/neon.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xff7ad9, by: 'hfischer7', src: 'https://sketchfab.com/3d-models/neon-racer-girl-image-to-3d-snapshapy-1733723cb5a0410e90fca9a55667d4d1' },
   { id: 'shinobi', zh: '紫发忍者', en: 'SHINOBI', m: 'anime:shinobi', preview: 'heroes/shinobi.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xb388ff, by: 'saramarin', src: 'https://sketchfab.com/3d-models/purple-haired-shinobi-0bd8e186912a422c83164f143f427ffc' },
-  { id: 'maid', zh: '猫耳女仆枪手', en: 'MAID', m: 'anime:maid', preview: 'heroes/maid.png', statue: true, h: 1.5, yaw: 0, style: 'gun', fx: 0xffd36e, by: 'benvidal18', src: 'https://sketchfab.com/3d-models/cat-eared-maid-gunner-png-to-stl-snapshapy-f5ef3c1dab814f798a510010f5b2022e' },
-  { id: 'sorceress', zh: '沙漠女术士', en: 'SORCERESS', m: 'anime:sorceress', preview: 'heroes/sorceress.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'L', fx: 0xffb347, by: 'zoekimura94', src: 'https://sketchfab.com/3d-models/desert-sorceress-ca1e0859b36f478bb951ee7236cac537' },
+  { id: 'maid', busy: ['R'], zh: '猫耳女仆枪手', en: 'MAID', m: 'anime:maid', preview: 'heroes/maid.png', statue: true, h: 1.5, yaw: 0, style: 'gun', fx: 0xffd36e, by: 'benvidal18', src: 'https://sketchfab.com/3d-models/cat-eared-maid-gunner-png-to-stl-snapshapy-f5ef3c1dab814f798a510010f5b2022e' },
+  { id: 'sorceress', busy: ['L'], zh: '沙漠女术士', en: 'SORCERESS', m: 'anime:sorceress', preview: 'heroes/sorceress.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'L', fx: 0xffb347, by: 'zoekimura94', src: 'https://sketchfab.com/3d-models/desert-sorceress-ca1e0859b36f478bb951ee7236cac537' },
   { id: 'phoenix', zh: '凤凰舞姬', en: 'PHOENIX', m: 'anime:phoenix', preview: 'heroes/phoenix.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'R', fx: 0xff5a1f, by: 'luciaeriksen16', src: 'https://sketchfab.com/3d-models/phoenix-flame-dancer-image-to-3d-snapshapy-1266c374be19456eb747aec8fa246207' },
-  { id: 'mielsie', zh: '雪莓甜心', en: 'MIELSIE', m: 'anime:mielsie', preview: 'heroes/mielsie.png', statue: true, h: 1.45, yaw: 0, style: 'magic', cast: 'R', fx: 0x8fd8ff, by: 'Atahan3D', src: 'https://sketchfab.com/3d-models/mielsie-the-snowberry-sweetheart-56147abbb9a94431939196379517515a' },
+  { id: 'mielsie', base: { UpperArmR: [2.0, 0, 0], LowerArmR: [2.14, 0, 0] }, zh: '雪莓甜心', en: 'MIELSIE', m: 'anime:mielsie', preview: 'heroes/mielsie.png', statue: true, h: 1.45, yaw: 0, style: 'magic', cast: 'R', fx: 0x8fd8ff, by: 'Atahan3D', src: 'https://sketchfab.com/3d-models/mielsie-the-snowberry-sweetheart-56147abbb9a94431939196379517515a' },
   { id: 'mint', zh: '薄荷', en: 'MINT', m: 'shop:character-employee', preview: 'heroes/mint.png' },
   { id: 'tangerine', zh: '橘子', en: 'TANGERINE', m: 'arcade:character-employee', preview: 'heroes/tangerine.png' },
   { id: 'cap', zh: '小帽', en: 'CAP', m: 'arcade:character-gamer', preview: 'heroes/cap.png' },
 ]
-export interface Weapon { id: string; zh: string; m: string; len: number; grip: number; tilt?: [number, number, number] }
+export type WeaponKind = 'own' | 'melee' | 'gun' | 'bow' | 'magic'
+export interface Weapon { id: string; zh: string; m: string; len: number; grip: number; tilt?: [number, number, number]; kind: WeaponKind; proc?: ProcKind; icon?: string }
 // len: length in the character's own units; grip: share of the length below the hand
 export const WEAPONS: Weapon[] = [
-  { id: 'sword', zh: '短剑', m: 'dungeon:weapon-sword', len: 0.5, grip: 0.22 },
-  { id: 'spear', zh: '长矛', m: 'dungeon:weapon-spear', len: 0.75, grip: 0.35 },
-  { id: 'hammer', zh: '锤子', m: 'survival:tool-hammer-upgraded', len: 0.46, grip: 0.12 },
-  { id: 'axe', zh: '斧头', m: 'survival:tool-axe-upgraded', len: 0.5, grip: 0.12 },
-  { id: 'pickaxe', zh: '十字镐', m: 'survival:tool-pickaxe-upgraded', len: 0.5, grip: 0.12 },
-  { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.5, grip: 0.05, tilt: [-Math.PI / 2, 0, 0] },
+  { id: 'own', zh: '自带', m: '', len: 0, grip: 0, kind: 'own', icon: '✦' },
+  { id: 'sword', zh: '短剑', m: 'dungeon:weapon-sword', len: 0.5, grip: 0.22, kind: 'melee' },
+  { id: 'spear', zh: '长矛', m: 'dungeon:weapon-spear', len: 0.75, grip: 0.35, kind: 'melee' },
+  { id: 'hammer', zh: '锤子', m: 'survival:tool-hammer-upgraded', len: 0.46, grip: 0.12, kind: 'melee' },
+  { id: 'axe', zh: '斧头', m: 'survival:tool-axe-upgraded', len: 0.5, grip: 0.12, kind: 'melee' },
+  { id: 'pickaxe', zh: '十字镐', m: 'survival:tool-pickaxe-upgraded', len: 0.5, grip: 0.12, kind: 'melee' },
+  { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.5, grip: 0.05, tilt: [-Math.PI / 2, 0, 0], kind: 'melee' },
+  // ranged weapons (built from shapes in weapons3d.ts; for the anime heroines)
+  { id: 'pistol', zh: '手枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'pistol', icon: '🔫' },
+  { id: 'rifle', zh: '步枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'rifle', icon: '︻' },
+  { id: 'blaster', zh: '光线枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'blaster', icon: '⚡' },
+  { id: 'bow', zh: '长弓', m: '', len: 0, grip: 0, kind: 'bow', proc: 'bow', icon: '🏹' },
+  { id: 'crossbow', zh: '弩', m: '', len: 0, grip: 0, kind: 'bow', proc: 'crossbow', icon: '➶' },
+  { id: 'staff', zh: '法杖', m: '', len: 0, grip: 0, kind: 'magic', proc: 'staff', icon: '🔮' },
+  { id: 'wand', zh: '魔杖', m: '', len: 0, grip: 0, kind: 'magic', proc: 'wand', icon: '🪄' },
 ]
 export const HERO_BY_ID = Object.fromEntries(HEROES.map(h => [h.id, h])) as Record<string, Hero>
 export const WEAPON_BY_ID = Object.fromEntries(WEAPONS.map(w => [w.id, w])) as Record<string, Weapon>
@@ -242,7 +253,7 @@ export function allModels(): string[] {
     t.props.forEach(p => (Array.isArray(p.m) ? p.m : [p.m]).forEach(m => s.add(m)))
     ;[t.mid, t.fore, t.far].forEach(l => l?.m.forEach(m => s.add(m)))
   }
-  HEROES.forEach(h => s.add(h.m)); WEAPONS.forEach(w => s.add(w.m)); FOODS.forEach(f => s.add('food:' + f.id))
+  HEROES.forEach(h => s.add(h.m)); WEAPONS.forEach(w => w.m && s.add(w.m)); FOODS.forEach(f => s.add('food:' + f.id))
   s.add('dungeon:character-orc'); s.add('dungeon:coin'); s.add('dungeon:potion')
   return [...s].filter(Boolean)
 }
