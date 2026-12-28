@@ -1,0 +1,562 @@
+{
+"s5-q335": {
+"o": [
+null,
+"P(Y=1 | X) − P(Y=0 | X), whatever T is",
+"P(T=1 | X) − P(T=0 | X), the treatment odds",
+"The average outcome in the treated group"
+],
+"oz": [
+null,
+"P(Y=1 | X) − P(Y=0 | X)，与 T 无关",
+"P(T=1 | X) − P(T=0 | X)，即接受处理的差",
+"处理组的平均结果"
+]
+},
+"s5-q336": {
+"o": [
+"It is the effect of the treatment for one single individual.",
+"The average net effect over the population, e.g. from A/B tests.",
+"It can be measured directly for each customer separately.",
+"It is always equal to the CATE of every possible subgroup."
+],
+"oz": [
+"它是处理对某一个人的效应。",
+"处理在总体上的平均净效应，通常由 A/B 测试得到。",
+"它可以对每位客户单独直接测量。",
+"它总是等于每个可能子群的 CATE。"
+]
+},
+"s5-q338": {
+"o": [
+"The treatment that maximizes the expected outcome given X",
+"The maximum possible value of the outcome Y in the data",
+"The probability of receiving the treatment, given X",
+"The best model among several candidate models for Y"
+],
+"oz": [
+"在给定特征 X 时使期望结果最大的处理",
+"数据中结果 Y 可能的最大值",
+"在给定 X 时接受处理的概率",
+"若干候选 Y 模型中最好的那个"
+]
+},
+"s5-q339": {
+"o": [
+"It uses much more data than the other two types.",
+"It only uses deep learning models for decisions.",
+"It builds the decision into the analysis to optimize it.",
+"It does not require any model of the data at all."
+],
+"oz": [
+"它比另外两类用的数据多得多。",
+"它只用深度学习模型来做决策。",
+"它把决策纳入分析，从而直接优化。",
+"它完全不需要任何数据模型。"
+]
+},
+"s5-q341": {
+"o": [
+"Eating ice cream on the beach attracts sharks.",
+"The correlation must be a calculation error.",
+"Shark attacks cause people to buy ice cream.",
+"A hidden confounder, e.g. hot weather, drives both."
+],
+"oz": [
+"在海滩吃冰淇淋会吸引鲨鱼。",
+"这个相关性一定是计算错误。",
+"鲨鱼袭击导致人们去买冰淇淋。",
+"有隐藏的混杂因素（如炎热天气）同时推动两者。"
+]
+},
+"s5-q342": {
+"o": [
+"Machine age is a confounder of maintenance and failures.",
+"Maintenance has no effect at all on the machines.",
+"The sample of machines is far too small to tell.",
+"Failures should be measured in hours, not counts."
+],
+"oz": [
+"机器年龄是维护和故障的混杂因素。",
+"维护对机器完全没有影响。",
+"机器样本太小，无法判断。",
+"故障应以小时而不是次数来衡量。"
+]
+},
+"s5-q343": {
+"o": [
+"It only occurs in randomized controlled trials, not in observational data.",
+"It proves that subgroup analysis is always wrong and should be avoided.",
+"The population effect can have the opposite sign of each subgroup's effect.",
+"It means that the ATE always equals the CATE in every subgroup."
+],
+"oz": [
+"它只出现在随机对照试验中，不出现在观察数据中。",
+"它证明子群分析总是错的，应当避免。",
+"总体效应的符号可能与每个子群内的效应相反。",
+"它意味着 ATE 总是等于每个子群的 CATE。"
+]
+},
+"s5-q344": {
+"o": [
+"Because they are always cheap and quick to run in any business.",
+"Random assignment makes groups comparable, isolating the effect from confounders.",
+"Because they allow observing both potential outcomes for each individual.",
+"Because they do not require any control group to estimate the effect."
+],
+"oz": [
+"因为在任何企业中它们总是又便宜又快。",
+"随机分配让两组可比，从而把处理效应与混杂因素分开。",
+"因为它们能观察到每个人的两个潜在结果。",
+"因为它们估计效应时不需要对照组。"
+]
+},
+"s5-q347": {
+"o": [
+"It is unbiased because both groups contain 500 customers.",
+"It is biased downward, because women dominate the treatment group.",
+"Biased upward: the treated group over-represents responsive men.",
+"It is exactly zero, because the two groups cancel each other out."
+],
+"oz": [
+"它是无偏的，因为两组都有 500 位客户。",
+"它向下偏，因为处理组以女性为主。",
+"向上偏：处理组中更敏感的男性占比过高。",
+"它正好为零，因为两组相互抵消。"
+]
+},
+"s5-q348": {
+"o": [
+"The overlap (positivity) assumption",
+"Ignorability (conditional independence)",
+"The i.i.d. sampling assumption",
+"The linearity of the outcome model"
+],
+"oz": [
+"重叠（正性）假设",
+"可忽略性（条件独立）假设",
+"独立同分布抽样假设",
+"结果模型的线性假设"
+]
+},
+"s5-q349": {
+"o": [
+"The overlap (common support) assumption",
+"The ignorability of the treatment",
+"SUTVA (no interference between units)",
+"Normality of the error terms"
+],
+"oz": [
+"重叠（共同支撑）假设",
+"处理的可忽略性假设",
+"SUTVA（个体之间无干扰）",
+"误差项服从正态分布"
+]
+},
+"s5-q350": {
+"o": [
+"Causal effects can never be estimated with machine learning methods.",
+"Treatment and control groups always differ in size in practice.",
+"Each individual shows only one potential outcome, so the ITE is never seen.",
+"Causal graphs always contain cycles, which makes them unsolvable."
+],
+"oz": [
+"因果效应永远无法用机器学习方法估计。",
+"实践中处理组和对照组的大小总是不同。",
+"每个人只能观察到一个潜在结果，所以个体处理效应永远看不到。",
+"因果图总是含有环，所以无法求解。"
+]
+},
+"s5-q351": {
+"o": [
+"The observed ITE, to compare predictions with, is not available.",
+"Because uplift models do not output any numbers, only classes.",
+"Because the AUC is always exactly 0.5 for uplift models.",
+"Because ITE models can only be evaluated on their training data."
+],
+"oz": [
+"用来与预测比较的真实个体处理效应是观察不到的。",
+"因为增益模型不输出数值，只输出类别。",
+"因为增益模型的 AUC 总是正好 0.5。",
+"因为个体处理效应模型只能在训练数据上评估。"
+]
+},
+"s5-q352": {
+"o": [
+"Solving the fundamental problem of causal inference.",
+"Using as many network layers as possible.",
+"Maximizing the AUC of the outcome model.",
+"Handling assignment or confounding bias."
+],
+"oz": [
+"解决因果推断的根本问题。",
+"使用尽可能多的网络层。",
+"最大化结果模型的 AUC。",
+"处理分配偏差或混杂偏差。"
+]
+},
+"s5-q353": {
+"o": [
+"They can only be implemented with neural networks as base learners.",
+"Strategies to estimate the CATE with any ML base learner.",
+"The S-learner is always the most accurate meta-learner.",
+"They require observing both potential outcomes for each instance."
+],
+"oz": [
+"它们只能用神经网络作为基学习器实现。",
+"用任意机器学习基学习器来估计 CATE 的建模策略。",
+"S-learner 总是最准确的元学习器。",
+"它们需要观察每个实例的两个潜在结果。"
+]
+},
+"s5-q354": {
+"o": [
+"It fits one model with the treatment as an extra input variable.",
+"It transforms the outcome into a new binary label and fits one model.",
+"Separate models on treated and control; the difference of predictions.",
+"It uses only the treatment group and ignores the control group."
+],
+"oz": [
+"拟合一个把处理当作额外输入变量的模型。",
+"把结果转换成新的二元标签，再拟合一个模型。",
+"分别在处理组和对照组上建模，取两者预测之差。",
+"只用处理组，忽略对照组。"
+]
+},
+"s5-q355": {
+"o": [
+"It lets the treatment effect vary with X (heterogeneous effects).",
+"It removes the need for a control group in the training data.",
+"It forces the treatment effect to be zero for every individual.",
+"It turns the model into a T-learner with two separate data sets."
+],
+"oz": [
+"它让处理效应随 X 变化（异质性效应）。",
+"它让训练数据不再需要对照组。",
+"它强制每个人的处理效应都为零。",
+"它把模型变成使用两个独立数据集的 T-learner。"
+]
+},
+"s5-q356": {
+"o": [
+"The effect of X on the outcome Y",
+"The baseline outcome when X and T are 0",
+"The estimated ATE, the same for everyone",
+"The individual effect for each customer"
+],
+"oz": [
+"X 对结果 Y 的效应",
+"X 和 T 都为 0 时的基准结果",
+"估计的平均处理效应，对每个人都相同",
+"每位客户各自的个体效应"
+]
+},
+"s5-q357": {
+"o": [
+"Treated responders and control responders",
+"Treated non-responders and control responders",
+"Treated responders and control non-responders",
+"Only the treated responders, no control cases"
+],
+"oz": [
+"处理组响应者和对照组响应者",
+"处理组未响应者和对照组响应者",
+"处理组响应者和对照组未响应者",
+"只有处理组响应者，没有对照组样本"
+]
+},
+"s5-q359": {
+"o": [
+"It uses completely separate networks, without any shared layers.",
+"A shared base network with a separate head per treatment option.",
+"It cannot be used with more than one treatment option at a time.",
+"It updates all head weights using every single observation."
+],
+"oz": [
+"它使用完全独立的网络，没有任何共享层。",
+"一个共享的基础网络，每种处理各有一个输出头。",
+"它一次不能用于一种以上的处理。",
+"它用每一个观测来更新所有输出头的权重。"
+]
+},
+"s5-q360": {
+"o": [
+"Assignment bias: the two means are over different patient groups.",
+"The fundamental problem of causal inference is solved by this.",
+"Drug B will appear better than it really is in the comparison.",
+"No problem at all, since both drugs were observed in the trial."
+],
+"oz": [
+"分配偏差：两个期望是在不同病人群体上算的。",
+"这就解决了因果推断的根本问题。",
+"比较中药物 B 会显得比实际更好。",
+"完全没问题，因为两种药都被观察到了。"
+]
+},
+"s5-q361": {
+"o": [
+"By deleting treated observations until both groups are of equal size.",
+"By using the accuracy of the outcome model as the loss function.",
+"By increasing the learning rate so that the groups converge faster.",
+"Add a penalty, e.g. MMD, between treated and control representations."
+],
+"oz": [
+"删除处理组观测，直到两组大小相同。",
+"用结果模型的准确率作为损失函数。",
+"提高学习率，让两组更快收敛。",
+"在损失中加入惩罚，如处理组与对照组表示之间的 MMD。"
+]
+},
+"s5-q362": {
+"o": [
+"Classification measures fit the assigned treatment but need RCT data.",
+"PEHE can always be computed on real-world business data sets.",
+"CATE estimates can be evaluated directly with their accuracy.",
+"CATE estimates cannot be evaluated in any way, even with an RCT."
+],
+"oz": [
+"分类指标可用于实际分配的处理，但需要 RCT 数据。",
+"PEHE 总能在真实业务数据上计算。",
+"CATE 估计可以直接用准确率评估。",
+"CATE 估计无法以任何方式评估，即使有 RCT。"
+]
+},
+"s5-q363": {
+"o": [
+"By plotting the true positive rate against the false positive rate.",
+"By plotting the predicted probability against the actual outcome.",
+"Rank by predicted uplift; compare treated vs control rates per decile.",
+"By plotting the training loss of the uplift model over the epochs."
+],
+"oz": [
+"画真正率对假正率。",
+"画预测概率对实际结果。",
+"按预测增益排序；按十分位比较处理组与对照组的正结果率。",
+"画增益模型随训练轮次变化的训练损失。"
+]
+},
+"s5-q364": {
+"o": [
+"High uplift in top deciles, falling lower down (maybe negative).",
+"Completely flat across all of the deciles of the ranking.",
+"Increasing steadily from the top decile to the bottom decile.",
+"Exactly zero in every decile, as treatment effects cancel."
+],
+"oz": [
+"前几个十分位增益高，往下逐渐降低（底部可能为负）。",
+"在所有十分位上完全平坦。",
+"从最高十分位到最低十分位稳步上升。",
+"每个十分位都正好为零，因为效应相互抵消。"
+]
+},
+"s5-q367": {
+"o": [
+"Because the uplift model is badly calibrated on this data.",
+"Because the data set used was far too small to be reliable.",
+"Because the top deciles contain only sleeping dogs.",
+"Uplift models find persuadables, not likely churners."
+],
+"oz": [
+"因为增益模型在这份数据上校准得很差。",
+"因为所用数据集太小，不可靠。",
+"因为最高几个十分位全是“沉睡的狗”。",
+"增益模型找的是可被说服者，而不是可能流失的人。"
+]
+},
+"s5-q368": {
+"o": [
+"The ATE is 40%, so the campaign is clearly very effective overall.",
+"ATE is 0% despite strong effects on 40%: aggregates can mislead.",
+"The ATE is −20%, so the campaign should be stopped right away.",
+"Sleeping dogs cannot exist in practice, so the setup is impossible."
+],
+"oz": [
+"ATE 为 40%，所以活动总体上显然很有效。",
+"虽然对 40% 的人影响很强，ATE 却是 0%：汇总指标会误导。",
+"ATE 为 −20%，所以应立即停止活动。",
+"现实中不可能存在“沉睡的狗”，所以这种设定不可能。"
+]
+},
+"s5-q369": {
+"o": [
+"RCTs, active learning and reinforcement learning",
+"Only k-means clustering of the customers",
+"Removing all historical data before retraining",
+"Using one fixed model forever, never updated"
+],
+"oz": [
+"随机对照试验、主动学习和强化学习",
+"只对客户做 k-means 聚类",
+"重新训练前删除所有历史数据",
+"永远使用一个固定模型，从不更新"
+]
+},
+"s5-q370": {
+"o": [
+"Predictive models should be abandoned entirely in churn management.",
+"Prescriptive models do not need any data to decide whom to target.",
+"Complementary: who is at risk and why, vs whom to target with what.",
+"Uplift models always have a higher AUC than churn prediction models."
+],
+"oz": [
+"在流失管理中应完全放弃预测模型。",
+"处方模型决定针对谁时不需要任何数据。",
+"二者互补：谁有风险、为什么，与该针对谁、给什么激励。",
+"增益模型的 AUC 总是高于流失预测模型。"
+]
+},
+"s5-q371": {
+"o": [
+"It predicts who upgrades, not who upgrades due to the campaigns.",
+"The data has too few variables to predict any segment upgrades.",
+"The segments should first be clustered with k-means instead.",
+"A 24-month horizon is too short for any model to be useful."
+],
+"oz": [
+"它预测谁会升级，而不是谁因活动而升级。",
+"数据变量太少，无法预测任何客群升级。",
+"应先用 k-means 对客群聚类。",
+"24 个月的期限太短，任何模型都没用。"
+]
+},
+"s5-q373": {
+"o": [
+"cb_FN ≠ cb_FP in the matrix",
+"The data has more negatives than positives",
+"cb_TP = cb_TN = 0 by definition",
+"The confusion matrix is not square"
+],
+"oz": [
+"矩阵中 cb_FN ≠ cb_FP",
+"数据中负类多于正类",
+"按定义 cb_TP = cb_TN = 0",
+"混淆矩阵不是方阵"
+]
+},
+"s5-q374": {
+"o": [
+"Predicted no fraud, actual fraud: −Ca",
+"Predicted fraud, actual no fraud: −A",
+"Predicted no fraud, actual fraud: −A",
+"Predicted fraud, actual fraud: +2A − Ca"
+],
+"oz": [
+"预测非欺诈、实际欺诈：−Ca",
+"预测欺诈、实际非欺诈：−A",
+"预测非欺诈、实际欺诈：−A",
+"预测欺诈、实际欺诈：+2A − Ca"
+]
+},
+"s5-q377": {
+"o": [
+"Always predict negative.",
+"Use the cost-sensitive cut-off.",
+"Always predict positive.",
+"Predict at random each time."
+],
+"oz": [
+"总是预测为负。",
+"使用成本敏感阈值。",
+"总是预测为正。",
+"每次都随机预测。"
+]
+},
+"s5-q384": {
+"o": [
+"Look at which cells are exactly zero.",
+"Look at the largest value in the matrix.",
+"Compare the matrix with the confusion matrix.",
+"The baseline is always the random model."
+],
+"oz": [
+"看哪些单元格正好为零。",
+"看矩阵中最大的值。",
+"把它与混淆矩阵比较。",
+"基准总是随机模型。"
+]
+},
+"s5-q385": {
+"o": [
+"A perfect model that makes no errors.",
+"A model that always predicts negative.",
+"A model that always predicts positive.",
+"A random model with a 50/50 guess."
+],
+"oz": [
+"一个不犯错的完美模型。",
+"一个总是预测为负的模型。",
+"一个总是预测为正的模型。",
+"一个五五开瞎猜的随机模型。"
+]
+},
+"s5-q386": {
+"o": [
+"A perfect model that never makes any error at all.",
+"A model that always predicts fraud for all cases.",
+"No baseline: its one zero sets a legit pass as reference.",
+"A model that always predicts no fraud for all cases."
+],
+"oz": [
+"一个完全不犯错的完美模型。",
+"一个对所有交易都预测欺诈的模型。",
+"没有基准：唯一的零把放行合法交易设为参照。",
+"一个对所有交易都预测非欺诈的模型。"
+]
+},
+"s5-q387": {
+"o": [
+"Rough estimates by domain experts may be used.",
+"Costs may be assumed inversely proportional to class sizes.",
+"Sensitivity can be checked by varying the cost parameters.",
+"Exact costs are unknown, so cost-sensitive methods can't be used."
+],
+"oz": [
+"可以使用领域专家的粗略估计。",
+"可以假设成本与类别大小成反比。",
+"可以通过改变成本参数检查结果的敏感性。",
+"确切成本未知，所以不能使用成本敏感方法。"
+]
+},
+"s5-q389": {
+"o": [
+"Drop all the high-amount transactions.",
+"Set every cost in the matrix to 1.",
+"Average them into class-dependent costs.",
+"Use plain accuracy instead of costs."
+],
+"oz": [
+"去掉所有大额交易。",
+"把矩阵中所有成本都设为 1。",
+"把它们平均成类别相关成本。",
+"改用普通准确率而不是成本。"
+]
+},
+"s5-q392": {
+"o": [
+"A perfect model",
+"An always-accept model",
+"An always-reject model",
+"A random model"
+],
+"oz": [
+"完美模型",
+"总是接受的模型",
+"总是拒绝的模型",
+"随机模型"
+]
+},
+"s5-q393": {
+"o": [
+"P = TN·cb_TN + FN·cb_FN + FP·cb_FP + TP·cb_TP",
+"P = (TP + TN) / N, the accuracy of the model",
+"P = cb_TP − cb_FP, the net value per positive",
+"P = TP·cb_TP only, as negatives bring no profit"
+],
+"oz": [
+"P = TN·cb_TN + FN·cb_FN + FP·cb_FP + TP·cb_TP",
+"P = (TP + TN) / N，即模型准确率",
+"P = cb_TP − cb_FP，即每个正例的净值",
+"P = 仅 TP·cb_TP，因为负类不带来利润"
+]
+}
+}

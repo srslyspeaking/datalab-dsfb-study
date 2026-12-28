@@ -1,0 +1,559 @@
+{
+"s5-q462": {
+"o": [
+"AUC, Gini, KS statistic and lift",
+"Tier 1, Tier 2, RWA and leverage",
+"Support, confidence, lift and conviction",
+"PD, EAD, LGD and maturity (M)"
+],
+"oz": [
+"AUC、Gini、KS 统计量和提升度",
+"一级资本、二级资本、RWA 和杠杆",
+"支持度、置信度、提升度和确信度",
+"PD、EAD、LGD 和期限（M）"
+]
+},
+"s5-q463": {
+"o": [
+"Only PD; LGD and EAD are set by the regulator",
+"PD, LGD and EAD, all three estimated internally",
+"Only LGD; PD and EAD are set by the regulator",
+"None; all parameters come from the regulator"
+],
+"oz": [
+"只估计 PD；LGD 和 EAD 由监管设定",
+"PD、LGD、EAD 三者都由银行内部估计",
+"只估计 LGD；PD 和 EAD 由监管设定",
+"都不估计；所有参数都来自监管"
+]
+},
+"s5-q465": {
+"o": [
+"At least 7 ratings for non-defaulters plus 1 for defaulters",
+"Exactly 3 ratings for all obligors, defaulted or not",
+"No minimum number of ratings is required at all",
+"At least 15 ratings for the defaulted obligors only"
+],
+"oz": [
+"未违约债务人至少 7 个等级，外加 1 个违约等级",
+"所有债务人恰好 3 个等级，不论是否违约",
+"完全没有最低等级数要求",
+"仅违约债务人就至少需要 15 个等级"
+]
+},
+"s5-q466": {
+"o": [
+"K·EAD covers only unexpected loss; provisions cover PD·LGD.",
+"Regulatory capital equals expected plus unexpected loss.",
+"The risk weight function does not depend on the PD at all.",
+"RWA must always be computed first, before any PD is known."
+],
+"oz": [
+"K·EAD 只覆盖非预期损失；预期损失（PD·LGD）由拨备覆盖。",
+"监管资本等于预期损失加非预期损失。",
+"风险权重函数完全不依赖 PD。",
+"在知道 PD 之前必须先算出 RWA。"
+]
+},
+"s5-q468": {
+"o": [
+"Capital is linear in LGD and EAD, but not in PD.",
+"Capital is linear in PD only, not in LGD or EAD.",
+"PD has no impact at all on the required capital.",
+"All three parameters have exactly identical effects."
+],
+"oz": [
+"资本对 LGD 和 EAD 是线性的，对 PD 不是。",
+"资本只对 PD 线性，对 LGD 和 EAD 不是。",
+"PD 对所需资本完全没有影响。",
+"三个参数的影响完全相同。"
+]
+},
+"s5-q470": {
+"o": [
+"More joint defaults, so more capital is needed",
+"Lower capital requirements for the portfolio",
+"Defaults that become fully independent",
+"A lower PD for each individual obligor"
+],
+"oz": [
+"共同违约更可能，因此需要更多资本",
+"组合的资本要求更低",
+"违约变得完全相互独立",
+"每个债务人的 PD 更低"
+]
+},
+"s5-q471": {
+"o": [
+"12-month PD (stage 1)",
+"No PD is needed at all",
+"Through-the-cycle 1-year PD",
+"Lifetime PD (stage 2)"
+],
+"oz": [
+"12 个月 PD（第 1 阶段）",
+"完全不需要 PD",
+"跨周期一年期 PD",
+"终身 PD（第 2 阶段）"
+]
+},
+"s5-q472": {
+"o": [
+"Basel uses a point-in-time rating philosophy; IFRS 9 uses through-the-cycle.",
+"Basel: downturn LGD with direct and indirect costs; IFRS 9: best-estimate, direct only.",
+"IFRS 9 requires conservative regulatory PD floors for every portfolio.",
+"Basel focuses only on expected loss for provisioning, not on capital."
+],
+"oz": [
+"巴塞尔用时点评级理念；IFRS 9 用跨周期理念。",
+"巴塞尔：含直接和间接成本的衰退期 LGD；IFRS 9：只含直接成本的最佳估计。",
+"IFRS 9 对每个组合都要求保守的监管 PD 下限。",
+"巴塞尔只关注用于拨备的预期损失，不关注资本。"
+]
+},
+"s5-q473": {
+"o": [
+"A move from incurred to expected credit losses",
+"A move from expected losses to incurred losses",
+"The removal of PD models from provisioning",
+"Provisioning only for the unexpected loss"
+],
+"oz": [
+"从已发生损失转向预期信用损失",
+"从预期损失转向已发生损失",
+"在拨备中去掉 PD 模型",
+"只为非预期损失计提拨备"
+]
+},
+"s5-q474": {
+"o": [
+"Data collection and cleaning of inputs",
+"Building the scorecard with logistic regression",
+"Validating the IT system and its controls",
+"Defining ratings and calibrating PD/LGD/EAD"
+],
+"oz": [
+"数据收集与输入清洗",
+"用逻辑回归建立评分卡",
+"验证 IT 系统及其控制",
+"定义评级并校准 PD/LGD/EAD"
+]
+},
+"s5-q475": {
+"o": [
+"Rejected applicants' outcomes are unseen, so accepts-only data is biased",
+"Because rejected applicants always default on their loans later",
+"Because the regulator rejects most PD models that banks submit",
+"Because WOE cannot be computed for applicants who were rejected"
+],
+"oz": [
+"被拒申请人的结果观察不到，只用已接受者的数据会有样本选择偏差",
+"因为被拒申请人之后总会违约",
+"因为监管机构会否决银行提交的大多数 PD 模型",
+"因为无法为被拒申请人计算 WOE"
+]
+},
+"s5-q477": {
+"o": [
+"Because scores cannot be computed for all of the customers",
+"Scores are too fine-grained; a rating pools similar-risk obligors",
+"Because ratings are required to train the logistic regression",
+"Because ratings replace the PD calibration step altogether"
+],
+"oz": [
+"因为无法为所有客户计算分数",
+"分数过于精细；评级把风险相近的债务人归为一组",
+"因为训练逻辑回归需要评级",
+"因为评级完全取代了 PD 校准步骤"
+]
+},
+"s5-q478": {
+"o": [
+"Mapping onto the rating agency scale",
+"Equal-width binning of the scores",
+"Exponential risk evolution",
+"Random assignment of the scores"
+],
+"oz": [
+"映射到评级机构的等级",
+"对分数做等宽分箱",
+"指数式风险演化",
+"随机分配分数"
+]
+},
+"s5-q479": {
+"o": [
+"They use obligor, cyclical and non-cyclical data, so move with the economy.",
+"They only use the non-cyclical information that is known about each obligor.",
+"They show no rating migration at all, even during an economic downturn.",
+"They are the rating philosophy that is preferred by the Basel framework."
+],
+"oz": [
+"它们使用个体、周期性和非周期性信息，所以随经济变化。",
+"它们只使用每个债务人已知的非周期性信息。",
+"即使在经济衰退期间，它们也完全没有评级迁移。",
+"它们是巴塞尔框架偏好的评级理念。"
+]
+},
+"s5-q480": {
+"o": [
+"Obligors migrate to lower ratings, and default rates per rating stay the same.",
+"Capital requirements fall sharply as obligors move to better ratings.",
+"All obligors move straight to the default rating in the downturn.",
+"Obligors keep their ratings, while each rating's actual default rate rises."
+],
+"oz": [
+"债务人迁移到更低评级，各评级的违约率保持不变。",
+"债务人迁到更好评级，资本要求大幅下降。",
+"衰退中所有债务人直接移到违约等级。",
+"债务人保持原评级，而每个评级的实际违约率上升。"
+]
+},
+"s5-q481": {
+"o": [
+"It only needs one year of data for each of the ratings.",
+"Long-run PD per rating = best estimate + add-on; needs ≥ 5 years.",
+"It ignores the sampling variability of the observed default rates.",
+"It is done before the scorecard is built, using expert opinion."
+],
+"oz": [
+"每个评级只需要一年的数据。",
+"用长期数据给每个评级定 PD = 最佳估计 + 保守附加；至少要 5 年数据。",
+"它忽略观测违约率的抽样波动。",
+"它在建评分卡之前用专家意见完成。"
+]
+},
+"s5-q483": {
+"o": [
+"Using k-means clustering of the yearly default rates",
+"Using association rules between defaults and GDP",
+"Time series, e.g. DR_t = β0 + β1·DR_{t−1} + β2·GDP_{t−1}",
+"It is not possible to link them in any way at all"
+],
+"oz": [
+"对每年的违约率做 k-means 聚类",
+"在违约和 GDP 之间挖掘关联规则",
+"时间序列模型，如 DR_t = β0 + β1·DR_{t−1} + β2·GDP_{t−1}",
+"根本无法以任何方式把它们联系起来"
+]
+},
+"s5-q486": {
+"o": [
+"Always delete them from the LGD data set entirely.",
+"Always assume a full recovery for these workouts.",
+"Use them conservatively, e.g. models estimating final LGD.",
+"Treat them as non-defaults in the development data."
+],
+"oz": [
+"总是把它们从 LGD 数据集中完全删除。",
+"总是假设这些清收会全额回收。",
+"保守地利用它们，例如用模型估计最终 LGD。",
+"在建模数据中把它们当作未违约。"
+]
+},
+"s5-q487": {
+"o": [
+"At the end of the workout process",
+"Before default, typically at least 1 year before",
+"At the moment the loan is fully repaid",
+"It does not matter when they are measured"
+],
+"oz": [
+"在清收过程结束时",
+"在违约之前，通常至少提前 1 年",
+"在贷款全部还清时",
+"什么时候测量都没关系"
+]
+},
+"s5-q488": {
+"o": [
+"It raises LGD, since the collateral buffer is smaller",
+"It lowers LGD, since the loan is better secured",
+"It has no effect at all on the LGD of the loan",
+"It only affects PD and never the LGD"
+],
+"oz": [
+"它提高 LGD，因为抵押品缓冲更小",
+"它降低 LGD，因为贷款担保更好",
+"它对贷款的 LGD 完全没有影响",
+"它只影响 PD，从不影响 LGD"
+]
+},
+"s5-q489": {
+"o": [
+"It cannot use any input variables.",
+"It cannot be estimated with OLS at all.",
+"It always overfits the LGD data.",
+"Its output is not bounded in [0, 1]."
+],
+"oz": [
+"它不能使用任何输入变量。",
+"它根本无法用 OLS 估计。",
+"它总会过拟合 LGD 数据。",
+"它的输出不限制在 [0, 1] 内。"
+]
+},
+"s5-q490": {
+"o": [
+"Linear regression → estimate α, β → cumulative Beta → inverse normal",
+"Estimate α, β → cumulative Beta → inverse normal → linear regression",
+"Logistic regression → WOE binning → Beta transformation → done",
+"Inverse normal → cumulative Beta → linear regression → moments"
+],
+"oz": [
+"线性回归 → 估计 α、β → 累积 Beta → 逆正态",
+"估计 α、β → 累积 Beta 变换 → 逆标准正态 → 线性回归",
+"逻辑回归 → WOE 分箱 → Beta 变换 → 结束",
+"逆正态 → 累积 Beta → 线性回归 → 矩估计"
+]
+},
+"s5-q491": {
+"o": [
+"As one single 'bad' observation with weight 1",
+"It is removed from the data before modelling.",
+"One 'bad' at weight 0.25 plus one 'good' at weight 0.75",
+"As 25 bad observations and 25 good observations, unweighted"
+],
+"oz": [
+"作为一个权重为 1 的“坏”观测",
+"建模前把它从数据中删除。",
+"一个权重 0.25 的“坏”观测加一个权重 0.75 的“好”观测",
+"作为 25 个坏观测和 25 个好观测，不加权"
+]
+},
+"s5-q493": {
+"o": [
+"LGD must reflect downturn conditions where needed to capture risks.",
+"LGD must equal the long-run average PD of the same portfolio.",
+"LGD must always be set to 45% for all exposures in the portfolio.",
+"LGD must be estimated without using any collateral information."
+],
+"oz": [
+"LGD 必须在需要时反映经济衰退条件，以覆盖相关风险。",
+"LGD 必须等于同一组合的长期平均 PD。",
+"组合中所有敞口的 LGD 必须始终设为 45%。",
+"LGD 的估计必须不使用任何抵押品信息。"
+]
+},
+"s5-q494": {
+"o": [
+"EAD can be adjusted downward for the expected prepayments.",
+"EAD equals the credit limit of the loan, not the balance.",
+"EAD is zero for term loans, as they are fully drawn.",
+"EAD is the outstanding balance, with no cut for prepayments."
+],
+"oz": [
+"EAD 可以因预期提前还款而下调。",
+"EAD 等于贷款的信用额度，而不是余额。",
+"定期贷款的 EAD 为零，因为已全部提款。",
+"EAD 是未偿余额，不因摊还或提前还款而下调。"
+]
+},
+"s5-q496": {
+"o": [
+"0.80",
+"0.40",
+"0.50",
+"≈ 0.67"
+],
+"oz": [
+"0.80",
+"0.40",
+"0.50",
+"≈ 0.67"
+]
+},
+"s5-q497": {
+"o": [
+"It groups the defaults into calendar periods, e.g. 1 Nov to 31 Oct.",
+"It uses only the drawn amount on the very last day before default.",
+"It takes risk factors and amounts a fixed 12 months before default.",
+"It uses no time information at all about the defaulted facilities."
+],
+"oz": [
+"把违约按日历期间分组，例如 11 月 1 日至 10 月 31 日。",
+"只用违约前最后一天的已提款金额。",
+"它在违约日前固定 12 个月收集风险因素和金额。",
+"完全不使用违约贷款的任何时间信息。"
+]
+},
+"s5-q498": {
+"o": [
+"k-means clustering of the CCFs",
+"Apriori rules on the CCFs",
+"A beta-based approach, as for LGD",
+"The naïve forecasting method"
+],
+"oz": [
+"对 CCF 做 k-means 聚类",
+"在 CCF 上挖掘 Apriori 规则",
+"基于 beta 分布的方法，同 LGD",
+"朴素预测法"
+]
+},
+"s5-q499": {
+"o": [
+"Independent validation of the model",
+"Deleting the model after calibration",
+"Collecting new data only, nothing else",
+"Supervisory approval before validation"
+],
+"oz": [
+"对模型进行独立验证",
+"校准后删除模型",
+"只收集新数据，别的都不做",
+"验证之前先获监管批准"
+]
+},
+"official-1": {
+"o": [
+null,
+"A credit bureau can collect both positive or negative credit information on borrowers.",
+"Experian, Equifax and TransUnion are popular credit bureaus in the United States.",
+"All statements are correct, since each one accurately describes what credit bureaus are and do."
+],
+"oz": [
+null,
+"信用局可以收集借款人的正面或负面信用信息。",
+"Experian、Equifax 和 TransUnion 是美国流行的信用局。",
+"所有说法都正确，因为每一条都准确描述了信用局是什么、做什么。"
+]
+},
+"official-6": {
+"o": [
+"companies.",
+"mortgage loans.",
+"governments.",
+"banks."
+],
+"oz": [
+"公司。",
+"抵押贷款。",
+"政府。",
+"银行。"
+]
+},
+"official-7": {
+"o": [
+"is an example of an expert-based approach for modelling the credit risk of corporates.",
+"aims to build a statistical model mimicking the ratings provided by a rating agency.",
+"is a popular method for the retail application scoring of new loan applicants.",
+"usually results into a black box credit risk model that nobody can explain."
+],
+"oz": [
+"是对企业信用风险建模的一种基于专家的方法示例。",
+"旨在建立一个模仿评级机构所给评级的统计模型。",
+"是对新贷款申请人做零售申请评分的流行方法。",
+"通常会得到一个谁也解释不了的黑箱信用风险模型。"
+]
+},
+"official-8": {
+"o": [
+null,
+null,
+"a bank actually holds on its balance sheet today."
+],
+"oz": [
+null,
+null,
+"银行目前在资产负债表上实际持有的资本。"
+]
+},
+"official-12": {
+"o": [
+"3% of the total exposure (all assets).",
+null,
+null
+],
+"oz": [
+"总敞口（全部资产）的 3%。",
+null,
+null
+]
+},
+"official-24": {
+"o": [
+"The Gartner hype cycle reflects companies' expectations of new technologies' value, typically inflated in a first phase.",
+"Renewed interest in AI was sparked by the availability of large amounts of data, as stored in Big Data solutions.",
+"Thanks to big IT investments, virtually every business function is now IT-supported and instrumented for data collection.",
+"Knowledge is information with value to the end user, i.e. information that the end user can actually use."
+],
+"oz": [
+"Gartner 技术成熟度曲线反映企业对新技术价值的预期，第一阶段通常被夸大。",
+"大数据解决方案中存储的大量数据，重新激发了人们对人工智能的兴趣。",
+"由于大量 IT 投资，几乎每个业务职能都已由 IT 支持，并装上了数据采集。",
+"知识是对终端用户有价值的信息，即终端用户真正能用上的信息。"
+]
+},
+"official-25": {
+"o": [
+null,
+"The AUC can be interpreted as the probability to misclassify an observation of the positive class, so lower values indicate a better model.",
+"A model that performs badly in terms of AUC may become good in AUC terms when the cut-off used to classify instances as positive or negative is changed.",
+null
+],
+"oz": [
+null,
+"AUC 可解释为把正类观测分错的概率，所以数值越低模型越好。",
+"AUC 表现差的模型，在改变把实例划为正类或负类的阈值后，可能在 AUC 上变好。",
+null
+]
+},
+"official-26": {
+"o": [
+null,
+null,
+null,
+"The reasonableness conditions stipulate that both cb_10 < cb_00 and cb_01 < cb_11 must hold for the matrix."
+],
+"oz": [
+null,
+null,
+null,
+"合理性条件规定矩阵必须同时满足 cb_10 < cb_00 和 cb_01 < cb_11。"
+]
+},
+"official-31": {
+"o": [
+"Ratings are defined because credit scores are too fine-grained: a slight change in customer characteristics might give a different score and hence different, volatile capital, which is undesirable.",
+null,
+"An n-period migration matrix can be easily obtained by adding the one-period migration matrix M to itself n times, which results in the matrix n × M.",
+"Many migration matrices are diagonally dominant, which means that many obligors tend to keep their rating while only a minority of them migrates."
+],
+"oz": [
+"之所以定义评级，是因为信用分数过于精细：客户特征稍有变化就可能得到不同分数，从而资本也不同且波动，这是不希望的。",
+null,
+"n 期迁移矩阵可以简单地把一期迁移矩阵 M 自加 n 次得到，即 n × M。",
+"许多迁移矩阵是对角占优的，即多数债务人倾向保持原评级，只有少数会迁移。"
+]
+},
+"official-32": {
+"drop": 4,
+"o": [
+null,
+null,
+null,
+null,
+null
+],
+"oz": [
+null,
+null,
+null,
+null,
+null
+]
+},
+"official-41": {
+"o": [
+"Mean Squared Error (MSE).",
+"The ANOVA / F-test.",
+"The entropy measure."
+],
+"oz": [
+"均方误差（MSE）。",
+"方差分析 / F 检验。",
+"熵指标。"
+]
+}
+}

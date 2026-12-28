@@ -1,0 +1,560 @@
+{
+"official-45": {
+"o": [
+null,
+"The EAD decreases as the loan matures, so it needs to be re-considered at the time of each capital calculation for the loan.",
+"When defining EAD, downward adjustments can be applied for amortization or for the prepayments that are expected on the loan.",
+"For off-balance sheet exposures such as credit cards and credit lines, EAD must account for the portion of the undrawn amount likely to be drawn upon default."
+],
+"oz": [
+null,
+"EAD 随贷款到期而减少，因此每次计算资本时都需要重新考虑。",
+"定义 EAD 时，可以针对摊还或贷款预期的提前还款做向下调整。",
+"对信用卡、授信额度等表外敞口，EAD 必须考虑违约时未提用额度中可能被提用的部分。"
+]
+},
+"official-46": {
+"o": [
+"Credit Conversion Factor (CCF) approach.",
+"Credit Equivalent Quantity (CEQ) approach.",
+"Limit Conversion Factor (LCF) approach.",
+"Used Amount Conversion Factor (UACF) approach."
+],
+"oz": [
+"信用转换系数（CCF）方法。",
+"信用等值数量（CEQ）方法。",
+"额度转换系数（LCF）方法。",
+"已用金额转换系数（UACF）方法。"
+]
+},
+"official-49": {
+"o": [
+"The cohort method groups defaulted facilities into calendar periods (e.g. 12 months unless another period is more conservative) by default date, recording risk factors and amounts at each period's start.",
+"The fixed horizon method collects risk factors and drawn/undrawn amounts a fixed interval (≥ 12 months) before default, plus the drawn amount at default, whatever the calendar default date.",
+"Both statements above are correct, since each one accurately describes how its own method builds the EAD development sample from the bank's defaulted facilities."
+],
+"oz": [
+"队列法按违约日期把违约贷款分到日历期间（如 12 个月，除非其他期间更保守），并记录每期开始时的风险因素和金额。",
+"固定期限法在违约前固定间隔（≥ 12 个月）收集风险因素和已提/未提金额，以及违约时的已提金额，与违约的日历日期无关。",
+"以上两种说法都正确，因为每一条都准确描述了各自方法如何用银行的违约贷款构建 EAD 建模样本。"
+]
+},
+"official-51": {
+"o": [
+null,
+"PD and LGD are treated as dependent risk parameters in the capital formulas of the Basel Accords.",
+"A positive correlation between PD and LGD is often found in practice, e.g. during economic downturns.",
+null
+],
+"oz": [
+null,
+"在巴塞尔协议的资本公式中，PD 和 LGD 被视为相互依赖的风险参数。",
+"实践中常常发现 PD 与 LGD 正相关，例如在经济衰退期间。",
+null
+]
+},
+"official-52": {
+"o": [
+null,
+"Default risk for a customer living for free is lower than for a customer who is an owner of the house.",
+"A good customer is less likely to be an owner of the house than to be a renter of the house.",
+null
+],
+"oz": [
+null,
+"免费居住的客户违约风险低于自有住房的客户。",
+"好客户是房主的可能性低于是租房者的可能性。",
+null
+]
+},
+"official-53": {
+"o": [
+"With a heavily skewed class distribution, using more observations automatically gives more reliable or robust WOE values.",
+"When applying weights-of-evidence, you can expect to lose predictive power, no matter which classification method is applied.",
+"If the final model may have at most five variables, selecting the five with the highest information value gives the best performance.",
+"All the above statements are false, so none of the three holds as a general rule for WOE coding or variable selection."
+],
+"oz": [
+"类别分布严重偏斜时，用更多观测就会自动得到更可靠、更稳健的 WOE 值。",
+"使用 WOE 时，无论用哪种分类方法，都可以预期会损失预测能力。",
+"如果最终模型最多五个变量，选信息值最高的五个就能得到最佳表现。",
+"以上说法都是错的，三条都不是 WOE 编码或变量选择的普遍规律。"
+]
+},
+"official-54": {
+"o": [
+"Estimating class probabilities in the leaves is better than majority voting for making the split decision, since it differentiates instances classified in the same class.",
+"Besides interaction effects, decision trees can easily mimic linear relations or decision boundaries, so they typically outperform linear methods.",
+"Decision trees can be transformed into a set of decision rules by following the various paths from the root node down to each of the leaf nodes.",
+"Information gain selects the split maximizing the impurity decrease, comparing the parent node's impurity with the children's average impurity."
+],
+"oz": [
+"在叶节点估计类别概率比多数投票更适合做划分决策，因为它能区分被分到同一类的实例。",
+"除了交互效应，决策树还能轻松模仿线性关系或决策边界，因此通常优于线性方法。",
+"沿着从根节点到各个叶节点的路径，决策树可以转化为一组决策规则。",
+"信息增益通过比较父节点不纯度与子节点平均不纯度，选择使不纯度下降最大的划分。"
+]
+},
+"official-55": {
+"o": [
+"Tree learners such as C4.5 and CART split greedily and therefore may not learn the globally optimal tree for the training data.",
+"Decision trees can learn and incorporate both linear relations and interaction effects between the input variables.",
+null,
+"A greedy approach is adopted for learning trees, because the number of possible trees grows exponentially with the variables."
+],
+"oz": [
+"C4.5、CART 等树学习方法贪心地划分，因此可能学不到训练数据上的全局最优树。",
+"决策树可以学习并同时纳入输入变量之间的线性关系和交互效应。",
+null,
+"学习树时采用贪心方法，因为可能的树的数量随变量数呈指数增长。"
+]
+},
+"official-56": {
+"o": [
+"Single-sample measures such as AIC and BIC evaluate the trade-off between model fit and complexity; they are only meaningful for comparing two models built on the same data set.",
+"An intuitive interpretation of the AUC is that it estimates the probability that a randomly chosen positive instance is correctly ranked higher than a randomly chosen negative instance.",
+"Distance measures such as the divergence or Euclidean distance can measure how far apart the positive and negative distributions are, using both the mean difference and the variability.",
+"All the above statements are true, as each correctly describes an evaluation measure for predictive models covered in the course chapters."
+],
+"oz": [
+"AIC、BIC 等单样本指标评估模型拟合与复杂度的权衡；只适合比较在同一数据集上建立的两个模型。",
+"AUC 的直观解释是：随机选一个正例排在随机选一个负例前面的概率估计。",
+"散度或欧氏距离等距离指标可以衡量正负类分布相隔多远，同时利用均值之差和波动程度。",
+"以上说法都正确，每一条都正确描述了课程章节中的一个预测模型评估指标。"
+]
+},
+"official-59": {
+"o": [
+"Models with high bias",
+"Models with high variance",
+"Stable, low-variance models",
+"High bias and high variance"
+],
+"oz": [
+"高偏差的模型",
+"高方差的模型",
+"稳定、低方差的模型",
+"偏差和方差都高"
+]
+},
+"official-60": {
+"o": [
+"One-versus-all coding results in fewer models than one-versus-one coding, since it fits one model per class instead of one per pair of classes.",
+"Applying stepwise variable selection will always result in a logistic regression model with fewer variables than the forward variable selection procedure.",
+"A logistic regression model can be regarded as a linear regression model whose output is transformed by a sigmoid function to obtain a probability estimate between zero and one.",
+"Logistic regression can be seen as a linear regression on a transformed outcome: instead of the binary target, the continuous log-odds (log of the ratio of P(positive) to P(negative)) are estimated."
+],
+"oz": [
+"一对其余编码比一对一编码得到的模型更少，因为它每个类别拟合一个模型，而不是每对类别一个。",
+"使用逐步变量选择总会得到比前向变量选择过程变量更少的逻辑回归模型。",
+"逻辑回归可看作一个线性回归，其输出经 sigmoid 函数转换，得到 0 到 1 之间的概率估计。",
+"逻辑回归可看作对变换后结果的线性回归：不估计二元目标，而估计连续的对数几率（P(正)/P(负) 的对数）。"
+]
+},
+"official-61": {
+"o": [
+"Several convergence criteria can decide when to stop adjusting a network's weights, e.g. no progress in the error function, weight estimates that stop changing substantially, or a gradient close to one; or a fixed number of epochs is used.",
+"Early stopping avoids overfitting: with a validation set set aside, we see when the network starts overfitting, i.e. when validation performance starts decreasing, and stop adjusting the weights then.",
+"With early stopping, and with hyperparameter tuning of the number of hidden neurons, we can use an evaluation metric that differs from the objective function, i.e. the error function that backpropagation uses to adjust the weights.",
+"All of the above statements are true, as each one correctly describes how neural networks are trained, stopped early and tuned in practice by data scientists."
+],
+"oz": [
+"可以用多种收敛准则决定何时停止调整网络权重，例如误差函数不再改善、权重估计不再明显变化，或梯度接近 1；也可以用固定的训练轮数。",
+"提前停止可避免过拟合：留出验证集后，能看到网络何时开始过拟合，即验证表现开始下降，那时停止调整权重。",
+"使用提前停止以及调节隐藏神经元数的超参数时，可以采用不同于目标函数（即反向传播用来调整权重的误差函数）的评估指标。",
+"以上说法都正确，每一条都正确描述了数据科学家在实践中如何训练神经网络、提前停止和调参。"
+]
+},
+"official-62": {
+"o": [
+"A scree plot shows the intra-cluster distance on the Y-axis versus the number of clusters on the X-axis, and it can be used to choose the number of clusters.",
+"K-means has the disadvantage that initialization may matter, so it must be re-run with new starts to test robustness; it is also not suitable for categorical data.",
+"K-means has the advantage of being efficient on large data sets since it can be parallelized, but it is not robust with respect to outliers in the data.",
+"All of the above statements are true, since each one correctly describes a property of scree plots or of the K-means clustering method."
+],
+"oz": [
+"碎石图以簇内距离为 Y 轴、簇数为 X 轴，可用于选择簇的数量。",
+"K-means 的缺点是初始化可能很重要，需重新初始化多次运行检验稳健性；而且它不适合分类数据。",
+"K-means 的优点是可并行，处理大数据集高效，但它对数据中的离群值不稳健。",
+"以上说法都正确，因为每一条都正确描述了碎石图或 K-means 聚类方法的一个特点。"
+]
+},
+"generated-v2-95-definition": {
+"o": [
+"Multilayer perceptron (MLP)",
+"Logistic regression (LR)",
+"Maximum likelihood (ML)",
+"Decision boundary (line)"
+],
+"oz": [
+"多层感知机（MLP）",
+"逻辑回归（LR）",
+"最大似然（ML）",
+"决策边界（分界线）"
+]
+},
+"generated-v2-95-scenario": {
+"o": [
+"Multilayer perceptron (MLP)",
+"Logistic regression (LR)",
+"Maximum likelihood (ML)",
+"Linear regression (OLS)"
+],
+"oz": [
+"多层感知机（MLP）",
+"逻辑回归（LR）",
+"最大似然（ML）",
+"线性回归（OLS）"
+]
+},
+"generated-v2-150-definition": {
+"o": [
+"Data (raw)",
+"Knowledge",
+"Regression",
+"Information"
+],
+"oz": [
+"数据（原始）",
+"知识",
+"回归",
+"信息"
+]
+},
+"generated-v2-150-scenario": {
+"o": [
+"Data (raw)",
+"Knowledge",
+"Regression",
+"Information"
+],
+"oz": [
+"数据（原始）",
+"知识",
+"回归",
+"信息"
+]
+},
+"generated-v2-165-definition": {
+"o": [
+"Information gain (IG)",
+"Early stopping rule",
+"Recursive partitioning",
+"Std. deviation reduction"
+],
+"oz": [
+"信息增益（IG）",
+"提前停止规则",
+"递归划分",
+"标准差缩减"
+]
+},
+"generated-v2-165-scenario": {
+"o": [
+"Information gain (IG)",
+"Early stopping rule",
+"Recursive partitioning",
+"Std. deviation reduction"
+],
+"oz": [
+"信息增益（IG）",
+"提前停止规则",
+"递归划分",
+"标准差缩减"
+]
+},
+"generated-v2-167-definition": {
+"o": [
+"Early stopping rule",
+"Std. deviation reduction",
+"Recursive partitioning",
+"Information gain (IG)"
+],
+"oz": [
+"提前停止规则",
+"标准差缩减",
+"递归划分",
+"信息增益（IG）"
+]
+},
+"generated-v2-167-scenario": {
+"o": [
+"Early stopping rule",
+"Std. deviation reduction",
+"Recursive partitioning",
+"Information gain (IG)"
+],
+"oz": [
+"提前停止规则",
+"标准差缩减",
+"递归划分",
+"信息增益（IG）"
+]
+},
+"generated-v2-188-definition": {
+"o": [
+"Forward propagation",
+"Activation function",
+"Gradient descent",
+"Neural network (ANN)"
+],
+"oz": [
+"前向传播",
+"激活函数",
+"梯度下降",
+"人工神经网络（ANN）"
+]
+},
+"generated-v2-188-scenario": {
+"o": [
+"Activation function",
+"Forward propagation",
+"Gradient descent",
+"Neural network (ANN)"
+],
+"oz": [
+"激活函数",
+"前向传播",
+"梯度下降",
+"人工神经网络（ANN）"
+]
+},
+"generated-v2-231-definition": {
+"o": [
+"Balancing representation",
+"Transformed outcome (TO)",
+"Causal graph (DAG)",
+"Average effect (ATE)"
+],
+"oz": [
+"平衡表示",
+"转换结果（TO）",
+"因果图（DAG）",
+"平均处理效应（ATE）"
+]
+},
+"generated-v2-231-scenario": {
+"o": [
+"Balancing representation",
+"Transformed outcome (TO)",
+"Average effect (ATE)",
+"Causal graph (DAG)"
+],
+"oz": [
+"平衡表示",
+"转换结果（TO）",
+"平均处理效应（ATE）",
+"因果图（DAG）"
+]
+},
+"generated-method-evaluation_metric-AUC": {
+"o": [
+"AUC (ROC)",
+"F1 score",
+"Accuracy",
+"Precision"
+],
+"oz": [
+"AUC（ROC 曲线下面积）",
+"F1 分数",
+"准确率",
+"精确率"
+]
+},
+"generated-method-evaluation_metric-Mean Squared Error (MSE)": {
+"o": [
+"Kolmogorov–Smirnov (KS)",
+"Mean Squared Error (MSE)",
+"Mean Absolute Error (MAE)",
+"Qini coefficient (uplift)"
+],
+"oz": [
+"Kolmogorov–Smirnov（KS）",
+"均方误差（MSE）",
+"平均绝对误差（MAE）",
+"Qini 系数（增益）"
+]
+},
+"generated-method-validation-Out-of-time validation": {
+"o": [
+"Out-of-time validation",
+"Rolling-origin evaluation",
+"Stratified cross-validation",
+"k-fold cross-validation"
+],
+"oz": [
+"跨时间验证",
+"滚动起点评估",
+"分层交叉验证",
+"k 折交叉验证"
+]
+},
+"generated-method-supervised_model-k-Nearest Neighbors (kNN)": {
+"o": [
+"Multilayer perceptron (MLP)",
+"Logistic regression (LR)",
+"Neural network (ANN)",
+"k-Nearest Neighbors (kNN)"
+],
+"oz": [
+"多层感知机（MLP）",
+"逻辑回归（LR）",
+"神经网络（ANN）",
+"k 近邻（kNN）"
+]
+},
+"generated-method-supervised_model-Linear regression": {
+"o": [
+"Linear regression",
+"Logistic regression",
+"Decision tree (CART)",
+"k-Nearest Neighbors"
+],
+"oz": [
+"线性回归",
+"逻辑回归",
+"决策树（CART）",
+"k 近邻"
+]
+},
+"generated-method-supervised_model-Logistic regression": {
+"o": [
+"Decision tree (CART)",
+"Logistic regression",
+"Linear regression",
+"k-Nearest Neighbors"
+],
+"oz": [
+"决策树（CART）",
+"逻辑回归",
+"线性回归",
+"k 近邻"
+]
+},
+"generated-method-supervised_model-Multilayer perceptron (MLP)": {
+"o": [
+"Multilayer perceptron (MLP)",
+"k-Nearest Neighbors (kNN)",
+"Neural network (ANN)",
+"Logistic regression (LR)"
+],
+"oz": [
+"多层感知机（MLP）",
+"k 近邻（kNN）",
+"神经网络（ANN）",
+"逻辑回归（LR）"
+]
+},
+"generated-method-causal_method-Randomized controlled trial (RCT)": {
+"o": [
+"Causal machine learning",
+"Transformed outcome (TO)",
+"Randomized trial (RCT)",
+"Balancing representation"
+],
+"oz": [
+"因果机器学习",
+"转换结果（TO）",
+"随机对照试验（RCT）",
+"平衡表示"
+]
+},
+"generated-method-causal_method-Causal machine learning": {
+"o": [
+"Randomized trial (RCT)",
+"Causal machine learning",
+"Balancing representation",
+"Transformed outcome (TO)"
+],
+"oz": [
+"随机对照试验（RCT）",
+"因果机器学习",
+"平衡表示",
+"转换结果（TO）"
+]
+},
+"generated-method-validation-Leave-One-Out Cross-Validation (LOOCV)": {
+"o": [
+"Leave-one-out CV (LOOCV)",
+"Stratified cross-validation",
+"Train-validation-test split",
+"Rolling-origin evaluation"
+],
+"oz": [
+"留一交叉验证（LOOCV）",
+"分层交叉验证",
+"训练-验证-测试划分",
+"滚动起点评估"
+]
+},
+"generated-method-supervised_model-Artificial neural network (ANN)": {
+"o": [
+"Logistic regression (LR)",
+"Neural network (ANN)",
+"Multilayer perceptron (MLP)",
+"k-Nearest Neighbors (kNN)"
+],
+"oz": [
+"逻辑回归（LR）",
+"神经网络（ANN）",
+"多层感知机（MLP）",
+"k 近邻（kNN）"
+]
+},
+"generated-method-causal_method-Balancing representation": {
+"o": [
+"Randomized trial (RCT)",
+"Balancing representation",
+"Causal machine learning",
+"Transformed outcome (TO)"
+],
+"oz": [
+"随机对照试验（RCT）",
+"平衡表示",
+"因果机器学习",
+"转换结果（TO）"
+]
+},
+"generated-method-cost_decision-CSLogit": {
+"o": [
+"Predict-then-optimize",
+"CSLogit (cost loss)",
+"Expected profit",
+"Threshold tuning"
+],
+"oz": [
+"先预测后优化",
+"CSLogit（成本损失）",
+"期望利润",
+"阈值调整"
+]
+},
+"generated-method-explain_monitor-Partial dependence plot (PDP)": {
+"o": [
+"Partial dependence (PDP)",
+"Performance monitoring",
+"Model governance",
+"Human oversight"
+],
+"oz": [
+"部分依赖图（PDP）",
+"性能监控",
+"模型治理",
+"人工监督"
+]
+},
+"generated-method-explain_monitor-SHAP": {
+"o": [
+"SHAP values",
+"HyperSHAP",
+"Data drift",
+"Explainability"
+],
+"oz": [
+"SHAP 值",
+"HyperSHAP",
+"数据漂移",
+"可解释性"
+]
+}
+}

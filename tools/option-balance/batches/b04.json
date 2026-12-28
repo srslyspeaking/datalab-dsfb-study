@@ -1,0 +1,422 @@
+{
+"s5-q091": {
+"o": [
+"They are very stable with respect to small changes in the training data.",
+"They are insensitive to imbalanced class distributions in the training data.",
+"They are interpretable, non-parametric and robust to missing values and outliers.",
+"They always have the highest predictive power among all classification methods."
+],
+"oz": [
+"它们对训练数据的小变化非常稳定。",
+"它们对训练数据中的类别不平衡不敏感。",
+"它们可解释、非参数，并且对缺失值和离群值稳健。",
+"在所有分类方法中，它们的预测能力总是最高。"
+]
+},
+"s5-q092": {
+"o": [
+"They are sensitive to changes in the training data, i.e. unstable classifiers.",
+"They require all input variables to be continuous rather than categorical.",
+"They cannot handle missing values in the inputs without prior imputation.",
+"They need a distributional assumption, such as normality of the inputs."
+],
+"oz": [
+"它们对训练数据的变化敏感，即属于不稳定的分类器。",
+"它们要求所有输入变量都是连续的，而不能是分类变量。",
+"不事先插补的话，它们无法处理输入中的缺失值。",
+"它们需要分布假设，例如输入服从正态分布。"
+]
+},
+"s5-q094": {
+"o": [
+"A tree that fits a logistic regression model in each leaf",
+"A logistic regression model that uses only one input variable",
+"A random forest whose base learners are logistic regressions",
+"A decision tree that uses the log-odds as its impurity measure"
+],
+"oz": [
+"在每个叶节点里拟合一个逻辑回归模型的树",
+"只用一个输入变量的逻辑回归模型",
+"基学习器是逻辑回归的随机森林",
+"把对数几率当作不纯度指标的决策树"
+]
+},
+"s5-q096": {
+"o": [
+"Entropy of the target classes",
+"Gini index of the target classes",
+"Mean squared error (or ANOVA F-test)",
+"Lift of the split versus random"
+],
+"oz": [
+"目标类别的熵",
+"目标类别的 Gini 指数",
+"均方误差（或 ANOVA F 检验）",
+"划分相对于随机的提升度"
+]
+},
+"s5-q097": {
+"o": [
+"A high p-value, meaning the branch means are similar",
+"A low p-value: much more variance between than within branches",
+"Equal target means in all branches created by the split",
+"A within-branch sum of squares of exactly zero in each branch"
+],
+"oz": [
+"较高的 p 值，表示各分支均值相近",
+"较低的 p 值：分支间方差远大于分支内方差",
+"划分产生的所有分支目标均值相等",
+"每个分支的组内平方和恰好为零"
+]
+},
+"s5-q098": {
+"o": [
+"A straight line through all the data",
+"A smooth curve that fits every point",
+"A step function, constant within each segment",
+"A circle around the mean of the target"
+],
+"oz": [
+"一条穿过所有数据的直线",
+"一条拟合每个点的平滑曲线",
+"阶梯函数，每段内预测值不变",
+"围绕目标均值的一个圆"
+]
+},
+"s5-q099": {
+"o": [
+null,
+null,
+"The attribute with the most categories or values",
+"A randomly chosen attribute at each decision node"
+],
+"oz": [
+null,
+null,
+"类别或取值最多的属性",
+"每个决策节点随机选一个属性"
+]
+},
+"s5-q101": {
+"o": [
+"The coefficient of variation dropping below a threshold, or too few instances",
+"The AUC on the training set reaching a chosen target value for the tree",
+"The Gini index of the node reaching 0.5, the maximum for two classes",
+"The number of attributes that are still available for further splits"
+],
+"oz": [
+"变异系数低于阈值，或分支中实例太少",
+"训练集上的 AUC 达到为树设定的目标值",
+"节点的 Gini 指数达到 0.5，即二分类的最大值",
+"还能用于继续划分的属性数量"
+]
+},
+"s5-q102": {
+"o": [
+"The median of the target values in the parent node",
+"The most frequent target value among the training cases",
+"The maximum target value observed in the leaf node",
+"The average target value of the observations in the leaf"
+],
+"oz": [
+"父节点中目标值的中位数",
+"训练样本中出现最多的目标值",
+"叶节点中观察到的最大目标值",
+"叶节点中观测的目标值平均数"
+]
+},
+"s5-q103": {
+"o": [
+"Target leaves with the highest churn probability and read their rules",
+"Target the customers in the root node, since it contains everybody",
+"Target the leaves with the fewest customers, as they are most specific",
+"Ignore the tree and target customers randomly to avoid any bias"
+],
+"oz": [
+"优先针对流失概率最高的叶节点，并读出它们的规则",
+"针对根节点的客户，因为它包含所有人",
+"针对客户最少的叶节点，因为它们最具体",
+"不管这棵树，随机挑选客户以避免偏差"
+]
+},
+"s5-q104": {
+"o": [
+"Because the accuracy of a split is always zero for perfectly balanced nodes",
+"Entropy and Gini are strictly concave: purer splits count without a new majority",
+"Because entropy is much faster to compute than the accuracy of any split",
+"Because measuring the accuracy of a split requires its own separate test set"
+],
+"oz": [
+"因为完全平衡的节点上划分准确率总是零",
+"熵和 Gini 严格凹：即使多数类不变，更纯的划分也有回报",
+"因为熵的计算比任何划分的准确率都快得多",
+"因为衡量划分准确率需要专门的测试集"
+]
+},
+"s5-q105": {
+"o": [
+"Because globally optimal trees always overfit the data",
+"Because they cannot handle categorical input variables",
+"The number of possible trees grows exponentially: too costly",
+"Because greedy trees are always globally optimal anyway"
+],
+"oz": [
+"因为全局最优树总会过拟合",
+"因为它们无法处理分类输入变量",
+"可能的树的数量呈指数增长：计算代价太高",
+"因为贪心树本来就总是全局最优"
+]
+},
+"s5-q106": {
+"o": [
+"Chi-squared Automatic Interaction Detection, via the chi-squared test",
+"Classification Hierarchical Automatic ID, using the Student t-test",
+"Cost-sensitive Hierarchical AI Decision, using the AUC measure",
+"Clustering Hierarchical Agglomerative ID, using the Gini index"
+],
+"oz": [
+"Chi-squared Automatic Interaction Detection，使用卡方检验",
+"Classification Hierarchical Automatic ID，使用学生 t 检验",
+"Cost-sensitive Hierarchical AI Decision，使用 AUC 指标",
+"Clustering Hierarchical Agglomerative ID，使用 Gini 指数"
+]
+},
+"s5-q107": {
+"o": [
+"It is not useful, since both leaves are classified as good anyway.",
+"Leaves can be treated differently, e.g. a cost cut-off may reject 0.55.",
+"It increases the depth of the tree, which improves its overall accuracy.",
+"It changes the impurity of the parent node and hence the chosen split."
+],
+"oz": [
+"没有用，因为两个叶节点都被判为好客户。",
+"可以区别对待叶节点，如按成本设的阈值可能拒绝 0.55。",
+"它会增加树的深度，从而提高整体准确率。",
+"它会改变父节点的不纯度，从而改变所选划分。"
+]
+},
+"s5-q108": {
+"o": [
+"Because training data cannot be stored after the model is built.",
+"Because test data sets are always larger than training data sets.",
+"Because evaluating on training data is not allowed by data protection law.",
+"The model fits its training data well; only unseen data shows generalization."
+],
+"oz": [
+"因为模型建好后训练数据就不能保存了。",
+"因为测试集总比训练集大。",
+"因为数据保护法不允许在训练数据上评估。",
+"模型对训练数据拟合得好；只有没见过的数据才能显示泛化能力。"
+]
+},
+"s5-q109": {
+"o": [
+"That the training set contains only the positive cases",
+"That the target distribution is equal in training and test set",
+"That the test set is larger than the training set it is paired with",
+"That there is no randomness at all in how the data are split"
+],
+"oz": [
+"训练集中只包含正类样本",
+"训练集和测试集中目标变量的分布相同",
+"测试集比与之配对的训练集更大",
+"数据划分方式完全没有随机性"
+]
+},
+"s5-q110": {
+"o": [
+"Using stratified sampling for the train-test split",
+"Standardizing inputs with training-set statistics only",
+"Calculating WOE before the train-test split",
+"Using a validation set for early stopping of a tree"
+],
+"oz": [
+"划分训练集和测试集时使用分层抽样",
+"只用训练集的统计量对输入做标准化",
+"在划分训练集和测试集之前计算 WOE",
+"用验证集对树进行提前停止"
+]
+},
+"s5-q111": {
+"o": [
+"It is a categorical variable that must be encoded first.",
+"It is unknown at prediction time, which causes target leakage.",
+"It has far too many missing values to be used in a model.",
+"It is perfectly uncorrelated with employee turnover."
+],
+"oz": [
+"它是分类变量，需要先编码。",
+"预测时还不知道它的值，会造成目标泄漏。",
+"它的缺失值太多，无法用于模型。",
+"它与员工流失完全不相关。"
+]
+},
+"s5-q112": {
+"o": [
+"To check whether the relations captured by the model hold over time",
+"To reduce the size of the training set by dropping the oldest data",
+"To guarantee that no form of data leakage can occur in the model",
+"To avoid the need for a separate test set when evaluating a model"
+],
+"oz": [
+"检验模型捕捉到的关系是否随时间仍然成立",
+"去掉最旧的数据以缩小训练集",
+"保证模型中不会出现任何形式的数据泄漏",
+"在评估模型时不再需要单独的测试集"
+]
+},
+"s5-q114": {
+"o": [
+"For small data sets, where a 30% test set wastes data and may be unrepresentative",
+"For very large data sets only, where the split sample method is too slow to run",
+"When no target variable is available, so that a test set cannot be labelled",
+"When the model has no parameters at all, so that nothing needs to be tuned"
+],
+"oz": [
+"数据集较小时：留出 30% 做测试会浪费数据，且可能不具代表性",
+"只适用于非常大的数据集，因为那时划分样本法太慢",
+"没有目标变量时，因为测试集无法被标注",
+"模型根本没有参数时，因为什么都不需要调"
+]
+},
+"s5-q115": {
+"o": [
+"1 model, evaluated on all ten folds one after the other",
+"10 models, each trained on 9 folds and tested on the 10th",
+"9 models, each evaluated on the data used to train it",
+"10 models, each trained and evaluated on the same fold"
+],
+"oz": [
+"1 个模型，依次在全部十折上评估",
+"10 个模型，各自用 9 折训练、在第 10 折上测试",
+"9 个模型，各自在训练它的数据上评估",
+"10 个模型，各自在同一折上训练和评估"
+]
+},
+"s5-q116": {
+"o": [
+"It minimizes the computational requirements of evaluation.",
+"It uses only one single observation for training each model.",
+"It gives minimal variability across models, at a high computing cost.",
+"It is exactly the same procedure as the split sample method."
+],
+"oz": [
+"它使评估的计算量最小。",
+"每个模型只用一个观测来训练。",
+"模型之间的差异最小，但计算代价很高。",
+"它和划分样本法是完全相同的程序。"
+]
+},
+"s5-q117": {
+"o": [
+"Otherwise some folds may hold very few or no positives, so evaluation is unreliable",
+"Because it removes the minority class from all folds before training the models",
+"Because it increases the number of folds that are needed for a reliable estimate",
+"Because it avoids training the model altogether, so that only testing remains"
+],
+"oz": [
+"否则有些折里正类很少甚至没有，评估就不可靠",
+"因为它在训练前从所有折中去掉少数类",
+"因为它增加了得到可靠估计所需的折数",
+"因为它完全不需要训练模型，只剩测试"
+]
+},
+"s5-q118": {
+"o": [
+"It evaluates the model on a separate test set held out at the start.",
+"It rewards lower training error and punishes complexity, which always lowers it.",
+"It always prefers the most complex model, since it fits the data best.",
+"It is the data scientist's preferred approach to evaluating any model."
+],
+"oz": [
+"它在一开始留出的单独测试集上评估模型。",
+"它奖励更低的训练误差并惩罚复杂度，因为复杂度总能降低训练误差。",
+"它总是偏好最复杂的模型，因为它对数据拟合得最好。",
+"它是数据科学家评估任何模型时首选的方法。"
+]
+},
+"s5-q120": {
+"o": [
+"Model A is preferred, because it has the higher AIC of the two.",
+"AIC values cannot be compared between models in any situation.",
+"Both models are equally good, as the AIC difference is small.",
+"Model B is preferred, because the best model has the minimum AIC."
+],
+"oz": [
+"模型 A 更好，因为它的 AIC 更高。",
+"任何情况下都不能在模型之间比较 AIC。",
+"两个模型一样好，因为 AIC 差异很小。",
+"模型 B 更好，因为最佳模型的 AIC 最小。"
+]
+},
+"s5-q121": {
+"o": [
+"BIC punishes complexity more than AIC, except for tiny data sets.",
+"AIC punishes complexity more than BIC for any data set size.",
+"Neither AIC nor BIC takes the number of parameters into account.",
+"The best model is the one with the maximum BIC value."
+],
+"oz": [
+"除非数据集极小，BIC 对复杂度的惩罚比 AIC 更重。",
+"无论数据集多大，AIC 对复杂度的惩罚都比 BIC 更重。",
+"AIC 和 BIC 都不考虑参数数量。",
+"BIC 值最大的模型是最好的模型。"
+]
+},
+"s5-q125": {
+"o": [
+"Sensitivity rises to 1, specificity drops to 1/3.",
+"Sensitivity and specificity both rise to 1.",
+"Sensitivity drops to 1/2, specificity rises to 1.",
+"Sensitivity and specificity both stay the same."
+],
+"oz": [
+"敏感度升到 1，特异度降到 1/3。",
+"敏感度和特异度都升到 1。",
+"敏感度降到 1/2，特异度升到 1。",
+"敏感度和特异度都保持不变。"
+]
+},
+"s5-q129": {
+"o": [
+"Because F1 ignores the positive class and focuses only on the negative cases.",
+"Because the F1 score is always higher than the accuracy for imbalanced data.",
+"F1 combines precision and recall on positives; accuracy rewards predicting the majority.",
+"Because F1 does not depend on the confusion matrix or on the chosen cut-off."
+],
+"oz": [
+"因为 F1 忽略正类、只看负类样本。",
+"因为在不平衡数据上 F1 分数总是高于准确率。",
+"F1 结合正类的精确率和召回率；准确率却会奖励一直预测多数类。",
+"因为 F1 不依赖混淆矩阵，也不依赖所选阈值。"
+]
+},
+"s5-q130": {
+"o": [
+"Precision versus recall, for every possible cut-off",
+"Accuracy versus the cut-off value used by the model",
+"Lift versus the percentage of customers targeted",
+"Sensitivity versus 1 − specificity, for every cut-off"
+],
+"oz": [
+"对每个可能的阈值，画精确率对召回率",
+"画准确率对模型所用阈值",
+"画提升度对被选中客户的百分比",
+"对每个阈值，画敏感度对 1 − 特异度"
+]
+},
+"s5-q131": {
+"o": [
+"(0, 1): FPR 0 and sensitivity 1",
+"(1, 0): FPR 1 and sensitivity 0",
+"(0.5, 0.5): both rates equal to 0.5",
+"(1, 1): FPR 1 and sensitivity 1"
+],
+"oz": [
+"(0, 1)：假正率为 0，敏感度为 1",
+"(1, 0)：假正率为 1，敏感度为 0",
+"(0.5, 0.5)：两个比率都是 0.5",
+"(1, 1)：假正率为 1，敏感度为 1"
+]
+}
+}

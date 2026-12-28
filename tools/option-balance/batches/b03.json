@@ -1,0 +1,422 @@
+{
+"s5-q047": {
+"o": [
+"They cannot be applied to continuous variables at all, only to categories.",
+"They add complexity and reduce interpretability, with uncertain performance gains.",
+"They always decrease predictive performance compared with raw inputs.",
+"They require a categorical target variable in order to be computed."
+],
+"oz": [
+"它们完全不能用于连续变量，只能用于类别。",
+"它们增加复杂度、降低可解释性，而性能提升并不确定。",
+"与原始输入相比，它们总会降低预测性能。",
+"它们必须有分类目标变量才能计算。"
+]
+},
+"s5-q048": {
+"o": [
+"Because it creates too many dummy variables for the model",
+"It imposes an artificial order and equal gaps between categories",
+"Because it removes the variable from the regression model",
+"Because regression models cannot handle any numeric input values"
+],
+"oz": [
+"因为它会给模型产生太多哑变量",
+"它强加了人为顺序和类别间相等的间距",
+"因为它会把这个变量从回归模型中去掉",
+"因为回归模型不能处理任何数值输入"
+]
+},
+"s5-q050": {
+"o": [
+"Many dummies mean many parameters on few cases per category; use coarse classification",
+"Dummies are always stable, so no remedy is needed whatever the number of categories",
+"Many dummies are unstable; the remedy is to add even more categories to the variable",
+"Many dummies are unstable; the remedy is to use numerical encoding of the categories"
+],
+"oz": [
+"哑变量多意味着每类样本少却要估计很多参数；可用粗分类",
+"哑变量总是稳定的，无论类别多少都不需要补救",
+"哑变量多会不稳定；补救办法是给变量再加更多类别",
+"哑变量多会不稳定；补救办法是对类别做数值编码"
+]
+},
+"s5-q052": {
+"o": [
+"The one with the lowest chi-squared value, as it is the simplest grouping",
+"The one with the most categories, as it keeps the most information",
+"The one with the highest chi-squared value: goods and bads differ most",
+"The one with equal-sized categories, so that each group is stable"
+],
+"oz": [
+"卡方值最低的那个，因为分组最简单",
+"类别最多的那个，因为保留的信息最多",
+"卡方值最高的那个：好坏客户在各类间差异最大",
+"各类大小相等的那个，这样每组都稳定"
+]
+},
+"s5-q053": {
+"o": [
+"To capture non-linear effects in a linear, interpretable model such as a scorecard",
+"To increase the number of parameters, which always improves the fit of the model",
+"To remove all missing values automatically during the binning procedure itself",
+"Because continuous variables cannot be stored in most data warehouses and tables"
+],
+"oz": [
+"在线性、可解释的模型（如评分卡）中捕捉非线性效应",
+"为了增加参数数量，因为这总能改善模型拟合",
+"在分箱过程中自动去掉所有缺失值",
+"因为大多数数据仓库和表格无法存储连续变量"
+]
+},
+"s5-q054": {
+"o": [
+"It does not take the target variable into account.",
+"It always creates too few bins for the variable.",
+"It cannot be applied to a variable such as age.",
+"It requires a neural network to set the bins."
+],
+"oz": [
+"它没有考虑目标变量。",
+"它总是给变量分出太少的箱。",
+"它不能用于年龄这样的变量。",
+"它需要用神经网络来确定分箱。"
+]
+},
+"s5-q055": {
+"o": [
+null,
+null,
+null,
+"ln(Distr. Bad) × 100 only"
+],
+"oz": [
+null,
+null,
+null,
+"只用 ln(坏客户分布占比) × 100"
+]
+},
+"s5-q058": {
+"o": [
+"Because absolute odds cannot be computed for categories with few customers",
+"So WOE is independent of the class distribution and easy to read (sign)",
+"Because the logarithm of the absolute odds is always zero for any category",
+"To make the WOE values larger, so that small differences become visible"
+],
+"oz": [
+"因为客户很少的类别无法计算绝对几率",
+"这样 WOE 不受类别分布影响，而且容易解读（看正负号）",
+"因为任何类别的绝对几率取对数后总是零",
+"为了让 WOE 值变大，使微小差异更明显"
+]
+},
+"s5-q059": {
+"o": [
+"The variable has maximal predictive power for the target.",
+"The variable has missing values in every category.",
+"The variable has no predictive power: a category says nothing.",
+"The variable must be standardized before it is used."
+],
+"oz": [
+"该变量对目标有最大的预测能力。",
+"该变量在每个类别里都有缺失值。",
+"该变量没有预测能力：所属类别说明不了任何问题。",
+"使用该变量前必须先标准化。"
+]
+},
+"s5-q060": {
+"o": [
+"The predictive strength of a variable, usable as a filter",
+"The number of missing values in a variable's categories",
+"Whether the relation between input and target is linear",
+"The correlation between two input variables of the model"
+],
+"oz": [
+"变量的预测强度，可用作筛选变量的过滤器",
+"变量各类别中缺失值的数量",
+"输入与目标之间的关系是否为线性",
+"模型中两个输入变量之间的相关性"
+]
+},
+"s5-q061": {
+"o": [
+"More categories always reduce predictive power, so one should use as few as possible.",
+"Fewer categories help stability and interpretability; more keep predictive power.",
+"The number of categories has no effect on stability, interpretability or power.",
+"There must always be exactly five categories, as required by the WOE formula."
+],
+"oz": [
+"类别越多预测能力总是越低，所以应尽量少分类。",
+"类别少有利于稳定性和可解释性；类别多能保留预测能力。",
+"类别数量对稳定性、可解释性和预测能力都没有影响。",
+"WOE 公式要求必须恰好分成五个类别。"
+]
+},
+"s5-q062": {
+"o": [
+"WOE values based on few observations are unstable.",
+"WOE values can never be negative for any category.",
+"The category is the most predictive in the variable.",
+"The total count of observations has been miscalculated."
+],
+"oz": [
+"基于很少观测的 WOE 值不稳定。",
+"任何类别的 WOE 都不可能是负数。",
+"这个类别是该变量中预测能力最强的。",
+"观测总数算错了。"
+]
+},
+"s5-q063": {
+"o": [
+"WOE values move further away from zero, becoming more extreme.",
+"WOE values are unaffected, since smoothing only changes counts.",
+"WOE values move closer to zero; extreme values need more evidence.",
+"The number of categories increases with the smoothing parameter."
+],
+"oz": [
+"WOE 值离零更远，变得更极端。",
+"WOE 值不受影响，因为平滑只改变计数。",
+"WOE 值更接近零；要得到极端值需要更多证据。",
+"类别数量随平滑参数一起增加。"
+]
+},
+"s5-q064": {
+"o": [
+"It handles both transformation directions, missing values and outliers, and gives IV.",
+"It replaces the need for a predictive model, since WOE itself makes the predictions.",
+"It works for any type of target variable, whether binary, continuous or count data.",
+"It always increases predictive power, compared with any other way of encoding inputs."
+],
+"oz": [
+"它能处理两种方向的转换、缺失值和离群值，还能给出 IV。",
+"它让人不再需要预测模型，因为 WOE 本身就能做预测。",
+"它适用于任何类型的目标变量，无论是二元、连续还是计数数据。",
+"与其他任何输入编码方式相比，它总能提高预测能力。"
+]
+},
+"s5-q065": {
+"o": [
+"With WOE, exactly as for a binary target",
+"It is not possible for a continuous target.",
+"Replace each category by the target's mean in it.",
+"Replace each category by its frequency count."
+],
+"oz": [
+"和二元目标一样，用 WOE",
+"连续目标做不到。",
+"用该类别中目标的均值替换每个类别。",
+"用该类别的出现次数替换每个类别。"
+]
+},
+"s5-q066": {
+"o": [
+"Variable transformation is no longer needed at all for tabular data sets.",
+"Decision trees handle encoding, variable selection, missing values and outliers.",
+"Transforming input data by hand is state of the art in computer vision.",
+"Preprocessing can always be done with simple, fixed cooking recipes."
+],
+"oz": [
+"对表格数据而言，已经完全不需要变量转换。",
+"决策树能处理编码、变量选择、缺失值和离群值。",
+"在计算机视觉中，手工转换输入数据是最前沿的方法。",
+"预处理总能用简单、固定的“菜谱”完成。"
+]
+},
+"s5-q067": {
+"o": [
+"Because churn is always directly observed when a contract is cancelled",
+"Without a cancellation, churn must be defined, e.g. no purchases for a period",
+"Because the churn target must be continuous rather than a binary label",
+"Because churn cannot be predicted from customer behaviour in any business setting"
+],
+"oz": [
+"因为合同取消时总能直接观察到流失",
+"没有退订动作时需定义流失，如一段时间内无购买",
+"因为流失目标必须是连续值，而不是二元标签",
+"因为在任何业务场景下都无法从客户行为预测流失"
+]
+},
+"s5-q068": {
+"o": [
+"Only keep the five variables with the highest IV right from the start.",
+"Delete all variables that have any missing values before going further.",
+"Variable selection is the same thing as drawing a sample of observations.",
+"Start with many variables; selection, e.g. with filters, comes later."
+],
+"oz": [
+"一开始就只保留 IV 最高的五个变量。",
+"在继续之前删除所有有缺失值的变量。",
+"变量选择和抽取观测样本是一回事。",
+"先用尽量多的变量；选择（如用过滤器）放在后面做。"
+]
+},
+"s5-q069": {
+"o": [
+"With a z-score greater than 3 for the numeric category codes",
+"By finding categories with very low frequencies in a bar chart",
+"By standardizing the category codes and checking extremes",
+"Categorical variables cannot have unusual values at all"
+],
+"oz": [
+"看数值化类别编码的 z 分数是否大于 3",
+"在条形图中找出频率极低的类别",
+"把类别编码标准化后检查极端值",
+"分类变量根本不会有异常值"
+]
+},
+"s5-q072": {
+"o": [
+"0.6; it is easier to compute than majority voting",
+"0.75; it lets leaves differ and gives flexible decisions",
+"1; all customers in the leaf are labelled as good",
+"0.25; it is the more conservative probability estimate"
+],
+"oz": [
+"0.6；比多数投票更容易计算",
+"0.75；能区分不同叶节点，决策更灵活",
+"1；叶节点里所有客户都被标为好客户",
+"0.25；这是更保守的概率估计"
+]
+},
+"s5-q073": {
+"o": [
+"The impurity reduction and the size of the resulting subsamples",
+"The depth of the tree and the learning rate of the algorithm",
+"The number of variables and the number of classes in the data",
+"The AUC and the accuracy of the tree on the validation set"
+],
+"oz": [
+"不纯度的减少量和划分后子样本的大小",
+"树的深度和算法的学习率",
+"数据中变量的数量和类别的数量",
+"树在验证集上的 AUC 和准确率"
+]
+},
+"s5-q077": {
+"o": [
+"Gini by ID3 and C4.5, entropy by CART",
+"Entropy by ID3 and C4.5, Gini by CART",
+"Accuracy by ID3, C4.5 and also CART",
+"Gini by CHAID, entropy by ID3 only"
+],
+"oz": [
+"ID3 和 C4.5 用 Gini，CART 用熵",
+"ID3 和 C4.5 用熵，CART 用 Gini",
+"ID3、C4.5 和 CART 都用准确率",
+"CHAID 用 Gini，只有 ID3 用熵"
+]
+},
+"s5-q080": {
+"o": [
+"Parent impurity minus the weighted average impurity of the children",
+"The accuracy reached by the child nodes on the training data",
+"The number of child nodes created by the split on the attribute",
+"The impurity of the largest child node created by the split"
+],
+"oz": [
+"父节点不纯度减去子节点不纯度的加权平均",
+"子节点在训练数据上达到的准确率",
+"在该属性上划分产生的子节点数量",
+"划分产生的最大子节点的不纯度"
+]
+},
+"s5-q082": {
+"o": [
+"Because information gain decreases as more child nodes are created",
+"Because decision trees cannot have more than two child nodes per split",
+"More groups raise information gain; one child per case is pure but useless",
+"Because multi-way splits require a target variable with many classes"
+],
+"oz": [
+"因为子节点越多信息增益越低",
+"因为决策树每次划分最多只能有两个子节点",
+"组越多信息增益越高；每个样本一个子节点虽纯但没用",
+"因为多路划分要求目标变量有很多类别"
+]
+},
+"s5-q083": {
+"o": [
+"Because it uses all the data in every node of the tree",
+"Because each step picks the best single split, ignoring later splits",
+"Because it always grows the tree to its maximum possible depth",
+"Because it is computationally expensive for large data sets"
+],
+"oz": [
+"因为它在树的每个节点都使用全部数据",
+"因为每一步只选当下最好的划分，不考虑后续划分",
+"因为它总是把树长到最大可能深度",
+"因为它在大数据集上计算代价很高"
+]
+},
+"s5-q084": {
+"o": [
+"Income is irrelevant for predicting default in any age group.",
+"Age and income are perfectly correlated in this customer data.",
+"There is an age × income interaction, which trees capture naturally.",
+"The tree is underfitting and should be grown much deeper."
+],
+"oz": [
+"收入对任何年龄组的违约预测都无关。",
+"在这份客户数据中，年龄和收入完全相关。",
+"年龄与收入之间存在交互效应，决策树能自然捕捉。",
+"树欠拟合了，应该长得更深。"
+]
+},
+"s5-q086": {
+"o": [
+"Information gain above a minimum threshold value",
+"Maximum number of levels or leaves in the tree",
+"Minimum number of observations in each leaf",
+"An AUC of exactly 0.5 on the training set"
+],
+"oz": [
+"信息增益高于某个最小阈值",
+"树的最大层数或最大叶子数",
+"每个叶节点的最少观测数",
+"训练集上的 AUC 恰好等于 0.5"
+]
+},
+"s5-q087": {
+"o": [
+"A fully grown tree memorizes the training data, noise included, and generalizes poorly",
+"Because impurity can never reach zero, so growing further has no effect at all",
+"Because deeper trees are always less accurate on the training data than shallow ones",
+"Because stopping early only saves memory, without any effect on predictive accuracy"
+],
+"oz": [
+"完全长大的树会记住训练数据（包括噪声），泛化很差",
+"因为不纯度永远到不了零，继续生长完全没有效果",
+"因为深树在训练数据上总是比浅树更不准确",
+"因为提前停止只是节省内存，对预测准确率没有影响"
+]
+},
+"s5-q088": {
+"o": [
+"Choose the largest tree, as it has the highest training accuracy.",
+"Choose the tree size with the highest accuracy on the training data.",
+"Stop where validation accuracy peaks, or take a smaller equally good tree.",
+"Use the test set to decide on the tree size, then report test accuracy."
+],
+"oz": [
+"选最大的树，因为它的训练准确率最高。",
+"选训练数据上准确率最高的树大小。",
+"在验证准确率最高处停止，或选同样好但更小的树。",
+"用测试集决定树的大小，再报告测试集准确率。"
+]
+},
+"s5-q089": {
+"o": [
+"Stop growing as soon as the information gain of a split becomes small",
+"Grow the full tree, then cut branches to optimize validation performance",
+"Remove the root node and keep the two largest subtrees of the tree",
+"Grow several trees on bootstrap samples and let them vote together"
+],
+"oz": [
+"一旦某次划分的信息增益变小就停止生长",
+"先长成完整的树，再剪枝以优化验证集表现",
+"去掉根节点，保留树中最大的两棵子树",
+"在自助样本上长多棵树，让它们一起投票"
+]
+}
+}

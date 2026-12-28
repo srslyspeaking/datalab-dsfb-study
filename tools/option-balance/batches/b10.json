@@ -1,0 +1,562 @@
+{
+"s5-q396": {
+"o": [
+"AP does not depend on the threshold T.",
+"AP does not depend on the test set size.",
+"AP is always positive, so it is easy to read.",
+"AP ignores the misclassification costs."
+],
+"oz": [
+"AP 不依赖阈值 T。",
+"AP 不依赖测试集的大小。",
+"AP 总是正数，所以容易解读。",
+"AP 忽略误分类成本。"
+]
+},
+"s5-q397": {
+"o": [
+"AP is computed from probabilities directly, without any threshold.",
+"AP equals the accuracy of the model whenever costs are unknown.",
+"AP depends on the threshold T that turns probabilities into classes.",
+"AP is exactly the same measure as the Maximum Profit (MP)."
+],
+"oz": [
+"AP 直接由概率算出，不需要任何阈值。",
+"成本未知时，AP 等于模型的准确率。",
+"AP 取决于把概率转成类别的阈值 T。",
+"AP 与最大利润（MP）是完全相同的指标。"
+]
+},
+"s5-q400": {
+"o": [
+"Because it increases the accuracy of the credit model.",
+"Because fewer applicants are rejected at the lower threshold.",
+"Because the model becomes better calibrated at that threshold.",
+"A missed bad applicant costs 5× a rejected good one, so flag more."
+],
+"oz": [
+"因为它提高了信用模型的准确率。",
+"因为阈值降低后被拒绝的申请人更少。",
+"因为在该阈值下模型校准得更好。",
+"漏掉一个坏客户的代价是拒绝好客户的 5 倍，所以多标记一些。"
+]
+},
+"s5-q402": {
+"o": [
+"It uses two different models, one for positives and one for negatives.",
+"Middle scores, where the classes overlap most, go to human experts.",
+"It selects the two thresholds that maximize the overall accuracy.",
+"It is only applicable to regression models with continuous targets."
+],
+"oz": [
+"它用两个不同模型，一个针对正类、一个针对负类。",
+"中间分数段（两类重叠最多）交给人工专家判断。",
+"它选择使总体准确率最大的两个阈值。",
+"它只适用于连续目标的回归模型。"
+]
+},
+"s5-q404": {
+"o": [
+"The accuracy-maximizing cut-off need not be the profit-maximizing one.",
+"Accuracy and average cost are always optimized at the same cut-off.",
+"The table must contain a calculation error somewhere in the rows.",
+"Threshold tuning should be based on the sensitivity only."
+],
+"oz": [
+"使准确率最大的阈值不一定是使利润最大的阈值。",
+"准确率和平均成本总在同一阈值处达到最优。",
+"表格的某些行一定有计算错误。",
+"阈值调整只应基于敏感度。"
+]
+},
+"s5-q408": {
+"o": [
+"It requires choosing a classification threshold beforehand.",
+"It is threshold-free and partly evaluates probability calibration.",
+"It can be computed without knowing the actual class labels.",
+"It is identical to the Maximum Profit measure of the model."
+],
+"oz": [
+"它需要事先选择一个分类阈值。",
+"它与阈值无关，在某种程度上评估概率的校准。",
+"不知道实际类别标签也能算出来。",
+"它与模型的最大利润指标完全相同。"
+]
+},
+"s5-q409": {
+"o": [
+"Average Profit at T = 0.5",
+"Accuracy of both at T = 0.5",
+"Average Actual Expected Profit",
+"Confusion matrix at T = 0.5"
+],
+"oz": [
+"T = 0.5 时的平均利润",
+"两者在 T = 0.5 时的准确率",
+"平均实际期望利润（AAEP）",
+"T = 0.5 时的混淆矩阵"
+]
+},
+"s5-q410": {
+"o": [
+"The proportion of all customers that is targeted.",
+"The cost of the incentive offered to each customer.",
+"The base churn rate of the whole customer base.",
+"The share of targeted would-be churners retained."
+],
+"oz": [
+"被选中的客户占全部客户的比例。",
+"提供给每位客户的激励成本。",
+"整个客户群的基础流失率。",
+"被选中的潜在流失者中成功挽留的比例。"
+]
+},
+"s5-q412": {
+"o": [
+"−c only",
+"−c − δ",
+"CLV − c − δ",
+"−CLV"
+],
+"oz": [
+"仅 −c",
+"−c − δ",
+"CLV − c − δ",
+"−CLV"
+]
+},
+"s5-q413": {
+"o": [
+"The model's lift λ(α)",
+"The incentive cost δ",
+"The fixed campaign cost A",
+"The customer lifetime value"
+],
+"oz": [
+"模型的提升度 λ(α)",
+"激励成本 δ",
+"固定活动成本 A",
+"客户终身价值"
+]
+},
+"s5-q414": {
+"o": [
+"Maximizing the AUC of the model.",
+"Finding the profit-maximizing threshold T*.",
+"Minimizing the incentive cost δ per customer.",
+"Contacting all customers in the base."
+],
+"oz": [
+"最大化模型的 AUC。",
+"找到使利润最大的阈值 T*。",
+"最小化每位客户的激励成本 δ。",
+"联系客户群中的所有客户。"
+]
+},
+"s5-q415": {
+"o": [
+"It assumes all cost-benefit parameters are known exactly in advance.",
+"It is a threshold-dependent version of the AAEP measure.",
+"It integrates MP over a distribution of the uncertain cost parameters.",
+"It can only be computed for credit scoring, not for other problems."
+],
+"oz": [
+"它假设所有成本收益参数都事先确切已知。",
+"它是 AAEP 指标依赖阈值的版本。",
+"它在不确定成本参数的概率分布上对 MP 积分。",
+"它只能用于信用评分，不能用于其他问题。"
+]
+},
+"s5-q416": {
+"o": [
+"The number of customers N",
+"The base churn rate β0",
+"The retention rate γ",
+"The threshold T used"
+],
+"oz": [
+"客户数量 N",
+"基础流失率 β0",
+"挽留率 γ",
+"所用的阈值 T"
+]
+},
+"s5-q417": {
+"o": [
+"The expected profit is €5.50, the average of the two prizes.",
+"You will win exactly €2.80 with this one single ticket.",
+"Expected profit is €2.80: the average win per ticket over many.",
+"The expected profit is €8.20, weighting €10 by 80%."
+],
+"oz": [
+"期望利润是 €5.50，即两个奖金的平均。",
+"这一张彩票你会恰好赢 €2.80。",
+"期望利润是 €2.80：买很多张时每张的平均收益。",
+"期望利润是 €8.20，即用 80% 给 €10 加权。"
+]
+},
+"s5-q419": {
+"o": [
+"The class with the highest probability p(j|x).",
+"The class with the lowest misclassification cost.",
+"Always the positive class, whatever the costs.",
+"The class with the largest Predicted Expected Profit."
+],
+"oz": [
+"概率 p(j|x) 最高的类别。",
+"误分类成本最低的类别。",
+"不管成本如何，总是正类。",
+"预测期望利润（P-EP）最大的类别。"
+]
+},
+"s5-q420": {
+"o": [
+"Block it: the expected loss of passing (€15) exceeds Ca (€10).",
+"Pass it, because a 1% probability is below the 50% cut-off.",
+"Pass it, because the expected loss of passing is only €1.50.",
+"Block it, because €1,500 is simply a large amount of money."
+],
+"oz": [
+"拦截：放行的期望损失（€15）超过调查成本（€10）。",
+"放行，因为 1% 的概率低于 50% 的阈值。",
+"放行，因为放行的期望损失只有 €1.50。",
+"拦截，因为 €1,500 本身就是一大笔钱。"
+]
+},
+"s5-q423": {
+"o": [
+"It increases, so large transactions are blocked less often.",
+"It falls: a small fraud chance can justify blocking big ones.",
+"It stays the same, because the cost Ca is fixed for all.",
+"It becomes negative once the amount exceeds the cost Ca."
+],
+"oz": [
+"它上升，所以大额交易被拦截得更少。",
+"它下降：很小的欺诈概率也足以拦截大额交易。",
+"它保持不变，因为 Ca 对所有交易都固定。",
+"一旦金额超过成本 Ca，它就变成负数。"
+]
+},
+"s5-q424": {
+"o": [
+"(cb00 − cb10) / (cb11 − cb10 + cb00 − cb01)",
+"(cb11 − cb01) / (cb00 − cb10 + cb11)",
+"cb01 / cb10, the ratio of the two errors",
+"0.5, regardless of the costs involved"
+],
+"oz": [
+"(cb00 − cb10) / (cb11 − cb10 + cb00 − cb01)",
+"(cb11 − cb01) / (cb00 − cb10 + cb11)",
+"cb01 / cb10，两种错误之比",
+"0.5，与成本无关"
+]
+},
+"s5-q428": {
+"o": [
+"They are always identical for any model and data set.",
+"T_CS requires a labelled test set, whereas T* does not.",
+"They may differ, e.g. when probabilities are poorly calibrated.",
+"T* can only be obtained for fraud detection problems."
+],
+"oz": [
+"对任何模型和数据集它们总是相同。",
+"T_CS 需要有标签的测试集，而 T* 不需要。",
+"它们可能不同，例如当概率校准较差时。",
+"T* 只能在欺诈检测问题中得到。"
+]
+},
+"s5-q429": {
+"o": [
+"Both require the actual class of the instance to be known in advance.",
+"P-EP evaluates a model across instances; A-EP decides on a prediction.",
+"P-EP decides the prediction for a new case; A-EP evaluates with the true class.",
+"They are mathematically identical and can be used interchangeably."
+],
+"oz": [
+"两者都要求事先知道实例的实际类别。",
+"P-EP 用于跨实例评估模型；A-EP 用于决定预测。",
+"P-EP 用于决定新实例的预测；A-EP 用已知真实类别评估预测。",
+"两者在数学上完全相同，可以互换使用。"
+]
+},
+"s5-q430": {
+"o": [
+null,
+null,
+null,
+"cb00 + cb01, unweighted"
+],
+"oz": [
+null,
+null,
+null,
+"cb00 + cb01，不加权"
+]
+},
+"s5-q431": {
+"o": [
+"Average profit depends on the threshold that turns probabilities into classes.",
+"The empirical profit-maximizing threshold can differ from the theoretical one.",
+"A two-threshold strategy sends the middle, overlapping scores to humans.",
+"The higher the accuracy of a predictive model, the higher its average profit."
+],
+"oz": [
+"平均利润取决于把概率转为类别的阈值。",
+"经验上使利润最大的阈值可能与理论阈值不同。",
+"双阈值策略把中间重叠的分数段交给人工。",
+"预测模型的准确率越高，平均利润就越高。"
+]
+},
+"s5-q432": {
+"o": [
+null,
+"It is unrelated to the CB matrix in any way at all.",
+"It must always have zeros on the off-diagonal cells.",
+null
+],
+"oz": [
+null,
+"它与 CB 矩阵完全没有任何关系。",
+"它的非对角线单元格必须总是为零。",
+null
+]
+},
+"s5-q434": {
+"o": [
+"CSLogit uses a different link function than the sigmoid.",
+"It optimizes expected cost plus regularization, not likelihood.",
+"CSLogit does not produce any probability estimates at all.",
+"CSLogit can only use class-dependent, not instance costs."
+],
+"oz": [
+"CSLogit 使用不同于 sigmoid 的连接函数。",
+"它优化期望成本加正则项，而不是似然。",
+"CSLogit 根本不输出概率估计。",
+"CSLogit 只能使用类别相关成本，不能用实例成本。"
+]
+},
+"s5-q436": {
+"o": [
+"Expected cost is smooth in probabilities; thresholds make steps.",
+"Because the average profit is always zero for any model at all.",
+"Because expected cost does not depend on the costs at all.",
+"Because CSLogit has no parameters that need to be optimized at all."
+],
+"oz": [
+"期望成本对概率是平滑的；加阈值后利润成了阶梯。",
+"因为任何模型的平均利润总是零。",
+"因为期望成本完全不依赖成本。",
+"因为 CSLogit 根本没有需要优化的参数。"
+]
+},
+"s5-q437": {
+"o": [
+"A model that predicts all transactions as fraud.",
+"A perfect model that catches every fraud case.",
+"A model that predicts all transactions as no fraud.",
+"A random model that flags half the transactions."
+],
+"oz": [
+"把所有交易都预测为欺诈的模型。",
+"抓住每个欺诈案例的完美模型。",
+"把所有交易都预测为非欺诈的模型。",
+"随机标记一半交易的模型。"
+]
+},
+"s5-q439": {
+"o": [
+"It is the relative cut in misclassification cost versus no model.",
+"A perfect model with Ca > 0 obtains Savings below 100%.",
+"It can never be negative, as the model is compared to an empty one.",
+"It uses the total stolen amount as its denominator."
+],
+"oz": [
+"它是相对于不用检测模型时误分类成本的相对降低。",
+"Ca > 0 时完美模型的 Savings 低于 100%。",
+"它永远不会为负，因为是与空模型比较。",
+"它以被盗总金额作为分母。"
+]
+},
+"s5-q440": {
+"o": [
+"Because the data set is far too large to compute the accuracy.",
+"Fraud is ~0.06%: predicting no fraud scores near-perfect yet detects none.",
+"Because accuracy requires instance-dependent costs to be computed.",
+"Because logistic regression cannot output an accuracy value."
+],
+"oz": [
+"因为数据集太大，无法计算准确率。",
+"欺诈只占约 0.06%：全预测为非欺诈准确率近乎完美，却什么都没抓到。",
+"因为计算准确率需要实例相关成本。",
+"因为逻辑回归无法输出准确率。"
+]
+},
+"s5-q441": {
+"o": [
+"Cost-sensitive learning is only possible after the threshold is tuned.",
+"Costs enter at three stages: evaluation, decision-making and learning.",
+"Cost-sensitive methods only apply to fraud detection problems.",
+"A likelihood-trained model cannot be used for cost-sensitive decisions."
+],
+"oz": [
+"只有调完阈值后才能进行成本敏感学习。",
+"成本可在三个阶段纳入：评估、决策和学习。",
+"成本敏感方法只适用于欺诈检测问题。",
+"用似然训练的模型不能用于成本敏感决策。"
+]
+},
+"s5-q443": {
+"o": [
+"Speed and accuracy of decisions",
+"Consistency of the decisions",
+"Reduced operating costs",
+"Elimination of all default risk"
+],
+"oz": [
+"决策的速度和准确性",
+"决策的一致性",
+"降低运营成本",
+"消除所有违约风险"
+]
+},
+"s5-q445": {
+"o": [
+"Any late payment of only one single day",
+"Arrears of 90–180 days, usually 90 days past due",
+"Only a formal bankruptcy filing in court",
+"A credit score that falls below 500 points"
+],
+"oz": [
+"只要迟付一天就算",
+"逾期 90–180 天，通常为逾期 90 天",
+"只有向法院正式申请破产",
+"信用分数低于 500 分"
+]
+},
+"s5-q447": {
+"o": [
+"Because it uses video recordings of the customers in branches",
+"Because it predicts several future time points at the same time",
+"Because it only uses data available at the time of application",
+"It sums up behaviour over a window to predict default at a later point"
+],
+"oz": [
+"因为它使用客户在网点的视频录像",
+"因为它同时预测未来多个时间点",
+"因为它只使用申请时可得的数据",
+"它概括一段观察期的行为，来预测之后某时点的违约状态"
+]
+},
+"s5-q448": {
+"o": [
+"Setting the customers' credit limits",
+"Choosing the collection strategies",
+"Approving new applicants with no history",
+"Debt provisioning and profit scoring"
+],
+"oz": [
+"设定客户的信用额度",
+"选择催收策略",
+"批准没有历史记录的新申请人",
+"坏账准备与利润评分"
+]
+},
+"s5-q449": {
+"o": [
+"Its main aim is ranking, so calibrated PDs aren't needed for approval.",
+"It requires lifetime PDs for each applicant to approve a loan.",
+"It uses the full payment history of the applicant at the bank.",
+"It typically uses more than 100 characteristics of the applicant."
+],
+"oz": [
+"它主要用于排序，所以审批贷款不需要校准的违约概率。",
+"批准贷款需要每位申请人的终身违约概率。",
+"它使用申请人在银行的完整还款记录。",
+"它通常使用申请人 100 多个特征。"
+]
+},
+"s5-q451": {
+"o": [
+"Low default portfolios, e.g. sovereigns, with too few defaults to model",
+"Credit card portfolios with millions of customers and many defaults",
+"Mortgage portfolios with rich, well-documented default data",
+"Portfolios for which the bank already has internal PD models"
+],
+"oz": [
+"低违约组合，如主权敞口，违约太少无法建统计模型",
+"有数百万客户、违约很多的信用卡组合",
+"违约数据丰富且记录完善的按揭组合",
+"银行已有内部违约概率模型的组合"
+]
+},
+"s5-q452": {
+"o": [
+"The bank uses only expert opinions to assign the ratings to obligors.",
+"Buy ratings for a sample, then model them to rate the other obligors.",
+"Ratings are copied from competitors that serve the same obligors.",
+"Ratings are assigned randomly and then corrected after defaults."
+],
+"oz": [
+"银行只用专家意见给债务人评级。",
+"为一个样本购买评级，再建模为其他债务人估计评级。",
+"评级从服务同一债务人的竞争对手那里照搬。",
+"先随机分配评级，违约后再修正。"
+]
+},
+"s5-q455": {
+"o": [
+"Basel I took the solvency of the debtor into account too precisely.",
+"Fixed risk weights ignored debtor solvency and enabled arbitrage.",
+"Basel I covered operational risk far too heavily for most banks.",
+"Basel I required all banks to build their own internal models."
+],
+"oz": [
+"Basel I 对债务人偿付能力考虑得过于精确。",
+"固定风险权重不反映债务人偿付能力，并导致监管套利。",
+"Basel I 对大多数银行的操作风险覆盖过重。",
+"Basel I 要求所有银行建立自己的内部模型。"
+]
+},
+"s5-q456": {
+"o": [
+"PD, LGD and EAD, the three risk parameters",
+"Credit risk, market risk and liquidity risk",
+"Tier 1, Tier 2 and Tier 3 capital of the bank",
+"Minimum capital, supervisory review, disclosure"
+],
+"oz": [
+"PD、LGD 和 EAD 三个风险参数",
+"信用风险、市场风险和流动性风险",
+"银行的一级、二级和三级资本",
+"最低资本要求、监管审查、市场纪律与信息披露"
+]
+},
+"s5-q458": {
+"o": [
+"Tier 1 capital ≥ 3% of total assets, incl. off-balance-sheet",
+"Tier 1 capital of at least 8% of risk-weighted assets",
+"No capital at all to be held for mortgage loans",
+"Capital that is equal to the bank's expected loss"
+],
+"oz": [
+"一级资本 ≥ 总资产（含表外）的 3%",
+"一级资本至少为风险加权资产的 8%",
+"按揭贷款完全不需要资本",
+"资本等于银行的预期损失"
+]
+},
+"s5-q461": {
+"o": [
+"It requires banks to estimate PD, LGD and EAD internally.",
+"It does not use any risk weights for the exposures.",
+"It relies on patchy external ratings, with no own risk profile.",
+"It is only allowed for retail exposures of the bank."
+],
+"oz": [
+"它要求银行内部估计 PD、LGD 和 EAD。",
+"它对敞口完全不使用风险权重。",
+"它依赖不一致、覆盖不足的外部评级，没有个体风险画像。",
+"它只允许用于银行的零售敞口。"
+]
+}
+}

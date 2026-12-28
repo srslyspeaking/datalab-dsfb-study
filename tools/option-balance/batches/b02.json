@@ -1,0 +1,422 @@
+{
+"s5-q006": {
+"o": [
+"Explanation and prediction always use the same evaluation measures and data splits.",
+"Statistics focuses on the model f (the relations); machine learning on predictions Ŷ.",
+"Machine learning never uses regression models, only neural networks and trees.",
+"Statistics only predicts the future, while machine learning only explains the past."
+],
+"oz": [
+"解释和预测总是使用相同的评估指标和数据划分。",
+"统计方法关注模型 f（变量关系），机器学习关注预测值 Ŷ。",
+"机器学习从不使用回归模型，只用神经网络和树模型。",
+"统计学只预测未来，而机器学习只解释过去。"
+]
+},
+"s5-q007": {
+"o": [
+"They are four separate fields that do not overlap at all.",
+"Deep learning contains machine learning, which contains AI.",
+"LLMs contain AI, which in turn contains deep learning.",
+"They are nested: LLMs ⊂ deep learning ⊂ machine learning ⊂ AI."
+],
+"oz": [
+"它们是四个完全不重叠的独立领域。",
+"深度学习包含机器学习，机器学习又包含 AI。",
+"LLM 包含 AI，AI 又包含深度学习。",
+"它们层层包含：LLM ⊂ 深度学习 ⊂ 机器学习 ⊂ AI。"
+]
+},
+"s5-q008": {
+"o": [
+null,
+"Tabular, text and image analytics",
+null,
+"Internal, external and real-time analytics"
+],
+"oz": [
+null,
+"表格、文本和图像分析",
+null,
+"内部、外部和实时分析"
+]
+},
+"s5-q009": {
+"o": [
+"By buying the most expensive analytics software available on the market",
+"By turning the decision into an ML task, using knowledge of problem, methods and data",
+"By replacing all managers with automated models that make the decisions",
+"By maximizing accuracy on the training set, whatever the business problem is"
+],
+"oz": [
+"购买市场上最贵的分析软件",
+"把决策转化为机器学习任务，并运用对问题、方法和数据的了解",
+"用自动做决策的模型取代所有管理者",
+"无论业务问题是什么，都把训练集准确率最大化"
+]
+},
+"s5-q010": {
+"o": [
+"Data quality and availability",
+"Interpretability and explainability",
+"Feedback loops in deployed models",
+"Using more than one variable at once"
+],
+"oz": [
+"数据质量与可得性",
+"可解释性与可说明性",
+"已部署模型中的反馈回路",
+"同时使用多个变量"
+]
+},
+"s5-q011": {
+"o": [
+"Analytics → Preprocessing → Identify business problem → Postprocessing",
+"Postprocessing → Identify business problem → Analytics → Preprocessing",
+"Preprocessing → Postprocessing → Identify business problem → Analytics",
+"Identify business problem → Preprocessing → Analytics → Postprocessing"
+],
+"oz": [
+"分析 → 预处理 → 识别业务问题 → 后处理",
+"后处理 → 识别业务问题 → 分析 → 预处理",
+"预处理 → 后处理 → 识别业务问题 → 分析",
+"识别业务问题 → 预处理 → 分析 → 后处理"
+]
+},
+"s5-q013": {
+"o": [
+"Because new customers are always more profitable than long-term customers",
+"Because churn has no real impact on revenue, only on market share",
+"Because long-term customers never need any service or support",
+"Because winning new customers costs 5 to 6 times more than keeping existing ones"
+],
+"oz": [
+"因为新客户总是比老客户更有利可图",
+"因为流失对收入没有实际影响，只影响市场份额",
+"因为老客户从来不需要任何服务或支持",
+"因为获取新客户的成本是留住老客户的 5 到 6 倍"
+]
+},
+"s5-q015": {
+"o": [
+"Output may fall outside [0, 1], and errors are not normally distributed.",
+"OLS cannot be computed when the target variable is binary.",
+"The model has no coefficients that could be interpreted at all.",
+"The model always predicts exactly 0 or 1 for every customer."
+],
+"oz": [
+"输出可能落在 [0, 1] 之外，误差也不服从正态分布。",
+"当目标变量是二元变量时，OLS 根本无法计算。",
+"模型没有任何可以解释的系数。",
+"模型对每个客户总是恰好预测 0 或 1。"
+]
+},
+"s5-q016": {
+"o": [
+"With OLS, by minimizing the sum of squared residuals",
+"By k-means clustering of the sample observations",
+"By maximum likelihood, maximizing the sample's probability",
+"By setting all betas to zero and updating once"
+],
+"oz": [
+"用 OLS 最小化残差平方和",
+"对样本观测值做 k-means 聚类",
+"用最大似然，最大化该样本出现的概率",
+"先把所有 beta 设为零，再更新一次"
+]
+},
+"s5-q017": {
+"o": [
+"Linear regression is a black-box model, while an SVM is a white-box model.",
+"Support vector machines are white-box models, just like decision trees.",
+"Black-box models are always more accurate than any white-box model.",
+"Linear regression is a white-box model, whereas an SVM is a black-box model."
+],
+"oz": [
+"线性回归是黑箱模型，而 SVM 是白箱模型。",
+"支持向量机和决策树一样，都是白箱模型。",
+"黑箱模型总是比任何白箱模型更准确。",
+"线性回归是白箱模型，而 SVM 是黑箱模型。"
+]
+},
+"s5-q018": {
+"o": [
+"A model is a simplified representation of (part of) reality.",
+"A model is a perfect copy of reality, without simplifications.",
+"Only mathematical models with equations count as models.",
+"A model can never be used to support business decisions."
+],
+"oz": [
+"模型是对（部分）现实的简化表示。",
+"模型是对现实的完美复制，没有任何简化。",
+"只有带方程的数学模型才算模型。",
+"模型永远不能用来支持业务决策。"
+]
+},
+"s5-q019": {
+"o": [
+"One-off strategic decisions for which no data is available",
+"Operational decisions: low-level, high-frequency, with data available",
+"Unique decisions that are never repeated within the company",
+"Only legal decisions that require formal approval by a court"
+],
+"oz": [
+"没有数据可用的一次性战略决策",
+"运营层面的决策：层级低、频率高、有数据可用",
+"公司内部从不重复出现的独特决策",
+"只有需要法院正式批准的法律决策"
+]
+},
+"s5-q021": {
+"o": [
+"Use as few variables as possible from the very start of the project.",
+"Only use data that is already stored in the central data warehouse.",
+"Only use socio-demographic variables such as age and gender.",
+"Talk to experts and aim for diversity: more and more diverse variables."
+],
+"oz": [
+"从项目一开始就尽量少用变量。",
+"只使用已经存放在中央数据仓库里的数据。",
+"只使用年龄、性别等社会人口统计变量。",
+"和专家交流并追求多样性：变量越多、越多样越好。"
+]
+},
+"s5-q023": {
+"o": [
+"Removing all categorical variables from the data set before modelling",
+"Merging data, e.g. from a relational database, into one table, one row per unit",
+"Normalizing all variables to the range [0, 1] before merging them",
+"Removing the time dimension by deleting all older records"
+],
+"oz": [
+"在建模前从数据集中删除所有分类变量",
+"把（如关系数据库的）数据合并成一张表，每个单位一行",
+"在合并前把所有变量标准化到 [0, 1] 区间",
+"删除所有较旧的记录，从而去掉时间维度"
+]
+},
+"s5-q024": {
+"o": [
+"The sample should be as large as possible, whatever its source.",
+"The sample should contain only the most recent data available.",
+"The sample should represent the population the model is applied to.",
+"The sample should always have a perfectly balanced class distribution."
+],
+"oz": [
+"样本应该越大越好，不管来源如何。",
+"样本应该只包含可获得的最新数据。",
+"样本应该能代表模型将要应用的总体。",
+"样本必须始终有完全平衡的类别分布。"
+]
+},
+"s5-q026": {
+"o": [
+"Seasonality effects in the data",
+"Sample selection bias from rejects",
+"Multicollinearity between inputs",
+"Overfitting from regularization"
+],
+"oz": [
+"数据中的季节性效应",
+"拒绝样本导致的样本选择偏差",
+"输入变量之间的多重共线性",
+"正则化导致的过拟合"
+]
+},
+"s5-q027": {
+"o": [
+null,
+null,
+"Imputation and truncation of outliers",
+"Dummy encoding and WOE encoding"
+],
+"oz": [
+null,
+null,
+"缺失值插补和离群值截断",
+"哑变量编码和 WOE 编码"
+]
+},
+"s5-q028": {
+"o": [
+"The period before t0 in which the input variables are measured",
+"The period between t0 (prediction time) and t1 in which the outcome is observed",
+"The time needed to train, tune and validate the model on historical data",
+"The period after deployment in which the model is monitored for drift"
+],
+"oz": [
+"t0 之前测量输入变量的那段时间",
+"从 t0（预测时点）到 t1、观察结果的那段时间",
+"在历史数据上训练、调参和验证模型所需的时间",
+"部署之后监控模型漂移的那段时间"
+]
+},
+"s5-q029": {
+"o": [
+"To give the company reaction time to act before customers churn",
+"To make the training set smaller and the model faster to train",
+"To avoid needing a target variable for the churn model at all",
+"To reduce the number of features computed in the observation window"
+],
+"oz": [
+"给公司留出反应时间，在客户流失前采取行动",
+"让训练集更小、模型训练更快",
+"让流失模型完全不需要目标变量",
+"减少在观察窗口中计算的特征数量"
+]
+},
+"s5-q032": {
+"o": [
+"Because some techniques cannot handle categorical inputs, which must then be transformed",
+"Because all models require ordinal variables as inputs, whatever the technique",
+"Because nominal variables can be averaged just like continuous variables",
+"Because the scale determines the number of observations in the data set"
+],
+"oz": [
+"因为有些方法不能处理分类输入，需要先对其进行转换",
+"因为不论哪种方法，所有模型都要求输入是有序变量",
+"因为名义变量可以像连续变量一样求平均",
+"因为测量尺度决定了数据集中的观测数量"
+]
+},
+"s5-q033": {
+"o": [
+"It always increases model accuracy, because the noisy rows disappear.",
+"It may drop useful information and bias results if missingness isn't random.",
+"It creates new categories for all records that have missing values.",
+"It requires a separate prediction model to fill in the values."
+],
+"oz": [
+"它总能提高准确率，因为有噪声的行被删掉了。",
+"若缺失不是随机的，可能丢掉有用信息并造成偏差。",
+"它会为所有有缺失值的记录创建新类别。",
+"它需要另外建一个预测模型来填补数值。"
+]
+},
+"s5-q035": {
+"o": [
+"Delete the credit score column entirely",
+"Replace the missing values with the mean only",
+"Add a missing-value dummy (e.g. CS_Miss) and impute",
+"Contact all customers to ask for their score"
+],
+"oz": [
+"直接删除整列信用评分",
+"只用均值替换缺失值",
+"加一个缺失指示哑变量（如 CS_Miss）并填补",
+"联系所有客户询问他们的评分"
+]
+},
+"s5-q038": {
+"o": [
+"It deletes the observation from the training data entirely.",
+"It caps the value at the z = 3 value, or e.g. the 99th percentile.",
+"It replaces the value with the overall mean of that variable.",
+"It doubles the value so that the outlier stands out more clearly."
+],
+"oz": [
+"它把该观测从训练数据中彻底删除。",
+"它把该值截断到 z = 3 处的值，或如第 99 百分位数。",
+"它用该变量的总体均值替换该值。",
+"它把该值翻倍，让离群值更明显。"
+]
+},
+"s5-q039": {
+"o": [
+"Because outliers are always data entry errors",
+"Because outliers may be predictive of fraud itself",
+"Because fraud data never contains any outliers",
+"Because truncation is not allowed for fraud data"
+],
+"oz": [
+"因为离群值总是录入错误",
+"因为离群值本身可能预示欺诈",
+"因为欺诈数据中从来没有离群值",
+"因为欺诈数据不允许做截断处理"
+]
+},
+"s5-q040": {
+"o": [
+"Keep it as a valid observation of a very old customer.",
+"Treat it as a missing value, since it is likely an entry error.",
+"Use it as the new maximum when normalizing the Age variable.",
+"Duplicate the record so that rare ages get more weight."
+],
+"oz": [
+"把它当作一位高龄客户的有效观测保留。",
+"把它当作缺失值处理，因为这很可能是录入错误。",
+"在标准化年龄变量时把它当作新的最大值。",
+"复制这条记录，让少见的年龄获得更大权重。"
+]
+},
+"s5-q041": {
+"o": [
+"Always delete them before training any kind of model.",
+"Ignore them in practice; detection needs e.g. Mahalanobis distance.",
+"Replace them with zero in every affected input variable.",
+"Convert them into a separate new target variable for the model."
+],
+"oz": [
+"训练任何模型前都一律删除。",
+"实践中忽略即可；检测需要马氏距离等方法。",
+"在所有相关输入变量中把它们替换成零。",
+"把它们转成模型的一个单独新目标变量。"
+]
+},
+"s5-q042": {
+"o": [
+"To reduce the number of observations in the training data",
+"To remove the target variable from the data set before modelling",
+"To enrich the data, raising performance and interpretability",
+"To make the data set smaller and faster to process"
+],
+"oz": [
+"为了减少训练数据中的观测数量",
+"为了在建模前从数据集中去掉目标变量",
+"为了丰富数据，提高预测性能和可解释性",
+"为了让数据集更小、处理更快"
+]
+},
+"s5-q043": {
+"o": [
+"Risk, Fraud and Margin variables that summarize customer value",
+"Regression, Forecasting and Modelling variables used in the model",
+"Random, Fixed and Mixed effects estimated per customer segment",
+"Recency, Frequency and Monetary variables summarizing behaviour"
+],
+"oz": [
+"概括客户价值的风险、欺诈和利润变量",
+"模型中使用的回归、预测和建模变量",
+"按客户群估计的随机、固定和混合效应",
+"概括客户行为的最近一次、频率和金额变量"
+]
+},
+"s5-q045": {
+"o": [
+"Standardization gives mean 0 and SD 1; min-max rescales to e.g. [0, 1].",
+"They are identical: both rescale every variable to the range [0, 1].",
+"Standardization makes the data normally distributed, unlike min-max.",
+"Min-max normalization is insensitive to outliers, unlike standardization."
+],
+"oz": [
+"标准化使均值为 0、标准差为 1；最小-最大归一化缩放到如 [0, 1] 的区间。",
+"二者完全相同：都把每个变量缩放到 [0, 1]。",
+"标准化会让数据服从正态分布，最小-最大归一化不会。",
+"最小-最大归一化对离群值不敏感，而标准化敏感。"
+]
+},
+"s5-q046": {
+"o": [
+"To reduce right skewness, damp outliers and possibly linearize a relation",
+"To increase left skewness so that small values become more important",
+"To convert the amount variable into a categorical variable with bins",
+"To remove all zeros and negative values from the amount variable"
+],
+"oz": [
+"减少右偏、削弱离群值影响，并可能把非线性关系变成线性",
+"增加左偏，让较小的值变得更重要",
+"把金额变量转换为分箱后的分类变量",
+"从金额变量中去掉所有零值和负值"
+]
+}
+}

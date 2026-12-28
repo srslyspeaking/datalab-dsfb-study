@@ -1,0 +1,506 @@
+{
+"generated-method-explain_monitor-Performance monitoring": {
+"o": [
+"Partial dependence (PDP)",
+"Human oversight (HITL)",
+"Performance monitoring",
+"Model governance rules"
+],
+"oz": [
+"部分依赖图（PDP）",
+"人工监督（HITL）",
+"性能监控",
+"模型治理规则"
+]
+},
+"scenario-01": {
+"o": [
+null,
+"因为类别极不平衡，可能漏掉全部欺诈",
+"因为 AUC 必须始终等于准确率才行",
+"因为正常订单本身没有任何商业价值"
+],
+"oz": [
+null,
+"因为类别极不平衡，可能漏掉全部欺诈",
+"因为 AUC 必须始终等于准确率才行",
+"因为正常订单本身没有任何商业价值"
+]
+},
+"scenario-02": {
+"o": [
+"直接删除所有含缺失值的行",
+"把所有空值全部填成 0 再建模",
+"先查缺失原因，并考虑加缺失指示变量",
+"忽略缺失值，直接继续训练模型"
+],
+"oz": [
+"直接删除所有含缺失值的行",
+"把所有空值全部填成 0 再建模",
+"先查缺失原因，并考虑加缺失指示变量",
+"忽略缺失值，直接继续训练模型"
+]
+},
+"scenario-03": {
+"o": [
+"欠拟合；继续加深树的层数",
+"过拟合；剪枝或限制深度",
+"类别平衡问题；删除变量",
+"标准化不足；变量都除以 100"
+],
+"oz": [
+"欠拟合；继续加深树的层数",
+"过拟合；剪枝或限制深度",
+"类别平衡问题；删除变量",
+"标准化不足；变量都除以 100"
+]
+},
+"scenario-04": {
+"o": [
+"直接选择测试集 AUC 更高的那个模型",
+"把分类阈值固定为 0.5 再比较",
+"结合成本、挽留收益和容量选模型与阈值",
+"只比较两个模型的训练集准确率"
+],
+"oz": [
+"直接选择测试集 AUC 更高的那个模型",
+"把分类阈值固定为 0.5 再比较",
+"结合成本、挽留收益和容量选模型与阈值",
+"只比较两个模型的训练集准确率"
+]
+},
+"scenario-07": {
+"o": [
+"只有一条很短且稳定的序列时",
+"有大量相关序列和丰富外部变量时",
+"完全没有任何历史销量数据时",
+"所有产品的销量都恒定为 0 时"
+],
+"oz": [
+"只有一条很短且稳定的序列时",
+"有大量相关序列和丰富外部变量时",
+"完全没有任何历史销量数据时",
+"所有产品的销量都恒定为 0 时"
+]
+},
+"scenario-09": {
+"o": [
+"流失预测完全不能使用任何历史数据",
+"Uplift 看行动带来的增量，不只看流失概率",
+"Uplift 只能用于银行业的客户挽留",
+"两者其实完全相同，只是名字不同而已"
+],
+"oz": [
+"流失预测完全不能使用任何历史数据",
+"Uplift 看行动带来的增量，不只看流失概率",
+"Uplift 只能用于银行业的客户挽留",
+"两者其实完全相同，只是名字不同而已"
+]
+},
+"scenario-10": {
+"o": [
+"无论什么情况都永远使用 0.5 作阈值",
+"只选择能让 Accuracy 最大的那个阈值",
+"结合损失、调查成本和容量最大化收益",
+"选择让预测正负样本数相等的阈值"
+],
+"oz": [
+"无论什么情况都永远使用 0.5 作阈值",
+"只选择能让 Accuracy 最大的那个阈值",
+"结合损失、调查成本和容量最大化收益",
+"选择让预测正负样本数相等的阈值"
+]
+},
+"mk-q02": {
+"o": [
+"Target encoding can only be used for regression targets, never for a binary default flag.",
+"The encoding leaks the test-set target into the features, so test performance is optimistic.",
+"Target encoding always adds columns, so the 8,000 levels create 8,000 separate dummy variables.",
+"There is no problem: computing the encoding on more data always gives a more reliable model."
+],
+"oz": [
+"目标编码只能用于回归目标，绝不能用于二元违约标志。",
+"编码把测试集目标泄漏进特征，测试表现会过于乐观。",
+"目标编码总会增加列，8,000 个水平会产生 8,000 个哑变量。",
+"没有问题：用更多数据计算编码总会得到更可靠的模型。"
+]
+},
+"mk-q03": {
+"o": [
+"Encode the rare levels with a default rate of exactly 0, since no pattern can be learned from so few customers.",
+"Multiply every level's default rate by its number of customers, so that small levels get small values.",
+"Blend each level's rate with the overall rate, weighting the overall rate more for small levels.",
+"Use one-hot encoding only for the rare levels and keep target encoding for the others, without any further change."
+],
+"oz": [
+"把稀有水平编码为违约率恰好为 0，因为这么少的客户学不到规律。",
+"把每个水平的违约率乘以客户数，让小水平得到小的值。",
+"把每个水平的违约率与总体违约率加权混合，水平越小越偏向总体。",
+"只对稀有水平用独热编码，其他水平保持目标编码，不做其他改动。"
+]
+},
+"mk-q04": {
+"o": [
+"To convert income into a categorical variable with equal-frequency bins for the model.",
+"To make income negative for low earners, so that coefficients become interpretable as odds.",
+"Because a log transformation removes all of the outliers from the dataset automatically.",
+"To compress the long right tail so a few extremes don't dominate and the relation is more linear."
+],
+"oz": [
+"把收入转换成等频分箱的分类变量供模型使用。",
+"让低收入者的收入变成负数，使系数可解释为几率。",
+"因为对数变换会自动去掉数据集中所有离群值。",
+"压缩长长的右尾，让少数极端值不主导拟合，关系更接近线性。"
+]
+},
+"mk-q05": {
+"o": [
+"Age 212 is invalid (treat as missing or correct it); the income may be valid but extreme, so keep or cap it.",
+"Both values are outliers, and outliers must always be deleted from the credit dataset.",
+"Both should be replaced by the mean of their variable, as outliers always hurt model performance.",
+"Neither needs any treatment, because only tree-based models are used in credit scoring."
+],
+"oz": [
+"年龄 212 是无效值（当作缺失或更正）；收入可能有效但极端，可保留或截尾。",
+"两个值都是离群值，离群值必须总是从信用数据集中删除。",
+"两者都应替换为该变量的均值，因为离群值总会损害模型表现。",
+"都不需要处理，因为信用评分只使用基于树的模型。"
+]
+},
+"mk-q06": {
+"o": [
+"Delete all applicants with a missing value, because imputation is never allowed in credit scoring models.",
+"Keep the fact that it is missing (e.g. a 'missing' category), since missingness may relate to default.",
+"Replace the missing values by 0 and do not record anywhere that the value was originally missing.",
+"Replace the missing values by the value of the most recent applicant that appears in the dataset."
+],
+"oz": [
+"删除所有有缺失值的申请人，因为信用评分模型中绝不允许插补。",
+"保留“缺失”这一信息（如单独的缺失类别），因为缺失本身可能与违约有关。",
+"用 0 替换缺失值，并且不在任何地方记录原本缺失。",
+"用数据集中最近一位申请人的值替换缺失值。"
+]
+},
+"mk-q08": {
+"o": [
+"Its precision for fraud is 100%, because it makes no fraud predictions that turn out to be wrong.",
+"Its accuracy is 50%, because it simply ignores one of the two classes in the data set.",
+"Its AUC is 1, because it never produces a single false positive on legitimate transactions.",
+"Accuracy is 99.5% but fraud recall is 0, so accuracy is a misleading measure here."
+],
+"oz": [
+"它的欺诈精确率是 100%，因为它没有做出任何错误的欺诈预测。",
+"它的准确率是 50%，因为它直接忽略了数据中的两类之一。",
+"它的 AUC 是 1，因为它对合法交易从不产生假正例。",
+"准确率 99.5%，但欺诈召回率为 0，所以这里准确率有误导性。"
+]
+},
+"mk-q09": {
+"o": [
+"AUC covers all thresholds, so B may still win in the top 5%; compare lift or profit at 5%.",
+"A is guaranteed to find more churners in the top 5% than B, since its AUC is higher.",
+"AUC cannot be compared between models that are evaluated on the same test set.",
+"B is better, because a lower AUC means that the model makes fewer false positives."
+],
+"oz": [
+"AUC 概括所有阈值，B 在前 5% 仍可能更好；应比较 5% 处的提升度或利润。",
+"A 在前 5% 一定比 B 找到更多流失者，因为它的 AUC 更高。",
+"在同一测试集上评估的模型之间不能比较 AUC。",
+"B 更好，因为 AUC 越低说明模型的假正例越少。"
+]
+},
+"mk-q10": {
+"o": [
+"Using customer tenure, measured at the moment of prediction, as one of the predictors.",
+"Including 'calls to the cancellation desk in the month after the prediction date'.",
+"Standardising the variables with the mean and standard deviation of the training set only.",
+"Using 10-fold cross-validation on the training data to tune the depth of the tree."
+],
+"oz": [
+"把预测时点测得的客户在网时长作为预测变量之一。",
+"纳入“预测日之后一个月内拨打销户热线的次数”。",
+"只用训练集的均值和标准差对变量做标准化。",
+"在训练数据上用 10 折交叉验证调节树的深度。"
+]
+},
+"mk-q11": {
+"o": [
+"A random 70/30 split of all of the loans granted in 2019–2022.",
+"Leave-one-out cross-validation on all of the 2019–2022 loans.",
+"Out-of-time validation: train on older vintages, test on the newest ones.",
+"Train and test on the same 2022 loans, since they are the most recent."
+],
+"oz": [
+"对 2019–2022 年发放的全部贷款做 70/30 随机划分。",
+"对 2019–2022 年的全部贷款做留一交叉验证。",
+"跨时间验证：用较早的批次训练，用最新的批次测试。",
+"在相同的 2022 年贷款上训练和测试，因为它们最新。"
+]
+},
+"mk-q12": {
+"o": [
+"Logistic regression cannot be trained on bootstrap samples, because they contain duplicate rows.",
+"Bagging reduces bias, and a logistic regression has no bias that could be reduced at all.",
+"Bagging only works for classification trees, because bootstrap samples need categorical inputs.",
+"Bagging cuts variance: deep trees are unstable, logistic regression is a stable learner."
+],
+"oz": [
+"逻辑回归不能在自助样本上训练，因为样本里有重复行。",
+"Bagging 降低偏差，而逻辑回归根本没有可降低的偏差。",
+"Bagging 只适用于分类树，因为自助样本需要分类输入。",
+"Bagging 降低方差：深树不稳定，逻辑回归是稳定的学习器。"
+]
+},
+"mk-q13": {
+"o": [
+"At each split only a random subset of variables is considered, decorrelating trees.",
+"It fits each tree on the full training set instead of on bootstrap samples of the data.",
+"It trains the trees sequentially, each one focusing on the errors of the previous one.",
+"It prunes each tree with cost-complexity pruning before the trees are averaged."
+],
+"oz": [
+"每次划分只考虑随机选出的部分变量，使树之间去相关。",
+"每棵树都在完整训练集上拟合，而不是在自助样本上。",
+"依次训练各棵树，每棵树关注前一棵树的错误。",
+"在对树取平均之前，用代价复杂度剪枝修剪每棵树。"
+]
+},
+"mk-q14": {
+"o": [
+"Sigmoid, because it keeps all of the outputs positive and smooth.",
+"Linear (identity), perhaps on a log target, so the output range isn't bounded.",
+"Softmax, because electricity consumption is a continuous variable.",
+"A step function, because consumption is either high or low each month."
+],
+"oz": [
+"Sigmoid，因为它让所有输出保持为正且平滑。",
+"线性（恒等）激活，可配合对数目标，使输出范围不受限制。",
+"Softmax，因为用电量是连续变量。",
+"阶跃函数，因为每月用电量要么高要么低。"
+]
+},
+"mk-q15": {
+"o": [
+"The training data: stop as soon as the training error reaches exactly zero.",
+"The final test set: stop at the epoch that gives the best test-set AUC.",
+"A separate validation set: stop when its error rises while training error falls.",
+"No data are needed at all: simply stop after a fixed number of 100 epochs."
+],
+"oz": [
+"训练数据：训练误差一降到零就停止。",
+"最终测试集：在测试集 AUC 最好的那一轮停止。",
+"单独的验证集：当它的误差上升而训练误差仍在下降时停止。",
+"完全不需要数据：固定训练 100 轮后停止。"
+]
+},
+"mk-q16": {
+"o": [
+"A global model fits one separate model per product, so it can capture each product perfectly.",
+"Global models are only useful when every single series has at least ten years of sales data.",
+"A global model needs no historical data at all, so new products can be forecast immediately.",
+"Trained across many related series, it lets new products borrow patterns (cold start)."
+],
+"oz": [
+"全局模型为每个产品单独拟合一个模型，所以能完美刻画每个产品。",
+"只有当每条序列都至少有十年销量数据时全局模型才有用。",
+"全局模型完全不需要历史数据，所以新产品可以立刻预测。",
+"跨许多相关序列训练，新产品可以借用相似产品学到的模式（冷启动）。"
+]
+},
+"mk-q17": {
+"o": [
+"Rolling-origin validation: train up to week t, then evaluate on the next weeks.",
+"Shuffle all of the weeks randomly and then use 5-fold cross-validation.",
+"Use the weeks of 2021 as the test set and the weeks of 2022–2025 for training.",
+"Evaluate on the training data, since forecasts are always about the past anyway."
+],
+"oz": [
+"滚动起点验证：用到第 t 周的数据训练，再在之后几周上评估。",
+"把所有周随机打乱，然后用 5 折交叉验证。",
+"用 2021 年的各周做测试集，2022–2025 年各周做训练集。",
+"在训练数据上评估，因为预测反正总是关于过去的。"
+]
+},
+"mk-q18": {
+"o": [
+"Correlation coefficients cannot be computed for binary treatment and outcome variables.",
+"We only ever see each person's outcome under the treatment received, never the other.",
+"Randomised experiments are always far too expensive to run in any real business.",
+"Causal models always require more variables than there are observations in the data."
+],
+"oz": [
+"对二元的处理变量和结果变量无法计算相关系数。",
+"每个人只能看到其实际接受处理下的结果，看不到另一种。",
+"在任何真实企业中，随机实验总是贵得无法开展。",
+"因果模型总是需要比数据观测数更多的变量。"
+]
+},
+"mk-q19": {
+"o": [
+"Because churn is a binary outcome, and effects cannot be measured on binary outcomes.",
+"Because loyalty vouchers can never change customer behaviour in any meaningful way.",
+"Tenure is a confounder: it drives both who got the voucher and the churn risk.",
+"Because the difference must be tested with an AUC instead of a difference in churn rates."
+],
+"oz": [
+"因为流失是二元结果，而二元结果上无法衡量效应。",
+"因为忠诚度优惠券永远无法实质改变客户行为。",
+"在网时长是混杂因素：它同时影响谁收到优惠券和流失风险。",
+"因为必须用 AUC 而不是流失率之差来检验这种差异。"
+]
+},
+"mk-q20": {
+"o": [
+"Customers with the highest predicted churn probability, regardless of how they would react to a call.",
+"Customers who will churn whether or not they are called (lost causes), as they need the most attention.",
+"Customers who will stay whether or not they are called (sure things), as they are the most profitable.",
+"Those whose churn falls most when called (persuadables), not those a call drives away (sleeping dogs)."
+],
+"oz": [
+"预测流失概率最高的客户，不管他们对电话反应如何。",
+"不管打不打电话都会流失的客户（无望者），因为他们最需要关注。",
+"不管打不打电话都会留下的客户（稳留者），因为他们最赚钱。",
+"打电话后流失概率下降最多的人（可说服者），而不是被电话惹走的人（沉睡的狗）。"
+]
+},
+"mk-q22": {
+"o": [
+"A gives €10,000 and B €4,000 campaign profit, so pick A even if B had the higher AUC.",
+"Both campaigns lose money, because 1,000 × €20 is larger than 150 × €200 in total.",
+"B should be chosen if its AUC is higher, because the AUC already accounts for all the costs.",
+"Profit cannot be computed at all without knowing the full ROC curve of each of the models."
+],
+"oz": [
+"A 的活动利润 €10,000，B 为 €4,000，所以即使 B 的 AUC 更高也应选 A。",
+"两个活动都亏钱，因为 1,000 × €20 总计大于 150 × €200。",
+"如果 B 的 AUC 更高就该选 B，因为 AUC 已考虑了所有成本。",
+"不知道每个模型完整的 ROC 曲线，根本算不出利润。"
+]
+},
+"mk-q24": {
+"o": [
+"Because CLV is always higher for the customers with a high churn probability.",
+"Because customers with a low CLV never churn, so they can be ignored safely.",
+"Because CLV replaces the need for any predictive model of customer churn.",
+"Retention value depends on both churn probability and the value lost if they leave."
+],
+"oz": [
+"因为流失概率高的客户 CLV 总是更高。",
+"因为 CLV 低的客户从不流失，所以可以放心忽略。",
+"因为 CLV 取代了对任何流失预测模型的需要。",
+"挽留的价值同时取决于流失概率和客户离开时损失的价值。"
+]
+},
+"mk-q25": {
+"o": [
+"From external agency ratings (e.g. S&P, Moody's), mapped to regulatory risk weights.",
+"From the bank's own internally estimated PD, LGD and EAD models for each exposure.",
+"From the bank's market share in each industry sector where the corporate operates.",
+"Every corporate exposure simply receives a risk weight of 0%, whatever its rating."
+],
+"oz": [
+"来自外部评级机构的评级（如 S&P、Moody's），映射到监管风险权重。",
+"来自银行为每个敞口内部估计的 PD、LGD 和 EAD 模型。",
+"来自银行在该企业所处各行业中的市场份额。",
+"不管评级如何，每个企业敞口的风险权重都是 0%。"
+]
+},
+"mk-q26": {
+"o": [
+"In Foundation IRB the bank estimates all of the parameters itself; in Advanced IRB the regulator sets them all.",
+"Foundation: bank estimates PD, regulator sets LGD and EAD; Advanced: bank estimates all three.",
+"Foundation IRB uses external ratings only, whereas Advanced IRB does not use any ratings at all.",
+"There is no difference at all; the two names simply refer to one and the same IRB approach."
+],
+"oz": [
+"基础 IRB 中银行自己估计全部参数；高级 IRB 中全部由监管设定。",
+"基础法：银行估计 PD，监管设定 LGD 和 EAD；高级法：三者都由银行估计。",
+"基础 IRB 只用外部评级，而高级 IRB 完全不用任何评级。",
+"两者完全没有区别，只是同一种 IRB 方法的两个名字。"
+]
+},
+"mk-q27": {
+"o": [
+"It guarantees that the grouped variable will be statistically significant in the model.",
+"It removes the need to validate the model out of time on more recent applications.",
+"Fewer parameters, steadier estimates for sparse codes, and readable non-linear risk.",
+"It converts the categorical variable into a continuous variable for the regression."
+],
+"oz": [
+"它保证分组后的变量在模型中统计显著。",
+"它让模型不再需要在更近期的申请上做跨时间验证。",
+"参数更少，稀疏代码估计更稳，还能以可解释的方式刻画非线性风险。",
+"它把分类变量转换成回归用的连续变量。"
+]
+},
+"mk-q28": {
+"o": [
+"The variable has strong predictive power for default in the scorecard.",
+"The bad rate in the whole applicant population must be about 50%.",
+"The variable must first be target-encoded to become predictive at all.",
+"Little discriminating power: WOE near 0 in each class, low information value."
+],
+"oz": [
+"该变量对评分卡中的违约有很强的预测能力。",
+"整个申请人群体的坏账率一定约为 50%。",
+"该变量必须先做目标编码才可能有预测力。",
+"区分能力很弱：每个类别 WOE 接近 0，信息值低。"
+]
+},
+"mk-q29": {
+"o": [
+"The scaled dot product of the first token's query and the other's key, softmaxed.",
+"The distance in characters between the two tokens in the sentence, and nothing else.",
+"A fixed weight that is identical for every pair of tokens in the input sequence.",
+"The order in which the two tokens first appear in the model's training corpus."
+],
+"oz": [
+"第一个词元的查询向量与另一个词元的键向量的缩放点积，再经 softmax 归一化。",
+"两个词元在句子中相隔的字符数，别的都不看。",
+"对输入序列中每对词元都相同的固定权重。",
+"两个词元在模型训练语料中首次出现的顺序。"
+]
+},
+"mk-q30": {
+"o": [
+"BERT is a decoder-only model built for text generation, while GPT is an encoder-only model for classification.",
+"BERT: encoder-only, fills masked tokens using both sides; GPT: decoder-only, predicts the next token from the left.",
+"Both BERT and GPT are recurrent neural networks that do not use any attention mechanism at all.",
+"BERT and GPT differ only in their number of parameters, not in their architecture or training objective."
+],
+"oz": [
+"BERT 是用于文本生成的仅解码器模型，而 GPT 是用于分类的仅编码器模型。",
+"BERT：仅编码器，利用两侧上下文填补被遮盖的词元；GPT：仅解码器，根据左侧上下文预测下一个词元。",
+"BERT 和 GPT 都是完全不使用注意力机制的循环神经网络。",
+"BERT 和 GPT 只在参数数量上不同，架构和训练目标都一样。"
+]
+},
+"mk-q31": {
+"o": [
+"To pre-train the language model on large amounts of raw web text from scratch.",
+"To compress the model so that it is small enough to run on a mobile phone.",
+"To align outputs with human preferences via a reward model trained on human rankings.",
+"To guarantee that the chat assistant never produces any factual errors in its answers."
+],
+"oz": [
+"从头开始用大量原始网页文本预训练语言模型。",
+"压缩模型，让它小到能在手机上运行。",
+"借助用人类排序训练的奖励模型，让输出符合人类偏好。",
+"保证聊天助手的回答永远不出现任何事实错误。"
+]
+},
+"mk-q32": {
+"o": [
+"LLMs cannot read numbers at all, so they can never be used with any kind of financial data in a bank.",
+"LLMs are always cheaper than human credit analysts, so cost is the only consideration that really matters.",
+"Regulators forbid any use of machine learning in banking, so the project cannot go ahead in any form.",
+"Credit decisions are high-risk: they need explainability, fairness and oversight; LLMs may hallucinate."
+],
+"oz": [
+"LLM 根本读不懂数字，所以在银行里永远不能用于任何金融数据。",
+"LLM 总比人工信贷分析师便宜，所以成本是唯一真正要考虑的因素。",
+"监管机构禁止银行使用任何机器学习，所以项目无论如何都不能进行。",
+"信贷决策属高风险：需要可解释、公平和人工监督；LLM 可能产生幻觉。"
+]
+}
+}

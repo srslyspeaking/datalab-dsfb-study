@@ -1,0 +1,450 @@
+{
+"s5-q178": {
+"o": [
+"Each new tree is fit to the residuals left by the earlier trees.",
+"All trees are trained independently on separate bootstrap samples.",
+"Each tree uses one randomly chosen input variable and nothing else.",
+"The trees are first clustered with k-means and then averaged per cluster."
+],
+"oz": [
+"每棵新树都拟合前面各树留下的残差。",
+"所有树分别在各自的自助样本上独立训练。",
+"每棵树只用一个随机选出的输入变量。",
+"先用 k-means 对树聚类，再按类取平均。"
+]
+},
+"s5-q179": {
+"o": [
+"Random forests use bootstrap samples, whereas bagging does not use them.",
+"Random forests prune each of their trees heavily, unlike bagging.",
+"Random forests reweight the misclassified cases after each new tree.",
+"At each node, random forests split on the best of m randomly chosen inputs."
+],
+"oz": [
+"随机森林使用自助样本，而 bagging 不用。",
+"与 bagging 不同，随机森林会对每棵树大幅剪枝。",
+"每长一棵新树后，随机森林会给错分样本重新加权。",
+"在每个节点，随机森林从随机选出的 m 个输入中选最好的来划分。"
+]
+},
+"s5-q181": {
+"o": [
+"Because they use far fewer trees than bagging does",
+"Because they use smaller bootstrap samples than bagging",
+"Because fewer inputs are evaluated at each split",
+"Because they do not need any bootstrap samples at all"
+],
+"oz": [
+"因为它们用的树比 bagging 少得多",
+"因为它们用的自助样本比 bagging 小",
+"因为每次划分要评估的输入更少",
+"因为它们完全不需要自助样本"
+]
+},
+"s5-q182": {
+"o": [
+"Low accuracy compared with one single tree",
+"Lower interpretability, due to many trees",
+"Inability to handle many input variables",
+"It only works for regression problems, not classes"
+],
+"oz": [
+"与单棵树相比准确率低",
+"可解释性下降，因为树很多",
+"无法处理很多输入变量",
+"只能用于回归问题，不能分类"
+]
+},
+"s5-q183": {
+"o": [
+"It shows the exact rule that was used for each individual prediction.",
+"Each feature's impurity decrease over all trees, weighted by cases reached.",
+"It counts how often each feature has missing values in the training data.",
+"It equals the correlation between each feature and the target variable."
+],
+"oz": [
+"它显示每个单独预测所用的确切规则。",
+"每个特征在所有树上的不纯度下降，按到达样本比例加权。",
+"它统计每个特征在训练数据中缺失的次数。",
+"它等于每个特征与目标变量之间的相关系数。"
+]
+},
+"s5-q185": {
+"o": [
+"The error made by a naïve Bayes classifier on the test set",
+"The training error of a fully grown decision tree",
+"The lowest possible error, caused by inherent randomness",
+"The difference between the bias and the variance"
+],
+"oz": [
+"朴素贝叶斯分类器在测试集上的误差",
+"完全长大的决策树的训练误差",
+"因固有随机性而存在的最低可能误差",
+"偏差与方差之间的差值"
+]
+},
+"s5-q186": {
+"o": [
+"Bias of the method",
+"Variance of the method",
+"Inherent randomness",
+"Data leakage"
+],
+"oz": [
+"方法的偏差",
+"方法的方差",
+"固有的随机性",
+"数据泄漏"
+]
+},
+"s5-q188": {
+"o": [
+"A single fitted model on one sample",
+"A modelling method, such as OLS regression",
+"The test set used for evaluation",
+"The target variable on its own only"
+],
+"oz": [
+"在一个样本上拟合出的单个模型",
+"一种建模方法，例如 OLS 回归",
+"用于评估的测试集",
+"仅仅是目标变量本身"
+]
+},
+"s5-q190": {
+"o": [
+"It is guaranteed to perform better than any simpler model on new data.",
+"It has low variance because it estimates a very large number of parameters.",
+"More complexity: lower bias but higher variance; variable selection can help.",
+"It cannot overfit, because each variable only gets a small coefficient."
+],
+"oz": [
+"它在新数据上一定比任何简单模型表现更好。",
+"它方差低，因为估计了非常多的参数。",
+"复杂度更高：偏差更低但方差更高；变量选择能有所帮助。",
+"它不会过拟合，因为每个变量的系数都很小。"
+]
+},
+"s5-q191": {
+"o": [
+null,
+"Because ensembles increase the bias of each model.",
+"Because decision trees have no variance at all.",
+"Because ensembles reduce the inherent randomness."
+],
+"oz": [
+null,
+"因为集成会增加每个模型的偏差。",
+"因为决策树根本没有方差。",
+"因为集成能减少固有的随机性。"
+]
+},
+"s5-q192": {
+"o": [
+"It could not predict prices in a volatile market, and errors one way were costly.",
+"It used k-nearest neighbours instead of random forests to value the houses.",
+"It had no training data at all about previous home sales in the region.",
+"It predicted prices far too conservatively, so it bought too few houses."
+],
+"oz": [
+"它无法在剧烈波动的市场中准确预测房价，而单向误差代价很高。",
+"它用 k 近邻而不是随机森林来给房子估价。",
+"它完全没有该地区以往房屋销售的训练数据。",
+"它对房价的预测过于保守，所以买的房子太少。"
+]
+},
+"s5-q193": {
+"o": [
+"Both are unsupervised methods that do not need labels.",
+"Cases in one leaf are similar; kNN uses similarity directly.",
+"Both require a closed-form solution for their weights.",
+"kNN is a special case of boosting with k weak learners."
+],
+"oz": [
+"两者都是不需要标签的无监督方法。",
+"同一叶节点里的样本相似；kNN 则直接利用相似度。",
+"两者都需要权重的闭式解。",
+"kNN 是带 k 个弱学习器的 boosting 的特例。"
+]
+},
+"s5-q194": {
+"o": [
+"Each bootstrap sample contains every observation exactly once, in a new order.",
+"Each sample draws N cases with replacement: some repeat, others are missing.",
+"Bootstrap samples contain only the cases misclassified by the previous model.",
+"Bootstrap samples are always smaller than N/2 to keep the trees diverse."
+],
+"oz": [
+"每个自助样本都恰好包含每个观测一次，只是顺序不同。",
+"每个样本有放回地抽 N 个：有的重复出现，有的没被抽到。",
+"自助样本只包含上一个模型错分的样本。",
+"自助样本总是小于 N/2，以保持树的多样性。"
+]
+},
+"s5-q195": {
+"o": [
+"Re-optimize the cut-off of the combined score; it may differ from each model's.",
+"The combination always performs worse than both of the individual models.",
+"Combination rules can only be used with two decision trees, not with LR.",
+"The combination does not produce a score, only a final class label."
+],
+"oz": [
+"组合得分的阈值要重新优化，它可能与单个模型的不同。",
+"组合的表现总是比两个单独模型都差。",
+"组合规则只能用于两棵决策树，不能用于逻辑回归。",
+"组合不产生得分，只给出最终类别标签。"
+]
+},
+"s5-q196": {
+"o": [
+"A fully grown, deep decision tree",
+"A neural network with many hidden neurons",
+"A low-variance method, e.g. LR with few inputs",
+"A decision stump with a single split"
+],
+"oz": [
+"一棵完全长大的深决策树",
+"有很多隐藏神经元的神经网络",
+"低方差方法，如输入很少的逻辑回归",
+"只有一次划分的决策树桩"
+]
+},
+"s5-q197": {
+"o": [
+"The output after applying the sigmoid",
+"The prediction error of the neuron",
+"The learning rate used in training",
+"The weighted sum of inputs, Σ wᵢIᵢ"
+],
+"oz": [
+"应用 sigmoid 之后的输出",
+"该神经元的预测误差",
+"训练中使用的学习率",
+"输入的加权和 Σ wᵢIᵢ"
+]
+},
+"s5-q198": {
+"o": [
+"Neural networks have no relation at all with regression models.",
+"A neural network can only represent nonlinear models, never linear ones.",
+"They generalize statistical models such as linear and logistic regression.",
+"Neural networks always require at least two hidden layers to be useful."
+],
+"oz": [
+"神经网络与回归模型完全没有关系。",
+"神经网络只能表示非线性模型，不能表示线性模型。",
+"它们推广了线性回归、逻辑回归等统计模型。",
+"神经网络至少要两个隐藏层才有用。"
+]
+},
+"s5-q200": {
+"o": [
+"Because it uses more training data than the logistic regression.",
+"Combining many neurons with nonlinear activations adds great flexibility.",
+"Because it does not use any weights between its different layers.",
+"Because it uses a linear activation function in the hidden layer."
+],
+"oz": [
+"因为它比逻辑回归用了更多训练数据。",
+"把许多带非线性激活的神经元组合起来，大大增加了灵活性。",
+"因为它的各层之间不使用任何权重。",
+"因为它在隐藏层使用线性激活函数。"
+]
+},
+"s5-q202": {
+"o": [
+"Weight – coefficient",
+"Training – estimating",
+"Pruning – variable selection",
+"Epoch – intercept term"
+],
+"oz": [
+"权重 – 系数",
+"训练 – 估计",
+"剪枝 – 变量选择",
+"轮次 – 截距项"
+]
+},
+"s5-q204": {
+"o": [
+"8 parameters",
+"11 parameters",
+"9 parameters",
+"6 parameters"
+],
+"oz": [
+"8 个参数",
+"11 个参数",
+"9 个参数",
+"6 个参数"
+]
+},
+"s5-q205": {
+"o": [
+null,
+"Every neuron in the network has its own bias input.",
+null,
+null
+],
+"oz": [
+null,
+"网络中每个神经元都有自己的偏置输入。",
+null,
+null
+]
+},
+"s5-q207": {
+"o": [
+null,
+null,
+null,
+"ReLU in the output layer only, none in the hidden layer"
+],
+"oz": [
+null,
+null,
+null,
+"只在输出层用 ReLU，隐藏层不用激活"
+]
+},
+"s5-q208": {
+"o": [
+"Logistic activation",
+"Tanh, outputs in [−1, 1]",
+"Linear activation",
+"Step function"
+],
+"oz": [
+"logistic 激活",
+"tanh，输出在 [−1, 1]",
+"线性激活",
+"阶跃函数"
+]
+},
+"s5-q210": {
+"o": [
+"To increase the number of parameters in the final network",
+"Different starting weights can end in different minima; avoid bad ones",
+"To reduce the size of the test set used for the final evaluation",
+"Because the validation set changes every time a network is trained"
+],
+"oz": [
+"为了增加最终网络的参数数量",
+"不同的初始权重可能收敛到不同的极小值；要避开差的",
+"为了缩小最终评估用的测试集",
+"因为每次训练网络时验证集都会变"
+]
+},
+"s5-q211": {
+"o": [
+"No closed-form solution exists for nonlinear models like neural networks.",
+"Because neural networks have only one weight that has to be estimated.",
+"Because the error function of a neural network is always convex.",
+"Because iterative algorithms are always faster than any closed formula."
+],
+"oz": [
+"神经网络这类非线性模型没有闭式解。",
+"因为神经网络只有一个需要估计的权重。",
+"因为神经网络的误差函数总是凸的。",
+"因为迭代算法总比任何闭式公式更快。"
+]
+},
+"s5-q212": {
+"o": [
+"Mean squared error of the outputs",
+"Cross-entropy, i.e. maximum likelihood",
+"Mean absolute percentage error",
+"The Gini index of the predictions"
+],
+"oz": [
+"输出的均方误差",
+"交叉熵，即最大似然",
+"平均绝对百分比误差",
+"预测的 Gini 指数"
+]
+},
+"s5-q213": {
+"o": [
+null,
+"W_new = W_old · η · ∂E/∂W",
+"W_new = W_old · ∂E/∂W",
+null
+],
+"oz": [
+null,
+"W_new = W_old · η · ∂E/∂W",
+"W_new = W_old · ∂E/∂W",
+null
+]
+},
+"s5-q215": {
+"o": [
+"Update weights → compute output error → propagate forward → propagate backward",
+"Propagate forward → compute output error → propagate backward → update weights",
+"Compute output error → initialize weights → update weights → stop training",
+"Propagate backward → propagate forward → update weights → compute error"
+],
+"oz": [
+"更新权重 → 计算输出误差 → 前向传播 → 反向传播",
+"前向传播 → 计算输出误差 → 反向传播 → 更新权重",
+"计算输出误差 → 初始化权重 → 更新权重 → 停止训练",
+"反向传播 → 前向传播 → 更新权重 → 计算误差"
+]
+},
+"s5-q216": {
+"o": [
+"Progress becomes very slow but steady.",
+"The network always finds the global minimum.",
+"The algorithm oscillates and may diverge.",
+"The number of weights in the network increases."
+],
+"oz": [
+"收敛变得很慢但很稳定。",
+"网络总能找到全局最小值。",
+"算法会来回振荡，甚至可能发散。",
+"网络中的权重数量会增加。"
+]
+},
+"s5-q217": {
+"o": [
+"Online updates weights after each observation; batch after the whole data set.",
+"Online learning uses data from the internet, whereas batch learning does not.",
+"Batch learning updates the weights after each single observation, online does not.",
+"They are identical: both update the weights once per pass over the data."
+],
+"oz": [
+"在线学习每个观测后更新权重；批量学习在整个数据集后更新。",
+"在线学习用互联网上的数据，批量学习不用。",
+"批量学习每个观测后就更新权重，在线学习不这样。",
+"两者完全相同：每遍历一次数据更新一次权重。"
+]
+},
+"s5-q218": {
+"o": [
+"It sets the number of hidden neurons in the network.",
+"It smooths the current step direction with the previous step.",
+"It removes inputs with small weights from the network.",
+"It determines which activation function each neuron uses."
+],
+"oz": [
+"它设定网络中隐藏神经元的数量。",
+"它用上一步的方向来平滑当前这一步的方向。",
+"它把权重很小的输入从网络中去掉。",
+"它决定每个神经元使用哪种激活函数。"
+]
+},
+"s5-q220": {
+"o": [
+"Because the error function of a network may be non-convex.",
+"Because the learning rate is always set to exactly zero.",
+"Because neural networks have no weights that can be tuned.",
+"Because the error function of a neural network is linear."
+],
+"oz": [
+"因为网络的误差函数可能是非凸的。",
+"因为学习率总是被设为零。",
+"因为神经网络没有可调的权重。",
+"因为神经网络的误差函数是线性的。"
+]
+}
+}

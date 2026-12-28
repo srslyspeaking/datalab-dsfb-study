@@ -1,0 +1,562 @@
+{
+"s5-q221": {
+"o": [
+"It trains the network once with a very large learning rate to speed it up.",
+"It removes the hidden layer and trains a plain logistic regression first.",
+"Tries a few random starts briefly and keeps the best as starting weights.",
+"It trains the network on the test set first, then on the training set."
+],
+"oz": [
+"用很大的学习率把网络训练一次，以加快速度。",
+"先去掉隐藏层，训练一个普通逻辑回归。",
+"短暂尝试几组随机初始权重，保留最好的作为起点。",
+"先在测试集上训练网络，再在训练集上训练。"
+]
+},
+"s5-q223": {
+"o": [
+"Map categories to arbitrary integers 1, 2, 3, …",
+"Leave them as raw text strings in the input",
+"Remove them from the network entirely",
+"Use 0/1 dummy or weights-of-evidence coding"
+],
+"oz": [
+"把类别映射成任意整数 1、2、3……",
+"保留为原始文本字符串直接输入",
+"把它们从网络中完全去掉",
+"使用 0/1 哑变量编码或 WOE 编码"
+]
+},
+"s5-q225": {
+"o": [
+"A model that is too simple to capture the signal in the data",
+"Fitting the noise as well as the signal, so it generalizes poorly",
+"A model that performs equally well on training and test data",
+"A model trained with a learning rate that is far too low"
+],
+"oz": [
+"模型过于简单，捕捉不到数据中的信号",
+"连同噪声一起拟合，所以泛化能力差",
+"模型在训练集和测试集上表现一样好",
+"模型训练时学习率太低"
+]
+},
+"s5-q226": {
+"o": [
+"It stops training as soon as the training error reaches zero.",
+"It stops updating when the error on a validation set starts rising.",
+"It uses fewer hidden neurons, so the network cannot fit noise.",
+"It stops after exactly one epoch, whatever the error looks like."
+],
+"oz": [
+"一旦训练误差降到零就停止训练。",
+"当验证集上的误差开始上升时停止更新。",
+"它使用更少的隐藏神经元，让网络无法拟合噪声。",
+"不管误差如何，恰好训练一轮就停止。"
+]
+},
+"s5-q227": {
+"o": [
+"It must be the same as the training objective function.",
+"It can differ from the objective, e.g. AUC or profit.",
+"It must always be the accuracy on the validation set.",
+"It is computed on the test set, not on the validation set."
+],
+"oz": [
+"它必须与训练的目标函数相同。",
+"它可以与目标函数不同，例如 AUC 或利润。",
+"它必须始终是验证集上的准确率。",
+"它在测试集上计算，而不是在验证集上。"
+]
+},
+"s5-q229": {
+"o": [
+"Overfitting",
+"Underfitting",
+"Weights grow large",
+"Nothing changes"
+],
+"oz": [
+"过拟合",
+"欠拟合",
+"权重变得很大",
+"没有任何变化"
+]
+},
+"s5-q230": {
+"o": [
+"Ridge regression uses an L1 penalty on the weights.",
+"Regularization increases the size of the weights.",
+"Too much regularization leads to overfitting.",
+"Ridge (L2) and Lasso (L1) use the same principle."
+],
+"oz": [
+"岭回归对权重使用 L1 惩罚。",
+"正则化会增大权重。",
+"正则化过强会导致过拟合。",
+"Ridge（L2）和 Lasso（L1）用的是同一原理。"
+]
+},
+"s5-q231": {
+"o": [
+"When all its input-to-hidden weights are close to zero",
+"When it has the largest weights to the hidden layer",
+"When it is a categorical rather than a continuous variable",
+"When it has no missing values in the training data"
+],
+"oz": [
+"当它到隐藏层的所有权重都接近零时",
+"当它到隐藏层的权重最大时",
+"当它是分类变量而不是连续变量时",
+"当它在训练数据中没有缺失值时"
+]
+},
+"s5-q232": {
+"o": [
+"The learning curve over epochs",
+"The ROC curve of the network",
+"The size and sign of the weights",
+"The cluster structure of the data"
+],
+"oz": [
+"随训练轮次变化的学习曲线",
+"网络的 ROC 曲线",
+"权重的大小和正负",
+"数据的聚类结构"
+]
+},
+"s5-q233": {
+"o": [
+"Remove the input with the largest weight and re-estimate the network once.",
+"Keep all inputs and increase the regularization until weights shrink.",
+"Remove inputs at random and keep the network with the fewest inputs.",
+"Drop each input in turn, refit, remove the least useful; stop when it hurts."
+],
+"oz": [
+"去掉权重最大的输入，再重新估计一次网络。",
+"保留所有输入，加大正则化直到权重变小。",
+"随机去掉输入，保留输入最少的网络。",
+"依次去掉每个输入并重新拟合，删除最没用的；性能明显下降时停止。"
+]
+},
+"s5-q239": {
+"o": [
+"The naïve method requires estimating a smoothing parameter α.",
+"Mean, naïve and seasonal naïve need no estimated model parameters.",
+"The seasonal naïve method averages all past values of the same season.",
+"Simple methods are never competitive with complex forecasting methods."
+],
+"oz": [
+"朴素法需要估计平滑参数 α。",
+"均值法、朴素法和季节朴素法都不需要估计模型参数。",
+"季节朴素法会对同一季节的所有历史值取平均。",
+"简单方法永远比不过复杂的预测方法。"
+]
+},
+"s5-q240": {
+"o": [
+"Only one forecast horizon is used in the forecast.",
+"Only one time series is forecast in the whole company.",
+"Only the series' own past values are used as inputs.",
+"Only one model parameter is estimated in the model."
+],
+"oz": [
+"预测中只使用一个预测期。",
+"整个公司只预测一条时间序列。",
+"只用这条序列自己的历史值作为输入。",
+"模型中只估计一个参数。"
+]
+},
+"s5-q241": {
+"o": [
+"The linear relation between lagged values of a series",
+"The correlation between two different time series",
+"The forecast accuracy of the model on a test set",
+"The number of seasons in one year of the data"
+],
+"oz": [
+"序列滞后值之间的线性关系",
+"两条不同时间序列之间的相关性",
+"模型在测试集上的预测准确度",
+"数据中一年里的季节数"
+]
+},
+"s5-q242": {
+"o": [
+"Neural networks clearly outperform all statistical methods.",
+"Simple methods often forecast more accurately than complex ones.",
+"In-sample fit is the best criterion to select a forecasting method.",
+"Combining forecasts always worsens the accuracy of the forecasts."
+],
+"oz": [
+"神经网络明显优于所有统计方法。",
+"简单方法的预测常常比复杂方法更准确。",
+"样本内拟合是选择预测方法的最佳标准。",
+"组合预测总会降低预测准确度。"
+]
+},
+"s5-q243": {
+"o": [
+"It gave more evidence for combining multiple forecasts.",
+"It was won by a deep learning model for all series.",
+"It used only one single time series for evaluation.",
+"It showed that forecast combinations are harmful."
+],
+"oz": [
+"它进一步证明了组合多个预测的好处。",
+"它的冠军是一个用于所有序列的深度学习模型。",
+"它只用一条时间序列来评估。",
+"它表明组合预测是有害的。"
+]
+},
+"s5-q244": {
+"o": [
+"As the simple average of all past observations, equally weighted",
+"As the most recent observation only, ignoring all earlier values",
+"As a regression on external variables such as price and weather",
+"As weighted averages, with weights decaying for older observations"
+],
+"oz": [
+"所有历史观测的简单平均，权重相同",
+"只用最近一个观测，忽略更早的值",
+"对价格、天气等外部变量做回归",
+"加权平均，越早的观测权重越小（指数衰减）"
+]
+},
+"s5-q245": {
+"o": [
+"The forecast approaches the mean method, weighting all values equally.",
+"It approaches the naïve method: nearly all weight on the last value.",
+"The forecast becomes zero, because the older weights cancel out.",
+"The weights stop decaying and stay equal for all past observations."
+],
+"oz": [
+"预测趋近均值法，所有值权重相同。",
+"趋近朴素法：几乎所有权重都放在最后一个值上。",
+"预测变成零，因为较早的权重相互抵消。",
+"权重不再衰减，所有历史观测权重相同。"
+]
+},
+"s5-q249": {
+"o": [
+"A deep learning architecture for global forecasting across many series",
+"A state space form of exponential smoothing, for model selection and intervals",
+"A method for time series classification into predefined categories",
+"A way to remove seasonality permanently from any time series"
+],
+"oz": [
+"一种跨多条序列做全局预测的深度学习架构",
+"指数平滑的状态空间形式，用于模型选择和预测区间",
+"一种把时间序列分到预定义类别的方法",
+"一种永久去除任何时间序列季节性的方法"
+]
+},
+"s5-q250": {
+"o": [
+"They model (seasonal) autocorrelation; auto.arima() picks a model by AIC.",
+"They can only be used on data without any autocorrelation at all.",
+"They are global models trained jointly across many time series.",
+"They do not have any parameters that need to be estimated."
+],
+"oz": [
+"它们刻画（季节性）自相关；auto.arima() 按 AIC 自动选模型。",
+"它们只能用于完全没有自相关的数据。",
+"它们是跨多条时间序列联合训练的全局模型。",
+"它们没有任何需要估计的参数。"
+]
+},
+"s5-q251": {
+"o": [
+"They measure only the out-of-sample error of the model.",
+"They always prefer the model with the most parameters.",
+"They add a complexity penalty to an in-sample fit measure.",
+"They can be compared across models fit on different data sets."
+],
+"oz": [
+"它们只衡量模型的样本外误差。",
+"它们总是偏好参数最多的模型。",
+"它们在样本内拟合指标上加了复杂度惩罚。",
+"在不同数据集上拟合的模型之间也能比较。"
+]
+},
+"s5-q252": {
+"o": [
+"Most single series are short, so there is too little data to fit well.",
+"Because neural networks cannot output numbers, only class labels.",
+"Because time series always have exactly one season per year.",
+"Because neural networks require categorical inputs to be trained."
+],
+"oz": [
+"多数单条序列都很短，数据不足以拟合好模型。",
+"因为神经网络不能输出数值，只能输出类别标签。",
+"因为时间序列总是每年恰好一个季节。",
+"因为神经网络必须用分类输入来训练。"
+]
+},
+"s5-q253": {
+"o": [
+"Using only past demand to forecast the future demand",
+"Removing the outliers from historical demand data",
+"Using many signals, e.g. promotions, besides past demand",
+"Forecasting demand at an aggregated level only, by region"
+],
+"oz": [
+"只用过去的需求来预测未来的需求",
+"从历史需求数据中去除离群值",
+"除历史需求外，还使用促销等多种信号",
+"只在汇总层面（按地区）预测需求"
+]
+},
+"s5-q254": {
+"o": [
+"The model cannot be estimated at all, whatever is done.",
+"One soon gets p >> n and needs variable selection.",
+"The forecasts turn into seasonal naïve forecasts.",
+"The external variables must all be categorical ones."
+],
+"oz": [
+"无论怎么做，模型都无法估计。",
+"很快会出现 p >> n，需要做变量选择。",
+"预测会变成季节朴素预测。",
+"外部变量必须全部是分类变量。"
+]
+},
+"s5-q256": {
+"o": [
+"A local model is trained jointly across all of the time series.",
+"Global models can only use a small number of parameters each.",
+"ETS and ARIMA are typical examples of global forecasting models.",
+"A global model is fit across series; much data allows many parameters."
+],
+"oz": [
+"局部模型是跨所有时间序列联合训练的。",
+"全局模型只能使用很少的参数。",
+"ETS 和 ARIMA 是典型的全局预测模型。",
+"全局模型跨序列拟合；数据多，能支持很多参数。"
+]
+},
+"s5-q257": {
+"o": [
+"They necessarily model the dependence between the different series.",
+"They can only be built with neural networks, not with other learners.",
+"They need not model dependence between series; multivariate methods do.",
+"They are exactly the same as multivariate forecasting methods."
+],
+"oz": [
+"它们一定会刻画不同序列之间的依赖关系。",
+"它们只能用神经网络构建，不能用其他学习器。",
+"它们不一定刻画序列间依赖；多变量方法才会明确刻画。",
+"它们与多变量预测方法完全相同。"
+]
+},
+"s5-q258": {
+"o": [
+"A global model trained across all of the series",
+"A separate hand-crafted ARIMA for each series",
+"Judgemental forecasting by one single analyst",
+"The simple mean method for every product"
+],
+"oz": [
+"一个跨所有序列训练的全局模型",
+"为每条序列手工设定一个 ARIMA",
+"由一位分析师做判断式预测",
+"每个产品都用简单均值法"
+]
+},
+"s5-q259": {
+"o": [
+"Predicting next week's demand for every product of Amazon",
+"Predicting overall Amazon retail demand years ahead",
+"Predicting tomorrow's stock price of Amazon shares",
+"Predicting the order of web pages visited by a user"
+],
+"oz": [
+"预测亚马逊每个产品下周的需求",
+"预测亚马逊未来数年的整体零售需求",
+"预测亚马逊股票明天的价格",
+"预测用户访问网页的顺序"
+]
+},
+"s5-q260": {
+"o": [
+"Because uncertainty is always zero for good forecasting models.",
+"It is often crucial for decisions, e.g. setting safety stocks.",
+"Because point forecasts cannot be computed any other way.",
+"Because it reduces the amount of data that the model needs."
+],
+"oz": [
+"因为好的预测模型不确定性总是零。",
+"它对决策常常至关重要，例如设定安全库存。",
+"因为否则无法计算点预测。",
+"因为它减少了模型所需的数据量。"
+]
+},
+"s5-q261": {
+"o": [
+"Because they are computed on the test set instead of the training set.",
+"Because they use too many parameters, which shrinks the intervals.",
+"Because they always assume multiplicative rather than additive seasonality.",
+"They ignore some uncertainty sources, e.g. model choice and parameters."
+],
+"oz": [
+"因为它们是在测试集而不是训练集上计算的。",
+"因为它们参数太多，导致区间变窄。",
+"因为它们总是假设乘法季节性而非加法季节性。",
+"它们忽略了一些不确定性来源，比如模型选择和参数。"
+]
+},
+"s5-q262": {
+"o": [
+"The random error term of the model",
+"The estimates of the model's parameters",
+"The choice of model for the historical data",
+"The colour scheme of the dashboard"
+],
+"oz": [
+"模型的随机误差项",
+"模型参数的估计值",
+"为历史数据选择的模型",
+"仪表盘的配色方案"
+]
+},
+"s5-q263": {
+"o": [
+"ES-RNN: a global RNN combined with local exponential smoothing",
+"The seasonal naïve method, applied separately to every series",
+"A single local ARIMA model, specified by hand for each series",
+"k-means clustering of the series followed by the mean method"
+],
+"oz": [
+"ES-RNN：全局 RNN 与局部指数平滑的结合",
+"季节朴素法，分别用于每条序列",
+"为每条序列手工设定的单个局部 ARIMA 模型",
+"先对序列做 k-means 聚类，再用均值法"
+]
+},
+"s5-q264": {
+"o": [
+"It trains one separate deep network for every single time series.",
+"XGBoost learns weights to combine standard methods from series features.",
+"It removes all seasonal patterns from the series before forecasting.",
+"It forecasts every series with the mean method and averages them."
+],
+"oz": [
+"它为每条时间序列单独训练一个深度网络。",
+"XGBoost 根据序列特征学习如何组合各种标准方法的权重。",
+"它在预测前去除序列中的所有季节性模式。",
+"它用均值法预测每条序列再取平均。"
+]
+},
+"s5-q265": {
+"o": [
+"It is flexible, with millions of parameters to learn patterns.",
+"It needs no assumptions at all about the data it is fitted to.",
+"It has few parameters, so little data is needed to fit it well.",
+"It is only as good as the data it is fed during training."
+],
+"oz": [
+"它很灵活，有数百万个参数来学习模式。",
+"它对所拟合的数据完全不需要任何假设。",
+"它参数少，所以只需少量数据就能拟合好。",
+"它的好坏完全取决于训练时喂给它的数据。"
+]
+},
+"s5-q266": {
+"o": [
+"It is a local exponential smoothing method fitted to each series.",
+"A pure deep learning global model, questioning the need for hybrids.",
+"It requires external regressors such as prices and promotions.",
+"It was the winning method of the first M competition in 1982."
+],
+"oz": [
+"它是对每条序列拟合的局部指数平滑方法。",
+"一个纯深度学习的全局模型，挑战了“必须用混合模型”的结论。",
+"它需要价格、促销等外部回归变量。",
+"它是 1982 年第一届 M 竞赛的冠军方法。"
+]
+},
+"s5-q267": {
+"o": [
+"Instability when forecasts are updated at new origins",
+"Missing values in the time series being forecast",
+"The lack of external variables for the forecasts",
+"Classification of time series into several groups"
+],
+"oz": [
+"在新的预测起点更新预测时产生的不稳定",
+"被预测时间序列中的缺失值",
+"预测缺少外部变量",
+"把时间序列分成几组"
+]
+},
+"s5-q268": {
+"o": [
+"More stable forecasts, but at the cost of a large loss in accuracy",
+"Less stable forecasts, but with a clearly higher accuracy overall",
+"More stable forecasts at no accuracy cost, acting as a regularizer",
+"No difference at all compared with the original N-BEATS model"
+],
+"oz": [
+"预测更稳定，但准确度大幅下降",
+"预测不那么稳定，但总体准确度明显更高",
+"预测更稳定且不损失准确度，起到正则化作用",
+"与原始 N-BEATS 模型完全没有差别"
+]
+},
+"s5-q269": {
+"o": [
+"Output a distribution's parameters and train on negative log-likelihood",
+"By using the mean method on the outputs of several networks",
+"By running the model only once on each of the time series",
+"By removing the output layer and reading the hidden activations"
+],
+"oz": [
+"输出一个概率分布的参数，并以负对数似然为损失训练",
+"对几个网络的输出使用均值法",
+"对每条时间序列只运行一次模型",
+"去掉输出层，直接读取隐藏层激活值"
+]
+},
+"s5-q270": {
+"o": [
+"First open data like real operations: covariates, hierarchy, intermittency.",
+"It used only annual data, so seasonal patterns could be ignored.",
+"It contained only one time series, so results were easy to compare.",
+"It banned machine learning methods, so only statistics competed."
+],
+"oz": [
+"第一个贴近真实运营的公开数据：有协变量、层级和间歇性需求。",
+"它只用年度数据，因此可以忽略季节性。",
+"它只包含一条时间序列，所以结果易于比较。",
+"它禁止机器学习方法，只有统计方法参赛。"
+]
+},
+"s5-q271": {
+"o": [
+"Seasonal naïve and the mean method",
+"Tree boosting, e.g. LightGBM, XGBoost",
+"k-means and PAM clustering methods",
+"Only N-BEATS and no other methods"
+],
+"oz": [
+"季节朴素法和均值法",
+"树提升方法，如 LightGBM、XGBoost",
+"k-means 和 PAM 聚类方法",
+"只有 N-BEATS，没有其他方法"
+]
+},
+"s5-q272": {
+"o": [
+"M5: ensembles of off-the-shelf tree learners; M4: a new RNN hybrid.",
+"Both were won by the seasonal naïve method applied to every series.",
+"M5 was won by a local ARIMA model fitted separately to each series.",
+"M4 was won by LightGBM, while M5 was won by a deep neural network."
+],
+"oz": [
+"M5：现成树模型的大量集成；M4：一个新的 RNN 混合模型。",
+"两届冠军都是对每条序列使用季节朴素法。",
+"M5 冠军是为每条序列分别拟合的局部 ARIMA。",
+"M4 冠军是 LightGBM，而 M5 冠军是深度神经网络。"
+]
+}
+}

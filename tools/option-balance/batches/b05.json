@@ -1,0 +1,422 @@
+{
+"s5-q132": {
+"o": [
+"The proportion of instances that are correctly classified at cut-off 0.5",
+"The chance that a random positive is ranked above a random negative",
+"The optimal cut-off that maximizes the accuracy of the classifier",
+"The average profit per customer that is targeted by the model"
+],
+"oz": [
+"在阈值 0.5 下被正确分类的样本比例",
+"随机抽一个正例排在随机抽一个负例前面的概率",
+"使分类器准确率最大的最优阈值",
+"模型选中的每位客户的平均利润"
+]
+},
+"s5-q133": {
+"o": [
+"This is impossible, since an AUC can never be below 0.5.",
+"The model is better than random, because its AUC is above 0.",
+"It ranks worse than random; flipping its scores gives an AUC of 0.65.",
+"The model is perfect, since its AUC is far away from 0.5."
+],
+"oz": [
+"这不可能，因为 AUC 不可能低于 0.5。",
+"模型优于随机，因为 AUC 大于 0。",
+"排序比随机还差；把得分反过来，AUC 就是 0.65。",
+"模型是完美的，因为 AUC 离 0.5 很远。"
+]
+},
+"s5-q136": {
+"o": [
+"Sort cases from high to low probability and plot the cumulative % of positives",
+"By plotting the precision of the model against its recall for every cut-off",
+"By plotting the training error of the model per epoch, from start to end",
+"By plotting the distribution of the target variable in the whole data set"
+],
+"oz": [
+"按为正的概率从高到低排序，画出累计捕获的正例百分比",
+"对每个阈值画出模型的精确率对召回率",
+"画出模型每个训练轮次的训练误差",
+"画出整个数据集中目标变量的分布"
+]
+},
+"s5-q139": {
+"o": [
+"0, at every cut-off",
+"0.5, at every cut-off",
+"1, at every cut-off",
+"It depends on the classes"
+],
+"oz": [
+"在每个阈值都是 0",
+"在每个阈值都是 0.5",
+"在每个阈值都是 1",
+"取决于类别分布"
+]
+},
+"s5-q140": {
+"o": [
+"Overall accuracy at cut-off 0.5",
+"Top 5% lift of the model",
+"R-squared of the scores",
+"The number of parameters"
+],
+"oz": [
+"阈值 0.5 下的总体准确率",
+"模型的前 5% 提升度",
+"得分的 R 方",
+"参数的数量"
+]
+},
+"s5-q141": {
+"o": [
+"It accounts for the (pooled) standard deviation of the scores",
+"Because it does not need the class means to be computed at all",
+"Because it is always larger than the simple difference of means",
+"Because it uses the class labels themselves to compute the scores"
+],
+"oz": [
+"它考虑了得分的（合并）标准差",
+"因为它完全不需要计算各类的均值",
+"因为它总比简单的均值差更大",
+"因为它直接用类别标签来计算得分"
+]
+},
+"s5-q143": {
+"o": [
+"Because a multiclass matrix has no diagonal at all.",
+"Because sensitivity can still be computed directly per class.",
+"Not all errors weigh the same: farther from the diagonal is worse.",
+"Because the rating classes are continuous rather than discrete."
+],
+"oz": [
+"因为多类混淆矩阵根本没有对角线。",
+"因为每个类仍然可以直接算出敏感度。",
+"不是所有错误都一样严重：离对角线越远越糟。",
+"因为评级类别是连续的而不是离散的。"
+]
+},
+"s5-q144": {
+"o": [
+"Cumulative accuracy when allowing a difference of 0, 1, 2, … notches",
+"The ROC curve of the rating model for each separate rating class",
+"The training loss of the rating model per iteration of the algorithm",
+"The class distribution of the ratings only, without any predictions"
+],
+"oz": [
+"允许相差 0、1、2……个等级时的累计准确率",
+"评级模型针对每个评级类别的 ROC 曲线",
+"评级模型每次迭代的训练损失",
+"只显示评级的类别分布，不含任何预测"
+]
+},
+"s5-q145": {
+"o": [
+"Use the AUC of the largest class only and ignore the other classes.",
+"Average the one-vs-rest AUCs per class, weighted by the class priors.",
+"Multiply all pairwise AUCs of the classes into one single number.",
+"It cannot be computed at all, since AUC is only defined for two classes."
+],
+"oz": [
+"只用最大类别的 AUC，忽略其他类别。",
+"对每类的一对其余 AUC 按类别先验概率加权平均。",
+"把所有类别两两之间的 AUC 相乘成一个数。",
+"根本算不出来，因为 AUC 只对两类有定义。"
+]
+},
+"s5-q148": {
+"o": [
+"It always decreases when more variables are added to the model.",
+"It is the share of target variance explained; adjusted R² corrects for size.",
+"It is mainly used to evaluate the quality of a clustering solution.",
+"It must be below zero for a regression model to be considered good."
+],
+"oz": [
+"往模型里加变量时它总会下降。",
+"它是被解释的目标方差占比；调整 R² 会对变量数做修正。",
+"它主要用来评估聚类结果的质量。",
+"回归模型要算好，它必须小于零。"
+]
+},
+"s5-q149": {
+"o": [
+"They cannot be re-used for any regression model, whatever the target.",
+"By rounding all predictions to 0 or 1 and comparing them with the target",
+"Cut the target into two classes (e.g. at the median), score with predictions",
+"By computing the AUC on the training set only, without any cut-off at all"
+],
+"oz": [
+"无论目标是什么，它们都不能用于回归模型。",
+"把所有预测四舍五入为 0 或 1，再与目标比较",
+"按阈值（如中位数）把目标切成两类，用预测值当得分",
+"只在训练集上计算 AUC，完全不用阈值"
+]
+},
+"s5-q150": {
+"o": [
+"Interpretability and justifiability",
+"Economic cost of the model",
+"Operational efficiency and regulation",
+"Number of colours in the dashboard"
+],
+"oz": [
+"可解释性与可论证性",
+"模型的经济成本",
+"运营效率与监管要求",
+"仪表盘里的颜色数量"
+]
+},
+"s5-q151": {
+"o": [
+"Whether the tested model's performance carries over to the retrained one",
+"Nothing, since more data always gives exactly the same model as before",
+"The test set should then be deleted, because it is no longer needed",
+"The AUC of the new model must then be computed on its training data"
+],
+"oz": [
+"被测试过的模型的表现能否代表重新训练后的模型",
+"什么都不用考虑，因为更多数据总会得到完全相同的模型",
+"之后应删除测试集，因为已经用不上了",
+"之后必须在训练数据上计算新模型的 AUC"
+]
+},
+"s5-q153": {
+"o": [
+null,
+null,
+null,
+"Specificity is 0 for this model."
+],
+"oz": [
+null,
+null,
+null,
+"该模型的特异度为 0。"
+]
+},
+"s5-q154": {
+"o": [
+"AIC and BIC weigh fit against complexity and only compare models on the same data.",
+"The AUC estimates the chance that a random positive ranks above a random negative.",
+"The lift of a random model is 1, whatever cut-off or share of cases is chosen.",
+"Accuracy is independent of the chosen cut-off, as it only depends on the model."
+],
+"oz": [
+"AIC 和 BIC 权衡拟合与复杂度，只用于比较同一数据上的模型。",
+"AUC 估计随机一个正例排在随机一个负例前面的概率。",
+"随机模型的提升度为 1，不管选什么阈值或比例。",
+"准确率与所选阈值无关，只取决于模型本身。"
+]
+},
+"s5-q155": {
+"o": [
+"Rows must always be the actual class, by definition.",
+"The positive class must always be the 'good' class.",
+"Which class is positive and what rows mean is a convention.",
+"The confusion matrix is only defined for regression tasks."
+],
+"oz": [
+"按定义，行必须始终表示实际类别。",
+"正类必须始终是“好”的那一类。",
+"哪一类是正类、行代表什么，都是约定俗成的。",
+"混淆矩阵只对回归任务有定义。"
+]
+},
+"s5-q156": {
+"o": [
+"It assigns the class from its k most similar past instances, e.g. by majority vote",
+"By fitting a logistic regression on all of the data and applying it to the instance",
+"By building a decision tree on the k nearest instances and applying that tree",
+"By using the class label of the instance itself to compute the similarities"
+],
+"oz": [
+"根据与它最相似的 k 个历史实例来分配类别，如多数投票",
+"在全部数据上拟合逻辑回归，再用到该实例上",
+"在 k 个最近实例上建一棵决策树，再用这棵树",
+"用该实例本身的类别标签来计算相似度"
+]
+},
+"s5-q157": {
+"o": [
+"A model with parameters is estimated during the training phase.",
+"The choice of k has no impact at all on predictive performance.",
+"No model is trained: the data is the model, and k is a hyperparameter.",
+"kNN cannot be used for regression, only for classification tasks."
+],
+"oz": [
+"训练阶段会估计一个带参数的模型。",
+"k 的选择对预测性能完全没有影响。",
+"不训练模型：数据本身就是模型，k 是超参数。",
+"kNN 不能用于回归，只能用于分类任务。"
+]
+},
+"s5-q161": {
+"o": [
+"It gets half the weight.",
+"It gets a quarter of the weight.",
+"It gets the same weight.",
+"It gets twice the weight."
+],
+"oz": [
+"权重是一半。",
+"权重是四分之一。",
+"权重相同。",
+"权重是两倍。"
+]
+},
+"s5-q162": {
+"o": [
+"Remove income from the model entirely.",
+"Use a much larger k to dilute income.",
+"Use the class label as an extra variable.",
+"Standardize or normalize the variables first."
+],
+"oz": [
+"把收入从模型中完全去掉。",
+"用大得多的 k 来稀释收入的影响。",
+"把类别标签当作额外变量。",
+"先对变量做标准化或归一化。"
+]
+},
+"s5-q164": {
+"o": [
+null,
+null,
+"The class distribution of the target",
+"The optimal number of trees to use"
+],
+"oz": [
+null,
+null,
+"目标变量的类别分布",
+"应使用的最优树数量"
+]
+},
+"s5-q165": {
+"o": [
+"Using a single, very deep model that captures every pattern in the data",
+"Combining many models, as different models capture different patterns",
+"Removing outliers before training, so that one model is enough",
+"Using only interpretable models, so that each prediction can be explained"
+],
+"oz": [
+"用一个非常深的模型捕捉数据中的所有模式",
+"组合多个模型，因为不同模型能捕捉不同的模式",
+"训练前去掉离群值，这样一个模型就够了",
+"只使用可解释的模型，让每个预测都能解释"
+]
+},
+"s5-q166": {
+"o": [
+"Cross-validation folds of the data",
+"A single random subsample, reused",
+"Stratified sampling of the test set",
+"Bootstrapping: sampling with replacement"
+],
+"oz": [
+"数据的交叉验证折",
+"重复使用同一个随机子样本",
+"对测试集做分层抽样",
+"自助法：有放回抽样"
+]
+},
+"s5-q167": {
+"o": [
+"Because stable classifiers cannot be trained on bootstrap samples at all",
+"Because only unstable classifiers are able to produce class probabilities",
+"If small sample changes barely change the model, combining adds little",
+"Because unstable classifiers are always more accurate than stable ones"
+],
+"oz": [
+"因为稳定的分类器根本无法在自助样本上训练",
+"因为只有不稳定的分类器才能输出类别概率",
+"如果样本小变化几乎不改变模型，组合就没多大用",
+"因为不稳定的分类器总比稳定的更准确"
+]
+},
+"s5-q170": {
+"o": [
+"A second-level model that takes the first-level predictions as inputs",
+"Training models one after another on reweighted training samples",
+"Taking a majority vote over trees grown on bootstrap samples",
+"Removing the input variables that receive small model weights"
+],
+"oz": [
+"一个以第一层模型的预测作为输入的第二层模型",
+"在重新加权的训练样本上依次训练模型",
+"对在自助样本上长出的树做多数投票",
+"去掉模型权重很小的输入变量"
+]
+},
+"s5-q171": {
+"o": [
+"By majority voting of the regression trees",
+"By taking the prediction of the best tree only",
+"By averaging the outcomes of the regression trees",
+"By weighting trees by their error, as in AdaBoost"
+],
+"oz": [
+"对回归树做多数投票",
+"只取最好那棵树的预测",
+"对各回归树的结果取平均",
+"像 AdaBoost 那样按误差给树加权"
+]
+},
+"s5-q172": {
+"o": [
+"Each classifier depends on the errors made by the previous one.",
+"Misclassified cases get a higher weight in the next iteration.",
+"The classifiers are learned independently, so they can run in parallel.",
+"It uses only one single bootstrap sample for all the classifiers."
+],
+"oz": [
+"每个分类器都依赖前一个分类器犯的错误。",
+"被错分的样本在下一轮得到更高的权重。",
+"各分类器独立学习，所以可以并行运行。",
+"所有分类器只用同一个自助样本。"
+]
+},
+"s5-q173": {
+"o": [
+"All cases always keep equal weights in every iteration.",
+"Correctly classified cases get a higher weight next time.",
+"Weights are chosen at random again in each new iteration.",
+"Misclassified cases weigh more, so hard cases get attention."
+],
+"oz": [
+"所有样本在每一轮都保持相同权重。",
+"被正确分类的样本下一轮权重更高。",
+"每一轮都重新随机选择权重。",
+"被错分的样本权重更高，难样本得到关注。"
+]
+},
+"s5-q176": {
+"o": [
+"The final model is a simple, unweighted majority vote of all learners.",
+"As the algorithm proceeds, weights concentrate on the hard examples.",
+"It can only use misclassification loss, not any other loss function.",
+"It cannot be used for multi-class problems, only for two classes."
+],
+"oz": [
+"最终模型是所有学习器的简单、不加权多数投票。",
+"随着算法进行，权重会集中到难样本上。",
+"它只能用误分类损失，不能用其他损失函数。",
+"它不能用于多分类问题，只能用于两类。"
+]
+},
+"s5-q177": {
+"o": [
+"It has a great many parameters that need tuning.",
+"It is very slow to run and hard to program.",
+"It risks overfitting to hard, i.e. noisy, cases.",
+"It cannot use decision trees as base learners."
+],
+"oz": [
+"它有大量需要调节的参数。",
+"它运行很慢，而且难以编程实现。",
+"它有对难样本（即噪声样本）过拟合的风险。",
+"它不能用决策树作为基学习器。"
+]
+}
+}

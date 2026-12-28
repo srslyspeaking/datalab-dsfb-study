@@ -1,0 +1,562 @@
+{
+"s5-q273": {
+"o": [
+"Its top results came partly from brute-force ensembling of 180 networks.",
+"It cannot forecast more than one step ahead for any of the series.",
+"It only works on categorical data and not on numeric time series.",
+"It requires data from randomized controlled trials to be trained."
+],
+"oz": [
+"它的顶尖结果部分来自 180 个网络的暴力集成。",
+"它对任何序列都无法预测超过一步。",
+"它只适用于分类数据，不适用于数值时间序列。",
+"它需要随机对照试验的数据来训练。"
+]
+},
+"s5-q274": {
+"o": [
+"They make DL forecasting usable when target-task data is limited.",
+"They remove the need for any data at all, even at prediction time.",
+"They only work for the very series that they were trained on.",
+"They are always local models, fitted separately to each series."
+],
+"oz": [
+"当目标任务数据有限时，它们让深度学习预测也能用。",
+"它们完全不需要任何数据，连预测时也不需要。",
+"它们只适用于训练时用过的那些序列。",
+"它们总是局部模型，为每条序列单独拟合。"
+]
+},
+"s5-q275": {
+"o": [
+"Training a model without using any data at all",
+"Train on a source set; deploy on a new one, no fine-tuning",
+"Forecasting zero periods ahead of the forecast origin",
+"Setting all of the network weights to exactly zero"
+],
+"oz": [
+"完全不用任何数据来训练模型",
+"在源数据上训练；不微调直接用于新数据",
+"预测起点之后零个时期",
+"把网络的所有权重都设为零"
+]
+},
+"s5-q276": {
+"o": [
+"From local to global forecasting models across series",
+"From point forecasts to probabilistic forecasting",
+"From global to purely hand-made judgemental forecasts",
+"Demand sensing and machine learning in the big data era"
+],
+"oz": [
+"从局部预测模型到跨序列的全局模型",
+"从点预测到概率预测",
+"从全局模型转向纯手工的判断式预测",
+"大数据时代的需求感知与机器学习"
+]
+},
+"s5-q277": {
+"o": [
+"Clusters should be as similar to each other as possible.",
+"Clustering requires a labelled target variable to learn from.",
+"Each cluster must contain the same number of instances.",
+"Homogeneous within clusters, heterogeneous between them."
+],
+"oz": [
+"各个簇之间应尽可能相似。",
+"聚类需要一个有标签的目标变量来学习。",
+"每个簇必须包含相同数量的实例。",
+"簇内同质，簇间尽可能异质。"
+]
+},
+"s5-q278": {
+"o": [
+"Starts with the complete data set and splits it into partitions.",
+"Requires the number of clusters k to be set before running.",
+"Starts from single elements and merges them step by step.",
+"Assigns each instance to its nearest centroid in every step."
+],
+"oz": [
+"从完整数据集开始，把它分割成若干部分。",
+"运行前必须设定簇的数量 k。",
+"从单个元素开始，一步步把它们合并。",
+"每一步都把每个实例分配给最近的质心。"
+]
+},
+"s5-q279": {
+"o": [
+"A distance between observations and a linkage between sets",
+"A target variable and a loss function to be minimized",
+"A learning rate and a number of training epochs",
+"Support and confidence thresholds set by the user"
+],
+"oz": [
+"观测之间的距离度量和集合之间的连接准则",
+"一个目标变量和一个要最小化的损失函数",
+"学习率和训练轮数",
+"用户设定的支持度和置信度阈值"
+]
+},
+"s5-q280": {
+"o": [
+"30.00",
+"500.0",
+"10.00",
+"≈ 22.36"
+],
+"oz": [
+"30.00",
+"500.0",
+"10.00",
+"≈ 22.36"
+]
+},
+"s5-q282": {
+"o": [
+null,
+"Remove the age variable entirely.",
+"Multiply income by 100 to match age.",
+null
+],
+"oz": [
+null,
+"把年龄变量完全去掉。",
+"把收入乘以 100 来匹配年龄。",
+null
+]
+},
+"s5-q287": {
+"o": [
+"The minimal distance between objects of both clusters is minimal.",
+"The mean distance between all objects in both clusters is minimal.",
+"The maximal distance between their objects is minimal: tight clusters.",
+"The two clusters have the same size, whatever their distance is."
+],
+"oz": [
+"两簇对象之间的最小距离最小。",
+"两簇所有对象之间的平均距离最小。",
+"两簇对象之间的最大距离最小：得到紧凑的簇。",
+"两个簇大小相同，不管它们之间距离多少。"
+]
+},
+"s5-q288": {
+"o": [
+"It is a common visualization for hierarchical clustering results.",
+"Branch lengths show the distance between the merged objects.",
+"It can help pick the number of clusters for smaller data sets.",
+"It is the standard output of the k-means clustering algorithm."
+],
+"oz": [
+"它是层次聚类结果的常用可视化方式。",
+"分支长度表示被合并对象之间的距离。",
+"对不太大的数据集，它能帮助确定簇的数量。",
+"它是 k-means 聚类算法的标准输出。"
+]
+},
+"s5-q289": {
+"o": [
+"It produces a hierarchy of nested clusters, like a dendrogram.",
+"Each case goes in exactly one of k disjoint clusters; k is set.",
+"It cannot be based on any objective function to be optimized.",
+"Its one and only algorithm is k-means, with Euclidean distance."
+],
+"oz": [
+"它产生嵌套簇的层级结构，就像树状图。",
+"每个实例只属于 k 个不重叠簇之一；k 通常由用户设定。",
+"它不能基于任何要优化的目标函数。",
+"它唯一的算法就是使用欧氏距离的 k-means。"
+]
+},
+"s5-q290": {
+"o": [
+"The result may depend on the initialization.",
+"It is not suitable for categorical data.",
+"It is not robust with respect to outliers.",
+"It cannot handle large data sets at all."
+],
+"oz": [
+"结果可能取决于初始化。",
+"它不适合分类数据。",
+"它对离群值不稳健。",
+"它根本处理不了大数据集。"
+]
+},
+"s5-q291": {
+"o": [
+"It needs each cluster's mean, which is undefined for categories.",
+"Because it requires a target variable to form the clusters.",
+"Because it can only form two clusters for categorical data.",
+"Because categorical variables always have too many outliers."
+],
+"oz": [
+"它需要每个簇的均值，而类别没有均值。",
+"因为它需要一个目标变量来形成簇。",
+"因为对分类数据它只能形成两个簇。",
+"因为分类变量总有太多离群值。"
+]
+},
+"s5-q292": {
+"o": [
+"Medoids are real observations: less outlier-sensitive, fine for categories.",
+"PAM does not need the number of clusters to be specified in advance.",
+"PAM is a hierarchical method that merges clusters step by step.",
+"PAM always produces a dendrogram instead of a flat partition."
+],
+"oz": [
+"中心点是真实观测：对离群值不那么敏感，也能用于分类数据。",
+"PAM 不需要事先指定簇的数量。",
+"PAM 是逐步合并簇的层次方法。",
+"PAM 总是输出树状图而不是扁平划分。"
+]
+},
+"s5-q293": {
+"o": [
+"Choose the number of clusters that gives the highest AUC.",
+"Plot intra-cluster distance against k and look for an elbow.",
+"Always choose k = 2, whatever the plot looks like.",
+"Choose the k that minimizes the intra-cluster distance."
+],
+"oz": [
+"选择 AUC 最高的簇数。",
+"画出簇内距离对 k 的曲线，找“肘部”。",
+"不管图形如何，总是选 k = 2。",
+"选择使簇内距离最小的 k。"
+]
+},
+"s5-q294": {
+"o": [
+"Compare cluster vs population averages, or predict cluster ID",
+"Compute the AUC of each cluster against all the others",
+"Remove the smallest cluster and interpret the rest",
+"Rerun k-means until all clusters are of exactly equal size."
+],
+"oz": [
+"把簇均值与总体均值比较，或预测簇编号",
+"计算每个簇相对其他所有簇的 AUC",
+"去掉最小的簇，再解释其余的",
+"反复运行 k-means 直到所有簇大小完全相同。"
+]
+},
+"s5-q295": {
+"o": [
+"Cluster normal behaviour, so deviating cases can be flagged.",
+"By predicting the fraud amount of each transaction directly.",
+"By removing the need for any labels in the evaluation.",
+"By computing the cost-sensitive threshold for the classifier."
+],
+"oz": [
+"对正常行为聚类，从而标记出偏离的实例。",
+"直接预测每笔交易的欺诈金额。",
+"在评估中完全不再需要标签。",
+"为分类器计算成本敏感阈值。"
+]
+},
+"s5-q298": {
+"o": [
+null,
+null,
+"support(X ∪ Y) alone",
+"support(X) × support(Y)"
+],
+"oz": [
+null,
+null,
+"仅 support(X ∪ Y)",
+"support(X) × support(Y)"
+]
+},
+"s5-q300": {
+"o": [
+"About 1.43, a complementary effect",
+"About 0.95, slight substitution",
+"Exactly 1, which means independence",
+"About 0.57, strong complementarity"
+],
+"oz": [
+"约 1.43，互补效应",
+"约 0.95，轻微替代",
+"正好为 1，表示独立",
+"约 0.57，强互补"
+]
+},
+"s5-q301": {
+"o": [
+"Tea buyers buy coffee less than average, despite the high confidence.",
+"The rule is very strong and should be used for cross-selling coffee.",
+"Tea and coffee are complements, so they should be promoted together.",
+"The rule has a lift of 4, which shows a very strong association."
+],
+"oz": [
+"尽管置信度高，买茶的人买咖啡的可能性反而低于平均。",
+"该规则很强，应用于交叉销售咖啡。",
+"茶和咖啡是互补品，应一起促销。",
+"该规则的提升度为 4，说明关联很强。"
+]
+},
+"s5-q302": {
+"o": [
+"A substitution effect between the items",
+"Independence of antecedent and consequent",
+"Complementarity: X makes Y more likely",
+"An error, since lift cannot exceed 1"
+],
+"oz": [
+"物品之间的替代效应",
+"前件与后件相互独立",
+"互补效应：买 X 让买 Y 更可能",
+"出错了，因为提升度不能超过 1"
+]
+},
+"s5-q304": {
+"o": [
+"It finds frequent itemsets above minsup, then rules above minconf.",
+"It does not require any thresholds to be specified by the user.",
+"It searches all 2ⁿ − 1 possible itemsets, without any pruning.",
+"It generates rules first and only then computes their support."
+],
+"oz": [
+"先找支持度高于 minsup 的频繁项集，再导出置信度高于 minconf 的规则。",
+"它不需要用户设定任何阈值。",
+"它不剪枝，搜索全部 2ⁿ − 1 个可能项集。",
+"它先生成规则，再计算规则的支持度。"
+]
+},
+"s5-q305": {
+"o": [
+"If an itemset is frequent, all its supersets are also frequent.",
+"If an itemset is infrequent, all its supersets are infrequent too.",
+"Only itemsets of size 1 can ever be frequent in a database.",
+"Infrequent itemsets can become frequent when items are added."
+],
+"oz": [
+"如果一个项集频繁，它的所有超集也频繁。",
+"如果一个项集不频繁，它的所有超集也不频繁。",
+"数据库中只有大小为 1 的项集可能频繁。",
+"不频繁项集加入物品后可能变得频繁。"
+]
+},
+"s5-q310": {
+"o": [
+"Rules at different taxonomy levels, e.g. Chocolate and Milk → Beer",
+"Rules with more than two items in the consequent of the rule",
+"Rules that are mined on several separate databases at once",
+"Rules whose confidence is above 100%, at any level"
+],
+"oz": [
+"在产品分类不同层级上挖掘的规则，如“巧克力和牛奶 → 啤酒”",
+"后件中包含两个以上物品的规则",
+"同时在多个独立数据库上挖掘出的规则",
+"置信度超过 100% 的规则"
+]
+},
+"s5-q312": {
+"o": [
+"<{bread, beer}, {cheese, wine}>",
+"<{milk, bread, cheese}, {spaghetti}>",
+"<{milk}, {bread}, {cheese, wine}>",
+"<{cheese, wine, spaghetti}, {milk}>"
+],
+"oz": [
+"<{bread, beer}, {cheese, wine}>",
+"<{milk, bread, cheese}, {spaghetti}>",
+"<{milk}, {bread}, {cheese, wine}>",
+"<{cheese, wine, spaghetti}, {milk}>"
+]
+},
+"s5-q313": {
+"o": [
+"Yes: {a} ⊆ {a, d} and {b, c} ⊆ {b, c, f}, in order.",
+"No, because the element {e} lies in between them.",
+"No, because {a, d} contains an extra item d.",
+"No, because the two sequences differ in length."
+],
+"oz": [
+"是：{a} ⊆ {a, d}，{b, c} ⊆ {b, c, f}，且顺序一致。",
+"否，因为元素 {e} 夹在中间。",
+"否，因为 {a, d} 多了一个物品 d。",
+"否，因为两个序列长度不同。"
+]
+},
+"s5-q314": {
+"o": [
+"No, because an item cannot appear twice in a sequence.",
+"Yes, because x appears in the first and third element.",
+"No, because the element {z} breaks the pattern.",
+"Yes, but only if y is removed from the first element."
+],
+"oz": [
+"否，因为一个物品不能在序列中出现两次。",
+"是，因为 x 出现在第一个和第三个元素中。",
+"否，因为元素 {z} 打断了模式。",
+"是，但前提是去掉第一个元素中的 y。"
+]
+},
+"s5-q315": {
+"o": [
+"Only the single itemset {A, B, C}, unordered",
+"<{A},{B},{C}>, <{A},{C},{B}>, <{A},{B,C}>",
+"Only the one sequence <{A}, {B}, {C}>",
+"Only the two: <{B}, {A}> and <{C}, {A}>"
+],
+"oz": [
+"只有单个无序项集 {A, B, C}",
+"<{A},{B},{C}>、<{A},{C},{B}>、<{A},{B,C}>",
+"只有一个序列 <{A}, {B}, {C}>",
+"只有两个：<{B}, {A}> 和 <{C}, {A}>"
+]
+},
+"s5-q316": {
+"o": [
+"Finding products often bought together in one basket",
+"Customer journeys: a customer buys X, then Y, then Z",
+"Segmenting customers into groups by their income",
+"Predicting the default probability of a borrower"
+],
+"oz": [
+"找出常在同一购物篮里一起买的商品",
+"客户旅程：客户先买 X，再买 Y，然后买 Z",
+"按收入把客户分成几组",
+"预测借款人的违约概率"
+]
+},
+"s5-q317": {
+"o": [
+"By minimizing the error between input x and its reconstruction x̂.",
+"By maximizing the AUC on a labelled target variable.",
+"By minimizing the within-cluster sum of squares of the codes.",
+"By maximizing the support of the frequent itemsets found."
+],
+"oz": [
+"最小化输入 x 与其重构 x̂ 之间的误差。",
+"最大化在有标签目标变量上的 AUC。",
+"最小化编码的簇内平方和。",
+"最大化所发现频繁项集的支持度。"
+]
+},
+"s5-q318": {
+"o": [
+"By clustering all transactions with k-means first.",
+"By flagging transactions with a large reconstruction error.",
+"By predicting the amount of each transaction.",
+"By computing association rules between known fraudsters."
+],
+"oz": [
+"先用 k-means 对所有交易聚类。",
+"把重构误差大的交易标记为异常。",
+"预测每笔交易的金额。",
+"计算已知欺诈者之间的关联规则。"
+]
+},
+"s5-q319": {
+"o": [
+"Hidden variables with the key information to rebuild the input",
+"The output layer that contains the class probabilities",
+"The training data set that is fed into the encoder",
+"The set of all outliers that were detected in the data"
+],
+"oz": [
+"含有重建输入所需关键信息的隐藏变量",
+"包含类别概率的输出层",
+"输入编码器的训练数据集",
+"数据中检测出的所有离群值"
+]
+},
+"s5-q321": {
+"o": [
+"Because they require a target variable to be computed.",
+"They summarize a sample but learn no f for new instances.",
+"Because they are too complex to compute on large data.",
+"Because they are only ever used inside dashboards."
+],
+"oz": [
+"因为计算它们需要目标变量。",
+"它们只概括样本，不学习可用于新实例的函数 f。",
+"因为它们在大数据上计算太复杂。",
+"因为它们只在仪表盘里使用。"
+]
+},
+"s5-q322": {
+"o": [
+"Without labels yet, they help understand the data and build readiness.",
+"Descriptive methods always outperform predictive ones on any task.",
+"Descriptive analytics replaces the need for labels permanently.",
+"Descriptive analytics is only used after a model has been deployed."
+],
+"oz": [
+"还没有标签时，它们有助于理解数据、做好数据准备。",
+"描述性方法在任何任务上都优于预测性方法。",
+"描述性分析能永久取代对标签的需求。",
+"描述性分析只在模型部署之后使用。"
+]
+},
+"s5-q325": {
+"o": [
+"They have far too many input variables to be interpretable.",
+"They cannot handle imbalanced churn data in any way.",
+"They are not accurate enough in terms of their AUC.",
+"They predict what happens, not what happens if we act."
+],
+"oz": [
+"它们的输入变量太多，无法解释。",
+"它们完全无法处理不平衡的流失数据。",
+"它们的 AUC 不够高。",
+"它们预测会发生什么，而不是我们行动后会发生什么。"
+]
+},
+"s5-q326": {
+"o": [
+"Outcomes are affected by the campaign: a feedback loop biases the data.",
+"Because the new model will have too few observations to train on.",
+"Because churn can no longer be observed after a campaign has run.",
+"Because the earlier model was a logistic regression, not a tree."
+],
+"oz": [
+"结果受到活动影响：反馈回路使数据有偏。",
+"因为新模型可用于训练的观测太少。",
+"因为活动之后就再也观察不到流失了。",
+"因为之前的模型是逻辑回归而不是树。"
+]
+},
+"s5-q327": {
+"o": [
+"By removing all targeted customers from the training data.",
+"By only using data from before any campaign was run.",
+"By adding past interventions as an independent variable.",
+"By increasing the number of trees in the random forest."
+],
+"oz": [
+"把所有被选中的客户从训练数据中去掉。",
+"只使用任何活动开始之前的数据。",
+"把过去的干预作为一个自变量加入模型。",
+"增加随机森林中树的数量。"
+]
+},
+"s5-q328": {
+"o": [
+"Pearl's DAG framework focuses on learning the effect of a treatment we control.",
+"Rubin's PO framework models a treatment's effect on an outcome, often one we control.",
+"Both schools of causal inference are only concerned with causal discovery.",
+"Causal machine learning differs from causal inference in WHAT is studied."
+],
+"oz": [
+"Pearl 的 DAG 框架聚焦于学习我们可控干预的效应。",
+"Rubin 的潜在结果框架研究干预对结果的效应，通常是我们可控的干预。",
+"两个因果推断学派都只关心因果发现。",
+"因果机器学习与因果推断的区别在于研究“什么”。"
+]
+},
+"s5-q332": {
+"o": [
+"Predicting churn probabilities and contacting the highest-risk customers first.",
+"Running a randomized controlled trial on every single customer in the base.",
+"Optimizing the model's hyperparameters first, and then predicting the outcome.",
+"Predict each individual's treatment effect, then pick whom to treat for most gain."
+],
+"oz": [
+"预测流失概率，并先联系风险最高的客户。",
+"对客户群中的每一位客户都做随机对照试验。",
+"先优化模型的超参数，再预测结果。",
+"先预测每个人的处理效应，再选择处理谁以获得最大收益。"
+]
+}
+}
