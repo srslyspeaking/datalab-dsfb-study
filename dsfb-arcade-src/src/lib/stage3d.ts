@@ -96,6 +96,8 @@ class Actor {
   busy: string[] = []
   /** a standing correction applied under every pose (lowers the nurse's saluting arm) */
   base: Record<string, THREE.Quaternion> = {}
+  /** the base turns of a bone's ancestors: pose turns are mapped through them so they stay about the body's own axes */
+  baseAnc: Record<string, THREE.Quaternion> = {}
   get rigged() { return !!this.bones.Hips }
   constructor(g: GLTF, skinned: boolean, statue = false) {
     this.statue = statue
@@ -144,7 +146,9 @@ class Actor {
         const bone = this.bones[n]; if (!bone) continue
         const c = this.cur[n] || [0, 0, 0], g = tgt[n] || [0, 0, 0]
         for (let i = 0; i < 3; i++) c[i] = lerp(c[i], g[i], k)
-        this.cur[n] = c; bone.quaternion.copy(this.rest[n]).multiply(q.setFromEuler(eu.set(c[0], c[1], c[2]))); if (this.base[n]) bone.quaternion.multiply(this.base[n])
+        this.cur[n] = c; q.setFromEuler(eu.set(c[0], c[1], c[2]))
+        const anc = this.baseAnc[n]; if (anc) q.premultiply(anc.clone().invert()).multiply(anc)
+        bone.quaternion.copy(this.rest[n]).multiply(q); if (this.base[n]) bone.quaternion.multiply(this.base[n])
       }
     }
     b.position.set(0, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
@@ -358,6 +362,11 @@ export class Stage3D {
     if (h.statue) {
       a.busy = h.busy || []; this.heroFx = h.fx || 0
       for (const [n, e3] of Object.entries(h.base || {})) a.base[n] = new THREE.Quaternion().setFromEuler(new THREE.Euler(...e3))
+      if (Object.keys(a.base).length) for (const [n, b] of Object.entries(a.bones)) {
+        const chain: THREE.Quaternion[] = []; let p = b.parent
+        while (p && (p as THREE.Bone).isBone) { if (a.base[p.name]) chain.unshift(a.base[p.name]); p = p.parent }
+        if (chain.length) a.baseAnc[n] = chain.reduce((m, x) => m.multiply(x), new THREE.Quaternion())
+      }
       const free = (['R', 'L'] as const).filter(x => !a.busy.includes(x))
       if (wp.kind === 'own' || !free.length) { a.style = h.style || 'sword'; a.cast = h.cast || 'R'; a.native = true }
       else {
