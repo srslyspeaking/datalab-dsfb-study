@@ -17,12 +17,20 @@ const cyl = (r: number, h: number, m: THREE.Material, x = 0, y = 0, z = 0, seg =
   const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = true; return o
 }
 
-export interface BuiltWeapon { obj: THREE.Group; tip: THREE.Object3D; arrow?: THREE.Object3D }
+export interface BuiltWeapon {
+  obj: THREE.Group; tip: THREE.Object3D; arrow?: THREE.Object3D
+  /** how it is held: one hand, a shouldered long gun (stock at the shoulder, other hand on the fore-end), or a bow */
+  hold: 'one' | 'long' | 'bow'
+  /** weapon-frame y of the butt (long guns) and of the support hand's grip on the fore-end */
+  butt?: number; fore?: number
+  /** bow only: pull the string to this weapon-frame point (null = at rest); the nocked arrow follows */
+  draw?: (nock: THREE.Vector3 | null) => void
+}
 
 export function buildWeapon(kind: ProcKind): BuiltWeapon {
   const g = new THREE.Group(), tip = new THREE.Object3D()
   const dark = std(0x2b2540, 0.6, 0.35), metal = std(0xc9cfe0, 0.9, 0.25), wood = std(0x8a5a35, 0.1, 0.7)
-  let arrow: THREE.Object3D | undefined
+  let arrow: THREE.Object3D | undefined, draw: BuiltWeapon['draw'], hold: BuiltWeapon['hold'] = 'one', butt: number | undefined, fore: number | undefined
   switch (kind) {
     case 'pistol': {
       g.add(box(0.026, 0.15, 0.024, dark, -0.012, 0.05), box(0.03, 0.03, 0.02, metal, -0.012, 0.13))
@@ -32,7 +40,7 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
     case 'rifle': {
       g.add(box(0.03, 0.34, 0.026, dark, -0.01, 0.1), cyl(0.008, 0.14, metal, -0.016, 0.33), box(0.034, 0.12, 0.024, wood, 0.0, -0.11))
       g.add(box(0.05, 0.024, 0.02, dark, 0.03, 0.0), box(0.018, 0.08, 0.018, metal, -0.035, 0.12))   // grip, scope
-      tip.position.set(-0.016, 0.4, 0); break
+      tip.position.set(-0.016, 0.4, 0); hold = 'long'; butt = -0.17; fore = 0.19; break
     }
     case 'blaster': {
       const glow = std(0x7fd8ff, 0.2, 0.3, 0x7fd8ff, 1.4)
@@ -46,11 +54,20 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
       limb.position.set(0, -r, 0); limb.rotation.z = Math.PI / 2 - arc / 2   // the arc's middle sits in the hand and bulges forward
       // tips of the arc, in the weapon frame
       const a0 = limb.rotation.z, a1 = a0 + arc, p0 = new THREE.Vector3(Math.cos(a0) * r, Math.sin(a0) * r - r, 0), p1 = new THREE.Vector3(Math.cos(a1) * r, Math.sin(a1) * r - r, 0)
-      const str = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, p0.distanceTo(p1), 4), std(0xffffff, 0, 0.9))
-      str.position.copy(p0).add(p1).multiplyScalar(0.5); str.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize())
-      g.add(limb, str, box(0.03, 0.05, 0.02, wood, 0, 0.0))
-      // a nocked arrow, hidden while it flies
-      const ar = makeArrow(); ar.position.set(0, str.position.y - 0.02, 0); g.add(ar); arrow = ar
+      const strM = std(0xffffff, 0, 0.9), seg = () => new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 1, 4), strM)
+      const s0 = seg(), s1 = seg(), up = new THREE.Vector3(0, 1, 0)
+      const span = (m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) => { m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.set(1, a.distanceTo(b), 1); m.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize()) }
+      const rest = p0.clone().add(p1).multiplyScalar(0.5)
+      g.add(limb, s0, s1, box(0.03, 0.05, 0.02, wood, 0, 0.0))
+      // a nocked arrow on the string, pointing past the grip; hidden while it flies
+      const ar = makeArrow(); g.add(ar); arrow = ar
+      const head = 0.26 + 0.035
+      draw = (nock: THREE.Vector3 | null) => {
+        const n = nock || rest; span(s0, p0, n); span(s1, n, p1)
+        const len = Math.max(0.2, Math.hypot(n.x, 0.05 - n.y, n.z))   // tail on the string, head just past the bow hand
+        ar.position.copy(n); ar.scale.set(1, len / head, 1); ar.quaternion.setFromUnitVectors(up, new THREE.Vector3(-n.x, 0.05 - n.y, -n.z).normalize())
+      }
+      draw(null); hold = 'bow'
       tip.position.set(0, 0.06, 0); break
     }
     case 'crossbow': {
@@ -59,7 +76,7 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
       limb.rotation.set(0, Math.PI / 2, Math.PI / 2 - arc / 2); limb.position.set(0, 0.2 - r, 0)
       g.add(limb)
       const ar = makeArrow(0.18); ar.position.set(-0.02, 0.06, 0); g.add(ar); arrow = ar
-      tip.position.set(-0.02, 0.22, 0); break
+      tip.position.set(-0.02, 0.22, 0); hold = 'long'; butt = -0.07; fore = 0.11; break
     }
     case 'staff': {
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), std(0xff9ed2, 0.2, 0.2, 0xff6fb5, 1.6))
@@ -74,7 +91,7 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
     }
   }
   g.add(tip)
-  return { obj: g, tip, arrow }
+  return { obj: g, tip, arrow, hold, butt, fore, draw }
 }
 
 /** an arrow pointing along +y, tail at the origin */

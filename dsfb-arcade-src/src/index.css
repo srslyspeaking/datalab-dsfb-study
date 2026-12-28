@@ -168,6 +168,8 @@ table.rs tr.extra td { background: rgba(255,214,10,.15); }
 @layer components {
   .arena .stage3d canvas { transition: opacity .22s ease; }
   .arena .stage3d canvas.fading { opacity: 0; }
+  .arena .stage3d .view-tip { position: absolute; right: 8px; bottom: 6px; z-index: 3; font-size: 12px; color: #fff; opacity: .7; background: rgba(0,0,0,.35); border: 0; padding: 2px 7px; cursor: pointer; }
+  .arena .stage3d .view-tip:hover { opacity: 1; }
   .arena .stage3d .scene-tag { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: #fff; opacity: .75; text-shadow: 0 1px 0 #000; z-index: 3; letter-spacing: .5px; }
   .arena .stage3d .loot { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; white-space: nowrap;
     background: #fff; color: #3A2A6A; font-size: 13px; padding: 3px 12px 3px 4px; border-radius: 999px; box-shadow: 0 0 0 2px #FFD36E, 0 0 18px #FF9ED2; z-index: 5; animation: lootIn .3s cubic-bezier(.2,1.6,.4,1) both; }

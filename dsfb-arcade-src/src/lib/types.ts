@@ -13,7 +13,7 @@ export interface SqlChallenge {
   id: string; page: number; chapter: string; difficulty: 1 | 2 | 3; title: string
   prompt: string; solution: string; ordered: boolean; hint: string; trap: string; keys: string[]
 }
-export type ErrorTag = 'misread' | 'confused' | 'skipped_step' | 'edge_case'
+export type ErrorTag = 'misread' | 'confused' | 'skipped_step' | 'edge_case' | 'negation' | 'term' | 'forgot' | 'wrong_tool' | 'formula' | 'arith' | 'distractor' | 'two_left' | 'changed' | 'guess' | 'rushed' | 'careless'
 export interface GraveEntry { qid: string; tag: ErrorTag; level: number; due: number; misses: number; since: number }
 export interface QStat { seen: number; correct: number; wrong: number; last: 0 | 1; at: number }
 export interface BossRun { at: number; score20: number; raw: number; correct: number; wrong: number; skipped: number; minutes: number }

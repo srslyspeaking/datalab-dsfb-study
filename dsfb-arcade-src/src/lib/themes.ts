@@ -207,7 +207,9 @@ export const HEROES: Hero[] = [
   { id: 'cap', zh: '小帽', en: 'CAP', m: 'arcade:character-gamer', preview: 'heroes/cap.png' },
 ]
 export type WeaponKind = 'own' | 'melee' | 'gun' | 'bow' | 'magic'
-export interface Weapon { id: string; zh: string; m: string; len: number; grip: number; tilt?: [number, number, number]; kind: WeaponKind; proc?: ProcKind; icon?: string }
+export interface Weapon { id: string; zh: string; m: string; len: number; grip: number; tilt?: [number, number, number]; kind: WeaponKind; proc?: ProcKind; icon?: string; two?: boolean }
+/** two-handed weapons need both hands free: a hand that holds something in the sculpt (helmet, orb, her own gun) can't take one */
+export const canHold = (h: Hero | undefined, w: Weapon | undefined) => !w?.two || !(h?.busy?.length)
 // len: length in the character's own units; grip: share of the length below the hand
 export const WEAPONS: Weapon[] = [
   { id: 'own', zh: '自带', m: '', len: 0, grip: 0, kind: 'own', icon: '✦' },
@@ -219,10 +221,10 @@ export const WEAPONS: Weapon[] = [
   { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.5, grip: 0.05, tilt: [-Math.PI / 2, 0, 0], kind: 'melee' },
   // ranged weapons (built from shapes in weapons3d.ts; for the anime heroines)
   { id: 'pistol', zh: '手枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'pistol', icon: '🔫' },
-  { id: 'rifle', zh: '步枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'rifle', icon: '︻' },
+  { id: 'rifle', two: true, zh: '步枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'rifle', icon: '︻' },
   { id: 'blaster', zh: '光线枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'blaster', icon: '⚡' },
-  { id: 'bow', zh: '长弓', m: '', len: 0, grip: 0, kind: 'bow', proc: 'bow', icon: '🏹' },
-  { id: 'crossbow', zh: '弩', m: '', len: 0, grip: 0, kind: 'bow', proc: 'crossbow', icon: '➶' },
+  { id: 'bow', two: true, zh: '长弓', m: '', len: 0, grip: 0, kind: 'bow', proc: 'bow', icon: '🏹' },
+  { id: 'crossbow', two: true, zh: '弩', m: '', len: 0, grip: 0, kind: 'bow', proc: 'crossbow', icon: '➶' },
   { id: 'staff', zh: '法杖', m: '', len: 0, grip: 0, kind: 'magic', proc: 'staff', icon: '🔮' },
   { id: 'wand', zh: '魔杖', m: '', len: 0, grip: 0, kind: 'magic', proc: 'wand', icon: '🪄' },
 ]

@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { FoeInfo, Tier } from './foes3d'
 import { buildWeapon, makeArrow, type BuiltWeapon } from './weapons3d'
-import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, type Theme, type Prop, type Scatter, type Air } from './themes'
+import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, canHold, type Theme, type Prop, type Scatter, type Air } from './themes'
 export type { FoeInfo, Tier }
 
 const BASE = `${import.meta.env.BASE_URL}assets/3d/`
@@ -98,6 +98,11 @@ class Actor {
   base: Record<string, THREE.Quaternion> = {}
   /** the base turns of a bone's ancestors: pose turns are mapped through them so they stay about the body's own axes */
   baseAnc: Record<string, THREE.Quaternion> = {}
+  /** two-handed weapons: how the weapon sits in the hand (see weapons3d) and where the foe is */
+  hold: 'one' | 'long' | 'bow' = 'one'
+  wpn?: { holder: THREE.Object3D; built: BuiltWeapon }
+  aim?: THREE.Vector3
+  private ik = { main: 0, off: 0, raise: 0 }
   get rigged() { return !!this.bones.Hips }
   constructor(g: GLTF, skinned: boolean, statue = false) {
     this.statue = statue
@@ -152,6 +157,118 @@ class Actor {
       }
     }
     b.position.set(0, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
+    if (this.rigged && this.wpn && this.hold !== 'one') this.twoHands(dt, t)
+  }
+
+  /* ---------- two-handed holds, placed with two-bone IK on top of the pose above ----------
+     Long gun (rifle, crossbow): the butt sits in the pocket of the shooting shoulder, the shooting hand is on the
+     grip, the support hand under the fore-end; both elbows hang down. Ready / aiming: level at the foe; otherwise
+     low ready (stock still in the shoulder, muzzle down about 35°). Bow: the bow arm is straight toward the foe,
+     the drawing hand pulls the string to the anchor under the jaw with its elbow up behind, in line with the arrow;
+     on release the string snaps back and the drawing hand follows through backward along the jaw. */
+  private twoHands(dt: number, t: number) {
+    const { holder, built } = this.wpn!, W = this.cast, O = W === 'R' ? 'L' : 'R', B = this.bones
+    if (!B['UpperArm' + W] || !B['UpperArm' + O] || !B.Head) return
+    const p = this.pose, aiming = /holding|crouch|attack|melee|jump/.test(p), cheer = /emote-yes|positive/.test(p)
+    const bow = this.hold === 'bow'
+    // target weights: main hand / support (or drawing) hand / raised to aim
+    let main = 1, off = 1, raise = aiming ? 1 : 0
+    if (bow) { main = aiming ? 1 : 0; off = aiming ? (/attack|melee|jump/.test(p) ? (t < 0.55 ? 1 : 0) : 1) : 0 }
+    if (cheer) { main = 0; off = 0; raise = 0 }
+    const k = Math.min(1, dt * 10)
+    this.ik.main += (main - this.ik.main) * k; this.ik.off += (off - this.ik.off) * k; this.ik.raise += (raise - this.ik.raise) * k
+    const wm = this.ik.main, wo = this.ik.off, wr = this.ik.raise
+    this.root.updateMatrixWorld(true)
+    const V = () => new THREE.Vector3(), wp = (n: string) => B[n].getWorldPosition(V())
+    const sW = wp('UpperArm' + W), sO = wp('UpperArm' + O), head = wp('Head'), sc = B['Hand' + W].getWorldScale(V()).x
+    const up = new THREE.Vector3(0, 1, 0)
+    // aim: horizontal toward the foe (or straight ahead of the stage), a little pitch toward its chest
+    const fwd = this.aim ? this.aim.clone().sub(sW) : new THREE.Vector3(1, 0, 0)
+    const pitch = Math.max(-0.25, Math.min(0.2, Math.atan2(fwd.y, Math.hypot(fwd.x, fwd.z))))
+    fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(1, 0, 0); fwd.normalize()
+    const side = sW.clone().sub(sO); side.addScaledVector(up, -side.dot(up)); side.addScaledVector(fwd, -side.dot(fwd))
+    if (side.lengthSq() < 1e-8) side.crossVectors(fwd, up); side.normalize()        // from the support shoulder to the main one
+    const shw = Math.max(0.02, sW.distanceTo(sO))
+    // weapon frame: +y along the barrel / arrow, +x "down"; rel = its turn inside the hand
+    const rel = holder.quaternion.clone().multiply(holder.children[0].quaternion), off3 = holder.position.clone().multiplyScalar(sc)
+    const frame = (dir: THREE.Vector3) => {
+      const y = dir.clone().normalize(), x = up.clone().addScaledVector(y, -up.dot(y)).normalize().negate(), z = new THREE.Vector3().crossVectors(x, y)
+      return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z))
+    }
+    const handFor = (wq: THREE.Quaternion) => wq.clone().multiply(rel.clone().invert())
+    const wristFor = (grip: THREE.Vector3, hq: THREE.Quaternion) => grip.clone().sub(off3.clone().applyQuaternion(hq))
+    if (!bow) {
+      // recoil: the gun kicks back into the shoulder and the muzzle climbs a little, then settles
+      const kick = /attack|melee|jump/.test(p) && t < 0.4 ? Math.exp(-((t * 9) % 1) * 6) : 0
+      const lowA = 0.6 * (1 - wr), aimA = pitch * wr + 0.07 * kick
+      const dir = fwd.clone().multiplyScalar(Math.cos(aimA - lowA)).addScaledVector(up, Math.sin(aimA - lowA))
+      dir.addScaledVector(side, -0.18 * (1 - wr)).normalize()                          // at low ready the muzzle drifts toward the body's centre line
+      const pocket = sW.clone().addScaledVector(side, -0.22 * shw).addScaledVector(fwd, 0.02 * sc - 0.012 * sc * kick).addScaledVector(up, -0.03 * sc)
+      const wq = frame(dir), down = new THREE.Vector3(1, 0, 0).applyQuaternion(wq)
+      const grip = pocket.clone().addScaledVector(dir, -(built.butt ?? -0.15) * sc)
+      const hq = handFor(wq)
+      this.reach(W, wristFor(grip, hq), up.clone().negate().addScaledVector(side, 0.7).addScaledVector(fwd, -0.2), wm, hq)
+      const fore = grip.clone().addScaledVector(dir, (built.fore ?? 0.15) * sc).addScaledVector(down, 0.03 * sc)
+      const sq = wq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), W === 'R' ? -Math.PI / 2 : Math.PI / 2))
+      this.reach(O, fore.addScaledVector(dir, -0.02 * sc), up.clone().negate().addScaledVector(side, -0.25), wo, handFor(sq))
+      // cheek on the stock: the head tips toward the shooting shoulder and down a little while aiming
+      if (wr > 0.01) { const hb = B.Head, q = new THREE.Quaternion().setFromAxisAngle(fwd, (W === 'R' ? -0.18 : 0.18) * wr * wm).multiply(new THREE.Quaternion().setFromAxisAngle(side.clone().cross(up).normalize(), 0)); this.turnWorld(hb, q) }
+    } else {
+      // the anchor under the jaw on the drawing side; the arrow runs from it toward the foe
+      const anchor = head.clone().addScaledVector(up, -0.035 * sc).addScaledVector(side, -0.2 * shw).addScaledVector(fwd, 0.035 * sc)
+      const dir = fwd.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(up, Math.sin(pitch)).normalize()
+      // straight bow arm: the grip is where the arrow line meets her arm's reach from the bow shoulder
+      const U = B['UpperArm' + W], L = B['LowerArm' + W], H = B['Hand' + W]
+      const reachLen = (wp(L.name).distanceTo(sW) + wp(H.name).distanceTo(wp(L.name))) * 0.97 + off3.length() * 0.6
+      const a = anchor.clone().sub(sW), pb = a.dot(dir), c = a.lengthSq() - reachLen * reachLen
+      const len = -pb + Math.sqrt(Math.max(0, pb * pb - c))
+      const grip = anchor.clone().addScaledVector(dir, Math.max(0.15 * sc, len))
+      const wq = frame(grip.clone().sub(anchor)), hq = handFor(wq)
+      void U
+      this.reach(W, wristFor(grip, hq), side.clone().addScaledVector(up, -0.6), wm, hq)
+      // drawing hand: on the string at the anchor; after the release it follows through backward along the jaw
+      const rel2 = /attack|melee|jump/.test(p) ? ease.out(Math.min(1, t / 0.1)) : 0
+      const hand = anchor.clone().addScaledVector(dir, -(0.045 + 0.07 * rel2) * sc).addScaledVector(side, -0.025 * sc * rel2)
+      this.reach(O, hand, fwd.clone().negate().addScaledVector(up, 0.35).addScaledVector(side, -0.3), wo)
+      // the string follows the drawing fingers while she draws; it snaps back on the release
+      if (built.draw) {
+        holder.updateMatrixWorld(true)
+        const inv = new THREE.Matrix4().copy(built.obj.matrixWorld).invert()
+        const n = rel2 > 0 || wo < 0.05 ? null : anchor.clone().applyMatrix4(inv)
+        if (n && wo < 0.999) n.lerp(new THREE.Vector3(0, -0.12, 0), 1 - wo)
+        built.draw(n)
+      }
+      // eyes over the arrow: the head turns to the foe and tips toward the drawing hand
+      if (wm > 0.01) this.turnWorld(B.Head, new THREE.Quaternion().setFromAxisAngle(fwd, (W === 'R' ? 0.12 : -0.12) * wm))
+    }
+  }
+  /** turn a bone by a world-space rotation */
+  private turnWorld(b: THREE.Object3D, q: THREE.Quaternion) {
+    const pw = b.parent!.getWorldQuaternion(new THREE.Quaternion()), bw = b.getWorldQuaternion(new THREE.Quaternion())
+    b.quaternion.copy(pw.invert().multiply(q.clone().multiply(bw))); b.updateMatrixWorld(true)
+  }
+  /** two-bone IK for one arm: wrist to `target`, elbow toward `pole`, blended with the pose by `w`; optional hand turn */
+  private reach(side: string, target: THREE.Vector3, pole: THREE.Vector3, w: number, hand?: THREE.Quaternion) {
+    if (w < 0.001) return
+    const U = this.bones['UpperArm' + side], L = this.bones['LowerArm' + side], H = this.bones['Hand' + side]
+    if (!U || !L || !H) return
+    const S = U.getWorldPosition(new THREE.Vector3()), E = L.getWorldPosition(new THREE.Vector3()), Wr = H.getWorldPosition(new THREE.Vector3())
+    const a = S.distanceTo(E), b = E.distanceTo(Wr), d = target.clone().sub(S)
+    const dl = Math.min(Math.max(d.length(), Math.abs(a - b) + 1e-4), (a + b) * 0.999), dn = d.normalize()
+    const x = (a * a - b * b + dl * dl) / (2 * dl), h = Math.sqrt(Math.max(0, a * a - x * x))
+    const pp = pole.clone().addScaledVector(dn, -pole.dot(dn)); if (pp.lengthSq() < 1e-8) pp.copy(E).sub(S).addScaledVector(dn, -E.clone().sub(S).dot(dn)); pp.normalize()
+    const Et = S.clone().addScaledVector(dn, x).addScaledVector(pp, h), Tt = S.clone().addScaledVector(dn, dl)
+    const aim = (bone: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3) => {
+      const q = new THREE.Quaternion().setFromUnitVectors(from.normalize(), to.normalize())
+      this.turnWorld(bone, new THREE.Quaternion().slerp(q, w))
+    }
+    aim(U, E.clone().sub(S), Et.clone().sub(S))
+    const E2 = L.getWorldPosition(new THREE.Vector3()), W2 = H.getWorldPosition(new THREE.Vector3())
+    aim(L, W2.sub(E2), Tt.sub(E2))
+    if (hand) {
+      const cur = H.getWorldQuaternion(new THREE.Quaternion())
+      this.turnWorld(H, cur.clone().slerp(hand, w).multiply(cur.clone().invert()))
+    }
   }
   /** world position of a bone (the casting hand, the muzzle) */
   bonePos(name: string, out = new THREE.Vector3()) { const b = this.bones[name]; if (b) b.getWorldPosition(out); else out.copy(this.root.position).setY(0.8); return out }
@@ -184,9 +301,35 @@ export class Stage3D {
   private readyK = 0; private readyTarget = 0
   cue: (k: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom' | 'hit' | 'ko' | 'hurt' | 'loot' | 'blocked' | 'coin' | 'revive' | 'ready' | 'run' | 'step' | 'retreat') => void = () => {}
   onFade: (hidden: boolean) => void = () => {}
+  /** the player's own view: drag to orbit, wheel / pinch to zoom, double-click to reset */
+  orbit = { yaw: 0, pitch: 0, dist: 1 }
+  private orbitTo = { yaw: 0, pitch: 0, dist: 1 }
+  private orbitOff?: () => void
+  resetView() { this.orbitTo = { yaw: 0, pitch: 0, dist: 1 } }
+  private bindOrbit(el: HTMLCanvasElement) {
+    const pts = new Map<number, { x: number; y: number }>(); let pinch = 0
+    const clamp = () => { const o = this.orbitTo; o.yaw = Math.max(-2.6, Math.min(2.6, o.yaw)); o.pitch = Math.max(-0.35, Math.min(0.9, o.pitch)); o.dist = Math.max(0.35, Math.min(1.8, o.dist)) }
+    const span = () => { const [a, b] = [...pts.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0 }
+    const down = (e: PointerEvent) => { el.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) pinch = span() }
+    const move = (e: PointerEvent) => {
+      const p = pts.get(e.pointerId); if (!p) return
+      if (pts.size === 1) { this.orbitTo.yaw -= (e.clientX - p.x) * 0.008; this.orbitTo.pitch += (e.clientY - p.y) * 0.006 }
+      p.x = e.clientX; p.y = e.clientY
+      if (pts.size === 2) { const d = span(); if (pinch && d) this.orbitTo.dist *= pinch / d; pinch = d }
+      clamp()
+    }
+    const up = (e: PointerEvent) => { pts.delete(e.pointerId); pinch = 0 }
+    const wheel = (e: WheelEvent) => { e.preventDefault(); this.orbitTo.dist *= Math.exp(e.deltaY * 0.0012); clamp() }
+    const dbl = () => this.resetView()
+    el.style.touchAction = 'none'; el.style.cursor = 'grab'
+    el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
+    el.addEventListener('wheel', wheel, { passive: false }); el.addEventListener('dblclick', dbl)
+    this.orbitOff = () => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); el.removeEventListener('dblclick', dbl) }
+  }
 
   constructor(canvas: HTMLCanvasElement, opts: { theme: string; hero: string; weapon: string }) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+    this.bindOrbit(canvas)
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1))
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -350,8 +493,9 @@ export class Stage3D {
     const h = HERO_BY_ID[heroId] || HEROES[0], wp0 = WEAPON_BY_ID[weaponId] || WEAPON_BY_ID.sword
     if (h.id === this.heroId && wp0.id === this.weaponId) return
     // block figures can only swing the melee models; the heroines can use anything
-    const wp = !h.statue && !wp0.m ? WEAPON_BY_ID.sword : wp0
+    let wp = !h.statue && !wp0.m ? WEAPON_BY_ID.sword : wp0
     // "自带" for a sword heroine means her usual short sword
+    if (!canHold(h, wp)) wp = WEAPON_BY_ID.own   // both hands needed, but one is busy
     const wm = wp.kind === 'own' && (h.style || 'sword') === 'sword' ? WEAPON_BY_ID.sword : wp
     const token = ++this.heroToken
     const [g, wg] = await Promise.all([load(h.m), wm.m ? load(wm.m) : Promise.resolve(null)])
@@ -370,7 +514,7 @@ export class Stage3D {
       const free = (['R', 'L'] as const).filter(x => !a.busy.includes(x))
       if (wp.kind === 'own' || !free.length) { a.style = h.style || 'sword'; a.cast = h.cast || 'R'; a.native = true }
       else {
-        a.native = false; a.cast = free[0]
+        a.native = false; a.cast = free[0]   // two-handed weapons also take the other hand, even if it holds something
         a.style = wp.kind === 'gun' ? 'gun' : wp.kind === 'bow' ? 'bow' : wp.kind === 'magic' ? 'magic' : 'sword'
         if (wp.proc) built = buildWeapon(wp.proc)
       }
@@ -384,6 +528,7 @@ export class Stage3D {
         const holder = new THREE.Group(), inner = new THREE.Group(); inner.add(built.obj)
         inner.rotation.z = -Math.PI / 2 + (a.style === 'magic' ? 0.9 : 0.05); holder.add(inner); holder.position.set(0.012, -0.04, 0)
         hand.add(holder); this.weapon = holder; this.weaponTip = built.tip; this.nockedArrow = built.arrow
+        a.hold = built.hold; a.wpn = { holder, built }
       } else if (a.style === 'sword' && hand && wg) {   // a real weapon in her hand, blade forward
         const w = wg.scene.clone(true); shadowy(w)
         const wb = boxOf(w), len = Math.max(wb.max.y - wb.min.y, 0.01), holder = new THREE.Group(), inner = new THREE.Group()
@@ -779,6 +924,7 @@ export class Stage3D {
     this.raf = 0
     if (!this.visible) return
     const dt = Math.min(0.05, this.clock.getDelta()), live = this.frozen > 0 ? 0 : dt
+    if (this.hero && this.foe) this.hero.aim = this.head(this.foe)
     this.hero?.update(live); this.foe?.update(live)
     this.readyK += (this.readyTarget - this.readyK) * Math.min(1, dt * 12)
     if (this.armL && this.readyK > 0.001) {   // weapon arm raised up in front, body turned a little toward the foe
@@ -828,11 +974,26 @@ export class Stage3D {
     this.zoom += (this.zoomTo - this.zoom) * Math.min(1, dt * (this.zoomTo > this.zoom ? 9 : 4))
     const z = this.lite ? 0 : this.zoom, fx = this.hero && this.foe ? (this.hero.root.position.x + this.foe.root.position.x) / 2 : 0.05
     c.position.copy(this.camBase).lerp(new THREE.Vector3(fx + 0.1, 1.5, 4.1), z * 0.5)
+    const look = new THREE.Vector3(lerp(0.05, fx, z * 0.6), lerp(0.6, 0.72, z), 0.2)
+    { // the player's orbit around the look point
+      const o = this.orbit, g = this.orbitTo, kk = Math.min(1, dt * 10)
+      o.yaw += (g.yaw - o.yaw) * kk; o.pitch += (g.pitch - o.pitch) * kk; o.dist += (g.dist - o.dist) * kk
+      if (o.dist < 1 && this.hero) {   // zooming in closes on the hero, not on the empty middle of the stage
+        const hp = this.hero.root.position, f = Math.min(1, (1 - o.dist) / 0.6)
+        look.lerp(new THREE.Vector3(hp.x, 0.75, hp.z), f)
+      }
+      if (Math.abs(o.yaw) + Math.abs(o.pitch) + Math.abs(o.dist - 1) > 1e-4) {
+        const v = c.position.clone().sub(look), r = v.length() * o.dist
+        const el0 = Math.asin(Math.max(-1, Math.min(1, v.y / v.length()))), az0 = Math.atan2(v.x, v.z)
+        const el1 = Math.max(0.02, Math.min(1.35, el0 + o.pitch)), az1 = az0 + o.yaw
+        c.position.set(look.x + r * Math.cos(el1) * Math.sin(az1), look.y + r * Math.sin(el1), look.z + r * Math.cos(el1) * Math.cos(az1))
+      }
+    }
     if (this.shakeT > 0) { this.shakeT -= dt * 1000; const d = Math.max(0, this.shakeT / this.shakeDur) ** 2, j = this.shakeAmp * d
       c.position.x += (Math.random() * 2 - 1) * j + this.shakeDir * j * 0.6; c.position.y += (Math.random() * 2 - 1) * j * 0.6 }
     if (this.punchT > 0) this.punchT = Math.max(0, this.punchT - dt * 5)
     c.fov = this.fovBase - 2.2 * Math.sin(this.punchT * Math.PI); c.updateProjectionMatrix()
-    c.lookAt(lerp(0.05, fx, z * 0.6), lerp(0.6, 0.72, z), 0.2)
+    c.lookAt(look)
     this.renderer.render(this.scene, c)
     this.raf = requestAnimationFrame(this.loop)
   }
@@ -840,5 +1001,5 @@ export class Stage3D {
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h
     const k = Math.max(1, 1.75 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
-  dispose() { cancelAnimationFrame(this.raf); this.visible = false; this.renderer.dispose() }
+  dispose() { cancelAnimationFrame(this.raf); this.visible = false; this.orbitOff?.(); this.renderer.dispose() }
 }

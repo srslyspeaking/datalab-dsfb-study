@@ -36,7 +36,7 @@ export default function Graveyard() {
       <div className="frame red p-5">
         <h1 className="px text-[20px] text-[var(--red)] mt-0">GRAVEYARD · 错题复活队列</h1>
         <p className="text-[var(--muted)] m-0">答错或超时的题会留在这里，按 10 分钟 → 1 天 → 3 天 → 7 天的间隔回来。每次答对，它就往后推一格。</p>
-        <div className="flex flex-wrap gap-3 mt-4">{ERROR_TAGS.map(t => <span key={t.id} className="badge text-[var(--amber)]">{t.label} {byTag[t.id]}</span>)}</div>
+        <div className="flex flex-wrap gap-3 mt-4">{ERROR_TAGS.filter(t => byTag[t.id]).map(t => <span key={t.id} className="badge text-[var(--amber)]">{t.label} {byTag[t.id]}</span>)}{!all.length && <span className="badge text-[var(--muted)]">还没有错题</span>}</div>
         <Link to="/notes" className="btn cyan mt-5 mr-3 no-underline">📝 错题笔记本</Link><button className="btn red mt-5" disabled={!due.length} onClick={() => { const ids = due.map(g => g.qid); setRun(ids); setI(0); battle.reset({ foeMax: ids.length * 100, foeHp: ids.length * 100, heroHp: save.hp.value, heroMax: 5, tier: QMAP[ids[0]]?.difficulty || 1 }) }}>☠ 开始复活战（{due.length} 题到期）</button>
       </div>
       <div className="frame p-4">

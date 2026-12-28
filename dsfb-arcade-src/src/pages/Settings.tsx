@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useStore } from '../lib/store'
-import { HERO_BY_ID, HEROES, WEAPONS, THEMES, FOODS, THEME_BY_ID } from '../lib/themes'
+import { HERO_BY_ID, HEROES, WEAPONS, THEMES, FOODS, THEME_BY_ID, canHold } from '../lib/themes'
 import { STAGES } from '../lib/config'
 import type { Stage3D } from '../lib/stage3d'
 
@@ -26,6 +26,7 @@ function Preview({ hero, weapon, theme }: { hero: string; weapon: string; theme:
   return (
     <div ref={box} className="arena frame relative" style={{ height: 220, background: `radial-gradient(120% 90% at 50% 20%, ${t.bg[0]} 0%, ${t.bg[1]} 72%)` }}>
       <canvas ref={cv} aria-label="角色预览" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      <button className="vt" onClick={() => st.current?.resetView()} style={{ position: 'absolute', right: 8, bottom: 6, fontSize: 12, color: '#fff', opacity: 0.75, background: 'rgba(0,0,0,.35)', border: 0, padding: '2px 7px', cursor: 'pointer' }}>⟲ 拖动旋转 · 滚轮缩放 · 点我复位</button>
       <div className="px absolute left-2 bottom-2 text-[12px] text-white opacity-80">{t.en} · {t.zh}</div>
     </div>
   )
@@ -57,13 +58,13 @@ export default function Settings() {
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">武器</h2>
               <p className="m-0 text-[13px] text-[var(--muted)]">{HERO_BY_ID[save.hero]?.statue
-                ? '近战会冲上去砍，枪会开火，弓会射箭，法杖和魔杖会放法术。“自带”= 她原本的打法。手里本来拿着东西（头盔、宝珠、敬礼）的那只手不会乱动，武器会拿在另一只手。'
+                ? '近战会冲上去砍，枪会开火，弓会射箭，法杖和魔杖会放法术。“自带”= 她原本的打法。步枪、长弓、弩要双手操作；手里本来拿着东西（头盔、宝珠、自己的枪）的主角腾不出手，这三样就用不了。'
                 : '方块小人只能用近战武器；枪、弓和法杖给二次元主角用。'}</p>
               <div className="flex gap-2 flex-wrap">
                 {WEAPONS.filter(w => HERO_BY_ID[save.hero]?.statue || w.kind === 'melee').map(w => (
-                  <button key={w.id} className={`btn sm ${save.weapon === w.id ? 'cyan' : ''} flex items-center gap-2`} onClick={() => setLook({ weapon: w.id })} aria-pressed={save.weapon === w.id}>
+                  <button key={w.id} className={`btn sm ${save.weapon === w.id && canHold(HERO_BY_ID[save.hero], w) ? 'cyan' : ''} flex items-center gap-2`} disabled={!canHold(HERO_BY_ID[save.hero], w)} title={canHold(HERO_BY_ID[save.hero], w) ? undefined : '要双手，她有一只手拿着东西'} style={canHold(HERO_BY_ID[save.hero], w) ? undefined : { opacity: 0.4 }} onClick={() => setLook({ weapon: w.id })} aria-pressed={save.weapon === w.id}>
                     {w.m ? <img src={`${ASSETS}previews/weapons/${w.id}.png`} alt="" width={28} height={28} /> : <span className="text-[20px] leading-none w-[28px] text-center">{w.icon}</span>}{w.zh}
-                    <small className="opacity-60">{w.kind === 'gun' ? '射击' : w.kind === 'bow' ? '弓箭' : w.kind === 'magic' ? '法术' : w.kind === 'own' ? '' : '近战'}</small>
+                    <small className="opacity-60">{w.two ? '双手 · ' : ''}{w.kind === 'gun' ? '射击' : w.kind === 'bow' ? '弓箭' : w.kind === 'magic' ? '法术' : w.kind === 'own' ? '' : '近战'}</small>
                   </button>))}
               </div>
             </div>
