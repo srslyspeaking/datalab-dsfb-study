@@ -22,10 +22,10 @@ function add(r) {
     options: r.o.map((t, i) => ({ text: String(t), note: '', ...(r.oz && r.oz[i] && r.oz[i] !== t ? { zh: String(r.oz[i]) } : {}) })),
     answer: r.a, oneLine: firstSentence(r.e || '') || ('正确答案：' + String.fromCharCode(65 + r.a)), steps: r.e ? [{ label: '解析', text: String(r.e) }] : [], traps: [],
     refs: r.p ? [{ lesson: r.l, page: r.p, file: r.l, title: r.t || '' }] : [], hint: r.t ? `相关课件：${r.l} p.${r.p} · ${r.t}` : '回想这一章的核心定义', keys: [],
-    src: r.s,
+    src: r.s, ...(r.img ? { img: r.img } : {}), ...(r.p ? { slide: `slide-pages/${r.l}/page-${String(r.p).padStart(3, '0')}.webp` } : {}), ...(r.v ? { verified: true } : {}),
   })
 }
-for (const q of PRACTICE_DATA) add({ id: q.i, s: q.s, l: q.l, p: q.p, t: q.t, q: q.q, qz: q.qz, o: q.o, oz: q.oz, a: q.a, e: q.e })
+for (const q of PRACTICE_DATA) add({ id: q.i, s: q.s, l: q.l, p: q.p, t: q.t, q: q.q, qz: q.qz, o: q.o, oz: q.oz, a: q.a, e: q.e, img: q.img, v: q.v })
 for (const q of DSFB_EXTRA_QUESTIONS) add({ id: q.id, s: 'exam-style', l: q.lessonId, p: q.lessonPage, t: q.lessonPageTitle, q: q.question, qz: q.questionZh, o: q.options, oz: q.optionZh, a: q.answer, e: q.explanation })
 const ids = new Set(); for (const q of out) { if (ids.has(q.id)) q.id += '-x'; ids.add(q.id) }
 fs.writeFileSync(path.join(__dirname, '../src/data/questions.json'), JSON.stringify(out))

@@ -10,6 +10,8 @@ import { Float } from './Float'
 import { NoteBox, type NoteBoxHandle } from './NoteBox'
 
 const L = 'ABCD'
+/** the study site that holds the slide pages and question figures (one folder up from the arcade) */
+const SITE = import.meta.env.DEV ? '/' : '../'
 let zhOpen = false   // 中文翻译：默认折叠，本次打开期间记住
 export interface Outcome { correct: boolean; choice: number | null; hinted: boolean; mult: number; gained: number }
 
@@ -76,6 +78,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       </div>
       {save.hp.value <= 0 && !revive && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">GAME OVER · CONTINUE?</span> 今天的 5 颗心用完了：继续答题照样记录进度和错题，但不再加分，明天恢复。</div>}
       <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}>{q.q}</h2>
+      {q.img && <img src={SITE + q.img} alt="题目附图" loading="lazy" className="block max-w-full mb-4 rounded-xl border border-[var(--line)] bg-white" />}
       {q.zh && <div className="mb-4">
         <button className="btn sm" aria-expanded={zh} onClick={() => setZh(!zh)}>{zh ? '收起中文 ▲' : '中文翻译 ▼'} <span className="text-[var(--muted)]">T</span></button>
         {zh && <p className="mt-2 mb-0 pl-3 border-l-2 border-[var(--cyan)] text-[15px] leading-relaxed text-[var(--muted)]">{q.zh}</p>}
@@ -102,6 +105,10 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       </div>
       {done && sel !== q.answer && <div className="mt-4"><TagMenu value={tag} onPick={pickTag} /></div>}
       {done && <div className="mt-3"><NoteBox ref={note} q={q} wrong={sel !== q.answer} /></div>}
+      {done && q.slide && <details className="mt-3" open={!!q.verified || !!q.img}>
+        <summary className="cursor-pointer px text-[14px] text-[var(--cyan)]">📄 课件原页 p.{q.source_page}</summary>
+        <a href={SITE + q.slide} target="_blank" rel="noreferrer"><img src={SITE + q.slide} alt={`课件第 ${q.source_page} 页`} loading="lazy" className="block max-w-full mt-2 rounded-xl border border-[var(--line)]" /></a>
+      </details>}
       {done && <Review q={q} choice={sel} />}
     </motion.article>
   )

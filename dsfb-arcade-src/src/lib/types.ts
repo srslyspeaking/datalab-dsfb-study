@@ -6,7 +6,7 @@ export interface Ref { lesson: string; page: number; file: string; title: string
 export interface Question {
   id: string; stage: string; chapter: string; type: 'mcq'; difficulty: 1 | 2 | 3
   origin: Origin; kind: Kind; source_file: string; source_page: number | null
-  q: string; zh?: string; options: Option[]; answer: number; oneLine: string
+  q: string; zh?: string; img?: string; slide?: string; verified?: boolean; options: Option[]; answer: number; oneLine: string
   steps: Step[]; traps: string[]; refs: Ref[]; hint: string; keys: string[]
 }
 export interface SqlChallenge {

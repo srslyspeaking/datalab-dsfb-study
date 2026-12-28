@@ -22,7 +22,7 @@ let y0 = 1e9, y1 = -1e9; for (let i = 1; i < pos.length; i += 3) { y0 = Math.min
 const K = 1 / (y1 - y0); for (let i = 0; i < pos.length; i += 3) { pos[i] *= K; pos[i + 1] = (pos[i + 1] - y0) * K; pos[i + 2] *= K }
 const tf0 = tf; const tfn = p => { const q = tf0(p); return [q[0] * K, (q[1] - y0) * K, q[2] * K] }
 P.setArray(pos); meshNode.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-const L = {}; for (const k in M) if (k !== 'rot' && k !== 'rad') L[k] = tfn(M[k])
+const L = {}; for (const k in M) if (!['rot', 'rad', 'base', 'seam', 'armMaxY'].includes(k)) L[k] = tfn(M[k])
 if (process.env.BAKED_OUT) fs.writeFileSync(process.env.BAKED_OUT, Buffer.from(pos.buffer, pos.byteOffset, pos.byteLength))
 // skeleton: [name, head landmark, tail landmark, parent, falloff]
 const B = [
@@ -71,20 +71,30 @@ for (let i = 0; i < n; i++) {
   const s = sc.reduce((a, b) => a + b[1], 0)
   sc.forEach(([j, w], k) => { J[i * 4 + k] = j; W[i * 4 + k] = w / s })
 }
-// cut triangles that glue two parts which must come apart (a hand touching the hat): they would stretch into a sheet
-if (M.seam) {
-  const [ga, gb] = M.seam.map(g => new Set(g.map(nm => B.findIndex(b => b[0] === nm)))); let cut = 0
-  const I = prim.getIndices(), idx = I ? I.getArray() : null, nt = idx ? idx.length / 3 : n / 3
-  const vi = (t, k) => idx ? idx[t * 3 + k] : t * 3 + k
+// cut triangles that a standing correction ("base", e.g. the nurse lowering her salute) would stretch into sheets
+if (M.base) {
+  const rotX = (p, c, a) => { const y = p[1] - c[1], z = p[2] - c[2], ca = Math.cos(a), sa = Math.sin(a); return [p[0], c[1] + y * ca - z * sa, c[2] + y * sa + z * ca] }
+  const jU = B.findIndex(b => b[0] === 'UpperArmR'), jL = B.findIndex(b => b[0] === 'LowerArmR'), jH = B.findIndex(b => b[0] === 'HandR')
+  const aU = (M.base.UpperArmR || [0])[0], aL = (M.base.LowerArmR || [0])[0]
+  const elbow1 = rotX(L.elbowR, L.armR, aU)
+  const def = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) {
+    const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], up = rotX(p, L.armR, aU)
+    const lo = rotX(up, elbow1, aL)   // the forearm turns about the (already moved) elbow
+    let q = [0, 0, 0]
+    for (let k = 0; k < 4; k++) { const j = J[i * 4 + k], w = W[i * 4 + k], v = j === jU ? up : (j === jL || j === jH) ? lo : p; q[0] += v[0] * w; q[1] += v[1] * w; q[2] += v[2] * w }
+    def.set(q, i * 3)
+  }
+  const I = prim.getIndices(), idx = I ? I.getArray() : null, nt = idx ? idx.length / 3 : n / 3, vi = (t, k) => idx ? idx[t * 3 + k] : t * 3 + k
+  const d = (A, i, j) => Math.hypot(A[i * 3] - A[j * 3], A[i * 3 + 1] - A[j * 3 + 1], A[i * 3 + 2] - A[j * 3 + 2])
+  let cut = 0
   for (let t = 0; t < nt; t++) {
-    let a = false, b = false
-    for (let k = 0; k < 3; k++) { const j = J[vi(t, k) * 4]; if (ga.has(j)) a = true; if (gb.has(j)) b = true }
-    if (!(a && b)) continue
-    cut++
-    if (idx) { idx[t * 3 + 1] = idx[t * 3]; idx[t * 3 + 2] = idx[t * 3] } else for (let k = 1; k < 3; k++) for (let c = 0; c < 3; c++) pos[(t * 3 + k) * 3 + c] = pos[t * 3 * 3 + c]
+    const a = vi(t, 0), b = vi(t, 1), c = vi(t, 2)
+    const r0 = Math.max(d(pos, a, b), d(pos, b, c), d(pos, c, a)), r1 = Math.max(d(def, a, b), d(def, b, c), d(def, c, a))
+    if (r1 > 0.015 && r1 > r0 * 2.2) { cut++; if (idx) { idx[t * 3 + 1] = a; idx[t * 3 + 2] = a } else for (let k = 1; k < 3; k++) for (let c2 = 0; c2 < 3; c2++) pos[(t * 3 + k) * 3 + c2] = pos[t * 9 + c2] }
   }
   if (idx) I.setArray(idx); else P.setArray(pos)
-  console.log('seam cut', cut, 'triangles')
+  console.log('stretch cut', cut, 'triangles')
 }
 prim.setAttribute('JOINTS_0', doc.createAccessor().setType('VEC4').setArray(J).setBuffer(buf))
 prim.setAttribute('WEIGHTS_0', doc.createAccessor().setType('VEC4').setArray(W).setBuffer(buf))
