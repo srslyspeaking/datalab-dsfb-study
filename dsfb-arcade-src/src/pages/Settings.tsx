@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useStore } from '../lib/store'
-import { HEROES, WEAPONS, THEMES, FOODS, THEME_BY_ID } from '../lib/themes'
+import { HERO_BY_ID, HEROES, WEAPONS, THEMES, FOODS, THEME_BY_ID } from '../lib/themes'
 import { STAGES } from '../lib/config'
 import type { Stage3D } from '../lib/stage3d'
 
@@ -48,14 +48,15 @@ export default function Settings() {
               <h2 className="px text-[14px] text-[var(--amber)] m-0">主角</h2>
               <div className="flex gap-3 flex-wrap">
                 {HEROES.map(h => (
-                  <button key={h.id} className={`btn ${save.hero === h.id ? 'cyan' : ''} grid justify-items-center gap-1`} style={{ padding: '8px 14px' }} onClick={() => setLook({ hero: h.id })} aria-pressed={save.hero === h.id}>
-                    <img src={ASSETS + 'previews/' + h.preview} alt="" width={64} height={64} />
+                  <button key={h.id} className={`btn ${save.hero === h.id ? 'cyan' : ''} grid justify-items-center gap-1`} style={{ padding: '8px 14px', borderRadius: 20 }} onClick={() => setLook({ hero: h.id })} aria-pressed={save.hero === h.id}>
+                    <img src={ASSETS + 'previews/' + h.preview} alt="" width={h.statue ? 88 : 64} height={h.statue ? 88 : 64} className={h.statue ? 'rounded-2xl bg-[color-mix(in_srgb,var(--violet)_25%,transparent)]' : ''} />
                     <span>{h.zh} <small className="opacity-70">{h.en}</small></span>
                   </button>))}
               </div>
             </div>
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">武器</h2>
+              {HERO_BY_ID[save.hero]?.statue && <p className="m-0 text-[13px] text-[var(--muted)]">二次元主角自带武器，这里的武器只给方块小人用。</p>}
               <div className="flex gap-2 flex-wrap">
                 {WEAPONS.map(w => (
                   <button key={w.id} className={`btn sm ${save.weapon === w.id ? 'cyan' : ''} flex items-center gap-2`} onClick={() => setLook({ weapon: w.id })} aria-pressed={save.weapon === w.id}>

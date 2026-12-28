@@ -13,6 +13,7 @@ import Boss from './pages/Boss'
 import SavePage from './pages/SavePage'
 import Settings from './pages/Settings'
 import Notes from './pages/Notes'
+import Credits from './pages/Credits'
 
 /** Opening the site without a page goes back to the last page; every page visit is remembered (and synced). */
 function Remember() {
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/save" element={<SavePage />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/notes" element={<Notes />} />
+            <Route path="/credits" element={<Credits />} />
             <Route path="*" element={<Lobby />} />
           </Routes>
         </main>

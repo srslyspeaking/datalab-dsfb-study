@@ -192,8 +192,12 @@ export function themeForChapter(ch?: string) {
   return THEMES.find(t => t.chapters.includes(key)) || THEME_BY_ID.dungeon
 }
 
-export interface Hero { id: string; zh: string; en: string; m: string; preview: string }
+export interface Hero { id: string; zh: string; en: string; m: string; preview: string; statue?: boolean; h?: number; yaw?: number; by?: string; src?: string }
 export const HEROES: Hero[] = [
+  // anime heroines (Sketchfab, CC BY; credits page lists the authors)
+  { id: 'neon', zh: '霓虹赛车少女', en: 'NEON', m: 'anime:neon', preview: 'heroes/neon.png', statue: true, h: 1.38, yaw: 0, by: 'hfischer7', src: 'https://sketchfab.com/3d-models/neon-racer-girl-image-to-3d-snapshapy-1733723cb5a0410e90fca9a55667d4d1' },
+  { id: 'shinobi', zh: '紫发忍者', en: 'SHINOBI', m: 'anime:shinobi', preview: 'heroes/shinobi.png', statue: true, h: 1.38, yaw: 0, by: 'saramarin', src: 'https://sketchfab.com/3d-models/purple-haired-shinobi-0bd8e186912a422c83164f143f427ffc' },
+  { id: 'phoenix', zh: '凤凰舞姬', en: 'PHOENIX', m: 'anime:phoenix', preview: 'heroes/phoenix.png', statue: true, h: 1.38, yaw: 0, by: 'luciaeriksen16', src: 'https://sketchfab.com/3d-models/phoenix-flame-dancer-image-to-3d-snapshapy-1266c374be19456eb747aec8fa246207' },
   { id: 'mint', zh: '薄荷', en: 'MINT', m: 'shop:character-employee', preview: 'heroes/mint.png' },
   { id: 'tangerine', zh: '橘子', en: 'TANGERINE', m: 'arcade:character-employee', preview: 'heroes/tangerine.png' },
   { id: 'cap', zh: '小帽', en: 'CAP', m: 'arcade:character-gamer', preview: 'heroes/cap.png' },

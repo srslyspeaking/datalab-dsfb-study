@@ -8,7 +8,7 @@ const KEY = 'dsfb-arcade-v1'
 const fresh = (): Save => ({
   v: 1, score: 0, combo: 0, bestCombo: 0, hp: { day: today(), value: RULES.dailyHp }, coins: [],
   sound: true, crt: false, theme: 'night', fx: 'full', stats: {}, favorites: [], graveyard: {}, sqlSolved: {}, best: {}, bossRuns: [],
-  hero: 'mint', weapon: 'sword', scene: 'chapter', pantry: {}, notes: {}, gold: 0, chp: 100, shield: 0,
+  hero: 'neon', weapon: 'sword', scene: 'chapter', pantry: {}, notes: {}, gold: 0, chp: 100, shield: 0,
 })
 function load(): Save {
   try {

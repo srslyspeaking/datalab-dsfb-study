@@ -3,6 +3,7 @@
 // Every hit follows the game-feel recipe: wind-up → dash → hit-stop → hit flash → debris → knockback → decaying camera shake.
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { FoeInfo, Tier } from './foes3d'
 import { THEME_BY_ID, HERO_BY_ID, WEAPON_BY_ID, HEROES, WEAPONS, type Theme, type Prop, type Scatter, type Air } from './themes'
@@ -16,7 +17,7 @@ const HERO_H = 1.05
 const RUN_LEN = 44, RUN_STEP = 3.2, SEG = 10.5
 const READY_POSE = [-1.0, 0.9, 0.2, 0.5]   // arm-left x, arm-left z, torso y, weapon tilt
 const LANE = (z: number) => z > -1.25 && z < 1.9     // the running lane: nothing may stand here
-const loader = new GLTFLoader()
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
 const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f)); return cache.get(f)! }
@@ -29,7 +30,10 @@ const boxOf = (o: THREE.Object3D) => new THREE.Box3().setFromObject(o)
 class Actor {
   root = new THREE.Group(); mixer: THREE.AnimationMixer; clips: Record<string, THREE.AnimationClip> = {}; current?: THREE.AnimationAction
   mats: THREE.MeshStandardMaterial[] = []; home = new THREE.Vector3(); baseScale = 1; body: THREE.Object3D; dead = false
-  constructor(g: GLTF, skinned: boolean) {
+  /** a figurine without a skeleton (the anime heroines): moves as a whole, procedurally */
+  statue = false; pose = 'idle'; poseT = 0
+  constructor(g: GLTF, skinned: boolean, statue = false) {
+    this.statue = statue
     const obj = skinned ? skClone(g.scene) : g.scene.clone(true)
     obj.traverse(o => {
       const m = o as THREE.Mesh
@@ -43,12 +47,29 @@ class Actor {
     for (const c of g.animations) this.clips[c.name] = c
   }
   play(name: string, opt: { loop?: boolean; fade?: number; speed?: number } = {}) {
+    if (this.statue) { this.pose = name; this.poseT = 0; return ({ 'emote-yes': 0.65, positive: 0.6, 'attack-melee-left': 0.35, 'attack-melee-right': 0.4, hurt: 0.4, 'emote-no': 0.5, jump: 0.5 } as Record<string, number>)[name] ?? 0.4 }
     const clip = this.clips[name]; if (!clip) return 0
     const a = this.mixer.clipAction(clip)
     a.reset(); a.setLoop(opt.loop === false ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = true; a.timeScale = opt.speed || 1
     if (this.current && this.current !== a) a.crossFadeFrom(this.current, opt.fade ?? 0.12, false)
     a.play(); this.current = a
     return clip.duration / (opt.speed || 1)
+  }
+  update(dt: number) {
+    this.mixer.update(dt); if (!this.statue) return
+    const t = (this.poseT += dt), b = this.body, P = Math.PI
+    let y = 0, lean = 0, spin = 0, sx = 1, sy = 1, sway = 0
+    switch (this.pose) {
+      case 'idle': case 'static': y = 0.012 * (1 + Math.sin(t * 2.4)); sway = 0.02 * Math.sin(t * 1.3); sy = 1 + 0.008 * Math.sin(t * 2.4); break
+      case 'sprint': case 'run': case 'walk': y = Math.abs(Math.sin(t * 11)) * 0.05; lean = -0.14; break
+      case 'holding-left': y = -0.012 + 0.006 * Math.sin(t * 5); lean = -0.07; sway = 0.03 * Math.sin(t * 2); break
+      case 'crouch': y = -0.03; lean = 0.1; sy = 0.95; sx = 1.03; break
+      case 'attack-melee-left': { const k = Math.min(1, t / 0.32); spin = ease.out(k) * P * 2; lean = -0.22 * (1 - k); y = Math.sin(k * P) * 0.06; break }
+      case 'attack-melee-right': case 'jump': { const k = Math.min(1, t / 0.4); y = Math.sin(k * P) * 0.16; lean = -0.25 * Math.sin(k * P); break }
+      case 'hurt': case 'emote-no': { const k = Math.exp(-t * 7); lean = 0.28 * k; sway = 0.05 * Math.sin(t * 40) * k; break }
+      case 'emote-yes': case 'positive': { const k = Math.min(1, t / 0.6); y = Math.sin(k * P) * 0.18; spin = ease.inOut(k) * P * 2; sy = 1 + 0.05 * Math.sin(k * P); break }
+    }
+    b.position.set(0, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
   }
   glow(color: number, k: number) { for (const m of this.mats) { m.emissive.setHex(color); m.emissiveIntensity = k } }
   dispose() { this.mixer.stopAllAction(); for (const m of this.mats) m.dispose() }
@@ -246,9 +267,15 @@ export class Stage3D {
     const [g, wg] = await Promise.all([load(h.m), load(wp.m)])
     if (token !== this.heroToken) return
     this.heroId = h.id; this.weaponId = wp.id
-    const a = new Actor(g, true)
-    const bb = boxOf(a.root); a.baseScale = HERO_H / Math.max(0.01, bb.max.y - bb.min.y); a.root.scale.setScalar(a.baseScale)
-    a.root.position.set(-1.05, 0, 0.45); a.root.rotation.y = Math.PI / 2 - 0.45; a.home.copy(a.root.position)
+    const a = new Actor(g, !h.statue, !!h.statue)
+    const bb = boxOf(a.root); a.baseScale = (h.h || HERO_H) / Math.max(0.01, bb.max.y - bb.min.y); a.root.scale.setScalar(a.baseScale)
+    a.root.position.set(-1.05, 0, 0.45); a.root.rotation.y = (h.yaw ?? Math.PI / 2) - 0.45; a.home.copy(a.root.position)
+    if (h.statue) {   // the figurine already holds her own weapon
+      const had = !!this.hero; this.armL = undefined; this.weapon = undefined; this.torso = undefined
+      if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
+      this.scene.add(a.root); this.hero = a; a.play(had ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.play('idle'), 650)
+      return
+    }
     // weapon in the right hand: normalise length along +y, put the grip at the hand
     const wo = wg.scene.clone(true); shadowy(wo)
     const holder = new THREE.Group(), tilt = new THREE.Group(); tilt.add(wo); holder.add(tilt)
@@ -269,11 +296,11 @@ export class Stage3D {
     const g = await load(info.file); await this.ready
     if (token !== this.spawnToken) return
     if (this.foe && !this.foe.dead) { this.scene.remove(this.foe.root); this.foe.dispose() }   // a beaten one was left lying in the world
-    const a = new Actor(g, info.file.includes('character-'))
+    const a = new Actor(g, info.file.includes('character-'), !!info.statue)
     const bb = boxOf(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
-    a.baseScale = (TIER_H[tier] * (info.scale > 1.4 ? 1.1 : 1)) / hgt
+    a.baseScale = (info.statue ? info.scale : TIER_H[tier] * (info.scale > 1.4 ? 1.1 : 1)) / hgt
     a.root.scale.setScalar(a.baseScale)
-    a.root.position.set(1.1, 0, 0.45); a.root.rotation.y = -Math.PI / 2 + 0.45; a.home.copy(a.root.position)
+    a.root.position.set(1.1, 0, 0.45); a.root.rotation.y = (info.yaw ?? Math.PI / 2) + Math.PI + 0.45; a.home.copy(a.root.position)
     this.scene.add(a.root); this.foe = a; this.foeInfo = info
     this.bossLight.intensity = tier === 3 ? 6 : 0
     this.fogTarget.copy(this.themeFog); if (tier === 3) this.fogTarget.lerp(this.moodBoss, 0.65)
@@ -526,7 +553,7 @@ export class Stage3D {
     this.raf = 0
     if (!this.visible) return
     const dt = Math.min(0.05, this.clock.getDelta()), live = this.frozen > 0 ? 0 : dt
-    this.hero?.mixer.update(live); this.foe?.mixer.update(live)
+    this.hero?.update(live); this.foe?.update(live)
     this.readyK += (this.readyTarget - this.readyK) * Math.min(1, dt * 12)
     if (this.armL && this.readyK > 0.001) {   // weapon arm raised up in front, body turned a little toward the foe
       const W = (window as unknown as { __readyPose?: number[] }).__readyPose || READY_POSE, k = this.readyK

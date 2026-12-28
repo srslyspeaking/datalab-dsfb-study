@@ -46,9 +46,9 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
   const [loot, setLoot] = useState<{ id: number; food: string } | null>(null)
   const [failed, setFailed] = useState(false)
   const [hidden, setHidden] = useState(false)
-  const foeInfo = pickFoe(s.tier as Tier, s.kos * 7 + s.tier + SEED)
+  const hero = HERO_BY_ID[save.hero] || HERO_BY_ID.neon, weapon = WEAPON_BY_ID[save.weapon] || WEAPON_BY_ID.sword
+  const foeInfo = pickFoe(s.tier as Tier, s.kos * 7 + s.tier + SEED, hero.m)
   const theme = save.scene === 'chapter' ? themeForChapter(chapter) : save.scene === 'shuffle' ? THEMES[(s.kos + SEED) % THEMES.length] : (THEME_BY_ID[save.scene] || themeForChapter(chapter))
-  const hero = HERO_BY_ID[save.hero] || HERO_BY_ID.mint, weapon = WEAPON_BY_ID[save.weapon] || WEAPON_BY_ID.sword
   const live = useRef({ ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, addFood, addGold, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
   live.current = { ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, addFood, addGold, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
   const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
@@ -162,7 +162,7 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
         <Bar label={`${foeInfo.name}${boss ? ' · BOSS' : ''}`} v={s.foeHp} max={s.foeMax} color={boss ? 'var(--red)' : 'var(--amber)'} right />
       </div>
       <div className="flex justify-between px-3 mt-1 vt text-[13px] text-[var(--muted)]">
-        <span>{hero.zh} · {weapon.zh}{s.combo > 1 ? <b className="text-[var(--green)]"> COMBO x{s.combo}</b> : ''}</span>
+        <span>{hero.zh} · {hero.statue ? '自带武器' : weapon.zh}{s.combo > 1 ? <b className="text-[var(--green)]"> COMBO x{s.combo}</b> : ''}</span>
         <span>{note ?? foeName}{s.kos ? ` · KO ×${s.kos}` : ''}</span>
       </div>
       <div className="stage stage3d" ref={box} style={{ background: `radial-gradient(120% 90% at 50% 20%, ${scene.bg[0]} 0%, ${scene.bg[1]} 72%)`, transition: 'background .4s' }}>
