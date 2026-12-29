@@ -25,7 +25,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
 const MODEL_V = '?v=rig12'   // bump when model files change, so browsers don't keep an old copy
-const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
+const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (/^anime\/(summer|phoenix)\.glb$/.test(f) ? '?v=rig13' : f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
 const hash = (a: number, b: number) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -211,18 +211,28 @@ class Actor {
       }
       // Collapse into the landing before pushing back up. Hip displacement follows the ankle.
       if(this.contact>0 || this.tuck>0 || this.brace>0){
-        const c=this.contact, a=this.tuck, b=this.brace
-        tgt.UpperLegL=[-.12*b,0,.68*c+.66*a+1.01*b]
-        tgt.LowerLegL=[0,0,-1.28*c-.85*a-1.62*b]
-        tgt.UpperLegR=[.17*b,0,.44*c+.14*a+.31*b]
-        tgt.LowerLegR=[0,0,-1.1*c-1.03*a-1.48*b]
+        const b=this.brace, c=this.contact*(1-b), a=this.tuck
+        tgt.UpperLegL=[-.12*b,0,1.14*c+.97*a+1.04*b]
+        tgt.LowerLegL=[0,0,-1.93*c-1.34*a-1.39*b]
+        tgt.UpperLegR=[.17*b,0,.84*c+.46*a+.62*b]
+        tgt.LowerLegR=[0,0,-1.82*c-1.03*a-1.03*b]
         tgt.FootL=[0,0,.55*c+.5*b];tgt.FootR=[0,0,.56*c+.83*b]
-        tgt.Spine=[.22*b,0,-.26*c+.14*a-.38*b]
-        tgt.Chest=[.12*b,-.16*b,-.18*c-.22*b]
+        tgt.Spine=[.36*b,0,-.48*c+.14*a-.15*b]
+        tgt.Chest=[.16*b,-.34*b,-.22*c-.08*b]
         tgt.Head=[0,0,-.1*c-.18*a+.19*b]
         const free=this.cast==='R'?'L':'R'
         tgt['UpperArm'+free]=[free==='R'?-.29:.29,0,.32*c-.24*a+.44*b]
         tgt['LowerArm'+free]=[0,0,.36*c+.17*b]
+      }
+      if(this.dancer){
+        const ready=/holding|crouch|attack/.test(this.pose)
+        const depth=ready?(this.hold==='one'?.57:1):0
+        this.crouchDepth+=(depth-this.crouchDepth)*(1-Math.exp(-dt*12))
+        // Two separate fabric panels trail the hips, never the opposite shin.
+        const fan=.025+.18*this.crouchDepth+.31*this.contact+.32*this.brace
+        const lag=this.runningPose?-.42+.074*Math.sin(12*t-.6):-.04-.16*this.crouchDepth+.038*Math.sin(t*2.7)
+        tgt.SkirtL=[fan,0,lag]
+        tgt.SkirtR=[-fan,0,lag-.046*Math.sin(2.7*t)]
       }
       if(this.dancer && this.hold!=='one'){
         const low=/holding|crouch|attack/.test(this.pose)
@@ -276,21 +286,52 @@ class Actor {
       }
       b.position.y-=THREE.MathUtils.clamp(Math.min(ankle('L'),ankle('R')),-.035,.34)
     }
+    if(this.dancer && this.contact===0 && this.brace===0 && !this.tuck && /idle|static|holding|crouch|attack-melee-left/.test(this.pose)){
+      const depth=this.crouchDepth
+      b.position.y=-.005-.074*depth-.01*this.recoil
+      b.scale.setScalar(1)
+      this.setDancerFeet(depth)
+    }
     if(this.pose==='sprint'&&this.rigged)this.plantFeet()
-    if (this.rigged && this.wpn && (this.hold !== 'one' || this.style === 'gun')) this.twoHands(dt, t)
+    if (this.rigged && this.brace<.27 && this.wpn && (this.hold !== 'one' || this.style === 'gun')) this.twoHands(dt, t)
     this.recoil*=Math.exp(-dt*12)
-    if(this.rigged && this.blade) this.guard(dt,t)
-    if(this.rigged && this.brace>.3 && this.hold==='one'){
+    if(this.rigged && this.brace<.27 && this.blade) this.guard(dt,t)
+    if(this.rigged && this.groundHit){
+      // Resolve contact in world space even as the pelvis rolls off the feet.
+      const support=(name:string,r:number)=>this.bones[name]?this.bonePos(name).y-r*this.baseScale:Infinity
+      const floor=Math.min(support('FootL',.054),support('FootR',.054),support('LowerLegL',.038),support('LowerLegR',.038),
+        support('Hips',.089),support('Chest',.072),support('Head',.079))
+      if(Number.isFinite(floor))this.root.position.y+=this.home.y-floor
+    }
+    const held=this.wpn?.holder??this.blade
+    if(held)held.visible=this.brace<.27
+    if(this.rigged && this.brace>.15){
       const side=this.cast==='R'?'L':'R'
       if(!this.busy.includes(side)){
         const target=this.bonePos('UpperArm'+side)
-        target.y=.072;target.x-=.12;target.z+=side==='R'?.12:-.12
-        this.reach(side,target,new THREE.Vector3(-.25,.1,side==='R'?1:-1),this.brace)
+        target.y=.044;target.x+=.10;target.z+=side==='R'?.12:-.12
+        this.reach(side,target,new THREE.Vector3(-.25,.1,side==='R'?1:-1),Math.min(1,this.brace*1.65))
       }
     }
     for (const [k,grip] of Object.entries(this.grips)) {
       const active=!!(this.wpn||this.blade)
       grip.close(active ? k===this.cast?.94:this.hold==='one'?0:this.ik.off*.72 : 0)
+    }
+  }
+
+  private setDancerFeet(depth:number){
+    for(const side of ['L','R']){
+      const foot=this.bones['Foot'+side]
+      if(!foot)continue
+      const dir=side==='L'?-1:1
+      // Rest offsets include the thickness of the toes and actual ankle height.
+      const offset=new THREE.Vector3()
+      for(let o:THREE.Object3D|null=foot;o && o!==this.body;o=o.parent)offset.add(o.position)
+      offset.x-=dir*depth*.111
+      offset.z+=dir*depth*.032
+      const q=this.root.getWorldQuaternion(new THREE.Quaternion())
+      this.reach(side,this.root.localToWorld(offset),new THREE.Vector3(1,.03,dir*.14).applyQuaternion(q),1,undefined,true)
+      this.turnWorld(foot,q.multiply(foot.getWorldQuaternion(new THREE.Quaternion()).invert()))
     }
   }
 
@@ -318,7 +359,10 @@ class Actor {
   contact=0
   tuck=0
   brace=0
+  groundHit=false
   dancer=false
+  tide=false
+  private crouchDepth=0
   draped=false
   carvedSword=false
   special=''
@@ -470,11 +514,15 @@ class Actor {
         pocket.y=sW.y-(.118-.085*wr)*sc
       }
       pocket.addScaledVector(fwd,-.019*sc*kick).addScaledVector(up,.016*sc*kick)
+      if(this.tide){
+        pocket.addScaledVector(side,-.052*sc)
+        pocket.addScaledVector(fwd,-.013*sc)
+      }
       const grip = pocket.clone().addScaledVector(dir, -(built.butt ?? -0.15) * sc)
       holdAt(grip, wq, up.clone().negate().addScaledVector(side, 0.7).addScaledVector(fwd, -0.2))
       // the support hand goes as far up the fore-end as her arm reaches (never closer than a hand's width to the grip)
       const armO = wp('LowerArm' + O).distanceTo(sO) + wp('Hand' + O).distanceTo(wp('LowerArm' + O)) + (this.palmOf[O]?.length() ?? 0.04) * sc
-      let along = (this.dancer?.103:(built.fore ?? 0.15)) * sc
+      let along = (this.dancer?.103:this.tide?.086:(built.fore ?? 0.15)) * sc
       for (let i = 0; i < 8 && grip.clone().addScaledVector(dir, along).distanceTo(sO) > armO * 0.97 && along > 0.07 * sc; i++) along -= 0.015 * sc
       const fore = grip.clone().addScaledVector(dir, along).addScaledVector(down, 0.025 * sc)
       if(this.dancer)fore.addScaledVector(side,-.021*sc)
@@ -823,7 +871,7 @@ export class Stage3D {
     a.enableWear()
     a.wear.value=Number(this.wounded)
     a.draped=['summer','queen','merc','ruby'].includes(h.id)
-    a.dancer=h.id==='phoenix'
+    a.dancer=h.id==='phoenix';a.tide=h.id==='summer'
     a.carvedSword=h.id==='merc' && wp.kind==='own'
     if(h.id==='alf' && wp.kind==='own') wp=WEAPON_BY_ID.blaster
     let built: BuiltWeapon | undefined
@@ -1031,36 +1079,6 @@ export class Stage3D {
   }
   /** Hero drops to the floor, then gets back up — a wrong streak never ends the run. */
   knockdown(){ this.collapse=true }
-  private async recover(H:Actor,alive:()=>boolean){
-    this.down=true;this.pending=0
-    const order=H.root.rotation.order;H.root.rotation.order='ZXY'
-    try {
-      H.play('static')
-      await this.tween(310,t=>{
-        if(!alive())return
-        const k=ease.inOut(t)
-        H.brace=1
-        H.root.rotation.z=.87*k
-        H.root.position.y=-.19*k
-      })
-      await sleep(this.lite?100:370)
-      if(!alive())return
-      this.cue('revive')
-      this.burst(H.home.clone().setY(.09),16,[0x3dff8a,0xffffff],1,1.6,.07,Math.PI*2)
-      await this.tween(590,t=>{
-        if(!alive())return
-        const k=ease.inOut(Math.min(1,t/.68))
-        H.root.rotation.z=.87*(1-k)
-        H.root.position.y=-.19*(1-k)
-        H.brace=1-ease.inOut(Math.max(0,(t-.24)/.76))
-      })
-      if(alive())this.heal(true)
-    }finally{
-      H.brace=0;H.root.rotation.order=order
-      this.down=false;this.collapse=false
-    }
-  }
-
   /** Battle stance: as soon as an answer is picked the hero raises the weapon, with a glint. */
   setReady(on: boolean) {
     const H = this.hero; if (!H) return
@@ -1070,7 +1088,7 @@ export class Stage3D {
       else if (H.rigged && !this.lite) setTimeout(() => { if (this.hero !== H) return; const p = H.bonePos(H.style === 'gun' ? 'HandR' : 'Hand' + H.cast); this.burst(p, 10, [this.heroFx || 0xff7ad9, 0xffffff], 1, 0.8, 0.045, Math.PI * 2); this.ring(p, this.heroFx || 0xff7ad9); this.starPop(p, this.heroFx || 0xff7ad9, 0.6) }, 160)
       this.cue('ready')
     }
-    if (!on && this.readyTarget) H.play('idle', { fade: 0.25 })
+    if (!on && this.readyTarget && !this.inCombat) H.play('idle', { fade: 0.25 })
     this.readyTarget = on ? 1 : 0
   }
   /** Side-scroller run: the hero runs forward `steps` stretches; the monster keeps its distance; scenery slides by. */
@@ -1162,7 +1180,10 @@ export class Stage3D {
     const gravity=this.lite?25:14.2
     const velocity=Math.sqrt(2*gravity*peak)
     const airTime=2*velocity/gravity
-    const recoveryTime=this.lite?.24:dir<0?.57:.48
+    const hard=dir<0 && !this.lite
+    if(dir<0){this.down=true;this.pending=0}
+    const recoveryTime=hard?(this.collapse?1.56:1.26):this.lite?.35:.48
+    let slammed=false
     const duration=1000*(airTime+recoveryTime)
     let compress=0,rate=0,last=0
     const order=root.rotation.order
@@ -1176,7 +1197,10 @@ export class Stage3D {
       const bounceTime=velocity*.37/gravity
       const height=Math.max(0,velocity*air-.5*gravity*air*air)
         +(dir>0 && ground<bounceTime?Math.max(0,ground*(velocity*.185-.5*gravity*ground)):0)
-      const offset=dir*dx*(1-(1-u)**1.4)*(ko?1:1-recovery)
+      const phase=(a:number,b:number)=>ease.inOut(THREE.MathUtils.clamp((ground-a)/(b-a),0,1))
+      const rise=phase(recoveryTime-.64,recoveryTime-.19)
+      const slide=hard?.18*phase(.05,.4):0
+      const offset=dir*(dx+slide)*(1-(1-u)**1.4)*(ko?1:hard?1-phase(recoveryTime-.47,recoveryTime):1-recovery)
       if(u===1&&!landed)rate=velocity*(dir<0?6.6:4.7)
       for(let remain=ground-last;remain>0;){
         const dt=Math.min(1/120,remain),spring=dir<0?211:480,damping=dir<0?23:17
@@ -1187,17 +1211,29 @@ export class Stage3D {
       root.position.x=home.x+offset
       root.position.y=home.y+height
       if(dir<0){
+        actor.groundHit=ground>0
         actor.tuck=Math.sin(Math.PI*u)*.94
-        actor.contact=Math.max(0,Math.min(1.13,compress))*(1-recovery)
-        actor.brace=this.collapse?ease.inOut(Math.min(1,ground/.29)):0
-        root.rotation.z=this.lite?0:.32*Math.sin(Math.PI*u)-.08*actor.contact
+        // Knees flex before touchdown. The second impact is the hip hitting the floor.
+        const anticipate=.48*ease.inOut(Math.max(0,(u-.72)/.28))*(1-phase(0,.18))
+        actor.contact=Math.min(1.02,anticipate+Math.max(0,compress)+.72*phase(.04,.18)*(1-phase(.18,.37))
+          +(hard?.84*phase(recoveryTime-.61,recoveryTime-.28)*(1-phase(recoveryTime-.25,recoveryTime)):0))
+        actor.brace=hard?phase(.105,.395)*(1-rise):0
+        root.rotation.z=this.lite?0:.36*Math.sin(Math.PI*u)+.09*u*(1-phase(.02,.135))
+          +1.46*actor.brace+.069*Math.sin(Math.min(1,Math.max(0,(ground-.39)/.16))*Math.PI)
+        if(hard&&ground>=.37&&!slammed){
+          slammed=true
+          const at=root.position.clone().setY(.055);at.x-=.58
+          this.shake(.143,225,1);this.cue('heavy')
+          this.burst(at,24,[0xe9d5a5,0xffefd4,0xbcae99],-1,2.1,.084,Math.PI*2)
+          this.ring(at,0xffdd97)
+        }
       }else{
         const sy=THREE.MathUtils.clamp(1+.18*Math.sin(Math.PI*u)-.57*compress,.57,1.28)
         const width=1/Math.sqrt(sy)
         root.scale.set(width,sy,width).multiplyScalar(actor.baseScale)
         root.rotation.z=-(this.lite?0:((heavy?.96:.61)*Math.sin(u*Math.PI)+(ko?1.28:.23)*u*u)*(ko?1:1-recovery))
       }
-      this.flightX=offset;this.flightY=height
+      this.flightX=offset-(hard?actor.brace*.75:0);this.flightY=height
       jet.position.copy(root.position).add(new THREE.Vector3(-dir*.1,dir>0?.32:.61,.22))
       jet.scale.setScalar(Math.max(0,1.15-1.42*t))
       if(!this.lite && t>=next && u<.95) {
@@ -1228,10 +1264,11 @@ export class Stage3D {
     }
     jet.removeFromParent()
     for(const o of jet.children){const m=o as THREE.Mesh;m.geometry.dispose();(m.material as THREE.Material).dispose()}
-    root.rotation.order=order
+    if(alive())root.rotation.order=order
     if(alive()){
       root.scale.setScalar(actor.baseScale)
-      actor.contact=actor.tuck=0
+      if(dir<0)this.down=false
+      actor.groundHit=false;actor.contact=actor.tuck=actor.brace=0
       if(!ko){root.position.copy(home);root.rotation.z=0}
       this.flightY=0;this.flightX=0
     }
@@ -1246,12 +1283,12 @@ export class Stage3D {
   private async strikeAnim(crit: boolean, ko: boolean) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
-    H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home); F.root.rotation.z = 0
+    H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home); F.root.rotation.z = 0
     const reach = F.home.x - H.home.x - 0.9, ranged = H.rigged && H.style !== 'sword'
     const kind=({alf:'volley',maid:'volley',bentham:'cross',neon:'cross',shinobi:'cross',
       ruby:'cleave',merc:'cleave',summer:'tide',queen:'void',bunny:'void',snowqueen:'frost',mielsie:'frost',
       phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
-    H.contact=H.tuck=H.brace=0;this.collapse=false
+    this.down=false;H.groundHit=false;H.contact=H.tuck=H.brace=0;this.collapse=false
     H.special=crit?kind:''
     this.flightX=this.flightY=0
     const tint = crit ? (this.heroFx||0xffd60a) : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
@@ -1429,8 +1466,8 @@ export class Stage3D {
   private async counterAnim(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run
-    H.special='';H.contact=H.tuck=H.brace=0;this.collapse=false;this.flightX=this.flightY=0
-    H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home)
+    H.special='';this.down=false;H.groundHit=false;H.contact=H.tuck=H.brace=0;this.collapse=false;this.flightX=this.flightY=0
+    H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home)
     const reach = F.home.x - H.home.x - 0.95
     this.readyTarget = 0
     F.play(F.clips['jump'] ? 'jump' : 'attack-melee-right', { loop: false, fade: 0.05, speed: 1.6 })
@@ -1460,7 +1497,7 @@ export class Stage3D {
     await this.tween(320, t => { F.root.position.y = this.lite ? 0 : .25 * 4*t*(1-t); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
     if (!alive()) return
     await flight; if(!alive()) return
-    if(this.collapse)await this.recover(H,alive)
+    if(this.collapse){this.cue('revive');this.heal(true);this.collapse=false}
     if(!alive())return
     H.root.rotation.z = 0; H.play('idle', { fade: 0.2 }); F.play('idle', { fade: 0.2 })
   }

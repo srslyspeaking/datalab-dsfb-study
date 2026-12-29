@@ -1,3 +1,4 @@
+import { useHistory } from '../components/History'
 import { useRound,useCheckpoint } from '../lib/round'
 import { QMAP } from '../lib/data'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -52,6 +53,8 @@ export default function Hunter() {
   const [miss, setMiss] = useState<number | null>(null)
   const [stage, setStage] = useState<'find' | 'answer' | 'judged'>(ck?.stage??'find')
   const [pick, setPick] = useState<number | null>(ck?.pick??null)
+  const [picks,setPicks]=useState<(number|null)[]>(ck?.picks??[])
+  const history=useHistory(deck,i,picks,true)
   const [pts, setPts] = useState(ck?.pts??0), [wrong, setWrong] = useState<string[]>(ck?.wrong??[]), [right, setRight] = useState(ck?.right??0)
   const [fx, setFx] = useState({ id: 0, text: '', color: '' })
   const shake = useAnimationControls()
@@ -61,22 +64,23 @@ export default function Hunter() {
   const { segs, need } = useMemo(() => q ? segment(q) : { segs: [], need: [] }, [q])
 
   const endRound = useCallback(() => { setPhase('end'); sfx('over') }, [])
-  const [roundLeft, setRoundLeft] = useCountdown(ARCADE.hunterRoundSeconds, phase === 'play', endRound,undefined,ck?.left)
+  const [roundLeft, setRoundLeft] = useCountdown(ARCADE.hunterRoundSeconds, phase === 'play' && !history.viewing, endRound,undefined,ck?.left)
   const judgedRef = useRef(ck?.stage==='judged')
   const judge = useCallback((k: number | null) => {
     if (!q || judgedRef.current) return
     judgedRef.current = true
+    setPicks(p=>{const a=p.slice();a[i]=k;return a})
     const ok = k === q.answer
     record(q.id, ok, { points: false, combo: false })
     setPick(k); setStage('judged')
     if (ok) { const st = streak + 1; setStreak(st); battle.hit(100, st, st >= 3 ? 200 : 100); setPts(p => p + 150); setRight(r => r + 1); setFx(f => ({ id: f.id + 1, text: '+150', color: 'var(--green)' })) }
     else { setStreak(0); battle.counter(Math.max(0, 4 - wrong.length), k === null ? '超时！' : undefined); setWrong(w => [...w, q.id]); if (save.fx === 'full') shake.start({ x: [0, -8, 8, 0], transition: { duration: .3 } }) }
-  }, [q, record, shake, streak, battle, wrong.length, save.fx])
-  const [findLeft, setFindLeft] = useCountdown(ARCADE.hunterFindSeconds, phase === 'play' && stage === 'find', () => { setFound(need); setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10) },undefined,ck?.findLeft)
-  const [answerLeft, setAnsLeft] = useCountdown(ARCADE.hunterAnswerSeconds, phase === 'play' && stage === 'answer', () => judge(null),undefined,ck?.answerLeft)
-  useCheckpoint('hunter',phase==='play',{ids:deck.map(q=>q.id),i,pts,streak,wrong,right,found,stage,pick,findLeft,answerLeft,left:roundLeft,battle:battle.s})
+  }, [i,q, record, shake, streak, battle, wrong.length, save.fx])
+  const [findLeft, setFindLeft] = useCountdown(ARCADE.hunterFindSeconds, phase === 'play' && !history.viewing && stage === 'find', () => { setFound(need); setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10) },undefined,ck?.findLeft)
+  const [answerLeft, setAnsLeft] = useCountdown(ARCADE.hunterAnswerSeconds, phase === 'play' && !history.viewing && stage === 'answer', () => judge(null),undefined,ck?.answerLeft)
+  useCheckpoint('hunter',phase==='play',{picks,ids:deck.map(q=>q.id),i,pts,streak,wrong,right,found,stage,pick,findLeft,answerLeft,left:roundLeft,battle:battle.s})
   const [ansLeftView, setAnsView] = useState(ck?.answerLeft??ARCADE.hunterAnswerSeconds * 10)
-  useEffect(() => { if (stage !== 'answer') return; const t = setInterval(() => setAnsView(v => Math.max(0, v - 1)), 100); return () => clearInterval(t) }, [stage])
+  useEffect(() => { if (history.viewing || stage !== 'answer') return; const t = setInterval(() => setAnsView(v => Math.max(0, v - 1)), 100); return () => clearInterval(t) }, [stage,history.viewing])
 
   const next = useCallback(() => {
     if (i + 1 >= deck.length) { battle.ko(); endRound(); return }
@@ -86,6 +90,7 @@ export default function Hunter() {
   }, [i, deck, endRound, setFindLeft, battle])
 
   const begin = () => {
+    history.reset();setPicks([])
     const d = shuffle(eligible).slice(0, 10); setDeck(d); setStreak(0)
     battle.reset({ foeMax: d.length * 100, foeHp: d.length * 100, heroHp: 5, heroMax: 5, tier: d[0].difficulty }); setI(0); setFound([]); setStage('find'); setPick(null)
     setPts(0); setWrong([]); setRight(0); setRoundLeft(ARCADE.hunterRoundSeconds * 10); setFindLeft(ARCADE.hunterFindSeconds * 10); judgedRef.current = false; setPhase('play'); sfx('start')
@@ -107,7 +112,7 @@ export default function Hunter() {
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (phase !== 'play') return
+      if (phase !== 'play' || history.viewing || (e.key==='Enter' && (e.target as HTMLElement)?.closest('button:not(.opt)'))) return
       if (stage === 'answer' && ['1', '2', '3', '4'].includes(e.key)) judge(+e.key - 1)
       else if (stage === 'judged' && e.key === 'Enter') next()
     }
@@ -133,8 +138,9 @@ export default function Hunter() {
   const warn = (stage === 'find' && findLeft <= 50) || (stage === 'answer' && ansLeftView <= 50)
   return (
     <FightLayout arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note="怪物 HP = 剩余题目" />}>
-    <motion.section animate={shake} className="frame amber p-5 relative">
+    {history.review??<motion.section animate={shake} className="frame amber p-5 relative">
       <Float {...fx} />
+      <div className="mb-3">{history.previous}</div>
       <div className="flex justify-between flex-wrap gap-3 mb-2">
         <span className="px text-[14px] text-[var(--amber)]">PTS {pts}</span>
         <span className="px text-[14px] text-[var(--muted)]">Q {i + 1}/{deck.length}</span>
@@ -152,7 +158,7 @@ export default function Hunter() {
         return <button key={k} className={`opt ${cls}`} disabled={stage !== 'answer'} onClick={() => judge(k)} style={{ filter: stage === 'find' ? 'blur(3px)' : 'none' }}><span className="key">{k + 1}</span><span>{o.text}</span></button>
       })}</div>
       {stage === 'judged' && <div className="mt-4 grid gap-2"><p className="m-0 text-[var(--muted)] text-[14px]">{q.oneLine}</p><button className="btn cyan justify-self-start" onClick={next}>下一题 ENTER ▶</button></div>}
-    </motion.section>
+    </motion.section>}
     </FightLayout>
   )
 }

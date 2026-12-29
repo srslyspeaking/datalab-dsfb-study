@@ -5,7 +5,7 @@ type Round={
   ids:string[],i:number,left:number,battle?:BattleState,secs?:number,scope?:string,
   pts?:number,streak?:number,maxStreak?:number,wrong?:string[],right?:number,
   found?:string[],stage?:'find'|'answer'|'judged',pick?:number|null,findLeft?:number,answerLeft?:number,
-  ans?:(number|null)[],time?:number[],mins?:number
+  picks?:(number|null)[],ans?:(number|null)[],time?:number[],mins?:number
 }
 const prefix='dsfb-round-v2-'
 export function useRound(mode:string){

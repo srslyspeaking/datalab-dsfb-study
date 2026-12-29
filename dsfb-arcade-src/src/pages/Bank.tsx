@@ -41,10 +41,20 @@ export default function Bank() {
   },[answered,index,key,list,q,random])
   function move(i:number,items=list) {
     const next=Math.max(0,Math.min(items.length-1,i))
-    try {localStorage.removeItem(key+'-card')}catch{ /* session only */ }
+    let restored=false
+    try {
+      const current=localStorage.getItem(key+'-card')
+      if(items!==list)for(const item of list)sessionStorage.removeItem(key+'-attempt-'+item.id)
+      if(items===list && next!==index && current && q && JSON.parse(current).id===q.id) sessionStorage.setItem(key+'-attempt-'+q.id,current)
+      const prior=items===list && next!==index && sessionStorage.getItem(key+'-attempt-'+items[next].id)
+      if(prior){
+        localStorage.setItem(key+'-card',prior)
+        restored=!!JSON.parse(prior).done
+      }else localStorage.removeItem(key+'-card')
+    }catch{ /* session only */ }
     if(battle.s.foeHp<=0)battle.respawn(500,items[next].difficulty)
     else battle.setTier(items[next].difficulty)
-    setAnswered(false); setJump(String(next+1)); setDeck({list:items,index:next}); setRound(n=>n+1)
+    setAnswered(restored); setJump(String(next+1)); setDeck({list:items,index:next}); setRound(n=>n+1)
     window.scrollTo(0,0)
   }
   function select(unit:string,mixed:boolean) {
@@ -81,6 +91,7 @@ export default function Bank() {
       }} onNext={()=>move(index+1)}/>
       <div className="bankRow bankFoot">
         <button className="btn" disabled={!index} onClick={()=>move(index-1)}>上一题</button>
+        {answered&&<button className="btn" onClick={()=>move(index)}>重做本题</button>}
         {index+1<list.length ? <button className="btn cyan" onClick={()=>move(index+1)}>{answered?'下一题 →':'跳过此题 →'}</button>
         : unseen>=0 ? <button className="btn cyan" onClick={()=>move(unseen)}>继续未做题</button> : <Link className="btn cyan" to="/">完成 · 返回大纲</Link>}
       </div>

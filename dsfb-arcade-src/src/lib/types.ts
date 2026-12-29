@@ -37,6 +37,6 @@ export interface Save {
   lastPath?: string                             // last page visited, opened again when the site is opened without a page
 }
 export interface PracticeRun {
-  ids: string[]; i: number; streak: number; correct: boolean[]
+  ids: string[]; i: number; streak: number; correct: boolean[]; choices?: (number|null)[]
   filter: Record<string, string | number>; foeHp: number; foeMax: number; at: number
 }

@@ -1,3 +1,4 @@
+import { useHistory } from '../components/History'
 import { useRound,useCheckpoint } from '../lib/round'
 import { QMAP } from '../lib/data'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -27,6 +28,8 @@ export default function Blitz() {
   const [phase, setPhase] = useState<'menu' | 'play' | 'end'>(ck || params.get('auto') ? 'play' : 'menu')
   const [deck, setDeck] = useState(() => ck?.ids.map(id=>QMAP[id])??shuffle(QUESTIONS.filter(q => q.difficulty <= 2 && HOT.includes(q.stage))))
   const [i, setI] = useState(ck?.i??0)
+  const [picks,setPicks]=useState<(number|null)[]>(ck?.picks??[])
+  const history=useHistory(deck,i,picks,true)
   const [pts, setPts] = useState(ck?.pts??0), [streak, setStreak] = useState(ck?.streak??0), [maxStreak, setMax] = useState(ck?.maxStreak??0)
   const [wrong, setWrong] = useState<string[]>(ck?.wrong??[]), [right, setRight] = useState(ck?.right??0)
   const [flash, setFlash] = useState<null | { pick: number }>(null)
@@ -35,12 +38,13 @@ export default function Blitz() {
   const battle = useBattle(ck?.battle??{ foeHp: FOE_HP, foeMax: FOE_HP, tier: 1 })
 
   const finish = useCallback(() => { setPhase('end'); sfx('over') }, [])
-  const [left, setLeft] = useCountdown(secs, phase === 'play', finish, s => { if (s <= ARCADE.blitzWarnAt && s > 0) sfx('tick') },ck?.left)
+  const [left, setLeft] = useCountdown(secs, phase === 'play' && !history.viewing, finish, s => { if (s <= ARCADE.blitzWarnAt && s > 0) sfx('tick') },ck?.left)
   const ids=useMemo(()=>deck.map(q=>q.id),[deck])
-  useCheckpoint('blitz',phase==='play',{ids,i:flash?i+1:i,pts,streak,maxStreak,wrong,right,left,secs,scope,
+  useCheckpoint('blitz',phase==='play',{picks,ids,i:flash?i+1:i,pts,streak,maxStreak,wrong,right,left,secs,scope,
     battle:battle.s.foeHp>0?battle.s:{...battle.s,foeHp:FOE_HP,kos:battle.s.kos+1}})
 
   const begin = () => {
+    history.reset();setPicks([])
     const pool = QUESTIONS.filter(q => q.difficulty <= 2 && (scope === 'ALL' || (scope === 'HOT' ? HOT.includes(q.stage) : q.stage === scope)))
     const d = shuffle(pool); setDeck(d); battle.reset({ foeHp: FOE_HP, foeMax: FOE_HP, heroHp: 5, heroMax: 5, tier: d[0]?.difficulty || 1 }); setI(0); setPts(0); setStreak(0); setMax(0); setWrong([]); setRight(0); setLeft(secs * 10); setPhase('play'); sfx('start')
   }
@@ -50,6 +54,7 @@ export default function Blitz() {
   const q = deck[i % deck.length]
   const answer = useCallback((pick: number) => {
     if (flash || phase !== 'play' || !q) return
+    setPicks(p=>{const a=p.slice();a[i]=pick;return a})
     const ok = pick === q.answer
     record(q.id, ok, { points: false, combo: false })
     if (ok) {
@@ -71,7 +76,7 @@ export default function Blitz() {
   }, [flash, phase, q, record, streak, setLeft, shake, battle, deck, i, wrong.length, save.fx])
 
   useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (phase === 'play' && ['1', '2', '3', '4'].includes(e.key)) answer(+e.key - 1); if (phase !== 'play' && e.key === 'Enter' && phase === 'menu') begin() }
+    const h = (e: KeyboardEvent) => { if (phase === 'play' && !history.viewing && ['1', '2', '3', '4'].includes(e.key)) answer(+e.key - 1); if (phase !== 'play' && e.key === 'Enter' && phase === 'menu') begin() }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
   })
   const warn = left <= ARCADE.blitzWarnAt * 10
@@ -98,8 +103,9 @@ export default function Blitz() {
   )
   return (
     <FightLayout arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note={`每只怪 ${FOE_HP} HP`} />}>
-    <motion.section animate={shake} className={`frame ${warn ? 'red' : 'green'} p-5 relative`}>
+    {history.review??<motion.section animate={shake} className={`frame ${warn ? 'red' : 'green'} p-5 relative`}>
       <Float {...fx} />
+      <div className="mb-3">{!flash&&history.previous}</div>
       <div className="flex justify-between items-center gap-3 mb-3 flex-wrap">
         <span className="px text-[14px] text-[var(--amber)]">PTS {pts}</span>
         <span className="px text-[14px]" style={{ color: multOf(streak) > 1 ? 'var(--green)' : 'var(--muted)' }}>COMBO {streak} x{multOf(streak)}</span>
@@ -113,7 +119,7 @@ export default function Blitz() {
           return <button key={k} className={`opt ${cls}`} onClick={() => answer(k)} disabled={!!flash}><span className="key">{k + 1}</span><span>{o.text}</span></button>
         })}</div>
       </>}
-    </motion.section>
+    </motion.section>}
     </FightLayout>
   )
 }

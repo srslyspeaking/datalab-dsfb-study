@@ -1,3 +1,4 @@
+import { useHistory } from '../components/History'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CHAPTER_LABEL, KIND_LABEL, STAGES } from '../lib/config'
@@ -37,13 +38,13 @@ export default function Practice() {
     const done = Math.min(list.length, r.i)
     setF(x => ({ ...x, ...(r.filter as Partial<Filter>) }))
     setRun(list); setI(done); setStreak(r.streak || 0)
-    setLog(r.correct.map(c => ({ correct: c, choice: null, hinted: false, mult: 1, gained: 0 })))
+    setLog(r.correct.map((c,k) => ({ correct: c, choice: r.choices?.[k]??(c?list[k]?.answer:null), hinted: false, mult: 1, gained: 0 })))
     battle.reset({ combo:r.streak, foeMax: r.foeMax, foeHp: r.foeHp, heroHp: save.hp.value, heroMax: 5, tier: list[Math.min(done, list.length - 1)]?.difficulty || 1 })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!restored.current) return
     if (!run) return
-    setRunState({ ids: run.map(q => q.id), i, streak, correct: log.map(o => o.correct), filter: f, foeHp: battle.s.foeHp, foeMax: battle.s.foeMax, at: Date.now() })
+    setRunState({ ids: run.map(q => q.id), i, streak, correct: log.map(o => o.correct), choices:log.map(o=>o.choice), filter: f, foeHp: battle.s.foeHp, foeMax: battle.s.foeMax, at: Date.now() })
   }, [run, i, log, streak, battle.s.foeHp]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const pool = useMemo(() => QUESTIONS.filter(q =>
@@ -52,7 +53,9 @@ export default function Practice() {
     (f.scope === 'all' || (f.scope === 'new' && !save.stats[q.id]) || (f.scope === 'wrong' && save.stats[q.id]?.last === 0) || (f.scope === 'fav' && save.favorites.includes(q.id)) || (f.scope === 'noted' && !!save.notes[q.id]))
   ), [f, save.stats, save.favorites, save.notes])
 
+  const history=useHistory(run??[],i,log.map(o=>o.choice))
   const start = () => {
+    history.reset()
     if (!pool.length) return
     const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
     if(params.has('new') && save.run && save.run.i<save.run.ids.length && !confirm('开始新题组将替换当前专项进度，继续吗？'))return
@@ -90,11 +93,12 @@ export default function Practice() {
 
   if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
     <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
+      {!history.viewing&&history.previous}
       <span>{CHAPTER_LABEL[run[i].chapter]} · 自动保存</span>
       <button className="btn sm ml-auto" onClick={()=>setParams({new:'1'})}>换题组</button>
       <button className={`btn sm ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>结束练习{ready ? ' ▶' : ''}</button>
     </div>
-    <QuestionCard key={i} bookmark="dsfb-card-practice" completed={log[i]?.correct} q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} onSettleReady={setReady} />
+    {history.review??<QuestionCard key={i} bookmark="dsfb-card-practice" completed={log[i]?.correct} q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} onSettleReady={setReady} />}
   </FightLayout>
   if (run) {
     const c = log.filter(o => o.correct).length
