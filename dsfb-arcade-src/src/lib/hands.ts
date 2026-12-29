@@ -12,6 +12,36 @@ const grips: Record<string, Partial<Record<string, number[]>>> = {
   snowqueen:{L:[.009,-.024,-.022]}, bunny:{L:[-.005,-.017,-.031]},
   sorceress:{R:[.018,-.024,.021]},
 }
+// Some sculpts have fused fingers. Stow only hand-weighted fingertips under a fitted
+// closed glove. Never edit the cached geometry or any neighbouring skirt panel.
+export function fitCuff(body:T.Object3D,id:string,side:string,hand:T.Bone) {
+  const offset=grips[id]?.[side]
+  if (!offset || !hand) return
+  const axis=new T.Vector3().fromArray(offset).normalize()
+  body.traverse(o=>{
+    const mesh=o as T.SkinnedMesh
+    if(!mesh.isSkinnedMesh)return
+    const skeleton=mesh.skeleton,j=skeleton.bones.indexOf(hand)
+    if(j<0)return
+    if(!mesh.userData.uniqueGrip){mesh.geometry=mesh.geometry.clone();mesh.userData.uniqueGrip=true}
+    const {position,skinWeight,skinIndex}=mesh.geometry.attributes
+    const basis=skeleton.boneInverses[j].clone().multiply(mesh.bindMatrix)
+    const inv=basis.clone().invert(),p=new T.Vector3()
+    for(let i=0;i<position.count;i++){
+      let weight=0
+      for(let c=0;c<4;c++)if(skinIndex.getComponent(i,c)===j)weight+=skinWeight.getComponent(i,c)
+      if(weight<.22)continue
+      p.fromBufferAttribute(position,i).applyMatrix4(basis)
+      const d=p.length(),along=p.dot(axis)
+      if(d<.009 || d>.112 || along<-.012)continue
+      const k=T.MathUtils.smoothstep(weight,.22,.59)*T.MathUtils.smoothstep(along,-.012,.012)
+      p.multiplyScalar(1-k*(1-.009/d)).applyMatrix4(inv)
+      position.setXYZ(i,p.x,p.y,p.z)
+    }
+    position.needsUpdate=true
+  })
+}
+
 export function fitGrip(body:T.Object3D,id:string,side:string,hand:T.Bone) {
   const offset = grips[id]?.[side]
   if (!offset || !hand) return

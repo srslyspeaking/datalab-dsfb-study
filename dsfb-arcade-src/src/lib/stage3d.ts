@@ -1,9 +1,10 @@
 import { specialSound } from './sound'
-import { fitGrip } from './hands'
+import { DualGrip } from './dualGrip'
+import { fitGrip, fitCuff } from './hands'
 import { scenery, moveLayers } from './scenery'
 // A small Three.js diorama for the battle arena. Every chapter gets its own scene built from Kenney packs (CC0):
 // floor tiles, a back row (walls, trees or terrain tiles) and props. Hero and weapon are chosen in the settings page.
-// Every hit follows the game-feel recipe: wind-up → dash → hit-stop → hit flash → debris → knockback → decaying camera shake.
+// Every hit follows the game-feel recipe: wind-up → dash → hit flash + knockback → debris → decaying camera shake.
 import * as THREE from 'three'
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -112,7 +113,7 @@ class Actor {
   hold: 'one' | 'long' | 'bow' = 'one'
   wpn?: { holder: THREE.Object3D; built: BuiltWeapon }
   aim?: THREE.Vector3
-  private ik = { main: 1, off: 0, raise: 0 }
+  private gunLift = 0
   readonly wear = { value: 0 }
   // Sample the unskinned surface so soft dust marks stay attached while running.
   enableWear() {
@@ -234,12 +235,18 @@ class Actor {
         tgt.SkirtL=[fan,0,lag]
         tgt.SkirtR=[-fan,0,lag-.046*Math.sin(2.7*t)]
       }
-      if(this.dancer && this.hold!=='one'){
+      if(this.dual){
         const low=/holding|crouch|attack/.test(this.pose)
-        if(low){
+        if(low&&this.dancer){
           tgt.Spine=[0,0,-.13];tgt.Chest=[0,.14,-.045];tgt.Head=[0,-.1,.12]
           tgt.UpperLegL=[-.08,0,.64];tgt.LowerLegL=[0,0,-.98]
           tgt.UpperLegR=[.1,0,.08];tgt.LowerLegR=[0,0,-.76]
+        }
+        // Keep the left shoulder forward without letting a special wind-up
+        // rotate the stock into the chest or override the fall pose.
+        if(!this.brace&&!this.contact&&!this.tuck){
+          tgt.Chest=[0,this.hold==='bow'?.36:-.27-.07*this.recoil,-.045+.08*this.recoil]
+          tgt.Head=[0,this.hold==='bow'?-.25:.16,.09]
         }
         // Start IK in bind space every frame. Never blend aiming angles twice.
         for(const side of ['L','R'])for(const limb of ['UpperArm','LowerArm','Hand'])tgt[limb+side]=[0,0,0]
@@ -274,6 +281,15 @@ class Actor {
       }
     }
     if(this.pose==='sprint'&&this.rigged)y=-.068+.029*Math.cos((this.stride+.044)*4*P)
+    if(this.dual){
+      // A non-uniform parent scale distorts the entire IK chain when crouching.
+      sx=sy=1
+      const k=1-Math.exp(-dt*23)
+      this.carryY+=(y-this.carryY)*k
+      this.carryLean+=(lean-this.carryLean)*k
+      y=this.carryY
+      lean=this.carryLean
+    }
     b.position.set(-.022*this.recoil, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
     if(this.rigged && (this.contact>0 || this.brace>0 || (this.dancer && this.hold!=='one' && /holding|crouch|attack/.test(this.pose)))){
       const ankle=(side:string)=>{
@@ -293,19 +309,22 @@ class Actor {
       this.setDancerFeet(depth)
     }
     if(this.pose==='sprint'&&this.rigged)this.plantFeet()
-    if (this.rigged && this.brace<.27 && this.wpn && (this.hold !== 'one' || this.style === 'gun')) this.twoHands(dt, t)
+    if(this.dual){
+      this.dual.update(this.root,this.bones,this.aim,dt,/holding|crouch|attack|melee|jump/.test(this.pose),
+        this.runningPose,this.recoil,this.brace,(s,target,pole)=>this.reach(s,target,pole,1))
+    }else if (this.rigged && this.brace<.27 && this.wpn && this.style === 'gun') this.sidearm(dt,t)
     this.recoil*=Math.exp(-dt*12)
     if(this.rigged && this.brace<.27 && this.blade) this.guard(dt,t)
-    if(this.rigged && this.groundHit){
+    if(this.rigged && (this.groundHit||this.floorBlend>0)){
       // Resolve contact in world space even as the pelvis rolls off the feet.
       const support=(name:string,r:number)=>this.bones[name]?this.bonePos(name).y-r*this.baseScale:Infinity
       const floor=Math.min(support('FootL',.054),support('FootR',.054),support('LowerLegL',.038),support('LowerLegR',.038),
         support('Hips',.089),support('Chest',.072),support('Head',.079))
-      if(Number.isFinite(floor))this.root.position.y+=this.home.y-floor
+      if(Number.isFinite(floor))this.root.position.y+=(this.root.position.y-floor)*this.floorBlend
     }
     const held=this.wpn?.holder??this.blade
-    if(held)held.visible=this.brace<.27
-    if(this.rigged && this.brace>.15){
+    if(held&&!this.dual)held.visible=this.brace<.27
+    if(this.rigged && !this.dual && this.brace>.15){
       const side=this.cast==='R'?'L':'R'
       if(!this.busy.includes(side)){
         const target=this.bonePos('UpperArm'+side)
@@ -313,10 +332,10 @@ class Actor {
         this.reach(side,target,new THREE.Vector3(-.25,.1,side==='R'?1:-1),Math.min(1,this.brace*1.65))
       }
     }
-    if(this.rigged)this.keepHandsInFront(t)
+    if(this.rigged&&!this.dual)this.keepHandsInFront(t)
     for (const [k,grip] of Object.entries(this.grips)) {
       const active=!!(this.wpn||this.blade)
-      grip.close(active ? k===this.cast?.94:this.hold==='one'?0:this.ik.off*.72 : 0)
+      grip.close(active && k===this.cast ? .94 : 0)
     }
   }
 
@@ -412,8 +431,11 @@ class Actor {
   tuck=0
   brace=0
   groundHit=false
+  floorBlend=0
+  private carryY=0
+  private carryLean=0
   dancer=false
-  tide=false
+  dual?: DualGrip
   private crouchDepth=0
   draped=false
   carvedSword=false
@@ -474,40 +496,16 @@ class Actor {
   }
   /** palm offsets, bone space */
   palmOf: Record<string, THREE.Vector3> = {}
-  dbgFore?: THREE.Vector3
-  /* ---------- two-handed holds, placed with two-bone IK on top of the pose above ----------
-     Long gun (rifle, crossbow): the butt sits in the pocket of the shooting shoulder, the shooting palm is on the
-     grip, the support palm under the fore-end; both elbows hang down. Ready / aiming: level at the foe; otherwise
-     low ready (stock still in the shoulder, muzzle down about 35°). Bow: the bow arm is straight toward the foe,
-     the drawing hand pulls the string to the anchor under the jaw with its elbow up behind, in line with the arrow;
-     on release the string snaps back and the drawing hand follows through backward along the jaw.
-     The wrists bend only as far as a real wrist does (WRIST); the rest of the weapon's turn happens in the grip. */
-  private twoHands(dt: number, t: number) {
-    const { holder, built } = this.wpn!, W = this.cast, O = W === 'R' ? 'L' : 'R', B = this.bones
-    if (!B['UpperArm' + W] || !B['UpperArm' + O] || !B.Head) return
-    const p = this.pose, aiming = /holding|crouch|attack|melee|jump/.test(p), cheer = /emote-yes|positive/.test(p)
-    const bow = this.hold === 'bow', one = this.hold === 'one', atk = /attack|melee|jump/.test(p)
-    let main = 1, off = 1, raise = aiming ? 1 : 0
-    if (bow) { main = 1; off = aiming ? (atk ? (t < 0.55 ? 1 : 0) : 1) : 0 }
-    if (one) off = 0
-    if (cheer) { off = 0; raise = 0 }
-    const k = 1-Math.exp(-dt*10)
-    this.ik.main += (main - this.ik.main) * k; this.ik.off += (off - this.ik.off) * k; this.ik.raise += (raise - this.ik.raise) * k
-    const wm = this.ik.main, wo = this.ik.off, wr = this.ik.raise
+  private sidearm(dt: number, t: number) {
+    const { holder } = this.wpn!, W = this.cast, O = W === 'R' ? 'L' : 'R', B = this.bones
+    if (!B['UpperArm' + W] || !B['UpperArm' + O]) return
+    const aiming = /holding|crouch|attack|melee|jump/.test(this.pose)
+    this.gunLift+=((aiming?1:0)-this.gunLift)*(1-Math.exp(-dt*10))
+    const wr=this.gunLift
     this.root.updateMatrixWorld(true)
     const V = () => new THREE.Vector3(), wp = (n: string) => B[n].getWorldPosition(V())
     const up = new THREE.Vector3(0, 1, 0)
-    {   // blade the torso: long guns bring the support shoulder forward (it has to reach the fore-end), bows the bow shoulder
-      const aimAt = this.runningPose ? wp('Chest').add(new THREE.Vector3(1,0,0).applyQuaternion(this.root.quaternion)) : this.aim || wp('Chest').add(new THREE.Vector3(1, 0, 0))
-      const lead = bow ? W : O, c = wp('Chest'), v = wp('UpperArm' + lead).sub(c), f = aimAt.clone().sub(c); v.y = 0; f.y = 0
-      if (v.lengthSq() > 1e-8 && f.lengthSq() > 1e-8 && B.Chest) {
-        const ang = Math.atan2(new THREE.Vector3().crossVectors(v, f).y, v.dot(f))   // how far that shoulder is from pointing at the foe
-        const k2 = one ? 0 : this.dancer ? .31 : bow ? 0.45 * wm : (0.25 + 0.3 * wr) * Math.max(wm, wo)
-        this.turnWorld(B.Chest, new THREE.Quaternion().setFromAxisAngle(up, Math.max(-0.7, Math.min(0.7, ang)) * k2))
-        this.root.updateMatrixWorld(true)
-      }
-    }
-    const sW = wp('UpperArm' + W), sO = wp('UpperArm' + O), head = wp('Head'), sc = B['Hand' + W].getWorldScale(V()).x
+    const sW = wp('UpperArm' + W), sO = wp('UpperArm' + O), sc = B['Hand' + W].getWorldScale(V()).x
     const fwd = this.runningPose ? new THREE.Vector3(1,0,0).applyQuaternion(this.root.quaternion) : this.aim ? this.aim.clone().sub(sW) : new THREE.Vector3(1, 0, 0)
     const pitch = Math.max(-0.25, Math.min(0.2, Math.atan2(fwd.y, Math.hypot(fwd.x, fwd.z))))
     fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(1, 0, 0); fwd.normalize()
@@ -525,87 +523,19 @@ class Actor {
       for (let pass = 0; pass < 2; pass++) {
         const H = B['Hand' + W], hq = H.getWorldQuaternion(new THREE.Quaternion())
         const off3 = holder.position.clone().multiplyScalar(sc).applyQuaternion(this.wristLimit(hq, want, 1))
-        this.reach(W, grip.clone().sub(off3), pole, wm, want)
+        this.reach(W, grip.clone().sub(off3), pole, 1, want)
       }
       const hq = B['Hand' + W].getWorldQuaternion(new THREE.Quaternion())
       const need = hq.clone().invert().multiply(wq).multiply(inner.clone().invert())
-      holder.quaternion.copy(new THREE.Quaternion().slerp(need, wm))
+      holder.quaternion.copy(new THREE.Quaternion().slerp(need, 1))
     }
-    /** the other hand: palm onto `pt` */
-    const palmTo = (pt: THREE.Vector3, pole: THREE.Vector3, w: number) => {
-      const po = this.palmOf[O] || new THREE.Vector3(0, -0.04, 0)
-      for (let pass = 0; pass < 4; pass++) {
-        const hq = B['Hand' + O].getWorldQuaternion(new THREE.Quaternion())
-        this.reach(O, pt.clone().sub(po.clone().multiplyScalar(sc).applyQuaternion(hq)), pole, w)
-      }
-    }
-    const pump=this.runningPose ? Math.sin(t*12-.67)*(W==='R'?1:-1) : 0
-    if (one) {   // pistol / blaster: arm straight out at the foe from the shoulder, gun level; the kick lifts it a little
-      const kick = this.recoil
-      const angle=pitch*wr+.21*kick-.48*(1-wr)+.13*pump
-      const dir = fwd.clone().multiplyScalar(Math.cos(angle)).addScaledVector(up, Math.sin(angle))
-      const armW = wp('LowerArm' + W).distanceTo(sW) + wp('Hand' + W).distanceTo(wp('LowerArm' + W)) + (this.palmOf[W]?.length() ?? 0.04) * sc
-      const grip = sW.clone().addScaledVector(fwd, armW * (.56+.28*wr-.14*kick+.12*pump)).addScaledVector(side, (.31-.22*wr)*shw).addScaledVector(up, (-.55*(1-wr)+.11*pump)*armW-.02*sc)
-      holdAt(grip, frame(dir), side.clone().addScaledVector(up, -0.8))
-      return
-    }
-    if (!bow) {
-      const kick = this.recoil
-      const lowA = (.43-.08*pump) * (1 - wr), aimA = pitch * wr + .161 * kick
-      const dir = fwd.clone().multiplyScalar(Math.cos(aimA - lowA)).addScaledVector(up, Math.sin(aimA - lowA))
-      dir.addScaledVector(side, this.dancer?-.25:.08 * (1 - wr)).normalize()
-      const pocket = sW.clone().addScaledVector(side, .13*shw).addScaledVector(fwd, (.086-.01*kick)*sc)
-      const offset=pocket.clone().sub(wp('Chest'))
-      pocket.addScaledVector(fwd,Math.max(0,.097*sc-offset.dot(fwd)))
-      pocket.addScaledVector(side,Math.max(0,.11*sc-offset.dot(side)))
-      pocket.addScaledVector(up, -0.03 * sc)
-      const wq = frame(dir), down = new THREE.Vector3(1, 0, 0).applyQuaternion(wq)
-      if(this.dancer){
-        const center=wp('Chest')
-        pocket.copy(center).addScaledVector(side,.091*sc).addScaledVector(fwd,.112*sc)
-        pocket.y=sW.y-(.118-.085*wr)*sc
-      }
-      pocket.addScaledVector(fwd,-.019*sc*kick).addScaledVector(up,.016*sc*kick)
-      if(this.tide){
-        pocket.addScaledVector(side,-.052*sc)
-        pocket.addScaledVector(fwd,-.013*sc)
-      }
-      const grip = pocket.clone().addScaledVector(dir, -(built.butt ?? -0.15) * sc)
-      holdAt(grip, wq, up.clone().negate().addScaledVector(side, 0.7).addScaledVector(fwd, -0.2))
-      // the support hand goes as far up the fore-end as her arm reaches (never closer than a hand's width to the grip)
-      const armO = wp('LowerArm' + O).distanceTo(sO) + wp('Hand' + O).distanceTo(wp('LowerArm' + O)) + (this.palmOf[O]?.length() ?? 0.04) * sc
-      const liveGrip=holder.getWorldPosition(new THREE.Vector3())
-      let along = (this.dancer?.103:this.tide?.086:(built.fore ?? 0.15)) * sc
-      for (let i = 0; i < 8 && liveGrip.clone().addScaledVector(dir, along).distanceTo(sO) > armO * 0.93 && along > 0.061 * sc; i++) along -= 0.015 * sc
-      const fore = liveGrip.addScaledVector(dir, along).addScaledVector(down, 0.008 * sc)
-      if(this.dancer)fore.addScaledVector(side,-.008*sc)
-      palmTo(fore, up.clone().negate().addScaledVector(side, -0.25), wo); this.dbgFore = fore
-      if (wr > 0.01) this.turnWorld(B.Head, new THREE.Quaternion().setFromAxisAngle(fwd, (W === 'R' ? -0.18 : 0.18) * wr * wm))
-    } else {
-      const anchor = wp('Chest').addScaledVector(side,(.14-.048*wr)*sc).addScaledVector(fwd,.136*sc)
-      anchor.addScaledVector(fwd,-.023*this.recoil*sc)
-      anchor.y=head.y+.05*this.recoil*sc+(-.05-.11*(1-wr)+.024*pump)*sc
-      if(this.dancer)anchor.addScaledVector(side,-.107*sc).addScaledVector(fwd,-.026*sc)
-      const dir = fwd.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(up, Math.sin(pitch)).normalize()
-      const L = B['LowerArm' + W], H = B['Hand' + W]
-      const reachLen = (wp(L.name).distanceTo(sW) + wp(H.name).distanceTo(wp(L.name))) * .99 + holder.position.length() * sc * .84
-      const a = anchor.clone().sub(sW), pb = a.dot(dir), c = a.lengthSq() - reachLen * reachLen
-      const len = -pb + Math.sqrt(Math.max(0, pb * pb - c))
-      const grip = anchor.clone().addScaledVector(dir, Math.max(0.15 * sc, len))
-      holdAt(grip, frame(grip.clone().sub(anchor)), side.clone().addScaledVector(up, -0.6))
-      const rel2 = atk ? ease.out(Math.min(1, t / 0.1)) : 0
-      const hand = anchor.clone().addScaledVector(dir, -(0.005 + 0.013 * rel2) * sc).addScaledVector(side, -0.025 * sc * rel2)
-      this.dbgFore = hand; palmTo(hand, fwd.clone().negate().addScaledVector(up, 0.35).addScaledVector(side, -0.3), wo)
-      if (built.draw) {
-        holder.updateMatrixWorld(true)
-        const inv = new THREE.Matrix4().copy(built.obj.matrixWorld).invert()
-        const fingers = (this.palmOf[O] || new THREE.Vector3()).clone().applyMatrix4(B['Hand' + O].matrixWorld)   // the string sits in the drawing fingers
-        const n = rel2 > 0 || wo < 0.05 ? null : fingers.applyMatrix4(inv)
-        if (n && wo < 0.999) n.lerp(new THREE.Vector3(0, -0.12, 0), 1 - wo)
-        built.draw(n)
-      }
-      if (wm > 0.01) this.turnWorld(B.Head, new THREE.Quaternion().setFromAxisAngle(fwd, (W === 'R' ? 0.12 : -0.12) * wm))
-    }
+    const kick=this.recoil,pump=this.runningPose ? Math.sin(t*12-.67)*(W==='R'?1:-1) : 0
+    const angle=pitch*wr+.21*kick-.48*(1-wr)+.13*pump
+    const dir = fwd.clone().multiplyScalar(Math.cos(angle)).addScaledVector(up, Math.sin(angle))
+    const armW = wp('LowerArm' + W).distanceTo(sW) + wp('Hand' + W).distanceTo(wp('LowerArm' + W)) + (this.palmOf[W]?.length() ?? 0.04) * sc
+    const grip = sW.clone().addScaledVector(fwd, armW * (.56+.28*wr-.14*kick+.12*pump)).addScaledVector(side, (.31-.22*wr)*shw).addScaledVector(up, (-.55*(1-wr)+.11*pump)*armW-.02*sc)
+    holdAt(grip, frame(dir), side.clone().addScaledVector(up, -0.8))
+    return
   }
   /** a real wrist bends roughly ±40° and twists little on its own: limit a hand turn relative to the forearm */
   private wristLimit(cur: THREE.Quaternion, want: THREE.Quaternion, w: number, max = 0.7) {
@@ -647,7 +577,7 @@ class Actor {
   /** world position of a bone (the casting hand, the muzzle) */
   bonePos(name: string, out = new THREE.Vector3()) { const b = this.bones[name]; if (b) b.getWorldPosition(out); else out.copy(this.root.position).setY(0.8); return out }
   glow(color: number, k: number) { for (const m of this.mats) { m.emissive.setHex(color); m.emissiveIntensity = k * (this.statue ? 0.45 : 1) } }
-  dispose() { this.mixer.stopAllAction(); this.body.traverse(o=>{const mesh=o as THREE.SkinnedMesh;if(mesh.userData.uniqueGrip){mesh.geometry.dispose();mesh.skeleton.dispose()}}); for (const m of this.mats) m.dispose() }
+  dispose() { this.dual?.dispose(); this.mixer.stopAllAction(); this.body.traverse(o=>{const mesh=o as THREE.SkinnedMesh;if(mesh.userData.uniqueGrip){mesh.geometry.dispose();mesh.skeleton.dispose()}}); for (const m of this.mats) m.dispose() }
 }
 
 const wearKey = 'dsfb-arcade:bruised:v1'
@@ -667,7 +597,7 @@ export class Stage3D {
   private fogTarget = new THREE.Color(0x14121c); private themeFog = new THREE.Color(0x14121c); private moodBoss = new THREE.Color(0x3a0a12)
   private shieldMesh?: THREE.Mesh; private shieldN = 0; private shieldPulse = 0
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight
-  private clock = new THREE.Clock(); private raf = 0; private frozen = 0; private shakeT = 0; private shakeDur = 0; private shakeAmp = 0; private shakeDir = 1
+  private clock = new THREE.Clock(); private raf = 0; private shakeT = 0; private shakeDur = 0; private shakeAmp = 0; private shakeDir = 1
   private camBase = new THREE.Vector3(0.2, 2.6, 6.2); private fovBase = 32; private punchT = 0
   /** cinematic close-up during a fight move (0 = normal view, 1 = close on both fighters) */
   private zoom = 0; private zoomTo = 0
@@ -924,7 +854,7 @@ export class Stage3D {
     a.enableWear()
     a.wear.value=Number(this.wounded)
     a.draped=['summer','queen','merc','ruby'].includes(h.id)
-    a.dancer=h.id==='phoenix';a.tide=h.id==='summer'
+    a.dancer=h.id==='phoenix'
     a.carvedSword=h.id==='merc' && wp.kind==='own'
     if(h.id==='alf' && wp.kind==='own') wp=WEAPON_BY_ID.blaster
     let built: BuiltWeapon | undefined
@@ -938,16 +868,17 @@ export class Stage3D {
       }
       for (const sd of ['L','R']) {
         if (a.busy.includes(sd)) continue
+        if(wp.two) {fitCuff(a.body,h.id,sd,a.bones['Hand'+sd]);continue}
         const fit=fitGrip(a.body,h.id,sd,a.bones['Hand'+sd])
         if (fit) {a.grips[sd]=fit;a.palmOf[sd]=fit.centre}
       }
       const free = (['R', 'L'] as const).filter(x => !a.busy.includes(x))
       if (wp.kind === 'own' || !free.length) { a.style = h.style || 'sword'; a.cast = h.cast || 'R'; a.native = true }
       else {
-        a.native = false; a.cast = free[0]   // two-handed weapons also take the other hand, even if it holds something
+        a.native = false; a.cast = free[0]
         a.style = wp.kind === 'gun' ? 'gun' : wp.kind === 'bow' ? 'bow' : wp.kind === 'magic' ? 'magic' : 'sword'
         if (wp.proc) {
-          built = buildWeapon(wp.proc)
+          built = buildWeapon(wp.proc,a.dancer||h.id==='bentham'||(wp.proc==='rifle'&&h.id==='mielsie'))
           if (built.hold==='long') {
             const size=h.id==='bentham'||a.dancer?.62:.78
             built.obj.scale.setScalar(size)
@@ -963,9 +894,17 @@ export class Stage3D {
       const had = !!this.hero; this.armL = undefined; this.weapon = undefined; this.torso = undefined
       const hand = a.bones['Hand' + a.cast]; this.weaponTip = undefined; this.nockedArrow = undefined
       if (built && hand) {   // gun / bow / staff in her free hand, pointing forward
-        const holder = new THREE.Group(), inner = new THREE.Group(); inner.add(built.obj)
-        inner.rotation.z = -Math.PI / 2 + (a.style === 'magic' ? 0.9 : 0.05); holder.add(inner); holder.position.copy(a.palmOf[a.cast] || new THREE.Vector3(0.012, -0.04, 0))
-        hand.add(holder); this.weapon = holder; this.weaponTip = built.tip; this.nockedArrow = built.arrow
+        const holder=new THREE.Group()
+        if(built.hold==='one'){
+          const inner=new THREE.Group();inner.add(built.obj)
+          inner.rotation.z = -Math.PI / 2 + (a.style === 'magic' ? 0.9 : 0.05)
+          holder.add(inner);holder.position.copy(a.palmOf[a.cast] || new THREE.Vector3(0.012, -0.04, 0))
+          hand.add(holder)
+        }else{
+          holder.add(built.obj);a.root.add(holder)
+          a.dual=new DualGrip(holder,built,a.bones,h.id)
+        }
+        this.weapon = holder; this.weaponTip = built.tip; this.nockedArrow = built.arrow
         a.hold = built.hold; a.wpn = { holder, built }; if (a.style === 'magic') a.blade=holder
       } else if (a.style === 'sword' && hand && wg) {   // a real weapon in her hand, blade forward
         const w = wg.scene.clone(true); shadowy(w)
@@ -984,7 +923,7 @@ export class Stage3D {
         this.weaponTip = tp
       }
       if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
-      this.scene.add(a.root); this.hero = a; a.play(had ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.pose==='emote-yes' && a.play('idle'), 650)
+      this.scene.add(a.root); this.hero = a; a.play(had && !a.dual ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.pose==='emote-yes' && a.play('idle'), 650)
       return
     }
     // weapon in the right hand: normalise length along +y, put the grip at the hand
@@ -1029,19 +968,18 @@ export class Stage3D {
   }
 
   setWarn(w: boolean) { this.warn = w }
-  setVisible(v: boolean) { this.visible = v; if (v && !this.raf) { this.clock.getDelta(); this.raf = requestAnimationFrame(this.loop) } }
+  setVisible(v: boolean) { this.visible = v; if(!v)this.flightStep?.(true); if (v && !this.raf) { this.clock.getDelta(); this.raf = requestAnimationFrame(this.loop) } }
 
   /* ---------- effects ---------- */
   private tween(ms: number, f: (t: number) => void) {
-    return new Promise<void>(res => { const t0 = performance.now(); let paused = 0
-      const step = () => { if (this.frozen > 0) { paused += 16; requestAnimationFrame(step); return }
-        const t = Math.min(1, (performance.now() - t0 - paused) / ms); f(t); if (t < 1) requestAnimationFrame(step); else res() }
+    return new Promise<void>(res => { const t0 = performance.now()
+      const step = () => {
+        const t = Math.min(1, (performance.now() - t0) / ms); f(t); if (t < 1) requestAnimationFrame(step); else res() }
       step() })
   }
-  private async hitstop(ms: number) { if (this.lite) ms = Math.min(ms, 40); this.frozen++; await sleep(ms); this.frozen-- }
   private shake(amp: number, ms: number, dir = 1) { if (this.lite) return; this.shakeAmp = amp; this.shakeDur = ms; this.shakeT = ms; this.shakeDir = dir }
   private punch() { if (!this.lite) this.punchT = 1 }
-  private flash(a: Actor, color: number, ms: number) { a.glow(color, 1.6); setTimeout(() => a.glow(0, 0), ms) }
+  private flash(a: Actor, color: number, ms: number) { a.glow(color, a===this.hero ? .48 : 1.15); setTimeout(() => a.glow(0, 0), ms) }
   private burst(at: THREE.Vector3, n: number, colors: number[], dir: number, speed = 2.4, size = 0.09, spread = Math.PI / 2) {
     if (this.lite) n = Math.ceil(n / 3)
     for (let i = 0; i < n; i++) {
@@ -1206,6 +1144,7 @@ export class Stage3D {
   private actionId=0
   private inCombat=false
   private collapse=false
+  private flightStep?: (cancel?:boolean)=>void
   private flightX=0
   private flightY=0
   private async launch(actor:Actor,dir:1|-1,heavy:boolean,ko:boolean,alive:()=>boolean) {
@@ -1228,20 +1167,21 @@ export class Stage3D {
       }
       this.scene.add(jet)
     }
-    let next=.06,landed=false
+    let next=.06,landed=false,follow=0
     // Local ballistic solver. Integrate in seconds and substep the damped ground contact.
-    const gravity=this.lite?25:14.2
+    const gravity=this.lite?28:dir<0?37:30
     const velocity=Math.sqrt(2*gravity*peak)
     const airTime=2*velocity/gravity
     const hard=dir<0 && !this.lite
     if(dir<0){this.down=true;this.pending=0}
-    const recoveryTime=hard?(this.collapse?1.56:1.26):this.lite?.35:.48
+    const recoveryTime=hard?(this.collapse?1.04:.86):this.lite?.27:.38
     let slammed=false
     const duration=1000*(airTime+recoveryTime)
+    const hitScale=dir>0?root.scale.x/actor.baseScale:1
     let compress=0,rate=0,last=0
     const order=root.rotation.order
     root.rotation.order='ZXY'
-    let elapsed=0,previous=performance.now()
+    const start=performance.now()
     const frame=(t:number)=>{
       if(!alive())return
       const sec=t*duration/1000,air=Math.min(sec,airTime),u=air/airTime
@@ -1251,10 +1191,20 @@ export class Stage3D {
       const height=Math.max(0,velocity*air-.5*gravity*air*air)
         +(dir>0 && ground<bounceTime?Math.max(0,ground*(velocity*.185-.5*gravity*ground)):0)
       const phase=(a:number,b:number)=>ease.inOut(THREE.MathUtils.clamp((ground-a)/(b-a),0,1))
-      const rise=phase(recoveryTime-.64,recoveryTime-.19)
-      const slide=hard?.18*phase(.05,.4):0
-      const offset=dir*(dx+slide)*(1-(1-u)**1.4)*(ko?1:hard?1-phase(recoveryTime-.47,recoveryTime):1-recovery)
-      if(u===1&&!landed)rate=velocity*(dir<0?6.6:4.7)
+      const rise=phase(recoveryTime-.57,recoveryTime-.13)
+      const slide=hard?.17*phase(0,.27):0
+      const offset=dir*(dx+slide)*(1-(1-u)**1.4)*(ko?1:hard?1-phase(recoveryTime-.42,recoveryTime):1-recovery)
+      if(hard){
+        // Re-centre by tracking the retreat with the ground, so the planted
+        // foot does not slide forward while the knee extends.
+        const track=(dx+slide)*phase(recoveryTime-.42,recoveryTime)
+        const travel=Math.min(track-follow,Math.max(0,this.scroll+6))
+        this.scroll-=travel
+        this.dist=Math.max(0,this.dist-travel)
+        this.world.position.x=-this.scroll
+        follow=track
+      }
+      if(u===1&&!landed)rate=velocity*(dir<0?2.45:3.1)
       for(let remain=ground-last;remain>0;){
         const dt=Math.min(1/120,remain),spring=dir<0?211:480,damping=dir<0?23:17
         rate+=(-spring*compress-damping*rate)*dt
@@ -1265,15 +1215,17 @@ export class Stage3D {
       root.position.y=home.y+height
       if(dir<0){
         actor.groundHit=ground>0
-        actor.tuck=Math.sin(Math.PI*u)*.94
-        // Knees flex before touchdown. The second impact is the hip hitting the floor.
-        const anticipate=.48*ease.inOut(Math.max(0,(u-.72)/.28))*(1-phase(0,.18))
-        actor.contact=Math.min(1.02,anticipate+Math.max(0,compress)+.72*phase(.04,.18)*(1-phase(.18,.37))
-          +(hard?.84*phase(recoveryTime-.61,recoveryTime-.28)*(1-phase(recoveryTime-.25,recoveryTime)):0))
-        actor.brace=hard?phase(.105,.395)*(1-rise):0
-        root.rotation.z=this.lite?0:.36*Math.sin(Math.PI*u)+.09*u*(1-phase(.02,.135))
-          +1.46*actor.brace+.069*Math.sin(Math.min(1,Math.max(0,(ground-.39)/.16))*Math.PI)
-        if(hard&&ground>=.37&&!slammed){
+        actor.floorBlend=ease.inOut(THREE.MathUtils.clamp((u-.56)/.44,0,1))*(1-phase(recoveryTime-.12,recoveryTime))
+        const land=ease.inOut(THREE.MathUtils.clamp((u-.56)/.44,0,1))
+        actor.tuck=Math.sin(Math.PI*u)*.85*(1-.59*land)
+        // The leg folds in the air. Let the hip keep travelling through the first
+        // heel contact, then rotate onto the back and push up on a bent knee.
+        actor.contact=Math.min(1,.63*land*(1-phase(.035,.22))+.40*Math.max(0,compress)
+          +(hard?.91*phase(recoveryTime-.63,recoveryTime-.27)*(1-phase(recoveryTime-.24,recoveryTime)):0))
+        actor.brace=hard?(.22*land+.78*phase(0,.21))*(1-rise):0
+        root.rotation.z=this.lite?0:.46*Math.sin(Math.PI*.80*u)*(1-phase(0,.19))
+          +1.46*actor.brace+.055*Math.sin(Math.min(1,Math.max(0,(ground-.21)/.15))*Math.PI)
+        if(hard&&ground>=.20&&!slammed){
           slammed=true
           const at=root.position.clone().setY(.055);at.x-=.58
           this.shake(.143,225,1);this.cue('heavy')
@@ -1283,7 +1235,8 @@ export class Stage3D {
       }else{
         const sy=THREE.MathUtils.clamp(1+.18*Math.sin(Math.PI*u)-.57*compress,.57,1.28)
         const width=1/Math.sqrt(sy)
-        root.scale.set(width,sy,width).multiplyScalar(actor.baseScale)
+        const squash=THREE.MathUtils.lerp(hitScale,1,ease.out(Math.min(1,sec/.09)))
+        root.scale.set(width*squash,sy/Math.sqrt(squash),width/Math.sqrt(squash)).multiplyScalar(actor.baseScale)
         root.rotation.z=-(this.lite?0:((heavy?.96:.61)*Math.sin(u*Math.PI)+(ko?1.28:.23)*u*u)*(ko?1:1-recovery))
       }
       this.flightX=offset-(hard?actor.brace*.75:0);this.flightY=height
@@ -1309,19 +1262,28 @@ export class Stage3D {
         this.burst(root.position.clone().setY(.05),6,[0xffd697,0xd89865,0xfff1d8],dir,.87,.047,Math.PI*2)
       }
     }
-    while(elapsed<duration&&alive()){
-      const now=await new Promise<number>(done=>requestAnimationFrame(done))
-      if(!this.frozen)elapsed+=Math.min(55,Math.max(0,now-previous))
-      previous=now
-      frame(Math.min(1,elapsed/duration))
-    }
+    // Sample before skeleton updates and rendering, using elapsed wall time even on
+    // slower devices. A hidden stage must still finish the action and release it.
+    await new Promise<void>(resolve=>{
+      this.flightStep?.(true)
+      const step=(cancel=false)=>{
+        const t=Math.min(1,(performance.now()-start)/duration)
+        if(!cancel && alive())frame(t)
+        if(cancel||!alive()||t>=1){
+          this.flightStep=undefined
+          resolve()
+        }
+      }
+      this.flightStep=step
+      step(!this.visible)
+    })
     jet.removeFromParent()
     for(const o of jet.children){const m=o as THREE.Mesh;m.geometry.dispose();(m.material as THREE.Material).dispose()}
     if(alive())root.rotation.order=order
     if(alive()){
       root.scale.setScalar(actor.baseScale)
       if(dir<0)this.down=false
-      actor.groundHit=false;actor.contact=actor.tuck=actor.brace=0
+      actor.groundHit=false;actor.floorBlend=actor.contact=actor.tuck=actor.brace=0
       if(!ko){root.position.copy(home);root.rotation.z=0}
       this.flightY=0;this.flightX=0
     }
@@ -1341,7 +1303,7 @@ export class Stage3D {
     const kind=({alf:'volley',maid:'volley',bentham:'cross',neon:'cross',shinobi:'cross',
       ruby:'cleave',merc:'cleave',summer:'tide',queen:'void',bunny:'void',snowqueen:'frost',mielsie:'frost',
       phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
-    this.down=false;H.groundHit=false;H.contact=H.tuck=H.brace=0;this.collapse=false
+    this.down=false;H.groundHit=false;H.floorBlend=H.contact=H.tuck=H.brace=0;this.collapse=false
     H.special=crit?kind:''
     this.flightX=this.flightY=0
     const tint = crit ? (this.heroFx||0xffd60a) : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
@@ -1353,7 +1315,7 @@ export class Stage3D {
       this.ring(H.home.clone().setY(.82),tint)
       this.burst(H.home.clone().setY(.52),14,[tint,0xffffff],1,1.3,.04,Math.PI*2)
     }
-    await this.tween(crit?420:H.rigged?240:120,t=>{
+    await this.tween(crit?195:ranged?112:125,t=>{
       H.root.position.x=H.home.x-(ranged?.08:.18)*ease.out(t)
       if(aerial)H.root.position.y=.36*ease.inOut(t)
     }); if (!alive()) return
@@ -1361,26 +1323,31 @@ export class Stage3D {
     H.play(crit&&kind==='cleave'?'attack-melee-right':'attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
     const at = this.head(F)
     if (!ranged) {
-      await this.tween(H.rigged ? 150 : 110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t);if(crit&&kind==='cleave'&&!this.lite)H.root.position.y=.34*Math.sin(t*Math.PI) }); if (!alive()) return
-      if (H.rigged) { await sleep(90); this.slashArc(at, tint, 1); if (heavy) setTimeout(() => this.slashArc(at, 0xffffff, -1), 70) }
+      await this.tween(H.rigged ? 106 : 95, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t);if(crit&&kind==='cleave'&&!this.lite)H.root.position.y=.34*Math.sin(t*Math.PI) }); if (!alive()) return
+      if (H.rigged) { this.slashArc(at, tint, 1); if (heavy) setTimeout(() => this.slashArc(at, 0xffffff, -1), 70) }
     } else if (H.style === 'bow') {
-      const n = heavy ? 3 : 1
-      if (this.nockedArrow) this.nockedArrow.visible = false
-      for (let i = 0; i < n; i++) {
-        const from = this.tipPos(H)
-        H.fire(.6);this.cue('whoosh'); this.fireArrow(from, at.clone().add(new THREE.Vector3(0, (i - (n - 1) / 2) * 0.12, 0)), tint)
-        await sleep(i < n - 1 ? 70 : 150); if (!alive()) return
-      }
-      setTimeout(() => { if (this.nockedArrow) this.nockedArrow.visible = true }, 500)
+      const arrow=this.nockedArrow
+      if(arrow)arrow.visible=false
+      const from=this.tipPos(H)
+      H.fire(.6)
+      const impact=this.fireArrow(from,at,tint)
+      if(heavy)for(const y of [-.14,.14])void this.fireArrow(from,at.clone().add(new THREE.Vector3(0,y,0)),tint)
+      if(arrow)setTimeout(()=>{arrow.visible=true},310)
+      await impact
     } else if (H.style === 'gun') {
-      for (let i = 0; i < (heavy ? 4 : 3); i++) {
-        const from = this.tipPos(H)
-        H.fire(H.hold==='one'?1:.86);this.muzzle(from, at.clone().add(new THREE.Vector3(0, (Math.random() - 0.5) * 0.25, 0)), crit ? 0xffd60a : 0xfff1b0)
-        this.cue('whoosh'); await sleep(65); if (!alive()) return
+      // The first tracer is the hit. Follow-up rounds track the airborne target.
+      const round=()=>{
+        if(!alive()||this.hero!==H||this.foe!==F)return
+        const target=this.head(F)
+        target.y+=(Math.random()-.5)*.12
+        H.fire(H.hold==='one'?1:.86)
+        this.muzzle(this.tipPos(H),target,crit?0xffd60a:0xfff1b0)
       }
+      round()
+      for(let i=1;i<(heavy?4:3);i++)setTimeout(round,64*i)
     } else {
       const from = this.tipPos(H)
-      await this.bolt(from, at, tint, heavy ? 260 : 200); if (!alive()) return
+      await this.bolt(from, at, tint, heavy ? 160 : 124); if (!alive()) return
     }
     if(!alive())return
     if(crit&&!this.lite){
@@ -1410,8 +1377,6 @@ export class Stage3D {
     this.burst(at, heavy ? 22 : 13, crit ? [0xffd60a, 0xffffff, 0xff8a00] : ranged ? [tint, 0xffffff, 0xffe0f4] : [0xffffff, 0xbfe9ff, 0x9fd8ff], 1, ranged ? 2.8 : 2.4)
     this.ring(at, crit ? tint : ranged ? tint : 0xffffff); this.punch()
     if (H.rigged) this.starPop(at, tint, heavy ? 1.4 : 1)
-    await this.hitstop(heavy ? 100 : 65)
-    F.root.scale.setScalar(F.baseScale)
     if (!alive()) return
     F.play('hurt', { loop: false, fade: 0.03, speed: 1.4 })
     this.shake(ko ? 0.16 : crit ? 0.1 : 0.05, ko ? 340 : crit ? 240 : 130, 1)
@@ -1471,9 +1436,22 @@ export class Stage3D {
     const d = to.clone().sub(from), len = d.length(), tr = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 5), this.glowMat(color, 0.9))
     tr.position.copy(from).addScaledVector(d, 0.5); tr.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())
     this.scene.add(flashM, tr)
+    const muzzle=this.weaponTip
     if (!this.lite) this.burst(to.clone(), 5, [color, 0xffffff], 1, 1.8, 0.035, Math.PI)
-    this.tween(110, t => { flashM.scale.setScalar(1.6 * (1 - t) + 0.2); (tr.material as THREE.MeshBasicMaterial).opacity = 0.9 * (1 - t) })
-      .then(() => { this.scene.remove(flashM, tr); flashM.geometry.dispose(); tr.geometry.dispose() })
+    this.tween(84, t => {
+      if(muzzle&&muzzle===this.weaponTip){
+        muzzle.getWorldPosition(flashM.position)
+        d.copy(to).sub(flashM.position)
+        tr.position.copy(flashM.position).addScaledVector(d,.5)
+        tr.scale.y=d.length()/Math.max(.001,len)
+        tr.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())
+      }
+      flashM.scale.setScalar(1.4*(1-t)+.2)
+      tr.material.opacity=.9*(1-t)
+    }).then(()=>{
+      this.scene.remove(flashM,tr)
+      flashM.geometry.dispose();tr.geometry.dispose();flashM.material.dispose();tr.material.dispose()
+    })
   }
   /** where shots and spells leave from: the weapon's muzzle / gem, or else the hand */
   private tipPos(H: Actor) {
@@ -1486,7 +1464,7 @@ export class Stage3D {
     ar.scale.setScalar(1.4); ar.position.copy(from); ar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())
     const trail = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.0, 0.5, 5), this.glowMat(color, 0.8))
     this.scene.add(ar, trail)
-    this.tween(Math.max(90, len * 70), t => {
+    return this.tween(Math.max(60, len * 39), t => {
       ar.position.copy(from).addScaledVector(d, t)
       trail.position.copy(ar.position).addScaledVector(d, -0.25 / len); trail.quaternion.copy(ar.quaternion)
     }).then(() => {
@@ -1513,27 +1491,26 @@ export class Stage3D {
     const token=++this.actionId
     this.inCombat=true
     try { await this.counterAnim(blocked) } finally {
-      if(token===this.actionId){this.inCombat=false;this.zoomTo=0;this.advance(-.6)}
+      if(token===this.actionId){this.inCombat=false;this.zoomTo=0;if(blocked||this.lite)this.advance(-.6);else this.readyTarget=0}
     }   // a wrong answer: pushed back, the scene scrolls left
   }
   private async counterAnim(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run
-    H.special='';this.down=false;H.groundHit=false;H.contact=H.tuck=H.brace=0;this.collapse=false;this.flightX=this.flightY=0
+    H.special='';this.down=false;H.groundHit=false;H.floorBlend=H.contact=H.tuck=H.brace=0;this.collapse=false;this.flightX=this.flightY=0
     H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home)
     const reach = F.home.x - H.home.x - 0.95
     this.readyTarget = 0
     F.play(F.clips['jump'] ? 'jump' : 'attack-melee-right', { loop: false, fade: 0.05, speed: 1.6 })
     let g = 0; const glow = setInterval(() => F.glow(0xff2a3a, 0.35 + 0.35 * Math.sin((g += 0.6))), 30)
-    await this.tween(this.lite ? 140 : 300, t => { F.root.position.x = F.home.x + 0.2 * ease.out(t); F.root.position.y = 0.35 * Math.sin(t * Math.PI / 2) }); clearInterval(glow); F.glow(0, 0)
+    await this.tween(this.lite ? 80 : 105, t => { F.root.position.x = F.home.x + 0.2 * ease.out(t); F.root.position.y = 0.35 * Math.sin(t * Math.PI / 2) }); clearInterval(glow); F.glow(0, 0)
     if (!alive()) return
     this.cue('whoosh')
-    await this.tween(120, t => { F.root.position.x = F.home.x + 0.2 - (reach + 0.2) * ease.in(t); F.root.position.y = 0.35 * (1 - t) }); if (!alive()) return
+    await this.tween(85, t => { F.root.position.x = F.home.x + 0.2 - (reach + 0.2) * ease.in(t); F.root.position.y = 0.35 * (1 - t) }); if (!alive()) return
     const at = this.head(H)
     if (blocked) { // the shield takes it: bright blue burst, monster bounces off
       this.cue('impact'); this.cue('blocked')
       this.shieldPulse = 1; this.ring(at, 0x7fdcff); this.burst(at, 14, [0x7fdcff, 0xffffff], 1, 2.2)
-      await this.hitstop(70); if (!alive()) return
       this.shake(0.04, 140, 1)
       await this.tween(380, t => { F.root.position.y = this.lite ? 0 : .38 * 4 * t * (1-t); F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
       if (alive()) F.play('idle', { fade: 0.2 })
@@ -1543,7 +1520,6 @@ export class Stage3D {
     this.flash(H, 0xffedcb, 85); this.ring(at, 0xffdc98)
     this.burst(at, 10, [0xcabea7, 0xffffff], -1)
     this.burst(new THREE.Vector3(H.root.position.x, 0.08, H.root.position.z), 9, [0x8d88a0, 0x5f5a70], -1, 1.2, 0.12, Math.PI / 1.5)
-    await this.hitstop(95); if (!alive()) return
     H.play('emote-no', { loop: false, fade: 0.03, speed: 1.3 })
     this.shake(0.11, 260, -1)
     const flight=this.launch(H,-1,false,false,alive)
@@ -1561,7 +1537,8 @@ export class Stage3D {
   private loop() {
     this.raf = 0
     if (!this.visible) return
-    const dt = Math.min(0.05, this.clock.getDelta()), live = this.frozen > 0 ? 0 : dt
+    const dt = Math.min(0.05, this.clock.getDelta()), live = dt
+    this.flightStep?.()
     if (this.hero && this.foe) this.hero.aim = this.head(this.foe)
     this.hero?.update(live); this.foe?.update(live)
     if (this.world) moveLayers(this.world, performance.now() / 1000)
@@ -1688,5 +1665,5 @@ export class Stage3D {
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h
     const k = Math.max(1, 1.75 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
-  dispose() { cancelAnimationFrame(this.raf); this.visible = false; this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
+  dispose() { cancelAnimationFrame(this.raf); this.run++; this.visible = false; this.flightStep?.(true);this.hero?.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
 }

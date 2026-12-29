@@ -22,14 +22,15 @@ export interface BuiltWeapon {
   /** how it is held: one hand, a shouldered long gun (stock at the shoulder, other hand on the fore-end), or a bow */
   hold: 'one' | 'long' | 'bow'
   /** weapon-frame y of the butt (long guns) and of the support hand's grip on the fore-end */
-  butt?: number; fore?: number
+  butt?: number; fore?: number; stringRest?: number
   /** bow only: pull the string to this weapon-frame point (null = at rest); the nocked arrow follows */
   draw?: (nock: THREE.Vector3 | null) => void
 }
 
-export function buildWeapon(kind: ProcKind): BuiltWeapon {
+export function buildWeapon(kind: ProcKind, compact=false): BuiltWeapon {
   const g = new THREE.Group(), tip = new THREE.Object3D()
   const dark = std(0x2b2540, 0.6, 0.35), metal = std(0xc9cfe0, 0.9, 0.25), wood = std(0x8a5a35, 0.1, 0.7)
+  let stringRest:number|undefined
   let arrow: THREE.Object3D | undefined, draw: BuiltWeapon['draw'], hold: BuiltWeapon['hold'] = 'one', butt: number | undefined, fore: number | undefined
   switch (kind) {
     case 'pistol': {
@@ -38,9 +39,11 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
       tip.position.set(-0.012, 0.15, 0); break
     }
     case 'rifle': {
-      g.add(box(0.03, 0.34, 0.026, dark, -0.01, 0.1), cyl(0.008, 0.14, metal, -0.016, 0.33), box(0.034, 0.12, 0.024, wood, 0.0, -0.11))
+      g.add(box(0.03, 0.30, 0.026, dark, -0.01, 0.12), cyl(0.008, 0.14, metal, -0.016, 0.33))
+      // A folded carbine stock clears bulky sleeves and breastplates.
+      g.add(compact?box(.018,.092,.012,wood,-.002,.048,.015):box(.026,.078,.024,wood,-.006,-.066))
       g.add(box(0.05, 0.024, 0.02, dark, 0.03, 0.0), box(0.018, 0.08, 0.018, metal, -0.035, 0.12))   // grip, scope
-      tip.position.set(-0.016, 0.4, 0); hold = 'long'; butt = -0.17; fore = 0.19; break
+      tip.position.set(-0.016, 0.4, 0); hold = 'long'; butt = compact?-.03:-.105; fore = compact?.122:.145; break
     }
     case 'blaster': {
       const glow = std(0x7fd8ff, 0.2, 0.3, 0x7fd8ff, 1.4)
@@ -49,7 +52,7 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
       g.add(cyl(0.012, 0.05, glow, -0.01, 0.19)); tip.position.set(-0.01, 0.22, 0); break
     }
     case 'bow': {
-      const r = 0.24, arc = 2.1, bowM = std(0xd6a0ff, 0.3, 0.45, 0x9a5cff, 0.25)
+      const r = compact ? .172 : .20, arc = compact ? 1.82 : 1.93, bowM = std(0xd6a0ff, 0.3, 0.45, 0x9a5cff, 0.25)
       const limb = new THREE.Mesh(new THREE.TorusGeometry(r, 0.008, 6, 28, arc), bowM)
       limb.position.set(0, -r, 0); limb.rotation.z = Math.PI / 2 - arc / 2   // the arc's middle sits in the hand and bulges forward
       // tips of the arc, in the weapon frame
@@ -58,14 +61,15 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
       const s0 = seg(), s1 = seg(), up = new THREE.Vector3(0, 1, 0)
       const span = (m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) => { m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.set(1, a.distanceTo(b), 1); m.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize()) }
       const rest = p0.clone().add(p1).multiplyScalar(0.5)
-      g.add(limb, s0, s1, box(0.03, 0.05, 0.02, wood, 0, 0.0))
+      stringRest=-rest.y
+      g.add(limb, s0, s1, box(0.063, 0.021, 0.02, wood, .033, 0))
       // a nocked arrow on the string, pointing past the grip; hidden while it flies
       const ar = makeArrow(); g.add(ar); arrow = ar
       const head = 0.26 + 0.035
       draw = (nock: THREE.Vector3 | null) => {
         const n = nock || rest; span(s0, p0, n); span(s1, n, p1)
-        const len = Math.max(0.2, Math.hypot(n.x, 0.05 - n.y, n.z))   // tail on the string, head just past the bow hand
-        ar.position.copy(n); ar.scale.set(1, len / head, 1); ar.quaternion.setFromUnitVectors(up, new THREE.Vector3(-n.x, 0.05 - n.y, -n.z).normalize())
+        const len = Math.hypot(n.x, 0.07 - n.y, -.018-n.z)   // tail on the string, head just past the bow hand
+        ar.position.copy(n); ar.scale.set(1, len / head, 1); ar.quaternion.setFromUnitVectors(up, new THREE.Vector3(-n.x, 0.07 - n.y, -.018-n.z).normalize())
       }
       draw(null); hold = 'bow'
       tip.position.set(0, 0.06, 0); break
@@ -76,7 +80,7 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
       limb.rotation.set(0, Math.PI / 2, Math.PI / 2 - arc / 2); limb.position.set(0, 0.2 - r, 0)
       g.add(limb)
       const ar = makeArrow(0.18); ar.position.set(-0.02, 0.06, 0); g.add(ar); arrow = ar
-      tip.position.set(-0.02, 0.22, 0); hold = 'long'; butt = -0.07; fore = 0.11; break
+      tip.position.set(-0.02, 0.22, 0); hold = 'long'; butt = -0.07; fore = 0.101; break
     }
     case 'staff': {
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), std(0xff9ed2, 0.2, 0.2, 0xff6fb5, 1.6))
@@ -91,7 +95,7 @@ export function buildWeapon(kind: ProcKind): BuiltWeapon {
     }
   }
   g.add(tip)
-  return { obj: g, tip, arrow, hold, butt, fore, draw }
+  return { obj: g, tip, arrow, hold, butt, fore, draw, stringRest }
 }
 
 /** an arrow pointing along +y, tail at the origin */
