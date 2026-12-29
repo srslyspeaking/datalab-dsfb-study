@@ -210,27 +210,26 @@ class Actor {
         if(tgt.Head) { tgt.Head[0] += .11*slump; tgt.Head[2] -= .16*slump }
         if(this.pose==='idle') y -= .012
       }
-      // Collapse into the landing before pushing back up. Hip displacement follows the ankle.
-      if(this.contact>0 || this.tuck>0 || this.brace>0){
-        const b=this.brace, c=this.contact*(1-b), a=this.tuck
-        tgt.UpperLegL=[-.12*b,0,1.14*c+.97*a+1.04*b]
-        tgt.LowerLegL=[0,0,-1.93*c-1.34*a-1.39*b]
-        tgt.UpperLegR=[.17*b,0,.84*c+.46*a+.62*b]
-        tgt.LowerLegR=[0,0,-1.82*c-1.03*a-1.03*b]
-        tgt.FootL=[0,0,.55*c+.5*b];tgt.FootR=[0,0,.56*c+.83*b]
-        tgt.Spine=[.36*b,0,-.48*c+.14*a-.15*b]
-        tgt.Chest=[.16*b,-.34*b,-.22*c-.08*b]
-        tgt.Head=[0,0,-.1*c-.18*a+.19*b]
-        const free=this.cast==='R'?'L':'R'
-        tgt['UpperArm'+free]=[free==='R'?-.29:.29,0,.32*c-.24*a+.44*b]
-        tgt['LowerArm'+free]=[0,0,.36*c+.17*b]
+      // Counterbalance the backward impulse with the lead knee. The rear leg
+      // extends first on descent and takes the weight while the other foot settles.
+      if(this.tuck>0 || this.contact>0 || this.trail>0){
+        const a=this.tuck, b=this.trail, c=this.contact
+        tgt.UpperLegL=[-.12*a,.05*a,1.18*a+.92*c]
+        tgt.LowerLegL=[0,0,-1.47*a-1.49*c]
+        tgt.UpperLegR=[.12*b,-.07*b,.44*b+.73*c]
+        tgt.LowerLegR=[0,0,-1.07*b-1.51*c]
+        tgt.FootL=[0,0,.26*a+.42*c]
+        tgt.FootR=[0,0,-.25*b+.55*c]
+        tgt.Spine=[.08*b,0,.085*b-.37*c]
+        tgt.Chest=[-.055*a,-.14*b,-.12*a-.16*c]
+        tgt.Head=[0,.09*b,-.18*a+.15*c]
       }
       if(this.dancer){
         const ready=/holding|crouch|attack/.test(this.pose)
         const depth=ready?(this.hold==='one'?.57:1):0
         this.crouchDepth+=(depth-this.crouchDepth)*(1-Math.exp(-dt*12))
         // Two separate fabric panels trail the hips, never the opposite shin.
-        const fan=.025+.18*this.crouchDepth+.31*this.contact+.32*this.brace
+        const fan=.025+.18*this.crouchDepth+.31*this.contact+.14*this.trail
         const lag=this.runningPose?-.42+.074*Math.sin(12*t-.6):-.04-.16*this.crouchDepth+.038*Math.sin(t*2.7)
         tgt.SkirtL=[fan,0,lag]
         tgt.SkirtR=[-fan,0,lag-.046*Math.sin(2.7*t)]
@@ -244,7 +243,7 @@ class Actor {
         }
         // Keep the left shoulder forward without letting a special wind-up
         // rotate the stock into the chest or override the fall pose.
-        if(!this.brace&&!this.contact&&!this.tuck){
+        if(!this.trail&&!this.contact&&!this.tuck){
           tgt.Chest=[0,this.hold==='bow'?.36:-.27-.07*this.recoil,-.045+.08*this.recoil]
           tgt.Head=[0,this.hold==='bow'?-.25:.16,.09]
         }
@@ -270,7 +269,7 @@ class Actor {
         tgt.HandR=[0,0,.10+.29*sweep]
         tgt.UpperArmL=[.13,0,-.18];tgt.LowerArmL=[0,0,.42]
       }
-      const k = 1-Math.exp(-dt*(this.contact||this.brace?35:fast?30:this.runningPose?19:10)), q = new THREE.Quaternion(), eu = new THREE.Euler()
+      const k = 1-Math.exp(-dt*(this.contact?35:fast?30:this.runningPose?19:10)), q = new THREE.Quaternion(), eu = new THREE.Euler()
       for (const n of new Set([...Object.keys(tgt), ...Object.keys(this.cur), ...Object.keys(this.base)])) {
         const bone = this.bones[n]; if (!bone) continue
         const c = this.cur[n] || [0, 0, 0], g = tgt[n] || [0, 0, 0]
@@ -291,18 +290,7 @@ class Actor {
       lean=this.carryLean
     }
     b.position.set(-.022*this.recoil, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
-    if(this.rigged && (this.contact>0 || this.brace>0 || (this.dancer && this.hold!=='one' && /holding|crouch|attack/.test(this.pose)))){
-      const ankle=(side:string)=>{
-        const foot=this.bones['Foot'+side]
-        if(!foot)return 0
-        const local=this.root.worldToLocal(foot.getWorldPosition(new THREE.Vector3()))
-        let rest=0
-        for(let o:THREE.Object3D|null=foot;o && o!==this.body;o=o.parent)rest+=o.position.y
-        return local.y-rest
-      }
-      b.position.y-=THREE.MathUtils.clamp(Math.min(ankle('L'),ankle('R')),-.035,.34)
-    }
-    if(this.dancer && this.contact===0 && this.brace===0 && !this.tuck && /idle|static|holding|crouch|attack-melee-left/.test(this.pose)){
+    if(this.dancer && !this.contact && !this.trail && !this.tuck && /idle|static|holding|crouch|attack-melee-left/.test(this.pose)){
       const depth=this.crouchDepth
       b.position.y=-.005-.074*depth-.01*this.recoil
       b.scale.setScalar(1)
@@ -311,26 +299,13 @@ class Actor {
     if(this.pose==='sprint'&&this.rigged)this.plantFeet()
     if(this.dual){
       this.dual.update(this.root,this.bones,this.aim,dt,/holding|crouch|attack|melee|jump/.test(this.pose),
-        this.runningPose,this.recoil,this.brace,(s,target,pole)=>this.reach(s,target,pole,1))
-    }else if (this.rigged && this.brace<.27 && this.wpn && this.style === 'gun') this.sidearm(dt,t)
+        this.runningPose,this.recoil,this.tuck,(s,target,pole)=>this.reach(s,target,pole,1))
+    }else if (this.rigged && this.wpn && this.style === 'gun') this.sidearm(dt,t)
     this.recoil*=Math.exp(-dt*12)
-    if(this.rigged && this.brace<.27 && this.blade) this.guard(dt,t)
-    if(this.rigged && (this.groundHit||this.floorBlend>0)){
-      // Resolve contact in world space even as the pelvis rolls off the feet.
-      const support=(name:string,r:number)=>this.bones[name]?this.bonePos(name).y-r*this.baseScale:Infinity
-      const floor=Math.min(support('FootL',.054),support('FootR',.054),support('LowerLegL',.038),support('LowerLegR',.038),
-        support('Hips',.089),support('Chest',.072),support('Head',.079))
-      if(Number.isFinite(floor))this.root.position.y+=(this.root.position.y-floor)*this.floorBlend
-    }
-    const held=this.wpn?.holder??this.blade
-    if(held&&!this.dual)held.visible=this.brace<.27
-    if(this.rigged && !this.dual && this.brace>.15){
-      const side=this.cast==='R'?'L':'R'
-      if(!this.busy.includes(side)){
-        const target=this.bonePos('UpperArm'+side)
-        target.y=.044;target.x+=.10;target.z+=side==='R'?.12:-.12
-        this.reach(side,target,new THREE.Vector3(-.25,.1,side==='R'?1:-1),Math.min(1,this.brace*1.65))
-      }
+    if(this.rigged && this.blade) this.guard(dt,t)
+    if(this.rigged && this.floorBlend>0 && this.bones.FootL && this.bones.FootR){
+      const foot=Math.min(this.bonePos('FootL').y,this.bonePos('FootR').y)-.054*this.baseScale
+      this.root.position.y+=(this.root.position.y-foot)*this.floorBlend
     }
     if(this.rigged&&!this.dual)this.keepHandsInFront(t)
     for (const [k,grip] of Object.entries(this.grips)) {
@@ -365,13 +340,13 @@ class Actor {
       const gripping=primary&&holder
       const pose=/holding|crouch|attack|jump/.test(this.pose)
       const free=!gripping&&!supporting&&!this.busy.includes(side)
-      if(free&&this.brace<.15){
+      if(free){
         const pump=this.runningPose?dir*Math.sin(t*12-.54):0
         const reach=primary&&pose
-        const extend=reach?.66:pose?.48:this.runningPose?.49+.20*pump:.26
-        const drop=reach?.18:pose?.54:this.runningPose?.56-.17*pump:.90
+        const extend=reach?.66:pose?.48:this.runningPose?.49+.20*pump:.26+.33*this.tuck+.16*this.contact
+        const drop=reach?.18:pose?.54:this.runningPose?.56-.17*pump:.90-.56*this.tuck-.23*this.contact
         target.copy(shoulder).addScaledVector(front,length*extend)
-          .addScaledVector(up,-length*drop).addScaledVector(outside,length*(pose?.13:.16))
+          .addScaledVector(up,-length*drop).addScaledVector(outside,length*(pose?.13:.16+.22*this.trail))
       }
       const floor=(axis:THREE.Vector3,origin:THREE.Vector3,margin:number)=>{
         const miss=margin*scale-target.clone().sub(origin).dot(axis)
@@ -429,8 +404,7 @@ class Actor {
   fire(power:number){this.recoil=Math.min(1.25,this.recoil*.55+power)}
   contact=0
   tuck=0
-  brace=0
-  groundHit=false
+  trail=0
   floorBlend=0
   private carryY=0
   private carryLean=0
@@ -605,7 +579,7 @@ export class Stage3D {
   private accent: THREE.PointLight; private accentBase = 10; private flicker = false; private bossLight: THREE.PointLight; private warn = false; private visible = true
   private run = 0; private spawnToken = 0; private themeToken = 0; private heroToken = 0; private lastTier: Tier = 1
   lite = false
-  private scroll = 0; private running = false; private pending = 0; private down = false
+  private scroll = 0; private running = false; private pending = 0; private heroInFlight = false
   /** total distance run this session (shown as metres in the arena) */
   dist = 0
   private armL?: THREE.Object3D; private torso?: THREE.Object3D; private weapon?: THREE.Object3D
@@ -949,7 +923,7 @@ export class Stage3D {
     const waitForAction=this.actionId
     while(this.inCombat && waitForAction===this.actionId && token===this.spawnToken)await sleep(35)
     if (token !== this.spawnToken) return
-    if (this.foe && !this.foe.dead) { this.scene.remove(this.foe.root); this.foe.dispose() }   // a beaten one was left lying in the world
+    if (this.foe) { this.foe.root.removeFromParent(); this.foe.dispose() }
     const a = new Actor(g, info.file.includes('character-') || !!info.statue, !!info.statue)
     const bb = boxOf(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
     a.baseScale = (info.statue ? info.scale : TIER_H[tier] * (info.scale > 1.4 ? 1.1 : 1)) / hgt
@@ -1069,7 +1043,7 @@ export class Stage3D {
     this.shieldN = n
   }
   /** Hero drops to the floor, then gets back up — a wrong streak never ends the run. */
-  knockdown(){ this.collapse=true }
+  knockdown(){ this.revivePending=true }
   /** Battle stance: as soon as an answer is picked the hero raises the weapon, with a glint. */
   setReady(on: boolean) {
     const H = this.hero; if (!H) return
@@ -1085,11 +1059,11 @@ export class Stage3D {
   /** Side-scroller run: the hero runs forward `steps` stretches; the monster keeps its distance; scenery slides by. */
   /** steps > 0: run forward (scene scrolls right). steps < 0: retreat (the hero turns and runs back left). */
   async advance(steps = 1) {
-    await this.ready; if (this.down) return; this.pending += steps
+    await this.ready; if (this.heroInFlight) return; this.pending += steps
     if (this.running) return                      // already running: the extra steps are queued and run on
     const H = this.hero; if (!H) { this.pending = 0; return }
     this.running = true
-    while (Math.abs(this.pending) > 0.01 && !this.down) {
+    while (Math.abs(this.pending) > 0.01 && !this.heroInFlight) {
       const back = this.pending < 0
       let n = Math.sign(this.pending) * Math.min(Math.abs(this.pending), 2); this.pending -= n
       if (back && this.scroll + RUN_STEP * n < -6) n = Math.min(0, (-6 - this.scroll) / RUN_STEP)   // the strip starts here
@@ -1143,14 +1117,20 @@ export class Stage3D {
   /* ---------- choreography ---------- */
   private actionId=0
   private inCombat=false
-  private collapse=false
+  private revivePending=false
   private flightStep?: (cancel?:boolean)=>void
+  private bossRoom=0
   private flightX=0
   private flightY=0
   private async launch(actor:Actor,dir:1|-1,heavy:boolean,ko:boolean,alive:()=>boolean) {
     const root=actor.root, home=actor.home
-    const peak=this.lite?(heavy?.45:.24):heavy?1.52:ko?1.05:.88
-    const dx=this.lite?(heavy?.72:.42):heavy?1.94:ko?1.32:1.04
+    const hero=dir<0, reduced=this.lite, powered=heavy||(hero&&this.revivePending)
+    const peak=reduced?.24:powered?1.64:hero?1.18:ko?1.33:1.04
+    const dx=reduced?.42:powered?2.02:hero?1.34:ko?1.52:1.22
+    const airTime=reduced?.33:powered?.99:hero?.85:.75
+    const settle=reduced?.20:hero?.32:.35
+    const travel=hero?Math.min(dx,Math.max(0,this.scroll+6)):0
+    const landingSpeed=6.8*peak/airTime
     const fiery=dir>0?[0xff782f,0xffdb77,0xfff6cf]:[0xff6542,0xffaf47,0xffefbf]
     const p=this.head(actor)
     if (!this.lite) {
@@ -1168,95 +1148,77 @@ export class Stage3D {
       this.scene.add(jet)
     }
     let next=.06,landed=false,follow=0
-    // Local ballistic solver. Integrate in seconds and substep the damped ground contact.
-    const gravity=this.lite?28:dir<0?37:30
-    const velocity=Math.sqrt(2*gravity*peak)
-    const airTime=2*velocity/gravity
-    const hard=dir<0 && !this.lite
-    if(dir<0){this.down=true;this.pending=0}
-    const recoveryTime=hard?(this.collapse?1.04:.86):this.lite?.27:.38
-    let slammed=false
-    const duration=1000*(airTime+recoveryTime)
-    const hitScale=dir>0?root.scale.x/actor.baseScale:1
-    let compress=0,rate=0,last=0
+    if(hero){this.heroInFlight=true;this.pending=0}
+    // Defeated foes burst in the air. No body is left on the stage.
+    const duration=1000*(ko?airTime*.64:airTime+settle)
+    const hitScale=hero?1:root.scale.x/actor.baseScale
     const order=root.rotation.order
     root.rotation.order='ZXY'
     const start=performance.now()
+    const smooth=THREE.MathUtils.smoothstep
     const frame=(t:number)=>{
-      if(!alive())return
-      const sec=t*duration/1000,air=Math.min(sec,airTime),u=air/airTime
-      const ground=Math.max(0,sec-airTime)
-      const recovery=ease.inOut(THREE.MathUtils.clamp((ground/recoveryTime-.42)/.58,0,1))
-      const bounceTime=velocity*.37/gravity
-      const height=Math.max(0,velocity*air-.5*gravity*air*air)
-        +(dir>0 && ground<bounceTime?Math.max(0,ground*(velocity*.185-.5*gravity*ground)):0)
-      const phase=(a:number,b:number)=>ease.inOut(THREE.MathUtils.clamp((ground-a)/(b-a),0,1))
-      const rise=phase(recoveryTime-.57,recoveryTime-.13)
-      const slide=hard?.17*phase(0,.27):0
-      const offset=dir*(dx+slide)*(1-(1-u)**1.4)*(ko?1:hard?1-phase(recoveryTime-.42,recoveryTime):1-recovery)
-      if(hard){
-        // Re-centre by tracking the retreat with the ground, so the planted
-        // foot does not slide forward while the knee extends.
-        const track=(dx+slide)*phase(recoveryTime-.42,recoveryTime)
-        const travel=Math.min(track-follow,Math.max(0,this.scroll+6))
-        this.scroll-=travel
-        this.dist=Math.max(0,this.dist-travel)
+      const sec=t*duration/1000,u=Math.min(1,sec/airTime),ground=Math.max(0,sec-airTime)
+      // Warp ballistic time, not the pose clock. Near the apex gravity appears
+      // lighter while the body keeps drifting and the trailing leg catches up.
+      const x=2*u-1, clock=x*(.65+.35*x*x)
+      const height=peak*(1-clock*clock)
+      const progress=1-(1-u)**1.68
+      const returnK=smooth(ground,.07,settle)
+      let offset=dx*progress*(1-returnK)
+      if(hero){
+        // Move the ground with the supporting foot during recovery. At the end
+        // of a strip, absorb any remaining distance while still airborne.
+        const track=travel*smooth(sec,airTime*.72,airTime+settle)
+        const shift=track-follow
+        this.scroll-=shift
+        this.dist=Math.max(0,this.dist-shift)
         this.world.position.x=-this.scroll
         follow=track
+        offset=-dx*progress+track+(dx-travel)*smooth(u,.51,1)
       }
-      if(u===1&&!landed)rate=velocity*(dir<0?2.45:3.1)
-      for(let remain=ground-last;remain>0;){
-        const dt=Math.min(1/120,remain),spring=dir<0?211:480,damping=dir<0?23:17
-        rate+=(-spring*compress-damping*rate)*dt
-        compress+=rate*dt;remain-=dt
-      }
-      last=ground
       root.position.x=home.x+offset
-      root.position.y=home.y+height
-      if(dir<0){
-        actor.groundHit=ground>0
-        actor.floorBlend=ease.inOut(THREE.MathUtils.clamp((u-.56)/.44,0,1))*(1-phase(recoveryTime-.12,recoveryTime))
-        const land=ease.inOut(THREE.MathUtils.clamp((u-.56)/.44,0,1))
-        actor.tuck=Math.sin(Math.PI*u)*.85*(1-.59*land)
-        // The leg folds in the air. Let the hip keep travelling through the first
-        // heel contact, then rotate onto the back and push up on a bent knee.
-        actor.contact=Math.min(1,.63*land*(1-phase(.035,.22))+.40*Math.max(0,compress)
-          +(hard?.91*phase(recoveryTime-.63,recoveryTime-.27)*(1-phase(recoveryTime-.24,recoveryTime)):0))
-        actor.brace=hard?(.22*land+.78*phase(0,.21))*(1-rise):0
-        root.rotation.z=this.lite?0:.46*Math.sin(Math.PI*.80*u)*(1-phase(0,.19))
-          +1.46*actor.brace+.055*Math.sin(Math.min(1,Math.max(0,(ground-.21)/.15))*Math.PI)
-        if(hard&&ground>=.20&&!slammed){
-          slammed=true
-          const at=root.position.clone().setY(.055);at.x-=.58
-          this.shake(.143,225,1);this.cue('heavy')
-          this.burst(at,24,[0xe9d5a5,0xffefd4,0xbcae99],-1,2.1,.084,Math.PI*2)
-          this.ring(at,0xffdd97)
-        }
+      const hop=THREE.MathUtils.clamp((ground-.07)/(settle-.07),0,1)
+      root.position.y=home.y+height+(hero||reduced?0:(heavy?.28:.18)*4*hop*(1-hop))
+      if(hero){
+        const weight=reduced?.42:1
+        const rise=smooth(u,0,.34),drop=smooth(u,.59,1)
+        actor.tuck=weight*rise*(1-.88*drop)*(1-smooth(ground,0,.09))
+        actor.trail=weight*smooth(u,.10,.53)*(1-smooth(u,.54,.97))
+        // Extend before contact, absorb the weight, then spring back onto guard.
+        const preload=.24*smooth(u,.85,1)
+        const bend=.58*smooth(ground,0,.085)
+        actor.contact=weight*(preload+bend)*(1-smooth(ground,.085,settle))
+        actor.floorBlend=smooth(u,.80,1)*(1-smooth(ground,settle*.60,settle))
+        root.rotation.z=reduced?0:(powered?.39:.30)*smooth(u,0,.24)*(1-smooth(u,.27,.87))
+          -.065*actor.contact
       }else{
-        const sy=THREE.MathUtils.clamp(1+.18*Math.sin(Math.PI*u)-.57*compress,.57,1.28)
+        const pulse=landingSpeed*ground*Math.exp(-10*ground)*Math.sin(22*ground)
+        const stretch=.16*Math.sin(Math.PI*u)+.055*Math.sin(3*Math.PI*u)
+        const sy=THREE.MathUtils.clamp(1+stretch-.96*pulse,.63,1.28)
         const width=1/Math.sqrt(sy)
         const squash=THREE.MathUtils.lerp(hitScale,1,ease.out(Math.min(1,sec/.09)))
         root.scale.set(width*squash,sy/Math.sqrt(squash),width/Math.sqrt(squash)).multiplyScalar(actor.baseScale)
-        root.rotation.z=-(this.lite?0:((heavy?.96:.61)*Math.sin(u*Math.PI)+(ko?1.28:.23)*u*u)*(ko?1:1-recovery))
+        root.rotation.z=reduced?0:-(heavy?.82:.55)*Math.sin(Math.PI*u)*(1-.32*u)+.13*pulse
       }
-      this.flightX=offset-(hard?actor.brace*.75:0);this.flightY=height
-      jet.position.copy(root.position).add(new THREE.Vector3(-dir*.1,dir>0?.32:.61,.22))
-      jet.scale.setScalar(Math.max(0,1.15-1.42*t))
-      if(!this.lite && t>=next && u<.95) {
-        next=t+.075
-        const point=root.position.clone();point.x-=dir*.14;point.y+=dir>0?.31:.64
-        this.burst(point,3,fiery,-dir,1.05,.049,.52)
+      this.flightX=offset
+      this.flightY=peak*smooth(height,0,peak)
+      jet.position.copy(root.position).add(new THREE.Vector3(-dir*.1,hero?.61:.32,.22))
+      jet.scale.setScalar(1.05*(1-smooth(u,.03,.35)))
+      if(!reduced && u>=next && u<.56){
+        next=u+.095
+        const point=root.position.clone();point.x-=dir*.14;point.y+=hero?.64:.31
+        this.burst(point,3,fiery,-dir,.84,.042,.52)
       }
       if(u===1&&!landed){
         landed=true
-        specialSound('',true)
-        this.shake(heavy?.125:.072,heavy?225:150,-dir)
+        if(!hero)specialSound('',true)
+        this.shake(hero?.035:heavy?.105:.065,hero?115:170,-dir)
         if(!this.lite){
           const dust=root.position.clone().setY(.06)
-          this.burst(dust,heavy?24:12,[0xe4c491,0xffedcc,0x93806a],dir,1.8,.061,Math.PI*2)
+          this.burst(dust,hero?7:heavy?24:12,[0xe4c491,0xffedcc,0x93806a],dir,1.8,.061,Math.PI*2)
           const wave=new THREE.Mesh(new THREE.RingGeometry(.24,.28,32),this.glowMat(0xffe6bb,.86))
           wave.rotation.x=-Math.PI/2;wave.position.copy(dust);this.scene.add(wave)
-          void this.tween(315,k=>{wave.scale.setScalar(1+ease.out(k)*(heavy?3:2));wave.material.opacity=.85*(1-k)})
+          void this.tween(315,k=>{wave.scale.setScalar(1+ease.out(k)*(hero?1:heavy?3:2));wave.material.opacity=(hero?.45:.85)*(1-k)})
             .then(()=>{wave.removeFromParent();wave.geometry.dispose();wave.material.dispose()})
         }
         this.burst(root.position.clone().setY(.05),6,[0xffd697,0xd89865,0xfff1d8],dir,.87,.047,Math.PI*2)
@@ -1282,10 +1244,10 @@ export class Stage3D {
     if(alive())root.rotation.order=order
     if(alive()){
       root.scale.setScalar(actor.baseScale)
-      if(dir<0)this.down=false
-      actor.groundHit=false;actor.floorBlend=actor.contact=actor.tuck=actor.brace=0
+      if(dir<0)this.heroInFlight=false
+      actor.floorBlend=actor.contact=actor.tuck=actor.trail=0
       if(!ko){root.position.copy(home);root.rotation.z=0}
-      this.flightY=0;this.flightX=0
+      if(!ko)this.flightY=this.flightX=0
     }
   }
   async strike(crit: boolean, ko: boolean) {
@@ -1303,7 +1265,7 @@ export class Stage3D {
     const kind=({alf:'volley',maid:'volley',bentham:'cross',neon:'cross',shinobi:'cross',
       ruby:'cleave',merc:'cleave',summer:'tide',queen:'void',bunny:'void',snowqueen:'frost',mielsie:'frost',
       phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
-    this.down=false;H.groundHit=false;H.floorBlend=H.contact=H.tuck=H.brace=0;this.collapse=false
+    this.heroInFlight=false;H.floorBlend=H.contact=H.tuck=H.trail=0;this.revivePending=false
     H.special=crit?kind:''
     this.flightX=this.flightY=0
     const tint = crit ? (this.heroFx||0xffd60a) : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
@@ -1395,8 +1357,15 @@ export class Stage3D {
       if (H.rigged) { this.starPop(k, 0xffd60a, 2); this.slashArc(k, 0xff6fb5, 1, 1.8) }
       this.shake(0.12, 300, -1)
       F.play('static', { fade: 0.1 })
-      await this.tween(150, t => { F.root.position.y = -0.05 * t })
-      F.dead = true; this.world.attach(F.root)              // it stays where it fell and scrolls away
+      const pan=this.flightX, rise=this.flightY
+      await this.tween(220,t=>{
+        if(!alive())return
+        F.root.scale.setScalar(F.baseScale*(1-ease.out(t)))
+        const pull=1-ease.inOut(t)
+        this.flightX=pan*pull;this.flightY=rise*pull
+      })
+      if(!alive())return
+      F.dead=true;F.root.removeFromParent()
       H.play('emote-yes', { loop: false }); await sleep(500)
       return
     }
@@ -1491,13 +1460,13 @@ export class Stage3D {
     const token=++this.actionId
     this.inCombat=true
     try { await this.counterAnim(blocked) } finally {
-      if(token===this.actionId){this.inCombat=false;this.zoomTo=0;if(blocked||this.lite)this.advance(-.6);else this.readyTarget=0}
+      if(token===this.actionId){this.inCombat=false;this.zoomTo=0;if(blocked)this.advance(-.6);else this.readyTarget=0}
     }   // a wrong answer: pushed back, the scene scrolls left
   }
   private async counterAnim(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run
-    H.special='';this.down=false;H.groundHit=false;H.floorBlend=H.contact=H.tuck=H.brace=0;this.collapse=false;this.flightX=this.flightY=0
+    H.special='';this.heroInFlight=false;H.floorBlend=H.contact=H.tuck=H.trail=0;this.revivePending=false;this.flightX=this.flightY=0
     H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home)
     const reach = F.home.x - H.home.x - 0.95
     this.readyTarget = 0
@@ -1526,7 +1495,7 @@ export class Stage3D {
     await this.tween(320, t => { F.root.position.y = this.lite ? 0 : .25 * 4*t*(1-t); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
     if (!alive()) return
     await flight; if(!alive()) return
-    if(this.collapse){this.cue('revive');this.heal(true);this.collapse=false}
+    if(this.revivePending){this.cue('revive');this.heal(true);this.revivePending=false}
     if(!alive())return
     H.root.rotation.z = 0; H.play('idle', { fade: 0.2 }); F.play('idle', { fade: 0.2 })
   }
@@ -1543,7 +1512,7 @@ export class Stage3D {
     this.hero?.update(live); this.foe?.update(live)
     if (this.world) moveLayers(this.world, performance.now() / 1000)
     const pet = this.foe
-    if (pet && !pet.dead && !this.running && !this.lite && !this.down && !this.warn) {
+    if (pet && !pet.dead && !this.running && !this.lite && !this.heroInFlight && !this.warn) {
       const action = pet.current
       if (action?.getClip().name === 'idle') {
         this.petClock += live
@@ -1611,17 +1580,31 @@ export class Stage3D {
       c.position.z += .5
       look.y = .8
     }
+    if(this.lastTier===3 && !this.lite){
+      // Give a jumping boss room above its ears before the counter connects.
+      const wind=this.inCombat&&!this.flightStep&&!this.flightY?Math.min(.35,Math.max(0,pet?.root.position.y??0)):0
+      this.bossRoom+=(wind-this.bossRoom)*(1-Math.exp(-dt*17))
+      c.position.z+=this.bossRoom*1.35+.32*z
+      look.y+=this.bossRoom*.4
+    }
     if(this.flightX||this.flightY){
-      const pan=this.flightX*.47
-      c.position.x+=pan;c.position.z+=Math.abs(this.flightX)*.76+this.flightY*.6
-      look.x+=pan;look.y+=this.flightY*.49
+      // Leave headroom for the largest pets even at full extension. Fade out
+      // the attack zoom as the target moves away, including on narrow screens.
+      const boss=this.lastTier===3
+      const pan=this.flightX*(.49-.22*z)
+      const span=Math.abs(this.flightX)
+      c.position.x+=pan
+      c.position.z+=span*(boss?.79:.54)+this.flightY*(boss?1.09:.67)
+      c.position.z+=Math.max(0,this.camBase.z-4.1)*z*.5*Math.min(1,span+this.flightY)
+      look.x+=pan
+      look.y+=this.flightY*(this.heroInFlight?.65:boss?.61:.55)
     }
     { // the player's orbit around the look point
       const o = this.orbit, g = this.orbitTo, kk = Math.min(1, dt * 10)
       o.yaw += (g.yaw - o.yaw) * kk; o.pitch += (g.pitch - o.pitch) * kk; o.dist += (g.dist - o.dist) * kk
       if (o.dist < 1 && this.hero) {   // zooming in closes on the hero, not on the empty middle of the stage
         const hp = this.hero.root.position, f = Math.min(1, (1 - o.dist) / 0.6)
-        look.lerp(new THREE.Vector3(hp.x, 0.75, hp.z), f)
+        look.lerp(new THREE.Vector3(hp.x, 0.75+(this.heroInFlight?this.flightY:0), hp.z), f)
       }
       if (Math.abs(o.yaw) + Math.abs(o.pitch) + Math.abs(o.dist - 1) > 1e-4) {
         const v = c.position.clone().sub(look), r = v.length() * o.dist

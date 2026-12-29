@@ -102,7 +102,7 @@ export class DualGrip {
   }
 
   update(root:T.Object3D,bones:Record<string,T.Bone>,aim:T.Vector3|undefined,dt:number,
-    aiming:boolean,running:boolean,kick:number,brace:number,reach:(s:Side,target:T.Vector3,pole:T.Vector3)=>void) {
+    aiming:boolean,running:boolean,kick:number,tuck:number,reach:(s:Side,target:T.Vector3,pole:T.Vector3)=>void) {
     const {holder,built,bow,sockets}=this
     const joint=(n:string)=>root.worldToLocal(bones[n].getWorldPosition(V()))
     const upper={L:joint('UpperArmL'),R:joint('UpperArmR')}
@@ -118,11 +118,11 @@ export class DualGrip {
     const raise=this.lift,pump=running?Math.sin(this.motion*12):0
     const d=aim&&!running?root.worldToLocal(aim.clone()).sub(center):V(1,0,0)
     const smooth=1-Math.exp(-dt*17)
-    this.yaw+=(T.MathUtils.clamp(Math.atan2(d.z,d.x),-.67,.22)*(1-brace)-this.yaw)*smooth
+    this.yaw+=(T.MathUtils.clamp(Math.atan2(d.z,d.x),-.67,.22)*(1-.18*tuck)-this.yaw)*smooth
     this.pitch+=(T.MathUtils.clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.24,.17)-this.pitch)*smooth
-    const yaw=this.yaw-.09*(1-raise)-.53*brace-(bow?0:2.9*this.clearance)
+    const yaw=this.yaw-.09*(1-raise)-.09*tuck-(bow?0:2.9*this.clearance)
     const f=V(Math.cos(yaw),0,Math.sin(yaw)),up=V(0,1,0),side=V().crossVectors(f,up)
-    const elev=(bow?.16:-.38+.06*pump)*(1-raise)+this.pitch*raise*(bow?.23:1)+(bow?.065:.146)*kick+.34*brace
+    const elev=(bow?.16:-.38+.06*pump)*(1-raise)+this.pitch*raise*(bow?.23:1)+(bow?.065:.146)*kick+.13*tuck
     const barrel=f.clone().multiplyScalar(Math.cos(elev)).addScaledVector(up,Math.sin(elev))
     const down=V().crossVectors(barrel,side)
     holder.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(down,barrel,side))
