@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { ERROR_TAGS, RULES } from '../lib/config'
 import { QMAP } from '../lib/data'
 import { useStore } from '../lib/store'
@@ -12,9 +12,18 @@ const fmt = (ms: number) => { const m = Math.round(ms / 60000); return m < 60 ? 
 
 export default function Graveyard() {
   const { save } = useStore()
-  const [run, setRun] = useState<string[] | null>(null)
-  const [i, setI] = useState(0)
-  const battle = useBattle()
+  const [checkpoint]=useState(()=>{
+    try {return JSON.parse(sessionStorage.getItem('dsfb-review')||'null')}catch{return null}
+  })
+  const [run,setRun]=useState<string[]|null>(checkpoint?.ids??null)
+  const [i,setI]=useState<number>(checkpoint?.i??0)
+  const battle=useBattle(checkpoint?.battle)
+  useEffect(()=>{
+    try {
+      if(!run||i>=run.length)sessionStorage.removeItem('dsfb-review')
+      else sessionStorage.setItem('dsfb-review',JSON.stringify({ids:run,i,battle:{...battle.s,event:{id:0,kind:'spawn'}}}))
+    }catch{ /* session only */ }
+  },[run,i,battle.s])
   const [ready, setReady] = useState(false)
   const all = Object.values(save.graveyard).sort((a, b) => a.due - b.due)
   const due = all.filter(g => g.due <= Date.now())
@@ -23,8 +32,8 @@ export default function Graveyard() {
   if (run && i < run.length && QMAP[run[i]]) return <FightLayout arena={<Arena s={battle.s} chapter={QMAP[run[i]].chapter} note="复活的错题" />}>
     <div className="flex items-center mb-3"><button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`}
       onClick={() => { if (ready || confirm(`还有 ${run.length - i} 题没复活，现在就结束？`)) { battle.ko(); setI(run.length) } }}>🏁 结算{ready ? ' ▶' : ''}</button></div>
-    <QuestionCard revive q={QMAP[run[i]]} index={i} total={run.length} onTag={battle.taunt} onSettleReady={setReady}
-      onAnswered={o => o.correct ? battle.hit(100, 0) : battle.counter(Math.max(0, save.hp.value - 1), 'STILL DEAD')}
+    <QuestionCard key={i} bookmark="dsfb-card-review" revive q={QMAP[run[i]]} index={i} total={run.length} onTag={battle.taunt} onSettleReady={setReady}
+      onAnswered={o => o.correct ? battle.hit(100, battle.s.combo+1) : battle.counter(Math.max(0, save.hp.value - 1), 'STILL DEAD')}
       onNext={() => { if (i + 1 >= run.length) battle.ko(); else battle.setTier(QMAP[run[i + 1]]?.difficulty || 1); setI(i + 1) }} />
   </FightLayout>
   if (run) return <section className="frame green p-6 text-center"><h2 className="px text-[20px] text-[var(--green)]">REVIVE ROUND OVER</h2>
@@ -37,7 +46,7 @@ export default function Graveyard() {
         <h1 className="px text-[20px] text-[var(--red)] mt-0">GRAVEYARD · 错题复活队列</h1>
         <p className="text-[var(--muted)] m-0">答错或超时的题会留在这里，按 10 分钟 → 1 天 → 3 天 → 7 天的间隔回来。每次答对，它就往后推一格。</p>
         <div className="flex flex-wrap gap-3 mt-4">{ERROR_TAGS.filter(t => byTag[t.id]).map(t => <span key={t.id} className="badge text-[var(--amber)]">{t.label} {byTag[t.id]}</span>)}{!all.length && <span className="badge text-[var(--muted)]">还没有错题</span>}</div>
-        <Link to="/notes" className="btn cyan mt-5 mr-3 no-underline">📝 错题笔记本</Link><button className="btn red mt-5" disabled={!due.length} onClick={() => { const ids = due.map(g => g.qid); setRun(ids); setI(0); battle.reset({ foeMax: ids.length * 100, foeHp: ids.length * 100, heroHp: save.hp.value, heroMax: 5, tier: QMAP[ids[0]]?.difficulty || 1 }) }}>☠ 开始复活战（{due.length} 题到期）</button>
+        <Link to="/notes" className="btn cyan mt-5 mr-3 no-underline">📝 错题笔记本</Link><button className="btn red mt-5" disabled={!due.length} onClick={() => { localStorage.removeItem("dsfb-card-review");const ids = due.map(g => g.qid); setRun(ids); setI(0); battle.reset({ foeMax: ids.length * 100, foeHp: ids.length * 100, heroHp: save.hp.value, heroMax: 5, tier: QMAP[ids[0]]?.difficulty || 1 }) }}>☠ 开始复活战（{due.length} 题到期）</button>
       </div>
       <div className="frame p-4">
         {!all.length && <p className="text-[var(--muted)] m-0">墓地还是空的，去练习里答错几道题它们就会出现在这里。</p>}

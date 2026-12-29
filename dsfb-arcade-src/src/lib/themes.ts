@@ -214,10 +214,16 @@ export function themeForChapter(ch?: string) {
   return THEMES.find(t => t.chapters.includes(key)) || THEME_BY_ID.dungeon
 }
 
-export interface Hero { id: string; zh: string; en: string; m: string; preview: string; statue?: boolean; h?: number; yaw?: number; by?: string; src?: string; style?: 'sword' | 'gun' | 'magic' | 'bow'; cast?: 'L' | 'R'; fx?: number; busy?: ('L' | 'R')[]; base?: Record<string, [number, number, number]>; tip?: [number, number, number] }
+export interface Hero { share?:boolean; id: string; zh: string; en: string; m: string; preview: string; statue?: boolean; h?: number; yaw?: number; by?: string; src?: string; style?: 'sword' | 'gun' | 'magic' | 'bow'; cast?: 'L' | 'R'; fx?: number; busy?: ('L' | 'R')[]; base?: Record<string, [number, number, number]>; tip?: [number, number, number] }
 // tip: where her own spell / throw leaves from (the staff's crystal, the cards), in the model's raw coordinates
 export const HEROES: Hero[] = [
   // anime heroines (Sketchfab, CC BY; auto-rigged here; the credits page lists the authors)
+  { id:'merc', zh:'沙海佣兵', en:'MERC', busy:['R'], cast:'L', m:'anime:merc', preview:'heroes/merc.png', statue:true, h:1.56, yaw:0, style:'sword', fx:0xffb653, by:'Wen Eriksen', src:'https://sketchfab.com/models/52ebd30caf494c36abfb0275476802de' },
+  { id:'queen', zh:'魔域女王', en:'QUEEN', busy:['R'], cast:'L', m:'anime:queen', preview:'heroes/queen.png', statue:true, h:1.56, yaw:0, style:'magic', fx:0xba61ff, by:'ineshart', src:'https://sketchfab.com/models/a22c18796dae4101b69d28785052286d' },
+  { id:'ruby', zh:'赤绶剑士', en:'RUBY',  m:'anime:ruby', preview:'heroes/ruby.png', statue:true, h:1.56, yaw:0, style:'sword', fx:0xff404f, by:'Anders Mehta', src:'https://sketchfab.com/models/c79c965d6b66439b962c27d32d117c29' },
+  { id:'summer', zh:'夏日潮汐', en:'TIDE',  m:'anime:summer', preview:'heroes/summer.png', statue:true, h:1.56, yaw:0, style:'magic', fx:0x55dbff, by:'LessaB3D / 31_UserTs-', src:'https://sketchfab.com/models/f8cbafcf1c744bcd8e94e26c03261cae' },
+  { id:'bentham', zh:'边沁', en:'BENTHAM', share:true, m:'anime:bentham', preview:'heroes/bentham.png', statue:true, h:1.56, yaw:0, style:'sword', fx:0xc1afff, by:'collector-x', src:'https://sketchfab.com/models/00cfc84c2a644a54893d2abf1970e7bf' },
+  { id:'alf', zh:'阿尔芙', en:'ALF', share:true, m:'anime:alf', preview:'heroes/alf.png', statue:true, h:1.44, yaw:0, style:'gun', fx:0xff9476, by:'collector-x', src:'https://sketchfab.com/models/7980dd2cb5bd42249afb8922594b19e4' },
   { id: 'neon', busy: ['L'], zh: '霓虹赛车少女', en: 'NEON', m: 'anime:neon', preview: 'heroes/neon.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xff7ad9, by: 'hfischer7', src: 'https://sketchfab.com/3d-models/neon-racer-girl-image-to-3d-snapshapy-1733723cb5a0410e90fca9a55667d4d1' },
   { id: 'shinobi', zh: '紫发忍者', en: 'SHINOBI', m: 'anime:shinobi', preview: 'heroes/shinobi.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xb388ff, by: 'saramarin', src: 'https://sketchfab.com/3d-models/purple-haired-shinobi-0bd8e186912a422c83164f143f427ffc' },
   { id: 'maid', busy: ['R'], zh: '猫耳女仆枪手', en: 'MAID', m: 'anime:maid', preview: 'heroes/maid.png', statue: true, h: 1.5, yaw: 0, style: 'gun', fx: 0xffd36e, by: 'benvidal18', src: 'https://sketchfab.com/3d-models/cat-eared-maid-gunner-png-to-stl-snapshapy-f5ef3c1dab814f798a510010f5b2022e' },

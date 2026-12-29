@@ -31,11 +31,11 @@ export default function Practice() {
     if (!r?.ids?.length || params.get('resume')!=='1' || params.has('stage') || params.has('scope')) return
     const list = r.ids.map(id => QMAP[id]).filter(Boolean)
     if (!list.length) return
-    const done = Math.min(list.length, Math.max(r.i, r.correct.length))
+    const done = Math.min(list.length, r.i)
     setF(x => ({ ...x, ...(r.filter as Partial<Filter>) }))
     setRun(list); setI(done); setStreak(r.streak || 0)
     setLog(r.correct.map(c => ({ correct: c, choice: null, hinted: false, mult: 1, gained: 0 })))
-    battle.reset({ foeMax: r.foeMax, foeHp: r.foeHp, heroHp: save.hp.value, heroMax: 5, tier: list[Math.min(done, list.length - 1)]?.difficulty || 1 })
+    battle.reset({ combo:r.streak, foeMax: r.foeMax, foeHp: r.foeHp, heroHp: save.hp.value, heroMax: 5, tier: list[Math.min(done, list.length - 1)]?.difficulty || 1 })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!restored.current) return
@@ -52,6 +52,7 @@ export default function Practice() {
   const start = () => {
     if (!pool.length) return
     const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
+    localStorage.removeItem("dsfb-card-practice")
     setRunState({ids:list.map(q=>q.id),i:0,correct:[],streak:0,filter:f,foeHp:list.length*100,foeMax:list.length*100,at:Date.now()})
     if(params.toString()!=='resume=1') { setParams({resume:'1'},{replace:true}); return }
     setRun(list); setI(0); setLog([]); setStreak(0)
@@ -59,7 +60,7 @@ export default function Practice() {
   }
   const answered = (o: Outcome) => {
     setLog(l => [...l, o])
-    if (o.correct) { const st = streak + 1; setStreak(st); battle.hit(100, st, st >= 3 ? 200 : 100) }
+    if (o.correct) { const st = streak + 1; setStreak(st); battle.hit(100, st, 100) }
     else { setStreak(0); battle.counter(Math.max(0, save.hp.value - 1), 'MISS!') }
   }
   const next = () => {
@@ -88,7 +89,7 @@ export default function Practice() {
       <span>{CHAPTER_LABEL[run[i].chapter]} · 自动保存</span>
       <button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>结束练习{ready ? ' ▶' : ''}</button>
     </div>
-    <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} onSettleReady={setReady} />
+    <QuestionCard key={i} bookmark="dsfb-card-practice" completed={log[i]?.correct} q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} onSettleReady={setReady} />
   </FightLayout>
   if (run) {
     const c = log.filter(o => o.correct).length

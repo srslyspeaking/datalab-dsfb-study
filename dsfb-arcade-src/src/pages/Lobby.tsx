@@ -7,6 +7,9 @@ import { sfx } from '../lib/sound'
 export default function Lobby() {
   const { save } = useStore()
   const nav = useNavigate()
+  let last:{search:string;id:string;i:number;n:number}|undefined
+  try {last=JSON.parse(localStorage.getItem('dsfb-last-bank')||'null')}catch{ /* no bank */ }
+  const lastQ=QUESTIONS.find(q=>q.id===last?.id)
   const weak = weakestStage(save)
   const due = Object.values(save.graveyard).filter(g => g.due <= Date.now()).length
   return (
@@ -22,6 +25,7 @@ export default function Lobby() {
         </div>
       </section>
 
+      {last && lastQ && <Link className="frame p-3 no-underline text-[var(--text)]" to={'/bank?'+last.search}>继续题库　{CHAPTER_LABEL[lastQ.chapter]} · 第 {last.i+1} / {last.n} 题 →</Link>}
       <section>
         <h2 className="sectionTitle">按章节刷题</h2>
         <div className="chapterGrid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

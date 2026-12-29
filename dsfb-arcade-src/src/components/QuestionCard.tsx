@@ -15,24 +15,34 @@ const SITE = import.meta.env.DEV ? '/' : '../'
 let zhOpen = false   // 中文翻译：默认折叠，本次打开期间记住
 export interface Outcome { correct: boolean; choice: number | null; hinted: boolean; mult: number; gained: number }
 
-export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, revive, study, onSettleReady }: {
-  q: Question; index: number; total: number; onNext: () => void; onAnswered?: (o: Outcome) => void; onTag?: (label: string) => void; revive?: boolean; study?: boolean
+export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, revive, study, bookmark, completed, onSettleReady }: {
+  q: Question; index: number; total: number; onNext: () => void; onAnswered?: (o: Outcome) => void; onTag?: (label: string) => void; revive?: boolean; study?: boolean; bookmark?:string; completed?:boolean
   /** the last question is answered (and tagged if wrong): the page's own 结算 button may light up */
   onSettleReady?: (ready: boolean) => void
 }) {
   const { save, record, bury, revive: reviveFn, toggleFav } = useStore()
-  const [sel, setSel] = useState<number | null>(null)
-  const [done, setDone] = useState(false)
-  const [hint, setHint] = useState(false)
-  const [tag, setTag] = useState<ErrorTag | undefined>()
-  const [zh, setZhState] = useState(zhOpen)
+  const [saved]=useState(()=>{
+    try {
+      const d=bookmark && JSON.parse(localStorage.getItem(bookmark)||'null')
+      if(d?.id===q.id && (study || revive || !!d.done===(completed!==undefined))) return d
+    } catch { /* no saved card */ }
+    return {}
+  })
+  const [sel, setSel] = useState<number | null>(saved.sel ?? (completed===undefined?null:completed?q.answer:null))
+  const [done, setDone] = useState<boolean>(saved.done??completed!==undefined)
+  const [hint, setHint] = useState<boolean>(saved.hint??false)
+  const [tag, setTag] = useState<ErrorTag | undefined>(saved.tag)
+  const [zh, setZhState] = useState<boolean>(saved.zh??zhOpen)
   const setZh = useCallback((v: boolean) => { zhOpen = v; setZhState(v) }, [])
   const [fx, setFx] = useState({ id: 0, text: '', color: '' })
   const shake = useAnimationControls()
   const note = useRef<NoteBoxHandle>(null)
   const gone = hint ? q.options.findIndex((_, i) => i !== q.answer) : -1
 
-  useEffect(() => { setSel(null); setDone(false); setHint(false); setTag(undefined) }, [q.id])
+  useEffect(()=>{
+    if(bookmark) try {localStorage.setItem(bookmark,JSON.stringify({id:q.id,sel,done,hint,tag,zh,at:Date.now()}))} catch { /* session only */ }
+  },[bookmark,q.id,sel,done,hint,tag,zh])
+  useEffect(() => { if(bookmark)return; setSel(null); setDone(false); setHint(false); setTag(undefined) }, [q.id])
 
   const submit = useCallback(() => {
     if (done || sel === null) return

@@ -3,6 +3,9 @@ import * as T from 'three'
 // Artist-tuned directions from each wrist into its free palm, in rest space.
 // Never use the centre of a fused prop as the grip.
 const grips: Record<string, Partial<Record<string, number[]>>> = {
+  alf:{L:[0,-.021,-.029],R:[0,-.021,.029]}, bentham:{L:[.002,-.023,-.026],R:[.002,-.023,.026]},
+  summer:{L:[.008,-.026,-.006],R:[.009,-.026,.002]}, ruby:{L:[.01,-.023,-.007],R:[.01,-.023,.007]},
+  merc:{L:[.014,-.031,-.007]}, queen:{L:[.015,-.019,-.02]},
   neon: {R:[.007,-.036,.006]}, shinobi:{R:[-.002,-.038,.003],L:[.011,-.033,-.006]},
   mielsie:{L:[-.012,-.024,-.009]}, maid:{L:[.003,-.026,-.028]},
   phoenix:{R:[.009,-.022,.031],L:[.006,-.036,-.006]},

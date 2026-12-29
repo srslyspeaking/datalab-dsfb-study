@@ -62,3 +62,23 @@ export function hitSfx(kind: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom') {
     if (kind === 'boom') { noise(c, t, 0.6, 0.3, 'lowpass', 1500, 80); sq(c, t, 80, 0.5, 0.16, 30, 'triangle') }
   } catch { /* audio not available */ }
 }
+
+export function specialSound(kind:string,landing=false) {
+  if(muted)return
+  try {
+    const c=(ctx=ctx||new AudioContext()),t=c.currentTime
+    if(landing) {
+      sq(c,t,135,.26,.18,34,'triangle');noise(c,t,.19,.19,'lowpass',820,95)
+    } else if(kind==='volley'){
+      for(let i=0;i<4;i++){noise(c,t+i*.072,.115,.16,'bandpass',3800,240);sq(c,t+i*.072,260,.13,.06,58,'sawtooth')}
+    } else if(kind==='tide'||kind==='frost'){
+      for(const [i,f] of [587,880,1175,1760].entries())sq(c,t+.064*i,f*(kind==='tide'?.75:1),.43,.07,undefined,'sine')
+      noise(c,t,.49,.11,'bandpass',480,4800)
+    } else if(kind==='void'||kind==='flare'){
+      sq(c,t,68,.55,.09,375,'sawtooth');sq(c,t+.17,235,.42,.09,42,'triangle');noise(c,t,.5,.16,'lowpass',130,2800)
+    } else {
+      noise(c,t,.32,.21,'bandpass',320,6500)
+      sq(c,t+.18,kind==='cleave'?410:1020,.36,.065,132,'triangle')
+    }
+  } catch { /* browser audio unavailable */ }
+}

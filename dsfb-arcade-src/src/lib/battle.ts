@@ -17,10 +17,10 @@ export function useBattle(init: Partial<BattleState> = {}) {
     reset: useCallback((v: Partial<BattleState>) => setS(p => ({ ...p, combo: 0, kos: 0, ...v, event: ev(p, 'spawn') })), []),
     set: useCallback((v: Partial<BattleState>) => setS(p => ({ ...p, ...v })), []),
     setTier: useCallback((tier: 1 | 2 | 3) => setS(p => p.tier === tier ? p : { ...p, tier, event: ev(p, 'spawn') }), []),
-    // a correct answer: the hero attacks. dmg is taken off the foe bar; combo >= 3 shows a critical hit
+    // a correct answer: the hero attacks. dmg is taken off the foe bar; every pair in a streak casts a special
     hit: useCallback((dmg: number, combo: number, shown?: number) => setS(p => {
-      const foeHp = Math.max(0, p.foeHp - dmg), crit = combo >= 3
-      return { ...p, foeHp, combo, event: ev(p, foeHp <= 0 ? 'ko' : crit ? 'crit' : 'attack', `${crit ? 'CRITICAL! ' : ''}-${shown ?? dmg}`) }
+      const foeHp = Math.max(0, p.foeHp - dmg), crit = combo > 0 && combo % 2 === 0
+      return { ...p, foeHp, combo, event: ev(p, foeHp <= 0 ? 'ko' : crit ? 'crit' : 'attack', `${crit ? '大招 · ' : ''}-${shown ?? dmg}`) }
     }), []),
     // a wrong answer or a time-out: the foe strikes back
     counter: useCallback((heroHp?: number, text?: string) => setS(p => ({ ...p, combo: 0, heroHp: heroHp ?? Math.max(0, p.heroHp - 1), event: ev(p, 'counter', text || TAUNTS[Math.floor(Math.random() * TAUNTS.length)]) })), []),

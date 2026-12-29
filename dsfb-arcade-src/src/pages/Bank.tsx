@@ -14,11 +14,11 @@ export default function Bank() {
   const chapter=params.get('chapter'), stage=params.get('stage')
   const scope=chapter||stage||'all'
   const random=params.get('order')==='random'
-  const key='pdbm-sync-local-bank-'+scope+(random?'-random':'-seq')
+  const key='dsfb-bank-v2-'+scope+(random?'-random':'-seq')
   const {save}=useStore()
   const [deck,setDeck]=useState(()=>{
     const pool=ORDERED.filter(q=>(!stage||q.stage===stage)&&(!chapter||q.chapter===chapter))
-    const {ids,cursor}=read(key)
+    const {ids,cursor}=localStorage.getItem(key)?read(key):read(key.replace('dsfb-bank-v2-','pdbm-sync-local-bank-'))
     const byId=new Map(pool.map(q=>[q.id,q]))
     const valid=Array.isArray(ids)&&ids.length===pool.length&&new Set(ids).size===pool.length&&ids.every(id=>byId.has(id))
     const list=random ? valid ? ids.map(id=>byId.get(id)!) : shuffle(pool) : pool
@@ -26,15 +26,18 @@ export default function Bank() {
   })
   const {list,index}=deck, q=list[index]
   const [jump,setJump]=useState(String(index+1))
-  const [answered,setAnswered]=useState(false)
+  const [answered,setAnswered]=useState(()=>{
+    try {const d=JSON.parse(localStorage.getItem(key+'-card')||'{}');return d.id===q?.id && !!d.done} catch {return false}
+  })
   const [round,setRound]=useState(0)
   useEffect(()=>{
     if(!q) return
-    const cursor=answered && list[index+1]?list[index+1].id:q.id
-    try {localStorage.setItem(key,JSON.stringify({cursor,ids:random?list.map(item=>item.id):undefined}))} catch { /* session only */ }
+    const cursor=q.id
+    try {localStorage.setItem("dsfb-last-bank",JSON.stringify({search:params.toString(),id:q.id,i:index,n:list.length}));localStorage.setItem(key,JSON.stringify({cursor,ids:random?list.map(item=>item.id):undefined}))} catch { /* session only */ }
   },[answered,index,key,list,q,random])
   function move(i:number,items=list) {
     const next=Math.max(0,Math.min(items.length-1,i))
+    try {localStorage.removeItem(key+'-card')}catch{ /* session only */ }
     setAnswered(false); setJump(String(next+1)); setDeck({list:items,index:next}); setRound(n=>n+1)
     window.scrollTo(0,0)
   }
@@ -64,7 +67,7 @@ export default function Bank() {
         {unseen>=0 && <button onClick={()=>move(unseen)}>首道未做题</button>}
         {random && <button onClick={()=>move(0,shuffle(list))}>重新洗牌</button>}
       </div>
-      <QuestionCard key={round} study q={q} index={index} total={list.length} onAnswered={()=>setAnswered(true)} onNext={()=>move(index+1)}/>
+      <QuestionCard bookmark={key+'-card'} key={round} study q={q} index={index} total={list.length} onAnswered={()=>setAnswered(true)} onNext={()=>move(index+1)}/>
       <div className="bankRow bankFoot">
         <button className="btn" disabled={!index} onClick={()=>move(index-1)}>上一题</button>
         {index+1<list.length ? <button className="btn cyan" onClick={()=>move(index+1)}>{answered?'下一题 →':'跳过此题 →'}</button>

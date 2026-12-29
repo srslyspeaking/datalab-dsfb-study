@@ -1,3 +1,4 @@
+import { specialSound } from './sound'
 import { fitGrip } from './hands'
 import { scenery, moveLayers } from './scenery'
 // A small Three.js diorama for the battle arena. Every chapter gets its own scene built from Kenney packs (CC0):
@@ -183,6 +184,19 @@ class Actor {
     if (this.rigged) {   // the skeleton carries the motion; the whole body only bobs and hops
       lean *= 0.25; if (this.pose === 'attack-melee-left' || this.wpn || this.blade) spin = 0
       const tgt = rigPose(this.pose, t, this.style, this.cast, this.native), fast = /attack|hurt|emote-no/.test(this.pose)
+      if(this.special && /crouch|attack/.test(this.pose)){
+        const k=this.pose==='crouch'?Math.min(1,t/.27):1-ease.out(Math.min(1,t/.36))
+        const arm='UpperArm'+(this.cast==='R'?'L':'R')
+        if(this.special==='volley'){
+          tgt.Spine=[0,.18*k,-.24*k];tgt.Chest=[.08*k,-.35*k,.12*k];tgt.LowerLegR=[0,0,-1.05*k]
+        }else if(this.special==='cleave'||this.special==='cross'){
+          tgt.Chest=[.12*k,-.52*k,.14*k];tgt.UpperLegL=[0,0,.78*k];tgt.LowerLegL=[0,0,-.96*k]
+          tgt[arm]=[.28*k,0,-.48*k]
+        }else{
+          tgt.Chest=[0,.27*k,.18*k];tgt[arm]=[this.cast==='R'?.42:-.42,0,2.38*k]
+          tgt.Head=[0,0,.12*k];tgt.UpperLegR=[0,0,.55*k];tgt.LowerLegR=[0,0,-.93*k]
+        }
+      }
       if (this.wear.value && /idle|static|holding|run|sprint|walk/.test(this.pose)) {
         const slump = this.pose==='idle' ? 1 : .55
         if(tgt.Spine) tgt.Spine[2] -= slump*(.105+.028*Math.sin(t*4))
@@ -193,6 +207,21 @@ class Actor {
         for(const limb of ['UpperArm','LowerArm','Hand'])tgt[limb+this.cast]=[0,0,0]
       }
       for (const side of this.busy) for (const n of ['Shoulder', 'UpperArm', 'LowerArm', 'Hand']) delete tgt[n + side]
+      if(this.draped && this.style==='magic' && this.native){
+        const lift=this.pose==='crouch'?1.31:this.pose==='holding-left'?.75:this.pose.startsWith('attack')?1.08:0
+        if(lift) {
+          tgt['UpperArm'+this.cast]=[this.cast==='R'?-.12:.12,0,lift]
+          tgt['LowerArm'+this.cast]=[0,0,.24]
+        }
+      }
+      if(this.carvedSword) {
+        const wind=this.pose==='crouch',attack=this.pose.startsWith('attack')
+        const sweep=attack?1-ease.inOut(Math.min(1,t/.36)):wind?ease.inOut(Math.min(1,t/.26)):0
+        tgt.UpperArmR=[-.10,0,.12+.46*sweep]
+        tgt.LowerArmR=[0,0,.12+.34*sweep]
+        tgt.HandR=[0,0,.10+.29*sweep]
+        tgt.UpperArmL=[.13,0,-.18];tgt.LowerArmL=[0,0,.42]
+      }
       const k = 1-Math.exp(-dt*(fast?30:this.runningPose?19:10)), q = new THREE.Quaternion(), eu = new THREE.Euler()
       for (const n of new Set([...Object.keys(tgt), ...Object.keys(this.cur), ...Object.keys(this.base)])) {
         const bone = this.bones[n]; if (!bone) continue
@@ -213,6 +242,9 @@ class Actor {
   }
 
   private get runningPose() { return /sprint|run|walk/.test(this.pose) }
+  draped=false
+  carvedSword=false
+  special=''
   pan = false
   blade?: THREE.Object3D
   grips: Record<string, NonNullable<ReturnType<typeof fitGrip>>> = {}
@@ -349,10 +381,10 @@ class Actor {
       const lowA = (.43-.08*pump) * (1 - wr), aimA = pitch * wr + 0.07 * kick
       const dir = fwd.clone().multiplyScalar(Math.cos(aimA - lowA)).addScaledVector(up, Math.sin(aimA - lowA))
       dir.addScaledVector(side, .08 * (1 - wr)).normalize()
-      const pocket = sW.clone().addScaledVector(side, .09*shw).addScaledVector(fwd, (.086-.01*kick)*sc)
+      const pocket = sW.clone().addScaledVector(side, .13*shw).addScaledVector(fwd, (.086-.01*kick)*sc)
       const offset=pocket.clone().sub(wp('Chest'))
       pocket.addScaledVector(fwd,Math.max(0,.097*sc-offset.dot(fwd)))
-      pocket.addScaledVector(side,Math.max(0,.093*sc-offset.dot(side)))
+      pocket.addScaledVector(side,Math.max(0,.11*sc-offset.dot(side)))
       pocket.addScaledVector(up, -0.03 * sc)
       const wq = frame(dir), down = new THREE.Vector3(1, 0, 0).applyQuaternion(wq)
       const grip = pocket.clone().addScaledVector(dir, -(built.butt ?? -0.15) * sc)
@@ -659,7 +691,7 @@ export class Stage3D {
     let wp = !h.statue && !wp0.m ? WEAPON_BY_ID.sword : wp0
     // "自带" for a sword heroine means her usual short sword
     if (!canHold(h, wp)) wp = WEAPON_BY_ID.own   // both hands needed, but one is busy
-    const wm = wp.kind === 'own' && (h.style || 'sword') === 'sword' ? WEAPON_BY_ID.sword : wp
+    const wm = h.id==='merc' && wp.kind==='own' ? wp : wp.kind === 'own' && (h.style || 'sword') === 'sword' ? WEAPON_BY_ID.sword : wp
     const token = ++this.heroToken
     const [g, wg] = await Promise.all([load(h.m), wm.m ? load(wm.m) : Promise.resolve(null)])
     if (token !== this.heroToken) return
@@ -668,6 +700,9 @@ export class Stage3D {
     if(!this.hero) { try { this.wounded=localStorage.getItem(wearKey)==='1' } catch { /* memory only */ } }
     a.enableWear()
     a.wear.value=Number(this.wounded)
+    a.draped=['summer','queen','merc','ruby'].includes(h.id)
+    a.carvedSword=h.id==='merc' && wp.kind==='own'
+    if(h.id==='alf' && wp.kind==='own') wp=WEAPON_BY_ID.blaster
     let built: BuiltWeapon | undefined
     if (h.statue) {
       a.busy = h.busy || []; this.heroFx = h.fx || 0
@@ -690,9 +725,10 @@ export class Stage3D {
         if (wp.proc) {
           built = buildWeapon(wp.proc)
           if (built.hold==='long') {
-            built.obj.scale.setScalar(.78)
-            if(built.butt) built.butt*=.78
-            if(built.fore) built.fore*=.78
+            const size=h.id==="bentham"?.62:.78
+            built.obj.scale.setScalar(size)
+            if(built.butt) built.butt*=size
+            if(built.fore) built.fore*=size
           }
         }
       }
@@ -747,6 +783,8 @@ export class Stage3D {
     this.petClock = 0
     const token = ++this.spawnToken; this.lastTier = tier
     const g = await load(info.file); await this.ready
+    const waitForAction=this.actionId
+    while(this.inCombat && waitForAction===this.actionId && token===this.spawnToken)await sleep(35)
     if (token !== this.spawnToken) return
     if (this.foe && !this.foe.dead) { this.scene.remove(this.foe.root); this.foe.dispose() }   // a beaten one was left lying in the world
     const a = new Actor(g, info.file.includes('character-') || !!info.statue, !!info.statue)
@@ -871,6 +909,7 @@ export class Stage3D {
   /** Hero drops to the floor, then gets back up — a wrong streak never ends the run. */
   async knockdown() {
     await this.ready; const H = this.hero; if (!H) return
+    this.flightX=this.flightY=0
     const id = ++this.run; this.down = true; this.pending = 0
     H.play('static', { fade: 0.1 })
     await this.tween(380, t => { H.root.rotation.z = ease.out(t) * Math.PI / 2.2; H.root.position.y = -0.04 * t })
@@ -886,7 +925,7 @@ export class Stage3D {
   /** Battle stance: as soon as an answer is picked the hero raises the weapon, with a glint. */
   setReady(on: boolean) {
     const H = this.hero; if (!H) return
-    if (on && this.readyTarget === 0 && !this.running) {
+    if (on && this.readyTarget === 0 && !this.running && !this.inCombat) {
       H.play('holding-left', { fade: 0.15 })
       if (this.weapon && !this.lite) { const p = new THREE.Vector3(); this.weapon.getWorldPosition(p); p.y += 0.2; this.burst(p, 8, [0xffffff, 0xfff3a0], 1, 0.9, 0.04, Math.PI * 2); this.ring(p, 0xffffff) }
       else if (H.rigged && !this.lite) setTimeout(() => { if (this.hero !== H) return; const p = H.bonePos(H.style === 'gun' ? 'HandR' : 'Hand' + H.cast); this.burst(p, 10, [this.heroFx || 0xff7ad9, 0xffffff], 1, 0.8, 0.045, Math.PI * 2); this.ring(p, this.heroFx || 0xff7ad9); this.starPop(p, this.heroFx || 0xff7ad9, 0.6) }, 160)
@@ -944,10 +983,14 @@ export class Stage3D {
   }
 
   /* ---------- choreography ---------- */
+  private actionId=0
+  private inCombat=false
+  private flightX=0
+  private flightY=0
   private async launch(actor:Actor,dir:1|-1,heavy:boolean,ko:boolean,alive:()=>boolean) {
     const root=actor.root, home=actor.home
-    const peak=this.lite?.06:ko?.76:heavy?.48:.29
-    const dx=this.lite?.2:ko?1.39:heavy?.72:.48
+    const peak=this.lite?(heavy?.45:.24):heavy?1.52:ko?1.05:.88
+    const dx=this.lite?(heavy?.72:.42):heavy?1.94:ko?1.32:1.04
     const fiery=dir>0?[0xff782f,0xffdb77,0xfff6cf]:[0xff6542,0xffaf47,0xffefbf]
     const p=this.head(actor)
     if (!this.lite) {
@@ -965,15 +1008,22 @@ export class Stage3D {
       this.scene.add(jet)
     }
     let next=.06,landed=false
-    const duration=this.lite?220:ko?620:heavy?540:440
+    const duration=this.lite?370:heavy?1390:1040
+    const order=root.rotation.order
+    root.rotation.order='ZXY'
     let elapsed=0,previous=performance.now()
     const frame=(t:number)=>{
       if(!alive())return
-      const u=Math.min(1,t/.64), recovery=ease.inOut(Math.max(0,(t-.67)/.33))
-      const bounce=Math.max(0,(t-.64)/.36)
-      root.position.x=home.x+dir*dx*(1-(1-u)**1.5)*(ko?1:1-recovery)
-      root.position.y=home.y+peak*(4*u*(1-u)+.16*4*bounce*(1-bounce))
-      root.rotation.z=-dir*(this.lite?0:ko?Math.PI*.48*ease.out(u):(.18+(heavy?.14:0))*Math.sin(u*Math.PI))
+      const u=Math.min(1,t/.66), recovery=ease.inOut(Math.max(0,(t-.82)/.18))
+      const bounce=THREE.MathUtils.clamp((t-.66)/.145,0,1)
+      // Ballistic ascent, a brief apex, accelerated descent and a damped rebound.
+      const rise=u<.41?1-(1-u/.41)**2:u<.55?1:1-((u-.55)/.45)**2
+      const height=peak*(rise+.125*4*bounce*(1-bounce))
+      const offset=dir*dx*(1-(1-u)**1.4)*(ko?1:1-recovery)
+      root.position.x=home.x+offset
+      root.position.y=home.y+height
+      root.rotation.z=-dir*(this.lite?0:((heavy?.96:.61)*Math.sin(u*Math.PI)+(ko?1.28:.35)*u*u)*(ko?1:1-recovery))
+      this.flightX=offset;this.flightY=height
       jet.position.copy(root.position).add(new THREE.Vector3(-dir*.1,dir>0?.32:.61,.22))
       jet.scale.setScalar(Math.max(0,1.15-1.42*t))
       if(!this.lite && t>=next && u<.95) {
@@ -983,6 +1033,16 @@ export class Stage3D {
       }
       if(u===1&&!landed){
         landed=true
+        specialSound('',true)
+        this.shake(heavy?.125:.072,heavy?225:150,-dir)
+        if(!this.lite){
+          const dust=root.position.clone().setY(.06)
+          this.burst(dust,heavy?24:12,[0xe4c491,0xffedcc,0x93806a],dir,1.8,.061,Math.PI*2)
+          const wave=new THREE.Mesh(new THREE.RingGeometry(.24,.28,32),this.glowMat(0xffe6bb,.86))
+          wave.rotation.x=-Math.PI/2;wave.position.copy(dust);this.scene.add(wave)
+          void this.tween(315,k=>{wave.scale.setScalar(1+ease.out(k)*(heavy?3:2));wave.material.opacity=.85*(1-k)})
+            .then(()=>{wave.removeFromParent();wave.geometry.dispose();wave.material.dispose()})
+        }
         this.burst(root.position.clone().setY(.05),6,[0xffd697,0xd89865,0xfff1d8],dir,.87,.047,Math.PI*2)
       }
     }
@@ -994,32 +1054,54 @@ export class Stage3D {
     }
     jet.removeFromParent()
     for(const o of jet.children){const m=o as THREE.Mesh;m.geometry.dispose();(m.material as THREE.Material).dispose()}
-    if(alive()&&!ko){root.position.copy(home);root.rotation.z=0}
+    root.rotation.order=order
+    if(alive()){
+      if(!ko){root.position.copy(home);root.rotation.z=0}
+      this.flightY=0;this.flightX=0
+    }
   }
   async strike(crit: boolean, ko: boolean) {
-    try { await this.strikeAnim(crit, ko) } finally { this.zoomTo = 0; this.advance(ko ? 2 : 1) }
+    const token=++this.actionId
+    this.inCombat=true
+    try { await this.strikeAnim(crit,ko) } finally {
+      if(token===this.actionId){this.inCombat=false;this.zoomTo=0;this.advance(ko?2:1)}
+    }
   }
   private async strikeAnim(crit: boolean, ko: boolean) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
     H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home); F.root.rotation.z = 0
     const reach = F.home.x - H.home.x - 0.9, ranged = H.rigged && H.style !== 'sword'
-    const tint = crit ? 0xffd60a : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
+    const kind=({alf:'volley',maid:'volley',bentham:'cross',neon:'cross',shinobi:'cross',
+      ruby:'cleave',merc:'cleave',summer:'tide',queen:'void',bunny:'void',snowqueen:'frost',mielsie:'frost',
+      phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
+    H.special=crit?kind:''
+    this.flightX=this.flightY=0
+    const tint = crit ? (this.heroFx||0xffd60a) : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
     this.readyTarget = 0; if (H.rigged) this.zoomTo = 1
     H.play('crouch', { loop: false, fade: 0.05 })
-    await this.tween(H.rigged ? (heavy ? 300 : 240) : heavy ? 170 : 120, t => { H.root.position.x = H.home.x - (ranged ? 0.08 : 0.18) * ease.out(t) }); if (!alive()) return
+    const aerial=crit&&!this.lite&&['tide','frost','void','flare'].includes(kind)
+    if(crit){
+      specialSound(kind)
+      this.ring(H.home.clone().setY(.82),tint)
+      this.burst(H.home.clone().setY(.52),14,[tint,0xffffff],1,1.3,.04,Math.PI*2)
+    }
+    await this.tween(crit?420:H.rigged?240:120,t=>{
+      H.root.position.x=H.home.x-(ranged?.08:.18)*ease.out(t)
+      if(aerial)H.root.position.y=.36*ease.inOut(t)
+    }); if (!alive()) return
     this.cue('whoosh')
-    H.play('attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
+    H.play(crit&&kind==='cleave'?'attack-melee-right':'attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
     const at = this.head(F)
     if (!ranged) {
-      await this.tween(H.rigged ? 150 : 110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t) }); if (!alive()) return
+      await this.tween(H.rigged ? 150 : 110, t => { H.root.position.x = H.home.x - 0.18 + (reach + 0.18) * ease.out(t);if(crit&&kind==='cleave'&&!this.lite)H.root.position.y=.34*Math.sin(t*Math.PI) }); if (!alive()) return
       if (H.rigged) { await sleep(90); this.slashArc(at, tint, 1); if (heavy) setTimeout(() => this.slashArc(at, 0xffffff, -1), 70) }
     } else if (H.style === 'bow') {
       const n = heavy ? 3 : 1
       if (this.nockedArrow) this.nockedArrow.visible = false
       for (let i = 0; i < n; i++) {
         const from = this.tipPos(H)
-        this.cue('whoosh'); this.fireArrow(from, at.clone().add(new THREE.Vector3(0, (i - (n - 1) / 2) * 0.12, 0)), crit ? 0xffd60a : tint)
+        this.cue('whoosh'); this.fireArrow(from, at.clone().add(new THREE.Vector3(0, (i - (n - 1) / 2) * 0.12, 0)), tint)
         await sleep(i < n - 1 ? 70 : 150); if (!alive()) return
       }
       setTimeout(() => { if (this.nockedArrow) this.nockedArrow.visible = true }, 500)
@@ -1033,17 +1115,39 @@ export class Stage3D {
       const from = this.tipPos(H)
       await this.bolt(from, at, tint, heavy ? 260 : 200); if (!alive()) return
     }
+    if(!alive())return
+    if(crit&&!this.lite){
+      if(kind==='volley'){
+        for(let i=-1;i<=1;i++)this.muzzle(this.tipPos(H),at.clone().add(new THREE.Vector3(0,i*.24,0)),tint)
+      }else if(kind==='cross'||kind==='cleave'){
+        this.slashArc(at,tint,-1,1.7)
+        if(kind==='cross')this.slashArc(at,0xffffff,1,1.45)
+        else this.burst(at.clone().setY(.07),22,[tint,0xffdc83],1,2.8,.073,1.3)
+      }else{
+        const count=kind==='frost'?7:kind==='void'?5:9
+        for(let i=0;i<count;i++){
+          const a=i*Math.PI*2/count
+          const v=new THREE.Vector3(Math.cos(a)*.59,Math.sin(a)*.59,.04)
+          if(kind==='tide')this.ring(at.clone().addScaledVector(v,.62),tint)
+          else if(kind==='flare')this.burst(at.clone().add(v),4,[tint,0xffeb78],1,1.9,.05,1)
+          else this.starPop(at.clone().add(v),tint,kind==='void'?1.2:.68)
+        }
+        if(kind==='void')this.slashArc(at,0x7d35ff,1,2)
+      }
+    }
     this.markWounded(false); this.cue(crit ? 'crit' : ko ? 'heavy' : 'impact'); this.cue('hit')
     this.flash(F, 0xffffff, heavy ? 90 : 55)
     this.burst(at, heavy ? 22 : 13, crit ? [0xffd60a, 0xffffff, 0xff8a00] : ranged ? [tint, 0xffffff, 0xffe0f4] : [0xffffff, 0xbfe9ff, 0x9fd8ff], 1, ranged ? 2.8 : 2.4)
-    this.ring(at, crit ? 0xffd60a : ranged ? tint : 0xffffff); this.punch()
-    if (H.rigged) this.starPop(at, crit ? 0xffd60a : tint, heavy ? 1.4 : 1)
+    this.ring(at, crit ? tint : ranged ? tint : 0xffffff); this.punch()
+    if (H.rigged) this.starPop(at, tint, heavy ? 1.4 : 1)
     await this.hitstop(heavy ? 120 : 80); if (!alive()) return
     F.play('hurt', { loop: false, fade: 0.03, speed: 1.4 })
     this.shake(ko ? 0.16 : crit ? 0.1 : 0.05, ko ? 340 : crit ? 240 : 130, 1)
-    const flight=this.launch(F,1,heavy,ko,alive)
+    const flight=this.launch(F,1,crit,ko,alive)
     const back = H.root.position.x - H.home.x
-    await this.tween(300, t => { H.root.position.x = H.home.x + back * (1 - ease.inOut(t)) })
+    H.special=''
+    const lift=H.root.position.y
+    await this.tween(300, t => { H.root.position.y=lift*(1-ease.inOut(t));H.root.position.x = H.home.x + back * (1 - ease.inOut(t)) })
     if (!alive()) return
     await flight; if (!alive()) return
     if (ko) {
@@ -1134,11 +1238,16 @@ export class Stage3D {
 
   async counter(blocked = false) {
     if (this.hero?.rigged) this.zoomTo = 0.7
-    try { await this.counterAnim(blocked) } finally { this.zoomTo = 0; this.advance(-0.6) }   // a wrong answer: pushed back, the scene scrolls left
+    const token=++this.actionId
+    this.inCombat=true
+    try { await this.counterAnim(blocked) } finally {
+      if(token===this.actionId){this.inCombat=false;this.zoomTo=0;this.advance(-.6)}
+    }   // a wrong answer: pushed back, the scene scrolls left
   }
   private async counterAnim(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run
+    H.special='';this.flightX=this.flightY=0
     H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home)
     const reach = F.home.x - H.home.x - 0.95
     this.readyTarget = 0
@@ -1165,7 +1274,7 @@ export class Stage3D {
     await this.hitstop(95); if (!alive()) return
     H.play('emote-no', { loop: false, fade: 0.03, speed: 1.3 })
     this.shake(0.11, 260, -1)
-    const flight=this.launch(H,-1,true,false,alive)
+    const flight=this.launch(H,-1,false,false,alive)
     await this.tween(320, t => { F.root.position.y = this.lite ? 0 : .25 * 4*t*(1-t); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
     if (!alive()) return
     await flight; if(!alive()) return
@@ -1250,6 +1359,11 @@ export class Stage3D {
       c.position.y = 1.48 + .2 * (this.camBase.z / 4.3 - 1)
       c.position.z += .5
       look.y = .8
+    }
+    if(this.flightX||this.flightY){
+      const pan=this.flightX*.47
+      c.position.x+=pan;c.position.z+=Math.abs(this.flightX)*.76+this.flightY*.6
+      look.x+=pan;look.y+=this.flightY*.49
     }
     { // the player's orbit around the look point
       const o = this.orbit, g = this.orbitTo, kk = Math.min(1, dt * 10)
