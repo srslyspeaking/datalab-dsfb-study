@@ -1,3 +1,4 @@
+import { MathText } from '../components/MathText'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useSync, timeAgo } from '../lib/cloud'
@@ -60,8 +61,8 @@ export default function Notes() {
               {g ? <span className="badge text-[var(--amber)]">{ERROR_TAGS.find(t => t.id === g.tag)?.label} · 错 {g.misses} 次</span> : <span className="badge text-[var(--green)]">不在复活队列</span>}
               <span className="vt text-[13px] text-[var(--muted)] ml-auto">{new Date(save.notes[id].at).toLocaleDateString()}</span>
             </div>
-            <div className="text-[15px] font-bold">{q.q}</div>
-            <div className="text-[14px] text-[var(--green)]">正确答案：{L[q.answer]}. {q.options[q.answer].text}</div>
+            <div className="text-[15px] font-bold"><MathText text={q.q}/></div>
+            <div className="text-[14px] text-[var(--green)]">正确答案：{L[q.answer]}. <MathText text={q.options[q.answer].text}/></div>
             <NoteBox compact open q={q} />
           </article>)
       })}

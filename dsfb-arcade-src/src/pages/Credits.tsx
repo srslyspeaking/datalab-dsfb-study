@@ -31,8 +31,14 @@ export default function Credits() {
         <p className="m-0">Mini Dungeon、Cube Pets、Nature Kit、Furniture Kit 等 Kenney 素材包，<a href="https://kenney.nl" target="_blank" rel="noreferrer">kenney.nl</a>，公共领域（CC0）。</p>
       </div>
       <div>
+        <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">武器与战斗特效</h2>
+        <p><a href="https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0" target="_blank" rel="noreferrer">KayKit Skeletons 1.0</a> · Kay Lousberg · CC0。战斧、刀刃与法杖经过重新配色和握点适配。</p>
+        <p><a href="https://github.com/2606360985/ThreeJSVFX-Demo" target="_blank" rel="noreferrer">ThreeJSVFX Demo</a> · mohamedachrefelouafi · <a href="./elemental-license.txt" target="_blank" rel="noreferrer">MIT</a>。移植光束、闪电及元素冲击波着色器。</p>
+      </div>
+      <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">题目</h2>
-        <p className="m-0">按 Data Science for Business 课件整理，出处写在每道题的解析里。</p>
+        <p className="m-0">按 Data Science for Business 课件整理，有原始页码的题目可在解析里打开对应课件。</p>
+        <p>公式排版使用 <a href="https://katex.org/">KaTeX</a> · Khan Academy and other contributors · <a href="./katex-license.txt">MIT</a>。</p>
       </div>
     </section>
   )

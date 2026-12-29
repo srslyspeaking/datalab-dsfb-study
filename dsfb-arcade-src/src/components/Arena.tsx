@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { pickFoe, type Tier } from '../lib/foes3d'
-import { THEMES, themeForChapter, pickFood, FOOD_BY_ID, HERO_BY_ID, WEAPON_BY_ID, THEME_BY_ID } from '../lib/themes'
+import { THEMES, themeForChapter, FOOD_BY_ID, HERO_BY_ID, WEAPON_BY_ID, THEME_BY_ID } from '../lib/themes'
 import type { Stage3D } from '../lib/stage3d'
 import type { BattleState } from '../lib/battle'
 import { useStore, SHOP, CHP_MAX, type ShopItem } from '../lib/store'
@@ -30,7 +30,7 @@ function Bar({ label, v, max, color, right }: { label: string; v: number; max: n
 
 type Pop = { id: number; text: string; cls: string; side: 'hero' | 'foe' }
 // rewards per monster tier
-const GOLD_HIT = [0, 5, 8, 12], GOLD_KO = [0, 30, 60, 150], HEAL_KO = [0, 20, 35, CHP_MAX], DMG = [0, 12, 18, 26]
+const DMG = [0, 12, 18, 26]
 const SEED = Math.floor(Math.random() * 1000)
 const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
 
@@ -38,7 +38,7 @@ const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
  *  the hero and weapon come from the settings page; beaten monsters drop food that goes into the pantry.
  *  Each hit follows the usual "game feel" recipe: wind-up → dash → hit-stop → hit-flash → debris → knockback → decaying camera shake → recovery. */
 export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly?:boolean; s: BattleState; warn?: boolean; note?: string; chapter?: string }) {
-  const { save, addFood, addGold, setChp, buy } = useStore()
+  const { save, setChp, buy } = useStore()
   const fx = save.fx
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), stage = useRef<Stage3D | null>(null)
   const [pops, setPops] = useState<Pop[]>([])
@@ -49,8 +49,8 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const hero = HERO_BY_ID[save.hero] || HERO_BY_ID.neon, weapon = WEAPON_BY_ID[save.weapon] || WEAPON_BY_ID.sword
   const foeInfo = pickFoe(s.tier as Tier, s.kos * 7 + s.tier + SEED, hero.m)
   const theme = save.scene === 'chapter' ? themeForChapter(chapter) : save.scene === 'shuffle' ? THEMES[(s.kos + SEED) % THEMES.length] : (THEME_BY_ID[save.scene] || themeForChapter(chapter))
-  const live = useRef({ ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, addFood, addGold, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
-  live.current = { ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, addFood, addGold, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
+  const live = useRef({ ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
+  live.current = { ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
   const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
   useEffect(() => { const f = () => { blockedAt.current = Date.now() }; window.addEventListener('pdbm-shield', f); return () => window.removeEventListener('pdbm-shield', f) }, [])
   // picking an answer puts the hero in battle stance
@@ -91,30 +91,25 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
     st.onFade = h => setHidden(h)
     st.setShield(live.current.shield)
     const pop = (text: string, side: 'hero' | 'foe', cls: string) => setPops(p => [...p.slice(-3), { id: Date.now() + Math.random(), text, cls, side }])
-    const drop = (food: string) => { live.current.addFood(food); pendingLoot.current.push(food); setTimeout(() => st.dropFood(food), 450) }   // saved at once, shown when it lands
+    const drop = (food: string) => { pendingLoot.current.push(food); void st.dropFood(food).catch(()=>{pendingLoot.current.shift();setLoot({id:Date.now(),food})}) }   // saved at once, shown when it lands
     st.cue = k => {
       const L = live.current, ev = L.ev
       if (k === 'whoosh' || k === 'impact' || k === 'crit' || k === 'heavy' || k === 'boom') hitSfx(k)
-      else if(visualOnly && (k==='hit'||k==='hurt'||k==='ko')){
-        if(k==='hit')pop(ev.kind==='crit'?'连击！':'命中','foe',ev.kind==='crit'?'crit':'hit')
-        else if(k==='hurt')pop('反击','hero','hurt')
-      }
       else if (k === 'hit') {
-        if (ev.text && ev.text !== 'K.O.') pop(ev.text, 'foe', ev.kind === 'crit' ? 'crit' : 'hit')
-        if (ev.kind !== 'ko' && L.combo > 0 && L.combo % 5 === 0) drop(pickFood(1).id)       // combo bonus: a snack
-        // every correct answer heals a little and pays gold; a 3+ streak steals life, a 5+ streak doubles the bounty
-        const steal = L.combo >= 3, double = L.combo >= 5
-        const heal = 6 + (steal ? 12 : 0), gold = GOLD_HIT[L.tier] * (double ? 2 : 1)
-        L.setChp(v => v + heal); L.addGold(gold)
-        setTimeout(() => { pop(`${steal ? '吸血 ' : ''}+${heal} HP`, 'hero', 'heal'); st.heal(steal) }, 120)
-        setTimeout(() => { pop(`${double ? '赏金翻倍 ' : ''}+${gold} G`, 'hero', 'gold'); st.coins(Math.ceil(gold / 5)) }, 260)
+        const r=ev.reward
+        if(!r)return
+        pop(ev.text||'命中','foe',ev.kind==='crit'?'crit':'hit')
+        if(r.food)drop(r.food)
+        void st.coins(Math.max(2,Math.ceil(r.gold/5)))
+        if(r.heart)st.heart()
+        if(r.heal||r.heart)st.heal(r.heal>10)
+        pop('+'+r.gold+' G'+(r.heart?'  ♥ +1':'')+(r.heal?'  +'+r.heal+' HP':''),'hero',r.heart?'heal':'gold')
       }
-      else if (k === 'ko') {                                                                     // every KO: food, a pile of gold, a potion
-        pop('K.O.', 'foe', 'ko'); drop(pickFood(L.tier).id)
-        const gold = GOLD_KO[L.tier], heal = HEAL_KO[L.tier]
-        L.addGold(gold); setTimeout(() => { st.coins(10); pop(`+${gold} G`, 'hero', 'gold') }, 300)
-        setTimeout(() => { st.potion(L.tier === 3); L.setChp(v => v + heal); pop(L.tier === 3 ? '满血药剂！' : `药剂 +${heal} HP`, 'hero', 'heal') }, 900)
+      else if(k==='ko'){
+        if(ev.reward)pop('K.O.','foe','ko')
+        if(ev.reward?.heal)void st.potion(L.tier===3)
       }
+      else if(visualOnly && k==='hurt')pop('反击','hero','hurt')
       else if (k === 'hurt') {
         const dmg = DMG[L.tier], left = L.chp - dmg
         pop(`-${dmg} HP`, 'hero', 'hurt'); if (ev.text) setBubble({ id: Date.now(), text: ev.text })

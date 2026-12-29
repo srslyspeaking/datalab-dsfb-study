@@ -64,6 +64,7 @@ interface Ctx {
   addBoss: (r: BossRun) => void
   addScore: (n: number) => void
   setLook: (l: Partial<Pick<Save, 'hero' | 'weapon' | 'scene'>>) => void
+  grantHit: (gold:number,heal:number,food?:string)=>boolean
   addFood: (id: string) => void
   setNote: (qid: string, text: string) => void
   addGold: (n: number) => void
@@ -166,6 +167,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addBoss: r => update(p => ({ ...p, bossRuns: [r, ...p.bossRuns].slice(0, 30) })),
     addScore: n => update(p => ({ ...p, score: p.score + n })),
     setLook: l => update(p => ({ ...p, ...l })),
+    // Persist the earned items once on submission. Animations can be skipped or interrupted.
+    grantHit:(gold,heal,food)=>{
+      const day=today(),hp=ref.current.hp
+      update(p=>({...p,gold:(p.gold||0)+gold,
+        chp:Math.min(CHP_MAX,(p.chp??CHP_MAX)+heal),
+        hp:{day,value:Math.min(RULES.dailyHp,(p.hp.day===day?p.hp.value:RULES.dailyHp)+1)},
+        pantry:food?{...p.pantry,[food]:(p.pantry[food]||0)+1}:p.pantry}))
+      return hp.day===day && hp.value<RULES.dailyHp
+    },
     addGold: n => update(p => ({ ...p, gold: Math.max(0, (p.gold || 0) + n) })),
     setChp: v => update(p => ({ ...p, chp: Math.max(0, Math.min(CHP_MAX, typeof v === 'function' ? v(p.chp ?? CHP_MAX) : v)) })),
     buy: item => {

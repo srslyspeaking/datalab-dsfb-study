@@ -1,3 +1,4 @@
+import { MathText } from '../components/MathText'
 import { useHistory } from '../components/History'
 import { Link } from 'react-router-dom'
 import { useMemo, useState, useEffect } from 'react'
@@ -60,7 +61,7 @@ export default function Graveyard() {
               <span className={`badge ${left <= 0 ? 'text-[var(--red)]' : 'text-[var(--muted)]'}`}>{left <= 0 ? 'DUE' : fmt(left) + '后'}</span>
               <span className="badge text-[var(--amber)]">{ERROR_TAGS.find(t => t.id === g.tag)?.label}</span>
               <span className="vt text-[14px] text-[var(--muted)]">LV {g.level}/{RULES.graveIntervalsMin.length} · 错 {g.misses} 次</span>
-              <span className="flex-1 min-w-[200px]">{q.q.length > 110 ? q.q.slice(0, 110) + '…' : q.q}</span>
+              <span className="flex-1 min-w-[200px]"><MathText text={q.q}/></span>
               {save.notes[g.qid] && <span className="basis-full text-[13px] text-[var(--cyan)] pl-2" style={{ borderLeft: '3px solid var(--cyan)' }}>📝 {save.notes[g.qid].text.length > 140 ? save.notes[g.qid].text.slice(0, 140) + '…' : save.notes[g.qid].text}</span>}
             </li> })}
         </ul>

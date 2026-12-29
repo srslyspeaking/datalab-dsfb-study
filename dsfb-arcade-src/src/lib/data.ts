@@ -1,8 +1,9 @@
+import { supplyContext } from './courseContext'
 import { STAGES } from './config'
 import qsRaw from '../data/questions.json'
 import type { Question } from './types'
 
-export const QUESTIONS = qsRaw as unknown as Question[]
+export const QUESTIONS = (qsRaw as unknown as Question[]).map(supplyContext)
 export const QMAP: Record<string, Question> = Object.fromEntries(QUESTIONS.map(q => [q.id, q]))
 export const byStage = (s: string) => QUESTIONS.filter(q => q.stage === s)
 

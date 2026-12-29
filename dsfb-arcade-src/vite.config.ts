@@ -10,7 +10,14 @@ const stamp = { name: 'build-stamp', generateBundle(this: { emitFile: (f: { type
 // (e.g. https://<user>.github.io/<repo>/arcade/) and from file previews.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), stamp],
+  plugins: [react(), tailwindcss(), stamp, {
+    name:'katex-woff2',enforce:'pre',
+    transform(css,id){
+      if(!id.endsWith('/katex.min.css'))return
+      // Only the modern webfont is needed. Vite embeds it with the math CSS.
+      return css.replace(/,url\([^)]+\.(?:woff|ttf)\) format\([^)]+\)/g,'')
+    },
+  }],
   define: { __BUILD__: JSON.stringify(BUILD) },
-  build: { outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 },
+  build: { outDir: 'dist', assetsInlineLimit: (file)=>file.includes('KaTeX_') && file.endsWith('.woff2'), chunkSizeWarningLimit: 1500 },
 })

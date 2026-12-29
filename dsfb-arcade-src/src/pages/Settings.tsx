@@ -63,7 +63,7 @@ export default function Settings() {
               <div className="flex gap-2 flex-wrap">
                 {WEAPONS.filter(w => HERO_BY_ID[save.hero]?.statue || w.kind === 'melee').map(w => (
                   <button key={w.id} className={`btn sm ${save.weapon === w.id && canHold(HERO_BY_ID[save.hero], w) ? 'cyan' : ''} flex items-center gap-2`} disabled={!canHold(HERO_BY_ID[save.hero], w)} title={canHold(HERO_BY_ID[save.hero], w) ? undefined : '要双手，她有一只手拿着东西'} style={canHold(HERO_BY_ID[save.hero], w) ? undefined : { opacity: 0.4 }} onClick={() => setLook({ weapon: w.id })} aria-pressed={save.weapon === w.id}>
-                    {w.m ? <img src={`${ASSETS}previews/weapons/${w.id}.png`} alt="" width={28} height={28} /> : <span className="text-[20px] leading-none w-[28px] text-center">{w.icon}</span>}{w.zh}
+                    {w.m && !w.icon ? <img src={`${ASSETS}previews/weapons/${w.id}.png`} alt="" width={28} height={28} /> : <span className="text-[20px] leading-none w-[28px] text-center">{w.icon}</span>}{w.zh}
                     <small className="opacity-60">{w.two ? '双手 · ' : ''}{w.kind === 'gun' ? '射击' : w.kind === 'bow' ? '弓箭' : w.kind === 'magic' ? '法术' : w.kind === 'own' ? '' : '近战'}</small>
                   </button>))}
               </div>

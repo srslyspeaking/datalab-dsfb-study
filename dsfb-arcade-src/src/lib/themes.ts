@@ -249,6 +249,9 @@ export const WEAPONS: Weapon[] = [
   { id: 'axe', zh: '斧头', m: 'survival:tool-axe-upgraded', len: 0.5, grip: 0.12, kind: 'melee' },
   { id: 'pickaxe', zh: '十字镐', m: 'survival:tool-pickaxe-upgraded', len: 0.5, grip: 0.12, kind: 'melee' },
   { id: 'darklord', zh: '暗王魔剑', m: 'extra:darklord-sword', len: 1.25, grip: 0.07, kind: 'melee' },
+  { id:'ember',zh:'炎狱战斧',kind:'melee',m:'relics:axe',len:1.06,grip:.2003,icon:'🪓' },
+  { id:'tempest',zh:'霆光裂刃',kind:'melee',m:'relics:blade',len:1.16,grip:.2200,icon:'⚡' },
+  { id:'eclipse',zh:'蚀月法杖',kind:'magic',m:'relics:staff',len:1.29,grip:.4027,icon:'🔮' },
   { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.32, grip: 0.15, tilt: [-Math.PI / 2, 0, 0], kind: 'melee' },
   // ranged weapons (built from shapes in weapons3d.ts; for the anime heroines)
   { id: 'pistol', zh: '手枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'pistol', icon: '🔫' },

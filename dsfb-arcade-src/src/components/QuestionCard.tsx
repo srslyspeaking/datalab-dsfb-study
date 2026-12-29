@@ -1,3 +1,5 @@
+import { MathText } from './MathText'
+import { SourceFigure } from './SourceFigure'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useAnimationControls } from 'framer-motion'
 import type { ErrorTag, Question } from '../lib/types'
@@ -11,7 +13,7 @@ import { NoteBox, type NoteBoxHandle } from './NoteBox'
 
 const L = 'ABCD'
 /** the study site that holds the slide pages and question figures (one folder up from the arcade) */
-const SITE = import.meta.env.DEV ? '/' : '../'
+const SITE = import.meta.env.DEV ? 'https://srslyspeaking.github.io/datalab-dsfb-study/' : '../'
 let zhOpen = false   // 中文翻译：默认折叠，本次打开期间记住
 export interface Outcome { correct: boolean; choice: number | null; hinted: boolean; mult: number; gained: number }
 
@@ -53,11 +55,11 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
     else if (revive) { reviveFn(q.id, correct); record(q.id, correct, { points: false, combo: false }) }
     else {
       res = record(q.id, correct, { hinted: hint })
-      if (correct) setFx(f => ({ id: f.id + 1, text: `+${res.gained}${res.mult > 1 ? ` x${res.mult}` : ''}`, color: 'var(--green)' }))
+      if (correct) setFx(f => ({ id: f.id + 1, text: save.hp.value<=0?'♥ +1':`+${res.gained}${res.mult > 1 ? ` x${res.mult}` : ''}`, color: 'var(--green)' }))
     }
     if (!correct && !study) { setFx(f => ({ id: f.id + 1, text: revive ? 'STILL DEAD' : '-1 HP', color: 'var(--red)' })); if (save.fx === 'full') shake.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: .35 } }) }
     onAnswered?.({ correct, choice: sel, hinted: hint, ...res })
-  }, [done, sel, q, hint, record, study, revive, reviveFn, shake, onAnswered, save.fx])
+  }, [done, sel, q, hint, record, study, revive, reviveFn, shake, onAnswered, save.fx, save.hp.value])
 
   const pickTag = useCallback((t: ErrorTag) => { setTag(t); bury(q.id, t); onTag?.(ERROR_TAGS.find(x => x.id === t)!.label + '！') }, [bury, q.id, onTag])
   const canNext = done && (study || sel === q.answer || !!tag)
@@ -93,22 +95,22 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
         <span className="badge text-[var(--muted)]">{q.origin === 'past_exam' ? '往年真题' : '生成题'}</span></div></details>
         <button className={`btn sm ml-auto ${fav ? 'amber' : ''}`} onClick={() => toggleFav(q.id)} title="F">{fav ? '★ 已收藏' : '☆ 收藏'}</button>
       </div>
-      {save.hp.value <= 0 && !revive && !study && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">GAME OVER · CONTINUE?</span> 今天的 5 颗心用完了：继续答题照样记录进度和错题，但不再加分，明天恢复。</div>}
-      <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}>{q.q}</h2>
-      {q.img && <img src={SITE + q.img} alt="题目附图" loading="lazy" className="block max-w-full mb-4 rounded-xl border border-[var(--line)] bg-white" />}
+      {save.hp.value <= 0 && !revive && !study && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">♥ 0 / 5</span> 当前没有爱心。答对一题即可恢复 1 颗，下一题起继续计分。</div>}
+      <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}><MathText text={q.q}/></h2>
+      <SourceFigure q={q}/>
       {q.zh && <div className="mb-4">
         <button className="btn sm" aria-expanded={zh} onClick={() => setZh(!zh)}>{zh ? '收起中文' : '中文翻译'} <span className="text-[var(--muted)]">T</span></button>
-        {zh && <p className="mt-2 mb-0 pl-3 border-l-2 border-[var(--cyan)] text-[15px] leading-relaxed text-[var(--muted)]">{q.zh}</p>}
+        {zh && <p className="mt-2 mb-0 pl-3 border-l-2 border-[var(--cyan)] text-[15px] leading-relaxed text-[var(--muted)]"><MathText text={q.zh}/></p>}
       </div>}
       <div className="grid gap-3">
         {q.options.map((o, i) => {
           const cls = done ? (i === q.answer ? 'right' : i === sel ? 'wrong' : '') : (i === sel ? 'sel' : '')
           return <button key={i} className={`opt ${cls} ${i === gone ? 'gone' : ''}`} disabled={done || i === gone} onClick={() => { setSel(i); sfx('key'); window.dispatchEvent(new CustomEvent('pdbm-ready')) }}>
-            <span className="key">{L[i]}</span><span>{o.text}{zh && o.zh && <small className="block mt-1 text-[13px] text-[var(--muted)] font-normal">{o.zh}</small>}</span></button>
+            <span className="key">{L[i]}</span><span><MathText text={o.text}/>{zh && o.zh && <small className="block mt-1 text-[13px] text-[var(--muted)] font-normal"><MathText text={o.zh}/></small>}</span></button>
         })}
       </div>
       {!done && save.notes[q.id] && <div className="vt text-[14px] text-[var(--cyan)] mt-3">📝 你给这题写过笔记，答完后显示</div>}
-      {hint && !done && <div className="frame amber p-3 mt-4 text-[14px]"><span className="px text-[13px] text-[var(--amber)]">HINT · 已划掉一个错误选项，{study ? '可继续作答' : '本题得分减半'}</span><br />回看课件：{q.refs[0] ? `${q.refs[0].file} p.${q.refs[0].page}${q.refs[0].title ? `「${q.refs[0].title}」` : ''}` : q.source_file}，先想清楚这一页讲的定义，再看剩下三个选项。</div>}
+      {hint && !done && <div className="frame amber p-3 mt-4 text-[14px]"><span className="px text-[13px] text-[var(--amber)]">HINT · 已划掉一个错误选项，{study ? '可继续作答' : '本题得分减半'}</span><br />{q.refs[0] ? `回看课件：${q.refs[0].file} p.${q.refs[0].page}${q.refs[0].title ? `「${q.refs[0].title}」` : ''}，先想清楚这一页讲的定义，再看剩下三个选项。` : '先找出题干的关键条件，再比较剩下三个选项。'}</div>}
       <div className="qactions flex flex-wrap gap-3 mt-5 items-center">
         {!done ? <>
           <button className="btn cyan" disabled={sel === null} onClick={submit}>确认答案</button>
@@ -124,7 +126,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       {done && sel !== q.answer && <div className="mt-4"><TagMenu value={tag} onPick={pickTag} /></div>}
       {done && <div className="mt-3"><NoteBox ref={note} q={q} wrong={sel !== q.answer} /></div>}
       {done && q.slide && <details className="mt-3" open={!!q.verified || !!q.img}>
-        <summary className="cursor-pointer px text-[14px] text-[var(--cyan)]">📄 课件原页 p.{q.source_page}</summary>
+        <summary className="cursor-pointer px text-[14px] text-[var(--cyan)]">📄 {q.id.startsWith('scenario-')?'相关知识':'课件原页'} p.{q.source_page}</summary>
         <a href={SITE + q.slide} target="_blank" rel="noreferrer"><img src={SITE + q.slide} alt={`课件第 ${q.source_page} 页`} loading="lazy" className="block max-w-full mt-2 rounded-xl border border-[var(--line)]" /></a>
       </details>}
       {done && <Review q={q} choice={sel} />}

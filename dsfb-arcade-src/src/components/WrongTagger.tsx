@@ -1,3 +1,4 @@
+import { MathText } from './MathText'
 import { useState } from 'react'
 import { QMAP } from '../lib/data'
 import { useStore } from '../lib/store'
@@ -15,8 +16,8 @@ export function WrongTagger({ ids, onDone }: { ids: string[]; onDone: () => void
     <div className="frame red p-4 text-left grid gap-3">
       <div className="px text-[13px] text-[var(--red)]">▼ 给每道错题 / 超时题标一个错因，它们会进入复活队列；想记的话顺手写一句笔记</div>
       {ids.map(id => <div key={id} className="grid gap-2 pb-3" style={{ borderBottom: '1px solid var(--line)' }}>
-        <div className="text-[14px]">{QMAP[id].q}</div>
-        <div className="text-[13px] text-[var(--green)]">正确答案：{'ABCD'[QMAP[id].answer]}. {QMAP[id].options[QMAP[id].answer].text}</div>
+        <div className="text-[14px]"><MathText text={QMAP[id].q}/></div>
+        <div className="text-[13px] text-[var(--green)]">正确答案：{'ABCD'[QMAP[id].answer]}. <MathText text={QMAP[id].options[QMAP[id].answer].text}/></div>
         <TagMenu compact value={tags[id]} onPick={t => { setTags(s => ({ ...s, [id]: t })); bury(id, t) }} />
         <NoteBox compact q={QMAP[id]} />
       </div>)}

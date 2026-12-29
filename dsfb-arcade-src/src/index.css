@@ -336,3 +336,20 @@ footer{font-size:12px!important}footer a{color:inherit;text-decoration:none}
 .bank.expanded{max-width:100%}
 .bank .fight aside{min-width:0}
 @media(max-width:760px){.bank .fight:has(.opt.right) .bankFoot{order:3}.bankFoot{width:100%}}
+
+/* Course figures crop the original slide. Expressions may scroll within a choice. */
+.courseFigure {margin:.75rem 0 1.15rem; display:grid; gap:.45rem; justify-items:start; min-width:0}
+.courseFigure figcaption {color:var(--muted); font-size:.8rem}
+.courseFigure svg {display:block; background:white; border:1px solid var(--line);border-radius:8px; height:auto}
+.courseFigure p,.caseStory {margin:0; font-size:.94rem; line-height:1.75}
+.caseStory {padding:.72rem .9rem; border-inline-start:3px solid var(--cyan);background:var(--panel2);margin-bottom:1rem}
+.mathInline,.mathBlock {vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;line-height:1.35;scrollbar-width:thin;color:inherit}
+.mathInline {display:inline-block;padding: .12em .04em}
+.mathBlock {display:block;padding:.2em 0;margin:.35rem 0}
+.mathInline .katex,.mathBlock .katex{font-size:1.08em;text-align:left;white-space:nowrap;letter-spacing:normal}
+.mathBlock .katex-display {margin:.35em 0;text-align:left}
+.mathBlock .katex-display>.katex {text-align:left}
+.quiz,.quiz .frame,.quiz li,.quiz li>span,.opt>span:last-child,.courseFigure,.courseFigure svg,.quiz .grid>* {min-width:0}
+.opt>span:last-child {max-width:100%;overflow-wrap:anywhere}
+.katex .base,.katex .strut,.katex span{overflow-wrap:normal;word-break:normal}
+@media (max-width:550px){.mathBlock .katex{font-size:1em}.courseFigure svg{max-width:100%}}

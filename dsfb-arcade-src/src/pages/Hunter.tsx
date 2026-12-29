@@ -1,3 +1,5 @@
+import { MathText } from '../components/MathText'
+import { SourceFigure } from '../components/SourceFigure'
 import { useHistory } from '../components/History'
 import { useRound,useCheckpoint } from '../lib/round'
 import { QMAP } from '../lib/data'
@@ -149,15 +151,16 @@ export default function Hunter() {
       <div className="vt text-[14px] text-[var(--muted)]">{stage === 'find' ? `找约束词：${found.length}/${need.length} · ${(findLeft / 10).toFixed(1)}s` : stage === 'answer' ? `解锁！作答 ${(ansLeftView / 10).toFixed(1)}s（1–4）` : 'Enter 下一题'}</div>
       <div className={`bar ${stage === 'find' && findLeft < 60 ? 'warn' : ''} mb-4`}><i style={{ width: `${stage === 'find' ? findLeft / ARCADE.hunterFindSeconds * 10 : stage === 'answer' ? ansLeftView / ARCADE.hunterAnswerSeconds * 10 : 0}%` }} /></div>
       <h2 className="text-[18px] font-bold m-0 mb-5 leading-loose select-none">
-        {segs.map((s, k) => s.key || s.word
+        {stage!=='find'?<MathText text={q.q}/>:segs.map((s, k) => s.key || s.word
           ? <span key={k} onClick={() => clickTok(s, k)} className={`tok ${s.key && found.includes(s.key) ? 'hit' : ''} ${miss === k ? 'miss' : ''}`}>{s.text}</span>
           : <span key={k}>{s.text}</span>)}
       </h2>
+      <SourceFigure q={q}/>
       <div className="grid gap-3">{q?.options.map((o, k) => {
         const cls = stage === 'judged' ? (k === q.answer ? 'right' : k === pick ? 'wrong' : '') : ''
-        return <button key={k} className={`opt ${cls}`} disabled={stage !== 'answer'} onClick={() => judge(k)} style={{ filter: stage === 'find' ? 'blur(3px)' : 'none' }}><span className="key">{k + 1}</span><span>{o.text}</span></button>
+        return <button key={k} className={`opt ${cls}`} disabled={stage !== 'answer'} onClick={() => judge(k)} style={{ filter: stage === 'find' ? 'blur(3px)' : 'none' }}><span className="key">{k + 1}</span><span><MathText text={o.text}/></span></button>
       })}</div>
-      {stage === 'judged' && <div className="mt-4 grid gap-2"><p className="m-0 text-[var(--muted)] text-[14px]">{q.oneLine}</p><button className="btn cyan justify-self-start" onClick={next}>下一题 ENTER ▶</button></div>}
+      {stage === 'judged' && <div className="mt-4 grid gap-2"><p className="m-0 text-[var(--muted)] text-[14px]"><MathText text={q.oneLine}/></p><button className="btn cyan justify-self-start" onClick={next}>下一题 ENTER ▶</button></div>}
     </motion.section>}
     </FightLayout>
   )

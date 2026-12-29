@@ -1,3 +1,4 @@
+import { Elemental } from './elemental.js'
 import { specialSound } from './sound'
 import { DualGrip } from './dualGrip'
 import { fitGrip, fitCuff } from './hands'
@@ -563,6 +564,7 @@ export class Stage3D {
     try { if(active) localStorage.setItem(wearKey,'1'); else localStorage.removeItem(wearKey) } catch { /* private browsing */ }
   }
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); camera: THREE.PerspectiveCamera
+  private elements=new Elemental(this.scene)
   hero?: Actor; foe?: Actor; foeInfo?: FoeInfo; ready: Promise<void>
   themeId = ''; heroId = ''; weaponId = ''
   private world = new THREE.Group(); private bobbers: { o: THREE.Object3D; y: number; amp: number; ph: number }[] = []
@@ -880,7 +882,7 @@ export class Stage3D {
         }
         this.weapon = holder; this.weaponTip = built.tip; this.nockedArrow = built.arrow
         a.hold = built.hold; a.wpn = { holder, built }; if (a.style === 'magic') a.blade=holder
-      } else if (a.style === 'sword' && hand && wg) {   // a real weapon in her hand, blade forward
+      } else if (hand && wg) {   // a real weapon in her hand, blade forward
         const w = wg.scene.clone(true); shadowy(w)
         a.pan = wm.id === 'pan'
         if(wm.tilt) w.rotation.set(...wm.tilt)
@@ -888,6 +890,24 @@ export class Stage3D {
         inner.add(w); w.position.set(-(wb.min.x + wb.max.x) / 2, -wb.min.y - len * (wm.grip ?? 0.12), -(wb.min.z + wb.max.z) / 2)
         // The handle centre is 0.0895 above the pan base before its X rotation.
         if(a.pan) w.position.z = .0895
+        if(wm.m.startsWith('relics:')){
+          // The source origin lies on the handle, even on asymmetric staff heads.
+          w.position.set(0,0,0)
+          const accent=wm.id==='ember'?0xff4400:wm.id==='tempest'?0x22beff:0xb34eff
+          this.heroFx=accent
+          w.traverse(o=>{
+            if(!(o as THREE.Mesh).isMesh)return
+            const m=o as THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>
+            m.material=m.material.clone()
+            m.material.emissive.setHex(accent)
+            m.material.emissiveIntensity=.20
+            m.material.metalness=.46;m.material.roughness=.32
+            a.mats.push(m.material)
+          })
+          const tip=new THREE.Object3D()
+          tip.position.set(wm.id==='eclipse'?-.15:0,wb.max.y-.07,0)
+          inner.add(tip);this.weaponTip=tip
+        }
         inner.scale.setScalar((a.pan ? .245 : .36 * wm.len) / len); inner.rotation.z = -Math.PI / 2 + 0.25
         holder.add(inner); holder.position.copy(a.palmOf[a.cast] || new THREE.Vector3(0.012, -0.045, 0)); hand.add(holder); this.weapon = holder; a.blade = holder
       }
@@ -966,8 +986,8 @@ export class Stage3D {
   }
   private ring(at: THREE.Vector3, color: number) {
     if (this.lite) return
-    const m = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.03, 6, 24), new THREE.MeshBasicMaterial({ color, transparent: true }))
-    m.position.copy(at); m.rotation.y = Math.PI / 2; this.scene.add(m); this.particles.push({ m, v: new THREE.Vector3(), life: 0.38, age: 0, spin: new THREE.Vector3(), ring: true })
+    const m = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.009, 6, 56), this.glowMat(color, .76))
+    m.position.copy(at); m.lookAt(this.camera.position); m.rotateX(.42); this.scene.add(m); this.particles.push({ m, v: new THREE.Vector3(), life: 0.38, age: 0, spin: new THREE.Vector3(), ring: true })
   }
   private head(a: Actor) { const b = boxOf(a.root); return new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y + (b.max.y - b.min.y) * 0.55, (b.min.z + b.max.z) / 2) }
 
@@ -994,6 +1014,7 @@ export class Stage3D {
     })
     this.scene.remove(item); glow.dispose()
     if (!this.lite) { this.flash(H, 0xffe08a, 120); this.ring(to, 0xffe08a) }
+    if(this.inCombat||this.running||this.hero!==H)return
     H.play('emote-yes', { loop: false }); setTimeout(() => this.hero === H && (!H.rigged || H.pose==='emote-yes') && H.play('idle', { fade: 0.2 }), 650)
   }
 
@@ -1003,8 +1024,23 @@ export class Stage3D {
     const to = this.head(H); item.position.copy(from); this.scene.add(item)
     this.tween(this.lite ? ms * 0.5 : ms, t => {
       const e = ease.inOut(t); item.position.lerpVectors(from, to, e); item.position.y += Math.sin(t * Math.PI) * arc
-      item.rotation.y += 0.3; item.scale.setScalar(Math.max(0.05, 1 - 0.7 * e))
+      item.rotation.y = Math.PI*4*t; item.scale.setScalar(Math.max(0.05, 1 - 0.7 * e))
     }).then(() => { this.scene.remove(item); done?.() })
+  }
+  /** A real daily heart travels with the loot. The store already owns it. */
+  heart(){
+    if(!this.foe||!this.hero)return
+    const path=new THREE.Shape()
+    path.moveTo(0,-.12)
+    path.bezierCurveTo(-.31,.07,-.10,.19,0,.074)
+    path.bezierCurveTo(.10,.19,.31,.07,0,-.12)
+    const geo=new THREE.ExtrudeGeometry(path,{depth:.028,bevelThickness:.012,bevelSize:.011,bevelSegments:2})
+    const mat=new THREE.MeshBasicMaterial({color:0xff3262})
+    const item=new THREE.Group(),heart=new THREE.Mesh(geo,mat)
+    heart.rotation.y=.06
+    item.add(heart)
+    const p=this.foe.home.clone().setY(.53);p.z+=.45
+    this.crossTo(p,item,760,.94,()=>{geo.dispose();mat.dispose();this.cue('coin')})
   }
   /** Green sparkles rising around the hero. */
   heal(big = false) {
@@ -1268,11 +1304,13 @@ export class Stage3D {
     this.heroInFlight=false;H.floorBlend=H.contact=H.tuck=H.trail=0;this.revivePending=false
     H.special=crit?kind:''
     this.flightX=this.flightY=0
-    const tint = crit ? (this.heroFx||0xffd60a) : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
+    const element = ['ember','tempest','eclipse'].includes(this.weaponId)?this.weaponId:kind
+    const tint = element!==kind?this.heroFx:crit ? (this.heroFx||0xffd60a) : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
     this.readyTarget = 0; if (H.rigged) this.zoomTo = 1
     H.play('crouch', { loop: false, fade: 0.05 })
     const aerial=crit&&!this.lite&&['tide','frost','void','flare'].includes(kind)
     if(crit){
+      if(!this.lite)this.elements.charge(element,this.tipPos(H))
       specialSound(kind)
       this.ring(H.home.clone().setY(.82),tint)
       this.burst(H.home.clone().setY(.52),14,[tint,0xffffff],1,1.3,.04,Math.PI*2)
@@ -1334,6 +1372,10 @@ export class Stage3D {
     // Compress along the shot direction at impact, then stretch into the launch.
     const squash=this.lite?.94:crit?.61:.73
     F.root.scale.set(squash,1/Math.sqrt(squash),1/Math.sqrt(squash)).multiplyScalar(F.baseScale)
+    if(!this.lite){
+      const offset=at.clone().sub(F.root.position)
+      this.elements.hit(element,at,crit,ranged,()=>this.tipPos(H),()=>F.root.position.clone().add(offset))
+    }
     this.markWounded(false); this.cue(crit ? 'crit' : ko ? 'heavy' : 'impact'); this.cue('hit')
     this.flash(F, 0xffffff, heavy ? 90 : 55)
     this.burst(at, heavy ? 22 : 13, crit ? [0xffd60a, 0xffffff, 0xff8a00] : ranged ? [tint, 0xffffff, 0xffe0f4] : [0xffffff, 0xbfe9ff, 0x9fd8ff], 1, ranged ? 2.8 : 2.4)
@@ -1485,6 +1527,7 @@ export class Stage3D {
       if (alive()) F.play('idle', { fade: 0.2 })
       return
     }
+    if(!this.lite)this.elements.hit('counter',at,false,false)
     this.markWounded(true); this.cue('heavy'); this.cue('hurt')
     this.flash(H, 0xffedcb, 85); this.ring(at, 0xffdc98)
     this.burst(at, 10, [0xcabea7, 0xffffff], -1)
@@ -1565,7 +1608,7 @@ export class Stage3D {
     else if (this.bossLight.intensity > 6.5) this.bossLight.intensity = this.lastTier === 3 ? 6 : 0
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const p = this.particles[i]; p.age += live
-      if (p.ring) { const k = p.age / p.life; p.m.scale.setScalar(1 + k * 5); (p.m.material as THREE.MeshBasicMaterial).opacity = 1 - k }
+      if (p.ring) { const k = p.age / p.life; p.m.scale.setScalar(1 + ease.out(k) * 2.85); (p.m.material as THREE.MeshBasicMaterial).opacity = .76 * (1-k)**2 }
       else { p.v.y -= 7 * live; p.m.position.addScaledVector(p.v, live); if (p.m.position.y < 0.04) { p.m.position.y = 0.04; p.v.y *= -0.35; p.v.x *= 0.6 }
         p.m.rotation.x += p.spin.x * live; p.m.rotation.y += p.spin.y * live; p.m.scale.setScalar(Math.max(0.01, 1 - (p.age / p.life) ** 2)) }
       if (p.age >= p.life) { this.scene.remove(p.m); p.m.geometry.dispose(); (p.m.material as THREE.Material).dispose(); this.particles.splice(i, 1) }
@@ -1641,6 +1684,7 @@ export class Stage3D {
       const depth=rel.dot(sight)
       foe.root.visible=!(this.orbit.dist<.77 && depth<length-.55 && rel.addScaledVector(sight,-depth).lengthSq()<1.8)
     }
+    this.elements.update(dt,c,this.renderer)
     this.renderer.render(this.scene,c)
     this.raf = requestAnimationFrame(this.loop)
   }
@@ -1648,5 +1692,5 @@ export class Stage3D {
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h
     const k = Math.max(1, 1.75 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
-  dispose() { cancelAnimationFrame(this.raf); this.run++; this.visible = false; this.flightStep?.(true);this.hero?.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
+  dispose() { cancelAnimationFrame(this.raf); this.run++; this.visible = false; this.flightStep?.(true);this.elements.dispose();this.hero?.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
 }

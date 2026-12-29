@@ -1,3 +1,5 @@
+import { MathText } from '../components/MathText'
+import { SourceFigure } from '../components/SourceFigure'
 import { Arena } from '../components/Arena'
 import { FightLayout } from '../components/FightLayout'
 import { useBattle } from '../lib/battle'
@@ -102,8 +104,9 @@ export default function Boss() {
       <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_200px]">
         <article className="frame violet p-5">
           <div className="flex justify-between mb-2 flex-wrap gap-2"><span className="px text-[14px] text-[var(--violet)]">Q {cur + 1}/{exam.length}</span><span className="vt text-[14px] text-[var(--muted)]">本题已用 {time[cur] || 0}s</span></div>
-          <h2 className="text-[17px] font-bold m-0 mb-4">{q.q}</h2>
-          <div className="grid gap-3">{q.options.map((o, k) => <button key={k} className={`opt ${ans[cur] === k ? 'sel' : ''}`} onClick={() => setAns(a => { const c = a.slice(); c[cur] = a[cur] === k ? null : k; return c })}><span className="key">{k + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[k]}.</b>{o.text}</span></button>)}</div>
+          <h2 className="text-[17px] font-bold m-0 mb-4"><MathText text={q.q}/></h2>
+          <SourceFigure q={q}/>
+          <div className="grid gap-3">{q.options.map((o, k) => <button key={k} className={`opt ${ans[cur] === k ? 'sel' : ''}`} onClick={() => setAns(a => { const c = a.slice(); c[cur] = a[cur] === k ? null : k; return c })}><span className="key">{k + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[k]}.</b><MathText text={o.text}/></span></button>)}</div>
           <div className="flex gap-3 mt-5 flex-wrap">
             <button className="btn" disabled={cur === 0} onClick={() => setCur(cur - 1)}>◀ 上一题</button>
             <button className="btn" onClick={() => setAns(a => { const c = a.slice(); c[cur] = null; return c })}>留空 0</button>
@@ -157,7 +160,7 @@ export default function Boss() {
       </div>
       <div className="frame p-5">
         <h2 className="px text-[16px] mt-0">逐题复盘</h2>
-        <ol className="m-0 pl-6 grid gap-2 text-[14px]">{rows.map((r, i) => <li key={i}><span style={{ color: r.a === null ? 'var(--muted)' : r.ok ? 'var(--green)' : 'var(--red)' }}>{r.a === null ? '—' : r.ok ? '✓' : `✗ 你选 ${L[r.a]}`}</span> · 正确 {L[r.q.answer]} · {r.q.q.slice(0, 90)}{r.q.q.length > 90 ? '…' : ''}<br /><span className="text-[var(--muted)]">{r.q.oneLine}</span></li>)}</ol>
+        <ol className="m-0 pl-6 grid gap-2 text-[14px]">{rows.map((r, i) => <li key={i}><span style={{ color: r.a === null ? 'var(--muted)' : r.ok ? 'var(--green)' : 'var(--red)' }}>{r.a === null ? '—' : r.ok ? '✓' : `✗ 你选 ${L[r.a]}`}</span> · 正确 {L[r.q.answer]} · <MathText text={r.q.q}/><br /><span className="text-[var(--muted)]"><MathText text={r.q.oneLine}/></span></li>)}</ol>
       </div>
       {phase === 'end' && <WrongTagger ids={wrongIds} onDone={() => setPhase('tag')} />}
       {phase === 'tag' && <button className="btn violet justify-self-start" onClick={() => setPhase('menu')}>再战一次</button>}

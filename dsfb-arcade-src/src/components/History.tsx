@@ -1,3 +1,5 @@
+import { MathText } from './MathText'
+import { SourceFigure } from './SourceFigure'
 import {useState} from 'react'
 import type {Question} from '../lib/types'
 import {Review} from './Review'
@@ -19,11 +21,11 @@ export function useHistory(deck:Question[], current:number, answers:(number|null
       <button className="btn sm cyan ml-auto" onClick={()=>to(null)}>返回当前题</button>
     </nav>
     {timed&&<p className="text-sm text-[var(--muted)]">回看期间已暂停计时</p>}
-    <h2 className="text-[17px] leading-relaxed mb-4">{q.q}</h2>
-    {q.img&&<img className="max-w-full mb-3" alt="题目附图" src={(import.meta.env.DEV?'/':'../')+q.img}/>}
-    {q.zh&&<details className="mb-3"><summary>中文翻译</summary>{q.zh}</details>}
+    <h2 className="text-[17px] leading-relaxed mb-4"><MathText text={q.q}/></h2>
+      <SourceFigure q={q}/>
+    {q.zh&&<details className="mb-3"><summary>中文翻译</summary><MathText text={q.zh}/></details>}
     <div className="grid gap-3">{q.options.map((o,k)=><div key={k} className={'opt '+(k===q.answer?'right':choice===k?'wrong':'')}>
-      <span className="key">{'ABCD'[k]}</span><span>{o.text}{choice===k&&<b> · 你的选择</b>}</span>
+      <span className="key">{'ABCD'[k]}</span><span><MathText text={o.text}/>{choice===k&&<b> · 你的选择</b>}</span>
     </div>)}</div>
     {choice!==undefined?<Review q={q} choice={choice}/>:<p>本题正确答案为 {'ABCD'[q.answer]}。旧存档未记录所选项。</p>}
     <NoteBox q={q} key={q.id} wrong={choice!==undefined&&choice!==q.answer}/>
