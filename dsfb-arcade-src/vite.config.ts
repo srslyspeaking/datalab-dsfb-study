@@ -14,10 +14,16 @@ export default defineConfig({
     name:'katex-woff2',enforce:'pre',
     transform(css,id){
       if(!id.endsWith('/katex.min.css'))return
-      // Only the modern webfont is needed. Vite embeds it with the math CSS.
+      // Let the browser fetch just the math fonts actually used on a page.
       return css.replace(/,url\([^)]+\.(?:woff|ttf)\) format\([^)]+\)/g,'')
     },
   }],
   define: { __BUILD__: JSON.stringify(BUILD) },
-  build: { outDir: 'dist', assetsInlineLimit: (file)=>file.includes('KaTeX_') && file.endsWith('.woff2'), chunkSizeWarningLimit: 1500 },
+  build: {
+    outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 1500,
+    // Preserve the question bank's content hash when only the game changes.
+    rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: 'questions', test: /questions\.json$/ },
+    ] } } },
+  },
 })

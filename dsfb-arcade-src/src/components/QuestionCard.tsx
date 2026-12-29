@@ -69,7 +69,8 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const el=e.target as HTMLElement
-      if (el?.matches('textarea,input,select,summary') || (e.key==='Enter' && el?.closest('button:not(.opt),a'))) return
+      if (e.isComposing || e.defaultPrevented || el?.isContentEditable || el?.closest('[role="separator"]') || el?.matches('textarea,input,select,summary') || (e.key==='Enter' && el?.closest('button:not(.opt),a'))) return
+      if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
       const k = e.key.toLowerCase()
       if (!done && ['1', '2', '3', '4'].includes(k)) { const i = +k - 1; if (i < q.options.length && i !== gone) { setSel(i); sfx('key'); window.dispatchEvent(new CustomEvent('pdbm-ready')) } }
       else if (done && sel !== q.answer && ['5', '6', '7', '8'].includes(k)) pickTag(ERROR_TAGS[+k - 5].id)
@@ -114,11 +115,11 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       {hint && !done && <div className="frame amber p-3 mt-4 text-[14px]"><span className="px text-[13px] text-[var(--amber)]">HINT · 已划掉一个错误选项，{study ? '可继续作答' : '本题得分减半'}</span><br />{q.refs[0] ? `回看课件：${q.refs[0].file} p.${q.refs[0].page}${q.refs[0].title ? `「${q.refs[0].title}」` : ''}，先想清楚这一页讲的定义，再看剩下三个选项。` : '先找出题干的关键条件，再比较剩下三个选项。'}</div>}
       <div className="qactions flex flex-wrap gap-3 mt-5 items-center">
         {!done ? <>
-          <button className="btn cyan" disabled={sel === null} onClick={submit}>确认答案</button>
+          <button key="submit" className="btn cyan" disabled={sel === null} onClick={submit}>确认答案</button>
           <button className="btn amber" disabled={hint} onClick={() => setHint(true)}>提示</button>
           
         </> : <>
-          {!last && !study && <button className="btn green" disabled={!canNext} onClick={onNext}>下一题 →</button>}
+          {!last && !study && <button key="continue" className="btn green" disabled={!canNext} onClick={onNext}>下一题 →</button>}
           {!canNext && <span className="vt text-[14px] text-[var(--red)]">请在下方选择错因，再继续练习</span>}
           {last && canNext && !study && <span className="vt text-[14px] text-[var(--green)]">已答完，点右上角「结束练习」查看结果</span>}
           <span className="keyHint vt text-[14px] text-[var(--muted)]">N 写笔记</span>

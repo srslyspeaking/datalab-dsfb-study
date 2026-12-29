@@ -92,8 +92,9 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
     if (fx === 'off' || !canvas.current || !box.current) return
     let st: Stage3D | null = null, gone = false
     const ro = new ResizeObserver(([e]) => st?.resize(Math.max(1, e.contentRect.width), Math.max(1, e.contentRect.height)))
-    const io = new IntersectionObserver(([e]) => st?.setVisible(e.isIntersecting && !document.hidden))
-    const vis = () => st?.setVisible(!document.hidden)
+    let onScreen=true
+    const vis = () => st?.setVisible(onScreen&&!document.hidden)
+    const io = new IntersectionObserver(([e]) => {onScreen=e.isIntersecting;vis()})
     const el = canvas.current, holder = box.current
     import('../lib/stage3d').then(({ Stage3D }) => {
       if (gone) return

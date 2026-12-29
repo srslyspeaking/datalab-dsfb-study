@@ -1,3 +1,4 @@
+import { ArcadeReview } from '../components/ArcadeReview'
 import { beginSet } from '../lib/score'
 import { MathText } from '../components/MathText'
 import { SourceFigure } from '../components/SourceFigure'
@@ -67,7 +68,7 @@ export default function Hunter() {
   const { segs, need } = useMemo(() => q ? segment(q) : { segs: [], need: [] }, [q])
 
   const endRound = useCallback(() => { setPhase('end'); sfx('over') }, [])
-  const [roundLeft, setRoundLeft] = useCountdown(ARCADE.hunterRoundSeconds, phase === 'play' && !history.viewing, endRound,undefined,ck?.left)
+  const [roundLeft, setRoundLeft] = useCountdown(ARCADE.hunterRoundSeconds, phase === 'play' && !history.viewing && stage!=='judged', endRound,undefined,ck?.left)
   const judgedRef = useRef(ck?.stage==='judged')
   const judge = useCallback((k: number | null) => {
     if (!q || judgedRef.current) return
@@ -82,14 +83,12 @@ export default function Hunter() {
   const [findLeft, setFindLeft] = useCountdown(ARCADE.hunterFindSeconds, phase === 'play' && !history.viewing && stage === 'find', () => { setFound(need); setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10) },undefined,ck?.findLeft)
   const [answerLeft, setAnsLeft] = useCountdown(ARCADE.hunterAnswerSeconds, phase === 'play' && !history.viewing && stage === 'answer', () => judge(null),undefined,ck?.answerLeft)
   useCheckpoint('hunter',phase==='play',{picks,ids:deck.map(q=>q.id),i,pts,streak,wrong,right,found,stage,pick,findLeft,answerLeft,left:roundLeft,battle:battle.s})
-  const [ansLeftView, setAnsView] = useState(ck?.answerLeft??ARCADE.hunterAnswerSeconds * 10)
-  useEffect(() => { if (history.viewing || stage !== 'answer') return; const t = setInterval(() => setAnsView(v => Math.max(0, v - 1)), 100); return () => clearInterval(t) }, [stage,history.viewing])
 
   const next = useCallback(() => {
     if (i + 1 >= deck.length) { endRound(); return }
     battle.setTier(deck[i + 1].difficulty)
     judgedRef.current = false
-    setI(i + 1); setFound([]); setStage('find'); setPick(null); setFindLeft(ARCADE.hunterFindSeconds * 10); setAnsView(ARCADE.hunterAnswerSeconds * 10)
+    setI(i + 1); setFound([]); setStage('find'); setPick(null); setFindLeft(ARCADE.hunterFindSeconds * 10)
   }, [i, deck, endRound, setFindLeft, battle])
 
   const begin = () => {
@@ -106,7 +105,7 @@ export default function Hunter() {
       if (found.includes(s.key)) return
       const f = [...found, s.key]; setFound(f); setPts(p => p + 50); sfx('right')
       setFx(x => ({ id: x.id + 1, text: '+50', color: 'var(--amber)' }))
-      if (need.every(k => f.includes(k))) { setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10); setAnsView(ARCADE.hunterAnswerSeconds * 10); sfx('combo') }
+      if (need.every(k => f.includes(k))) { setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10); sfx('combo') }
     } else if (s.word) {
       setMiss(idx); setTimeout(() => setMiss(null), 300); setFindLeft(l => Math.max(1, l - ARCADE.hunterMissPenalty * 10)); sfx('wrong')
       setFx(x => ({ id: x.id + 1, text: `-${ARCADE.hunterMissPenalty}s`, color: 'var(--red)' }))
@@ -115,9 +114,9 @@ export default function Hunter() {
   }
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (phase !== 'play' || history.viewing || (e.key==='Enter' && (e.target as HTMLElement)?.closest('button:not(.opt)'))) return
+      if (phase !== 'play' || history.viewing || e.repeat || e.isComposing || e.defaultPrevented ||
+          (e.target as HTMLElement)?.closest('textarea,input,select,[contenteditable],[role="separator"]'))return
       if (stage === 'answer' && ['1', '2', '3', '4'].includes(e.key)) judge(+e.key - 1)
-      else if (stage === 'judged' && e.key === 'Enter') next()
     }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
   })
@@ -138,7 +137,7 @@ export default function Hunter() {
       <WrongTagger ids={wrong} onDone={() => setPhase('menu')} />
     </section>
   )
-  const warn = (stage === 'find' && findLeft <= 50) || (stage === 'answer' && ansLeftView <= 50)
+  const warn = (stage === 'find' && findLeft <= 50) || (stage === 'answer' && answerLeft <= 50)
   return (
     <FightLayout questionId={q?.id} arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note="命中一次扣 100 HP" />}>
     {history.review??<motion.section animate={shake} className="frame amber p-5 relative">
@@ -149,8 +148,8 @@ export default function Hunter() {
         <span className="px text-[14px] text-[var(--muted)]">Q {i + 1}/{deck.length}</span>
         <span className="px text-[14px]">ROUND {(roundLeft / 10).toFixed(0)}s</span>
       </div>
-      <div className="vt text-[14px] text-[var(--muted)]">{stage === 'find' ? `找约束词：${found.length}/${need.length} · ${(findLeft / 10).toFixed(1)}s` : stage === 'answer' ? `解锁！作答 ${(ansLeftView / 10).toFixed(1)}s（1–4）` : 'Enter 下一题'}</div>
-      <div className={`bar ${stage === 'find' && findLeft < 60 ? 'warn' : ''} mb-4`}><i style={{ width: `${stage === 'find' ? findLeft / ARCADE.hunterFindSeconds * 10 : stage === 'answer' ? ansLeftView / ARCADE.hunterAnswerSeconds * 10 : 0}%` }} /></div>
+      <div className="vt text-[14px] text-[var(--muted)]">{stage === 'find' ? `找约束词：${found.length}/${need.length} · ${(findLeft / 10).toFixed(1)}s` : stage === 'answer' ? `解锁！作答 ${(answerLeft / 10).toFixed(1)}s（1–4）` : '已判题'}</div>
+      <div className={`bar ${stage === 'find' && findLeft < 60 ? 'warn' : ''} mb-4`}><i style={{ width: `${stage === 'find' ? findLeft / ARCADE.hunterFindSeconds * 10 : stage === 'answer' ? answerLeft / ARCADE.hunterAnswerSeconds * 10 : 0}%` }} /></div>
       <h2 className="text-[18px] font-bold m-0 mb-5 leading-loose select-none">
         {stage!=='find'?<MathText text={q.q}/>:segs.map((s, k) => s.key || s.word
           ? <span key={k} onClick={() => clickTok(s, k)} className={`tok ${s.key && found.includes(s.key) ? 'hit' : ''} ${miss === k ? 'miss' : ''}`}>{s.text}</span>
@@ -161,7 +160,7 @@ export default function Hunter() {
         const cls = stage === 'judged' ? (k === q.answer ? 'right' : k === pick ? 'wrong' : '') : ''
         return <button key={k} className={`opt ${cls}`} disabled={stage !== 'answer'} onClick={() => judge(k)} style={{ filter: stage === 'find' ? 'blur(3px)' : 'none' }}><span className="key">{k + 1}</span><span><MathText text={o.text}/></span></button>
       })}</div>
-      {stage === 'judged' && <div className="mt-4 grid gap-2"><p className="m-0 text-[var(--muted)] text-[14px]"><MathText text={q.oneLine}/></p><button className="btn cyan justify-self-start" onClick={next}>下一题 ENTER ▶</button></div>}
+      {stage==='judged'&&<ArcadeReview key={i} q={q} choice={pick} next={next} last={i+1>=deck.length}/>} 
     </motion.section>}
     </FightLayout>
   )

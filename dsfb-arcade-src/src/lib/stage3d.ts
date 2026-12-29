@@ -1,4 +1,5 @@
-import { plush } from './plush'
+import { guestClips } from './plush'
+import { batchWorld, splitVerge } from './batchWorld'
 import { SolDance } from './solDance'
 import { Jelly } from './jelly'
 import { Edge, MeleeCut, weaponFrame } from './contact'
@@ -32,7 +33,15 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
 const MODEL_V = '?v=rig15'   // bump when model files change, so browsers don't keep an old copy
-const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f==='anime/ivory.glb' ? '?v=peep16' : f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
+function load(m:string) {
+  const f=url(m)
+  const saved=cache.get(f)
+  if(saved)return saved
+  const version=f==='anime/ivory.glb'?'?v=peep16':f.startsWith('anime/')?MODEL_V:''
+  const pending=loader.loadAsync(BASE+f+version).catch(error=>{cache.delete(f);throw error})
+  cache.set(f,pending)
+  return pending
+}
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
 const hash = (a: number, b: number) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -798,7 +807,7 @@ export class Stage3D {
   }
 
   constructor(canvas: HTMLCanvasElement, opts: { theme: string; hero: string; weapon: string }) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
     this.bindOrbit(canvas)
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -836,9 +845,9 @@ export class Stage3D {
     else shadowy(g)
     if (opt.dark) g.traverse(c => { // foreground: dark, out-of-focus silhouettes that frame the shot
       const m = c as THREE.Mesh
-      if (m.isMesh) { const mats = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const k = (x as THREE.MeshStandardMaterial).clone(); k.color?.multiplyScalar(0.22); if (k.map) k.map = null; return k }); m.material = Array.isArray(m.material) ? mats : mats[0]; m.castShadow = false }
+      if (m.isMesh) { const mats = (Array.isArray(m.material) ? m.material : [m.material]).map(x => { const k = (x as THREE.MeshStandardMaterial).clone(); k.color?.multiplyScalar(0.22); if (k.map) k.map = null; return k }); m.material = Array.isArray(m.material) ? mats : mats[0]; m.userData.ownMaterial=true;m.castShadow = false }
     })
-    g.userData.blocker=size*s>.46
+    g.userData.blocker=size*s>.46;g.userData.tile=!opt.dark
     into.add(g)
     if (p.bob) this.bobbers.push({ o: g, y: p.y || 0, amp: p.bob, ph: Math.random() * 6 })
     if (list.some(m => /banner|flag/.test(m))) this.swayers.push({ o: g, ph: Math.random() * 6 })
@@ -875,7 +884,7 @@ export class Stage3D {
     for (const [x, z, m] of cells) {
       const o = gl[m].scene.clone(true), b = boxOf(o), s = 1 / Math.max(0.01, b.max.x - b.min.x)
       o.scale.setScalar(s); o.position.set(x, -b.max.y * s, z)
-      o.traverse(c => { const mm = c as THREE.Mesh; if (mm.isMesh) mm.receiveShadow = true }); w.add(o)
+      o.traverse(c => { const mm = c as THREE.Mesh; if (mm.isMesh) mm.receiveShadow = true }); o.userData.tile=true;w.add(o)
     }
     // back row
     for (const bk of t.back || []) {
@@ -891,7 +900,7 @@ export class Stage3D {
         while (x < RUN_LEN + 11.6) {
           const k = Math.floor(hash(i, 5) * bk.m.length), o = samples[k].scene.clone(true), b = boxOf(o)
           const wdt = Math.max(0.01, b.max.x - b.min.x), s = bk.s ?? (bk.mode === 'tile' ? 1 / wdt : (bk.h || 1.4) / Math.max(0.01, b.max.y - b.min.y))
-          o.scale.setScalar(s); o.rotation.y = bk.ry || 0; o.position.set(x + wdt * s / 2, bk.mode === 'tile' ? -0.2 * s : 0, z0); w.add(shadowy(o))
+          o.scale.setScalar(s); o.rotation.y = bk.ry || 0; o.position.set(x + wdt * s / 2, bk.mode === 'tile' ? -0.2 * s : 0, z0); o.userData.tile=true;w.add(shadowy(o))
           if (bk.mode === 'tile') { const o2 = o.clone(true); o2.position.z = z0 - 1; o2.rotation.y = Math.PI; w.add(o2) }
           x += wdt * s; i++
         }
@@ -923,7 +932,7 @@ export class Stage3D {
     }
     if (t.ground) {
       const g = new THREE.Mesh(new THREE.PlaneGeometry(RUN_LEN + 150, 150), new THREE.MeshStandardMaterial({ color: t.ground, roughness: 1 }))
-      g.rotation.x = -Math.PI / 2; g.position.set(RUN_LEN / 2, -0.01, -1); g.receiveShadow = true; w.add(g)
+      g.rotation.x = -Math.PI / 2; g.position.set(RUN_LEN / 2, -0.01, -1); g.receiveShadow = true;g.userData.ownMaterial=true; w.add(g)
     }
     scenery(t.id, w, BASE, this.lite)
     // Two bands of instanced scenery surround the playable strip. Keep the centre clear.
@@ -947,6 +956,11 @@ export class Stage3D {
     }
     hills.userData.flowers=true;hills.userData.horizon=true;w.add(hills)
     await Promise.all(jobs)
+    batchWorld(w,new Set([...this.bobbers,...this.swayers].map(x=>x.o)))
+    for(const item of [...w.children]){
+      if(item.userData.flowers&&!item.userData.horizon&&(item as THREE.InstancedMesh).count>240)
+        splitVerge(w,item as THREE.InstancedMesh)
+    }
     return w
   }
   private applyLook(t: Theme) {
@@ -994,7 +1008,19 @@ export class Stage3D {
     this.world = w; this.scene.add(w); this.applyLook(t); this.scroll = 0; w.position.x = 0
     if (!first) this.onFade(false)
   }
-  private disposeTree(o: THREE.Object3D) { o.traverse(c => { c.userData.trailMaterial?.dispose(); if (c.userData.flies || c.userData.flowers) { (c as THREE.InstancedMesh).dispose(); ((c as THREE.Mesh).material as THREE.Material).dispose() } const m = c as THREE.Mesh; if (m.isMesh) m.geometry?.dispose?.() }) }
+  private disposeTree(o:THREE.Object3D){
+    const geometry=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>()
+    o.traverse(c=>{
+      const m=c as THREE.Mesh
+      if(c.userData.trailMaterial)materials.add(c.userData.trailMaterial)
+      if((m as THREE.InstancedMesh).isInstancedMesh)(m as THREE.InstancedMesh).dispose()
+      if(c.userData.flies||c.userData.flowers||c.userData.water||c.userData.ownMaterial)
+        for(const mat of [m.material].flat())materials.add(mat)
+      if(m.isMesh)geometry.add(m.geometry)
+    })
+    for(const g of geometry)g.dispose()
+    for(const m of materials)m.dispose()
+  }
 
   async setHero(heroId: string, weaponId: string) {
     const h = HERO_BY_ID[heroId] || HEROES[0], selected = WEAPON_BY_ID[weaponId] || WEAPON_BY_ID.sword
@@ -1163,17 +1189,19 @@ export class Stage3D {
   async spawn(info: FoeInfo, tier: Tier) {
     this.petClock = 0
     const token = ++this.spawnToken
-    const g = info.plush?plush(info.id):await load(info.file); await this.ready
+    const source=await load(info.file)
+    const g=info.custom?{scene:source.scene,animations:guestClips(info.id,source.scene)}:source
+    await this.ready
     while(this.inCombat && !this.foe?.dead && token===this.spawnToken)await sleep(35)
     if (token !== this.spawnToken) return
     this.lastTier=tier
     if (this.foe) { this.foe.root.removeFromParent(); this.foe.dispose() }
     const a = new Actor(g, info.file.includes('character-') || !!info.statue, !!info.statue)
     const bb = boxOf(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
-    a.baseScale = (info.statue ? info.scale : TIER_H[tier] * (info.plush ? (tier===1?1.27:tier===2?1.16:1.05) : info.scale > 1.4 ? 1.1 : 1)) / hgt
+    a.baseScale = (info.statue ? info.scale : TIER_H[tier] * (info.custom ? info.scale*(tier===1?1.27:tier===2?1.16:1.05) : info.scale > 1.4 ? 1.1 : 1)) / hgt
     a.root.scale.setScalar(a.baseScale)
-    a.root.position.set(1.1, 0, 0.45); a.root.rotation.y = (info.yaw ?? Math.PI / 2) + Math.PI + 0.45; a.home.copy(a.root.position)
-    if(!info.statue)a.jelly=new Jelly(a.root,a.body,!!info.plush)
+    a.root.position.set(info.id==='bat'?.81:info.id==='flan'?.92:1.1, 0, 0.45); a.root.rotation.y = (info.yaw ?? Math.PI / 2) + Math.PI + 0.45; a.home.copy(a.root.position)
+    if(!info.statue)a.jelly=new Jelly(a.root,a.body,!!info.custom)
     this.scene.add(a.root); this.foe = a; this.foeInfo = info
     this.bossLight.intensity = tier === 3 ? 6 : 0
     this.fogTarget.copy(this.themeFog); if (tier === 3) this.fogTarget.lerp(this.moodBoss, .26)
@@ -2099,5 +2127,5 @@ export class Stage3D {
     this.camera.aspect = w / h
     const k = Math.max(1, 1.56 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
-  dispose() { cancelAnimationFrame(this.raf); this.run++;this.spawnToken++;this.visible = false; this.flightStep?.(true);this.sweep?.(true);this.sparks.dispose();this.glowProgram.dispose();this.lootProgram.dispose();this.ringGeometry.dispose();for(const p of this.rings)p.m.material.dispose();this.elements.dispose();this.hero?.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
+  dispose() { cancelAnimationFrame(this.raf); this.run++;this.spawnToken++;this.visible = false; this.flightStep?.(true);this.sweep?.(true);this.sparks.dispose();this.glowProgram.dispose();this.lootProgram.dispose();this.ringGeometry.dispose();for(const p of this.rings)p.m.material.dispose();this.elements.dispose();this.hero?.dispose();this.foe?.dispose();this.sun.shadow.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
 }

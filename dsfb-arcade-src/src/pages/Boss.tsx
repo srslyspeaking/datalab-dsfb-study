@@ -1,3 +1,4 @@
+import { NoteBox } from '../components/NoteBox'
 import { beginSet } from '../lib/score'
 import { MathText } from '../components/MathText'
 import { SourceFigure } from '../components/SourceFigure'
@@ -161,7 +162,7 @@ export default function Boss() {
       </div>
       <div className="frame p-5">
         <h2 className="px text-[16px] mt-0">逐题复盘</h2>
-        <ol className="m-0 pl-6 grid gap-2 text-[14px]">{rows.map((r, i) => <li key={i}><span style={{ color: r.a === null ? 'var(--muted)' : r.ok ? 'var(--green)' : 'var(--red)' }}>{r.a === null ? '—' : r.ok ? '✓' : `✗ 你选 ${L[r.a]}`}</span> · 正确 {L[r.q.answer]} · <MathText text={r.q.q}/><br /><span className="text-[var(--muted)]"><MathText text={r.q.oneLine}/></span></li>)}</ol>
+        <ol className="m-0 pl-6 grid gap-2 text-[14px]">{rows.map((r, i) => <li key={i}><span style={{ color: r.a === null ? 'var(--muted)' : r.ok ? 'var(--green)' : 'var(--red)' }}>{r.a === null ? '—' : r.ok ? '✓' : `✗ 你选 ${L[r.a]}`}</span> · 正确 {L[r.q.answer]} · <MathText text={r.q.q}/><br /><span className="text-[var(--muted)]"><MathText text={r.q.oneLine}/></span><div className="my-2"><NoteBox q={r.q} compact/></div></li>)}</ol>
       </div>
       {phase === 'end' && <WrongTagger ids={wrongIds} onDone={() => setPhase('tag')} />}
       {phase === 'tag' && <button className="btn violet justify-self-start" onClick={() => setPhase('menu')}>再战一次</button>}

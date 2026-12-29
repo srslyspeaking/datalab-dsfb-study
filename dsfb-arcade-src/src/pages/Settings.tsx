@@ -1,4 +1,4 @@
-import { encounter, SOFT_PETS } from '../lib/foes3d'
+import { encounter, GUESTS } from '../lib/foes3d'
 import { preference, remember, creatureKey, musicKey, useScore, volume } from '../lib/score'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
@@ -15,13 +15,16 @@ function Preview({ hero, weapon, theme, look }: { look:string; hero: string; wea
   const want = useRef({ hero, weapon, theme, pet }); want.current = { hero, weapon, theme, pet }
   useEffect(() => {
     let s: Stage3D | null = null, gone = false
+    let onScreen=true
+    const vis=()=>s?.setVisible(onScreen&&!document.hidden)
+    const io=new IntersectionObserver(([e])=>{onScreen=e.isIntersecting;vis()})
     const ro = new ResizeObserver(([e]) => s?.resize(Math.max(1, e.contentRect.width), Math.max(1, e.contentRect.height)))
     import('../lib/stage3d').then(({ Stage3D }) => {
       if (gone || !cv.current || !box.current) return
       try { s = new Stage3D(cv.current, want.current) } catch { return }
-      st.current = s; ro.observe(box.current);void s.spawn(want.current.pet,3)
+      st.current = s; ro.observe(box.current);io.observe(box.current);document.addEventListener('visibilitychange',vis);void s.spawn(want.current.pet,3)
     })
-    return () => { gone = true; ro.disconnect(); s?.dispose(); st.current = null }
+    return () => { gone = true; ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',vis);s?.dispose(); st.current = null }
   }, [])
   useEffect(() => { st.current?.setHero(hero, weapon) }, [hero, weapon])
   useEffect(() => { st.current?.setTheme(theme) }, [theme])
@@ -78,8 +81,9 @@ export default function Settings() {
             </div>
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">对战伙伴</h2>
+              <p className="m-0 text-[13px] text-[var(--muted)]">混合轮换时，新伙伴和像素怪交替出场，击败后换下一只。</p>
               <div className="flex flex-wrap gap-2">
-                {[['mix','混合轮换'],['plush','毛绒轮换'],['pixel','像素轮换'],...SOFT_PETS.map(f=>[f.id,f.zh])].map(([key,title])=>
+                {[['mix','混合轮换'],['guest','新伙伴轮换'],['pixel','像素轮换'],...GUESTS.map(f=>[f.id,f.zh])].map(([key,title])=>
                 <button key={key} className={'btn sm '+(look===key?'cyan':'')} aria-pressed={look===key}
                 onClick={()=>{choose(key);remember(creatureKey,key)}}>{title}</button>)}
               </div>

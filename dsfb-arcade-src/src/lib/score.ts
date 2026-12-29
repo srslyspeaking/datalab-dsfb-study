@@ -3,7 +3,8 @@ import { THEMES, themeForChapter } from './themes'
 import { musicContext } from './sound'
 
 export const musicKey='dsfb-bgm-level'
-export const creatureKey='dsfb-creature'
+// Start the new lineup in mixed rotation, including users with a retired pet pinned.
+export const creatureKey='dsfb-creature-v2'
 export function preference(key:string,fallback:string){
   try{return localStorage.getItem(key)??fallback}catch{return fallback}
 }
@@ -45,6 +46,7 @@ export function useSetScene(chapter?:string){
 // One decoded track at a time. Leave the downbeat intact on next question.
 let bus:GainNode|undefined
 let context:AudioContext|undefined
+let lastTrack:{scene:string;buffer:AudioBuffer}|undefined
 export function duckMusic(){
   if(!bus||!context)return
   const t=context.currentTime,g=bus.gain
@@ -70,12 +72,17 @@ export function useScore(scene:string,on:boolean,level:number){
     adjust.current=fade
     const load=async()=>{
       try{
-        const res=await fetch(import.meta.env.BASE_URL+'assets/bgm/'+scene+'.mp3',{signal:ctrl.signal})
-        if(!res.ok||cancelled)return
-        const data=await res.arrayBuffer()
-        if(cancelled)return
-        const c=musicContext(),buffer=await c.decodeAudioData(data)
-        if(cancelled)return
+        const c=musicContext()
+        let buffer=lastTrack?.scene===scene?lastTrack.buffer:undefined
+        if(!buffer){
+          const res=await fetch(import.meta.env.BASE_URL+'assets/bgm/'+scene+'.mp3',{signal:ctrl.signal})
+          if(!res.ok||cancelled)return
+          const data=await res.arrayBuffer()
+          if(cancelled)return
+          buffer=await c.decodeAudioData(data)
+          if(cancelled)return
+          lastTrack={scene,buffer}
+        }
         context=c
         if(!bus){bus=c.createGain();bus.connect(c.destination)}
         src=c.createBufferSource();src.buffer=buffer;src.loop=true

@@ -47,8 +47,8 @@ export class Jelly {
   private speed=0
   private shear=0
   private drift=0
-  constructor(root:T.Group,body:T.Object3D,plush=false){
-    if(!plush)body.traverse(o=>{if((o as T.Mesh).isMesh)glaze(o as T.Mesh)})
+  constructor(root:T.Group,body:T.Object3D,keepMaterial=false){
+    if(!keepMaterial)body.traverse(o=>{if((o as T.Mesh).isMesh)glaze(o as T.Mesh)})
     this.wrap.add(body)
     this.wrap.matrixAutoUpdate=false
     root.add(this.wrap)

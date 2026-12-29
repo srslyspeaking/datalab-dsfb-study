@@ -6,7 +6,16 @@ export default function Credits() {
   return (
     <section className="frame p-6 grid gap-4">
       <h1 className="px text-[22px] text-[var(--pink)] m-0">素材署名 · CREDITS</h1>
-      <p className="m-0">枫糖小熊猫、海星水獭、飞行猫和蜜桃兔由 Codex 为 DSFB Arcade 原创建模和编排动作。12 首场景器乐使用 OpenAI Sound 生成并剪辑。</p>
+      <p className="m-0">12 首场景器乐使用 OpenAI Sound 生成并剪辑。</p>
+      <section>
+        <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">对战伙伴</h2>
+        <p>以下模型由用户提供，均采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可。针对网页战斗调整了大小、材质与动作。</p>
+        <ul className="grid gap-1">
+          <li>蓝莓蝙蝠 · <a href="https://sketchfab.com/3d-models/kawaii-bat-188edd81e933434ba14b59675537c755">Kawaii Bat</a> · Robert (@robert22)，原页另署 Carlos Behrens3D。精简网格，分离翅膀并加入扇翼动画。</li>
+          <li>焦糖布丁猫 · <a href="https://sketchfab.com/3d-models/flan-kawaii-0f9fd4b5fce04594a4fc53e26a40f3b6">Flan_Kawaii</a> · Mafer Luna。选取主角和两只小鸡，分离尾巴并加入跳跃动画。</li>
+          <li>腮红小幽灵 · <a href="https://sketchfab.com/3d-models/kawaii-ghast-minecraft-baaa4decdc6745928f8ac0710e5230c8">Kawaii Ghast Minecraft</a> · autthapinya555。校正贴图方向，加入悬浮和触须摆动。</li>
+        </ul>
+      </section>
       <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">二次元角色（Sketchfab）</h2>
         <ul className="m-0 pl-5 grid gap-1">
