@@ -24,8 +24,8 @@ const LANE = (z: number) => z > -1.25 && z < 1.9     // the running lane: nothin
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
-const MODEL_V = '?v=rig12'   // bump when model files change, so browsers don't keep an old copy
-const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (/^anime\/(summer|phoenix)\.glb$/.test(f) ? '?v=rig13' : f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
+const MODEL_V = '?v=rig14'   // bump when model files change, so browsers don't keep an old copy
+const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
 const hash = (a: number, b: number) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -59,7 +59,7 @@ function rigPose(pose: string, t: number, style: FightStyle, W: 'L' | 'R', nativ
       return { ...stance(1.0), [UA]: [0, 0, 1.7 + bob], [LA]: [0, 0, 0.2], [UO]: [-0.4, 0, 0.7], [LO]: [0, 0, 0.8], Chest: [0, 0.2, -0.08], Head: [0, 0, 0.05] }
     }
     case 'crouch': {           // wind-up
-      if (style === 'sword') return { ...stance(.88), [UA]: [0, 0, 2.95], [LA]: [0, 0, 0.6], [HA]: [0, 0, 0.3], Chest: [0, 0.4, 0.2], Spine: [0, 0, 0.1], [UO]: [0, 0, -0.3] }
+      if (style === 'sword') return { ...stance(.88), [UA]: [0, 0, 1.34], [LA]: [0, 0, 0.6], [HA]: [0, 0, 0.3], Chest: [0, 0.4, 0.2], Spine: [0, 0, 0.1], [UO]: [0, 0, -0.3] }
       if (nativeGun) return { ...stance(0.9), [UA]: [0, 0, -0.5], Chest: [0, -0.25, 0.04] }
       if (style === 'gun') return { ...stance(1.0), [UA]: [0, 0, 1.52], [LA]: [0, 0, 0], [HA]: [0, 0, -1.52], [UO]: [0, 0, 1.2], [LO]: [0, 0, 0.45], Chest: [0, tw(0.16), 0.02], Head: [0, 0.2, 0.05] }
       if (style === 'bow') return { ...stance(1.3), [UA]: [0, 0, 1.52], [LA]: [0, 0, 0], [HA]: [0, 0, -1.52], [UO]: [0, 0, 1.4], [LO]: [0, 0, 2.3], Chest: [0, tw(0.26), 0.04], Head: [0, 0.35, 0] }
@@ -68,7 +68,7 @@ function rigPose(pose: string, t: number, style: FightStyle, W: 'L' | 'R', nativ
     case 'attack-melee-left': case 'attack-melee-right': case 'jump': {   // the strike
       const k = ease.out(Math.min(1, Math.max(0, t - 0.12) / 0.2))   // the blade waits up high during the dash, then cuts
       if (style === 'sword') return { UpperLegL: [0, 0, lerp(0.45, 0.8, k)], LowerLegL: [0, 0, -0.35], UpperLegR: [0, 0, lerp(-0.3, -0.55, k)], LowerLegR: [0, 0, -0.1],
-        [UA]: [0, 0, lerp(2.95, 0.45, k)], [LA]: [0, 0, lerp(0.6, 0, k)], [HA]: [0, 0, lerp(0.3, -0.2, k)],
+        [UA]: [0, 0, lerp(1.34, 0.45, k)], [LA]: [0, 0, lerp(0.6, 0, k)], [HA]: [0, 0, lerp(0.3, -0.2, k)],
         Chest: [0, lerp(0.4, -0.5, k), lerp(0.2, -0.32, k)], Spine: [0, 0, lerp(0.1, -0.18, k)], [UO]: [0, 0, lerp(-0.3, -0.6, k)], Head: [0, 0, -0.1] }
       const kick = 0.31*recoil
       if (nativeGun) return { ...stance(0.9), [UA]: [0, 0, -0.45 + kick], [LA]: [0, 0, kick * 0.6], Chest: [0, -0.25, 0.04 + kick * 0.25], Head: [0, 0, kick * 0.2] }
@@ -313,9 +313,61 @@ class Actor {
         this.reach(side,target,new THREE.Vector3(-.25,.1,side==='R'?1:-1),Math.min(1,this.brace*1.65))
       }
     }
+    if(this.rigged)this.keepHandsInFront(t)
     for (const [k,grip] of Object.entries(this.grips)) {
       const active=!!(this.wpn||this.blade)
       grip.close(active ? k===this.cast?.94:this.hold==='one'?0:this.ik.off*.72 : 0)
+    }
+  }
+
+  // Use the animated shoulder plane, even when the spine turns or the actor runs backwards.
+  private keepHandsInFront(t:number){
+    const B=this.bones
+    if(!B.Chest||!B.UpperArmL||!B.UpperArmR)return
+    const scale=this.baseScale
+    const up=new THREE.Vector3(0,1,0).applyQuaternion(this.root.quaternion)
+    const forward=new THREE.Vector3(1,0,0).applyQuaternion(this.root.quaternion)
+    const lateral=this.bonePos('UpperArmR').sub(this.bonePos('UpperArmL')).normalize()
+    const chestF=new THREE.Vector3().crossVectors(up,lateral).normalize()
+    if(chestF.dot(forward)<0)chestF.negate()
+    const front=forward.clone().lerp(chestF,.62).normalize()
+    const mid=this.bonePos('UpperArmL').lerp(this.bonePos('UpperArmR'),.5)
+    const neck=this.bonePos(B.Neck?'Neck':'Head')
+    const holder=this.wpn?.holder??this.blade
+    for(const side of ['L','R']){
+      const hand=B['Hand'+side],elbow=B['LowerArm'+side]
+      if(!elbow||!hand)continue
+      const dir=side==='R'?1:-1
+      const shoulder=this.bonePos('UpperArm'+side),wrist=this.bonePos('Hand'+side)
+      const length=shoulder.distanceTo(this.bonePos('LowerArm'+side))+wrist.distanceTo(this.bonePos('LowerArm'+side))
+      const outside=lateral.clone().multiplyScalar(dir)
+      const target=wrist.clone()
+      const primary=side===this.cast, supporting=!primary&&this.hold!=='one'
+      const gripping=primary&&holder
+      const pose=/holding|crouch|attack|jump/.test(this.pose)
+      const free=!gripping&&!supporting&&!this.busy.includes(side)
+      if(free&&this.brace<.15){
+        const pump=this.runningPose?dir*Math.sin(t*12-.54):0
+        const reach=primary&&pose
+        const extend=reach?.66:pose?.48:this.runningPose?.49+.20*pump:.26
+        const drop=reach?.18:pose?.54:this.runningPose?.56-.17*pump:.90
+        target.copy(shoulder).addScaledVector(front,length*extend)
+          .addScaledVector(up,-length*drop).addScaledVector(outside,length*(pose?.13:.16))
+      }
+      const floor=(axis:THREE.Vector3,origin:THREE.Vector3,margin:number)=>{
+        const miss=margin*scale-target.clone().sub(origin).dot(axis)
+        if(miss>0)target.addScaledVector(axis,miss)
+      }
+      const high=target.clone().sub(mid).dot(up)>-.115*scale
+      floor(front,mid,high?.123:.061)
+      floor(chestF,mid,high?.106:.039)
+      floor(forward,mid,.037)
+      if(high)floor(front,neck,.118)
+      if(target.distanceToSquared(wrist)<1e-8)continue
+      const rotation=gripping?holder.getWorldQuaternion(new THREE.Quaternion()):null
+      const pole=outside.clone().multiplyScalar(.69).addScaledVector(up,-.82).addScaledVector(front,-.32)
+      this.reach(side,target,pole,1)
+      if(gripping&&rotation)holder.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(rotation))
     }
   }
 
@@ -390,7 +442,7 @@ class Actor {
     if(lateral.dot(s.clone().sub(this.bonePos('UpperArm'+other)))<0)lateral.negate()
     const raise=attack?1-swing:lift
     const pump=this.runningPose ? (W==='R'?1:-1)*Math.sin(t*12-.67) : 0
-    const target=s.clone().addScaledVector(f,len*(.43+.24*r+.19*reach-.20*raise+.16*pump))
+    const target=s.clone().addScaledVector(f,len*(.43+.24*r+.19*reach-.055*raise+.16*pump))
       .addScaledVector(up,len*(-.70+.32*r+.14*pump+.59*raise+.035*Math.sin(t*3)-.08*swing))
       .addScaledVector(lateral,len*(.28+.1*raise+(this.runningPose?.10:0)))
     const pole=lateral.clone().multiplyScalar(.72).addScaledVector(up,-1).addScaledVector(f,-.32)
@@ -522,15 +574,16 @@ class Actor {
       holdAt(grip, wq, up.clone().negate().addScaledVector(side, 0.7).addScaledVector(fwd, -0.2))
       // the support hand goes as far up the fore-end as her arm reaches (never closer than a hand's width to the grip)
       const armO = wp('LowerArm' + O).distanceTo(sO) + wp('Hand' + O).distanceTo(wp('LowerArm' + O)) + (this.palmOf[O]?.length() ?? 0.04) * sc
+      const liveGrip=holder.getWorldPosition(new THREE.Vector3())
       let along = (this.dancer?.103:this.tide?.086:(built.fore ?? 0.15)) * sc
-      for (let i = 0; i < 8 && grip.clone().addScaledVector(dir, along).distanceTo(sO) > armO * 0.97 && along > 0.07 * sc; i++) along -= 0.015 * sc
-      const fore = grip.clone().addScaledVector(dir, along).addScaledVector(down, 0.025 * sc)
-      if(this.dancer)fore.addScaledVector(side,-.021*sc)
+      for (let i = 0; i < 8 && liveGrip.clone().addScaledVector(dir, along).distanceTo(sO) > armO * 0.93 && along > 0.061 * sc; i++) along -= 0.015 * sc
+      const fore = liveGrip.addScaledVector(dir, along).addScaledVector(down, 0.008 * sc)
+      if(this.dancer)fore.addScaledVector(side,-.008*sc)
       palmTo(fore, up.clone().negate().addScaledVector(side, -0.25), wo); this.dbgFore = fore
       if (wr > 0.01) this.turnWorld(B.Head, new THREE.Quaternion().setFromAxisAngle(fwd, (W === 'R' ? -0.18 : 0.18) * wr * wm))
     } else {
       const anchor = wp('Chest').addScaledVector(side,(.14-.048*wr)*sc).addScaledVector(fwd,.136*sc)
-      anchor.addScaledVector(fwd,-.081*this.recoil*sc)
+      anchor.addScaledVector(fwd,-.023*this.recoil*sc)
       anchor.y=head.y+.05*this.recoil*sc+(-.05-.11*(1-wr)+.024*pump)*sc
       if(this.dancer)anchor.addScaledVector(side,-.107*sc).addScaledVector(fwd,-.026*sc)
       const dir = fwd.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(up, Math.sin(pitch)).normalize()
@@ -541,7 +594,7 @@ class Actor {
       const grip = anchor.clone().addScaledVector(dir, Math.max(0.15 * sc, len))
       holdAt(grip, frame(grip.clone().sub(anchor)), side.clone().addScaledVector(up, -0.6))
       const rel2 = atk ? ease.out(Math.min(1, t / 0.1)) : 0
-      const hand = anchor.clone().addScaledVector(dir, -(0.02 + 0.07 * rel2) * sc).addScaledVector(side, -0.025 * sc * rel2)
+      const hand = anchor.clone().addScaledVector(dir, -(0.005 + 0.013 * rel2) * sc).addScaledVector(side, -0.025 * sc * rel2)
       this.dbgFore = hand; palmTo(hand, fwd.clone().negate().addScaledVector(up, 0.35).addScaledVector(side, -0.3), wo)
       if (built.draw) {
         holder.updateMatrixWorld(true)
