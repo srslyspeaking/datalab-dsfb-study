@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ErrorTag, Save, BossRun } from './types'
 import { RULES, STAGES } from './config'
-import { byStage, today } from './data'
+import { byStage, today } from './catalog'
 import { sfx, setMuted } from './sound'
 
 const KEY = 'dsfb-arcade-v1'

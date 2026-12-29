@@ -27,7 +27,12 @@ function applyVolume(){
   master.gain.cancelScheduledValues(t)
   master.gain.setTargetAtTime(muted?0:level/100,t,.008)
 }
-export function setMuted(m:boolean){muted=m;applyVolume()}
+// A background tab or a device interruption can suspend the entire mix.
+export function resumeAudio(){
+  if(muted||document.hidden||!ctx||ctx.state==='running'||ctx.state==='closed')return
+  void ctx.resume().catch(()=>{})
+}
+export function setMuted(m:boolean){muted=m;applyVolume();if(!m)resumeAudio()}
 export function setMasterVolume(value:number){
   level=Math.max(10,Math.min(100,value))
   try{localStorage.setItem(volumeKey,String(level))}catch{ /* session only */ }
@@ -57,7 +62,7 @@ export function sfx(name: keyof typeof SEQ | string) {
   const seq = SEQ[name]; if (!seq) return
   try {
     ctx = ctx || new AudioContext()
-    if(ctx.state==='suspended')void ctx.resume().catch(()=>{})
+    resumeAudio()
     let t = ctx.currentTime
     for (const [f, d, type = 'square', g = 0.05] of seq) {
       const o = ctx.createOscillator(), v = ctx.createGain()

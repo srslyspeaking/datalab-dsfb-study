@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { CHAPTER_LABEL, STAGES } from '../lib/config'
-import { byStage, QUESTIONS } from '../lib/data'
+import { byStage, QUESTIONS } from '../lib/catalog'
 import { accuracyOf, masteryOf, useStore, weakestStage } from '../lib/store'
 import { sfx } from '../lib/sound'
 

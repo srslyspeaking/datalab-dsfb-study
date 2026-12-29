@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { QMAP } from './data'
+import { QMAP } from './catalog'
 import type { BattleState } from './battle'
 type Round={
   ids:string[],i:number,left:number,battle?:BattleState,secs?:number,scope?:string,

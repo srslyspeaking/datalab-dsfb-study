@@ -1,20 +1,26 @@
-import { useEffect } from 'react'
+import { useEffect, lazy, Suspense } from 'react'
 import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { StoreProvider, useStore } from './lib/store'
-import { sfx } from './lib/sound'
+import { sfx, resumeAudio } from './lib/sound'
 import { HUD } from './components/HUD'
 import Lobby from './pages/Lobby'
-import Bank from './pages/Bank'
-import Practice from './pages/Practice'
-import Graveyard from './pages/Graveyard'
-import Arcade from './pages/Arcade'
-import Blitz from './pages/Blitz'
-import Hunter from './pages/Hunter'
-import Boss from './pages/Boss'
-import SavePage from './pages/SavePage'
-import Settings from './pages/Settings'
-import Notes from './pages/Notes'
-import Credits from './pages/Credits'
+// Start fetching only the requested route while the saved session syncs.
+const path = location.hash.slice(1).split('?')[0]
+function page<T extends React.ComponentType>(url:string,load:()=>Promise<{default:T}>) {
+  if(path===url)void load().catch(()=>{})
+  return lazy(load)
+}
+const Bank = page('/bank', () => import('./pages/Bank'))
+const Practice = page('/practice', () => import('./pages/Practice'))
+const Graveyard = page('/graveyard', () => import('./pages/Graveyard'))
+const Arcade = page('/arcade', () => import('./pages/Arcade'))
+const Blitz = page('/arcade/blitz', () => import('./pages/Blitz'))
+const Hunter = page('/arcade/hunter', () => import('./pages/Hunter'))
+const Boss = page('/arcade/boss', () => import('./pages/Boss'))
+const SavePage = page('/save', () => import('./pages/SavePage'))
+const Settings = page('/settings', () => import('./pages/Settings'))
+const Notes = page('/notes', () => import('./pages/Notes'))
+const Credits = page('/credits', () => import('./pages/Credits'))
 
 function Remember() {
   const loc = useLocation(), { save, setLastPath } = useStore()
@@ -42,7 +48,14 @@ function UiSounds() {
       else sfx('click')
     }
     document.addEventListener('click', f, true)
-    return () => document.removeEventListener('click', f, true)
+    const events=['pointerup','keydown','visibilitychange','resume']
+    for(const event of events)document.addEventListener(event,resumeAudio,true)
+    window.addEventListener('pageshow',resumeAudio)
+    return () => {
+      document.removeEventListener('click',f,true)
+      for(const event of events)document.removeEventListener(event,resumeAudio,true)
+      window.removeEventListener('pageshow',resumeAudio)
+    }
   }, [])
   return null
 }
@@ -60,6 +73,7 @@ export default function App() {
         <main className="max-w-6xl mx-auto px-4 py-8">
           <Remember />
           <UiSounds />
+          <Suspense fallback={<div className="p-4 text-[var(--muted)]" role="status">正在加载…</div>}>
           <Routes>
             <Route path="/" element={<Lobby />} />
             <Route path="/bank" element={<StudyRoute bank />} />
@@ -75,6 +89,7 @@ export default function App() {
             <Route path="/credits" element={<Credits />} />
             <Route path="*" element={<Lobby />} />
           </Routes>
+          </Suspense>
         </main>
         <footer className="max-w-6xl mx-auto px-4 pb-10 vt text-[14px] text-[var(--muted)]">DSFB Arcade　 ·　 <a href="#/save">进度与同步</a>　 ·　 <a href="#/credits">素材署名</a></footer>
       </HashRouter>

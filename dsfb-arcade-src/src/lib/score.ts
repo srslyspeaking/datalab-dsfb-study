@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { THEMES, themeForChapter } from './themes'
-import { musicContext, output } from './sound'
+import { musicContext, output, resumeAudio } from './sound'
 
 export const musicKey='dsfb-bgm-level'
 // Start the new lineup in mixed rotation, including users with a retired pet pinned.
@@ -61,7 +61,7 @@ export function useScore(scene:string,on:boolean,level:number){
     let cancelled=false,src:AudioBufferSourceNode|undefined,gain:GainNode|undefined
     const ctrl=new AbortController()
     const unlock=()=>{
-      try{const c=musicContext();if(c.state==='suspended')void c.resume().catch(()=>{})}catch{ /* no Web Audio */ }
+      try{musicContext();resumeAudio()}catch{ /* no Web Audio */ }
     }
     const fade=()=>{
       if(!gain)return

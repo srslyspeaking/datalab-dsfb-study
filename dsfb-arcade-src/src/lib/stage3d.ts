@@ -1936,14 +1936,38 @@ export class Stage3D {
   private petClock = 0
   private shadowSkip=true
   private petTurn = 0
+  // Keep simulation and controls at display rate. Only adapt the drawing
+  // buffer after sustained pressure, never on a single loading stall.
+  private viewportW=0
+  private viewportH=0
+  private quality=1
+  private sampleTime=0
+  private samples=0
+  private stable=0
+  private tuneFrame(dt:number){
+    if(!this.viewportW||dt<=0||dt>.18||!this.hero||!this.foe)return
+    this.sampleTime+=dt
+    this.samples++
+    if(this.sampleTime<1.25)return
+    const ms=1000*this.sampleTime/this.samples
+    this.sampleTime=0;this.samples=0
+    this.stable=ms<18.5?this.stable+1:0
+    const next=ms>24?Math.max(.6,this.quality-.2):
+      this.stable>=6?Math.min(1,this.quality+.2):this.quality
+    if(Math.abs(next-this.quality)<.01||this.inCombat)return
+    this.quality=next;this.stable=0
+    this.resize(this.viewportW,this.viewportH)
+  }
   private loop() {
     this.raf = 0
     if (!this.visible) return
-    const dt = Math.min(0.05, this.clock.getDelta()), live = dt
+    const elapsed=this.clock.getDelta()
+    this.tuneFrame(elapsed)
+    const dt = Math.min(0.05, elapsed), live = dt
     // At low refresh rates shadows can dominate the frame. Keep the same
     // geometry and lighting, but update the shadow map every other frame.
     this.renderer.shadowMap.autoUpdate=false
-    this.renderer.shadowMap.needsUpdate=dt<.032||this.shadowSkip
+    this.renderer.shadowMap.needsUpdate=(this.inCombat && dt<.024)||this.shadowSkip
     this.shadowSkip=!this.renderer.shadowMap.needsUpdate
     this.flightStep?.()
     if (this.hero && this.foe) this.hero.aim = this.head(this.foe)
@@ -2117,13 +2141,15 @@ export class Stage3D {
     this.raf = requestAnimationFrame(this.loop)
   }
   resize(w: number, h: number) {
-    // Supersample the small battle window on desktop, and match dense phone
-    // screens up to 3x. Bound fragment cost on larger previews and in lite mode.
-    const dpr = window.devicePixelRatio || 1
-    const target = this.lite ? Math.min(dpr, 2) : THREE.MathUtils.clamp(dpr, 2, 3)
-    const budget = this.lite ? 280_000 : 900_000
-    const ratio = Math.min(target, Math.max(1, Math.sqrt(budget / (w * h))))
-    this.renderer.setDrawingBufferSize(w, h, ratio)
+    if(w<=0||h<=0)return
+    this.viewportW=w;this.viewportH=h
+    const dpr=window.devicePixelRatio||1
+    const target=this.lite?Math.min(2,dpr):Math.min(3,Math.max(1.5,dpr))
+    const budget=this.lite?280_000:900_000
+    const ratio=Math.max(1,Math.min(target,Math.sqrt(budget/(w*h)))*this.quality)
+    const canvas=this.renderer.domElement
+    if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))
+      this.renderer.setDrawingBufferSize(w,h,ratio)
     this.camera.aspect = w / h
     const k = Math.max(1, 1.56 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
