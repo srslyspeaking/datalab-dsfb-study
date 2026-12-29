@@ -1,14 +1,9 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useSync } from '../lib/cloud'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef } from 'react'
+import { Menu } from 'lucide-react'
 import { useStore, multiplierOf } from '../lib/store'
 import { RULES, STAGES } from '../lib/config'
-
-const Heart = ({ on }: { on: boolean }) => (
-  <svg width="16" height="14" viewBox="0 0 8 7" shapeRendering="crispEdges" aria-hidden>
-    <path d="M1 0h2v1h2V0h2v1h1v3H7v1H6v1H5v1H3V6H2V5H1V4H0V1h1z" fill={on ? 'var(--red)' : 'var(--line)'} />
-  </svg>
-)
 
 export function HUD() {
   const { save, toggle, setTheme, setFx } = useStore()
@@ -16,39 +11,43 @@ export function HUD() {
   const [sync, api] = useSync()
   const nav = useNavigate()
   const due = Object.values(save.graveyard).filter(g => g.due <= Date.now()).length
-  const link = ({ isActive }: { isActive: boolean }) => `px text-[14px] px-3 py-1 rounded-full no-underline ${isActive ? 'text-white bg-gradient-to-r from-[#8A7CFF] to-[#FF8FD0]' : 'text-[var(--muted)] hover:text-[var(--text)]'}`
-  return (
-    <header className="md:sticky top-0 z-50 bg-[var(--bg2)]" style={{ boxShadow: '0 3px 0 0 var(--line)' }}>
-      <div className="max-w-6xl mx-auto px-3 py-2 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <NavLink to="/" className="px text-[17px] no-underline text-[var(--cyan)]">DSFB<span className="text-[var(--amber)]">▸</span>ARCADE</NavLink>
-        <div className="flex items-center gap-4 flex-wrap" aria-label="status">
-          <span className="px text-[13px] text-[var(--muted)]">SCORE <b className="text-[var(--amber)] text-[11px]">{save.score.toLocaleString()}</b></span>
-          <span className="px text-[13px] text-[var(--muted)] flex items-center gap-1">COMBO
-            <AnimatePresence mode="popLayout"><motion.b key={save.combo} initial={{ scale: 1.8 }} animate={{ scale: 1 }} className={`text-[11px] ${mult > 1 ? 'text-[var(--green)]' : 'text-[var(--text)]'}`}>{save.combo}{mult > 1 ? ` x${mult}` : ''}</motion.b></AnimatePresence>
-          </span>
-          <span className="px text-[13px] text-[var(--muted)] flex items-center gap-1" title="今日容错生命值，每天重置">HP {Array.from({ length: RULES.dailyHp }, (_, i) => <Heart key={i} on={i < save.hp.value} />)}</span>
-          <span className="px text-[13px] text-[var(--muted)]" title="战斗金币：答对、连击、击败怪物都会掉，可在战斗栏下买药水和护盾">GOLD <b className="text-[#ffcf3a] text-[11px]">{(save.gold || 0).toLocaleString()}</b>{save.shield ? <b className="text-[var(--cyan)] text-[11px]"> 🛡{save.shield}</b> : null}</span>
-          <span className="px text-[13px] text-[var(--muted)]" title="掌握度达到 80% 的关卡会得到一枚通关金币">COIN <b className="text-[var(--amber)] text-[11px]">{save.coins.length}/{STAGES.length}</b></span>
-        </div>
-        <nav className="flex items-center gap-1 flex-wrap ml-auto">
-          <NavLink to="/" end className={link}>大厅</NavLink>
-          <NavLink to="/practice" className={link}>练习</NavLink>
-          <NavLink to="/graveyard" className={link}>复活{due ? ` ${due}` : ''}</NavLink>
-          <NavLink to="/arcade" className={link}>街机</NavLink>
-          <NavLink to="/notes" className={link}>笔记{Object.keys(save.notes || {}).length ? ` ${Object.keys(save.notes).length}` : ''}</NavLink>
-          <NavLink to="/settings" className={link}>设置</NavLink>
-          <NavLink to="/save" className={link}>存档</NavLink>
-        </nav>
+  const menu = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    const close = (e:Event) => {if (menu.current && !menu.current.contains(e.target as Node)) menu.current.open=false}
+    const esc = (e:KeyboardEvent) => {if (e.key==='Escape' && menu.current?.open) {menu.current.open=false;menu.current.querySelector('summary')?.focus()}}
+    document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc)
+    return () => {document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',esc)}
+  },[])
+  return <header className="topline">
+    <div className="shell">
+      <NavLink to="/" className="brand"><i aria-hidden="true" />DSFB<span>Arcade</span></NavLink>
+      <nav className="quick">
+        <NavLink to="/" end>首页</NavLink>
+        <NavLink to="/practice">练习</NavLink>
+        <NavLink to="/graveyard">错题{due ? ' · '+due : ''}</NavLink>
+        <NavLink to="/notes">笔记</NavLink>
+        <NavLink to="/arcade">街机</NavLink>
+      </nav>
+      <details className="drawer" ref={menu}>
+        <summary aria-label="更多功能和设置"><Menu size={19}/></summary>
+        <section>
+          <nav onClick={()=>{if(menu.current)menu.current.open=false}}>
+            <NavLink to="/" end>首页</NavLink><NavLink to="/practice">练习</NavLink><NavLink to="/graveyard">错题 {due||''}</NavLink>
+            <NavLink to="/notes">笔记</NavLink><NavLink to="/arcade">街机</NavLink>
+            <NavLink to="/settings">设置</NavLink><NavLink to="/save">存档</NavLink><NavLink to="/credits">署名</NavLink>
+          </nav>
+          <div className="metrics">积分 {save.score.toLocaleString()} · 连击 {save.combo} ×{mult} · 生命 {save.hp.value}/{RULES.dailyHp}<br/>金币 {save.gold||0} · 护盾 {save.shield||0} · 通关 {save.coins.length}/{STAGES.length}</div>
         <div className="flex gap-2">
-          <button className="btn sm" onClick={() => toggle('sound')} aria-pressed={save.sound}>SOUND {save.sound ? 'ON' : 'OFF'}</button>
-          <button className="btn sm" onClick={() => toggle('crt')} aria-pressed={save.crt}>CRT {save.crt ? 'ON' : 'OFF'}</button>
-          <button className="btn sm" title="战斗动画：完整 / 精简 / 关闭" onClick={() => setFx(save.fx === 'full' ? 'lite' : save.fx === 'lite' ? 'off' : 'full')}>FX {save.fx === 'full' ? 'FULL' : save.fx === 'lite' ? 'LITE' : 'OFF'}</button>
-          <button className="btn sm" onClick={() => setTheme(save.theme === 'night' ? 'paper' : 'night')}>{save.theme === 'night' ? 'NIGHT' : 'PAPER'}</button>
+          <button className="btn sm" onClick={() => toggle('sound')} aria-pressed={save.sound}>声音 {save.sound ? 'ON' : 'OFF'}</button>
+          <button className="btn sm" onClick={() => toggle('crt')} aria-pressed={save.crt}>扫描线 {save.crt ? 'ON' : 'OFF'}</button>
+          <button className="btn sm" title="战斗动画：完整 / 精简 / 关闭" onClick={() => setFx(save.fx === 'full' ? 'lite' : save.fx === 'lite' ? 'off' : 'full')}>动画 {save.fx === 'full' ? '完整' : save.fx === 'lite' ? '精简' : '关闭'}</button>
+          <button className="btn sm" onClick={() => setTheme(save.theme === 'night' ? 'paper' : 'night')}>{save.theme === 'night' ? '深色' : '浅色'}</button>
           <button className={`btn sm ${sync.phase === 'error' ? 'red' : sync.connected ? 'green' : ''}`} title={sync.error || (sync.connected ? '云同步已开启 · 点一下立即同步' : '开启云同步')}
-            onClick={() => { if (sync.connected) api?.sync(); else nav('/save') }}>
-            ☁ {!sync.connected ? 'SYNC OFF' : sync.phase === 'syncing' ? '…' : sync.phase === 'error' ? 'ERR' : sync.phase === 'offline' ? 'OFFLINE' : 'SYNCED'}</button>
+            onClick={() => { if (sync.connected) api?.sync(); else {if(menu.current)menu.current.open=false;nav('/save')} }}>
+            ☁ {!sync.connected ? '同步关闭' : sync.phase === 'syncing' ? '…' : sync.phase === 'error' ? 'ERR' : sync.phase === 'offline' ? 'OFFLINE' : 'SYNCED'}</button>
         </div>
-      </div>
-    </header>
-  )
+        </section>
+      </details>
+    </div>
+  </header>
 }

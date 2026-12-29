@@ -1,0 +1,74 @@
+import * as T from 'three'
+
+// Artist-tuned directions from each wrist into its free palm, in rest space.
+// Never use the centre of a fused prop as the grip.
+const grips: Record<string, Partial<Record<string, number[]>>> = {
+  neon: {R:[.007,-.036,.006]}, shinobi:{R:[-.002,-.038,.003],L:[.011,-.033,-.006]},
+  mielsie:{L:[-.012,-.024,-.009]}, maid:{L:[.003,-.026,-.028]},
+  phoenix:{R:[.009,-.022,.031],L:[.006,-.036,-.006]},
+  snowqueen:{L:[.009,-.024,-.022]}, bunny:{L:[-.005,-.017,-.031]},
+  sorceress:{R:[.018,-.024,.021]},
+}
+export function fitGrip(body:T.Object3D,id:string,side:string,hand:T.Bone) {
+  const offset = grips[id]?.[side]
+  if (!offset || !hand) return
+  const centre = new T.Vector3().fromArray(offset)
+  const axis = centre.clone().normalize()
+  const across = new T.Vector3().crossVectors(axis,new T.Vector3(1,0,0)).normalize().multiplyScalar(side==='R'?1:-1)
+  const curl = new T.Vector3().crossVectors(axis,across).normalize()
+  const palm = new T.Bone(), fingers = new T.Bone(), thumb = new T.Bone()
+  palm.name='Palm'+side; fingers.name='Fingers'+side; thumb.name='Thumb'+side
+  palm.position.copy(centre).multiplyScalar(.38)
+  fingers.position.copy(centre).multiplyScalar(.82)
+  thumb.position.copy(centre).multiplyScalar(.35).addScaledVector(across,.009)
+  const list:T.SkinnedMesh[]=[]
+  body.traverse(o=>{if ((o as T.SkinnedMesh).isSkinnedMesh) list.push(o as T.SkinnedMesh)})
+  hand.add(palm);palm.add(fingers,thumb)
+  let count=0
+  for (const mesh of list) {
+    const old=mesh.skeleton,j=old.bones.indexOf(hand),fore=old.bones.indexOf(hand.parent as T.Bone)
+    if(j<0||fore<0)continue
+    if(!mesh.userData.uniqueGrip){mesh.geometry=mesh.geometry.clone();mesh.userData.uniqueGrip=true}
+    const {position,skinWeight,skinIndex}=mesh.geometry.attributes
+    const basis=old.boneInverses[j].clone().multiply(mesh.bindMatrix)
+    const inv=[palm.position,palm.position.clone().add(fingers.position),palm.position.clone().add(thumb.position)].map(p=>new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z).multiply(old.boneInverses[j]))
+    const k=old.bones.length
+    mesh.bind(new T.Skeleton([...old.bones,palm,fingers,thumb],[...old.boneInverses,...inv]),mesh.bindMatrix.clone())
+    old.dispose()
+    const pos=new T.Vector3()
+    for(let i=0;i<position.count;i++){
+      let weight=0
+      for(let c=0;c<4;c++)if(skinIndex.getComponent(i,c)===j)weight+=skinWeight.getComponent(i,c)
+      if(!weight)continue
+      pos.fromBufferAttribute(position,i).applyMatrix4(basis)
+      const length=pos.dot(axis), radial=pos.clone().addScaledVector(axis,-length).length()
+      // Constrain the new bones to the hand capsule. Leave mixed seams on the wrist.
+      const influence=T.MathUtils.smoothstep(length,.003,.022)*(1-T.MathUtils.smoothstep(radial,.026,.043))*(1-T.MathUtils.smoothstep(length,.082,.107))*T.MathUtils.smoothstep(weight,.32,.78)
+      const mix=new Map<number,number>()
+      const add=(b:number,w:number)=>{if(w>0)mix.set(b,(mix.get(b)||0)+w)}
+      for(let c=0;c<4;c++){
+        const bone=skinIndex.getComponent(i,c)
+        if(bone!==j)add(bone,skinWeight.getComponent(i,c))
+      }
+      const cuff=1-T.MathUtils.smoothstep(length,-.022,.002)
+      add(fore,weight*cuff);add(j,weight*(1-influence)*(1-cuff))
+      if(influence>0){
+        const edge=T.MathUtils.smoothstep(pos.dot(across),.011,.023)*(1-T.MathUtils.smoothstep(length,.044,.058))
+        const dist=T.MathUtils.smoothstep(length,centre.length()*.94,centre.length()*1.55)
+        add(k,weight*influence*(1-edge)*(1-dist));add(k+1,weight*influence*(1-edge)*dist);add(k+2,weight*influence*edge);count++
+      }
+      const pairs=[...mix].sort((a,b)=>b[1]-a[1]).slice(0,4)
+      const total=pairs.reduce((s,p)=>s+p[1],0)
+      for(let c=0;c<4;c++){
+        skinIndex.setComponent(i,c,pairs[c]?.[0]??0)
+        skinWeight.setComponent(i,c,(pairs[c]?.[1]??0)/total)
+      }
+    }
+    skinIndex.needsUpdate=skinWeight.needsUpdate=true
+  }
+  return {centre,count,close(k:number){
+    fingers.quaternion.setFromAxisAngle(curl,k*.47)
+    thumb.quaternion.setFromAxisAngle(curl,-k*.26)
+    palm.quaternion.setFromAxisAngle(across,k*.06)
+  }}
+}

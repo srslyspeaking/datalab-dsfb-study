@@ -82,8 +82,8 @@ export default function Practice() {
 
   if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
     <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
-      <span>▶ 进度会自动保存，刷新或换设备都从这一题接着做</span>
-      <button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>🏁 结算{ready ? ' ▶' : ''}</button>
+      <span>自动保存</span>
+      <button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>结束练习{ready ? ' ▶' : ''}</button>
     </div>
     <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} onSettleReady={setReady} />
   </FightLayout>
@@ -97,23 +97,29 @@ export default function Practice() {
     </section></div>
   }
   return (
-    <section className="frame p-5">
-      <h1 className="px text-[20px] text-[var(--cyan)] mt-0">PRACTICE · 真题训练器</h1>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="practiceSetup">
+      <div className="kicker">Practice / {f.stage==='ALL' ? 'All' : f.stage}</div>
+      <h1>专项练习</h1>
+      <div className="practiceForm">
+        <div className="setupGrid">
         <Sel k="stage" label="关卡" opts={[['ALL', '全部关卡'], ...STAGES.map(s => [s.id, `${s.code} ${s.title}`] as [string, string])]} />
+        <Sel k="n" label="题数" opts={[['10', '10 题'], ['15', '15 题'], ['30', '30 题'], ['0', '全部']]} />
+        </div>
+        <details className="filters">
+          <summary>更多筛选 <small>{[f.kind!=='ALL',f.diff!=='ALL',f.origin!=='ALL',f.scope!=='all',f.order!=='random'].filter(Boolean).length||'题型、来源、难度'}</small></summary>
+          <div className="filterGrid">
         <Sel k="kind" label="题型" opts={[['ALL', '全部题型'], ...Object.entries(KIND_LABEL)]} />
         <Sel k="diff" label="难度" opts={[['ALL', '全部难度'], ['1', '★ 概念'], ['2', '★★ 标准'], ['3', '★★★ BOSS']]} />
-        <Sel k="origin" label="来源" opts={[['ALL', '全部'], ['past_exam', 'past_exam'], ['generated', 'generated']]} />
+        <Sel k="origin" label="来源" opts={[['ALL', '全部'], ['past_exam', '往年真题'], ['generated', '生成题']]} />
         <Sel k="scope" label="范围" opts={[['all', '所有题'], ['new', '没做过的'], ['wrong', '上次做错的'], ['fav', '道具箱（收藏）'], ['noted', '写过笔记的']]} />
         <Sel k="order" label="顺序" opts={[['random', '随机'], ['seq', '按章节顺序']]} />
-        <Sel k="n" label="题数" opts={[['10', '10 题'], ['15', '15 题'], ['30', '30 题'], ['0', '全部']]} />
+          </div>
+        </details>
+        <div className="setupActions"><span>可选 {pool.length} 题</span><button className="btn cyan" disabled={!pool.length} onClick={start}>开始练习 <span aria-hidden="true">→</span></button></div>
       </div>
-      <div className="flex items-center gap-4 mt-6 flex-wrap">
-        <button className="btn cyan" disabled={!pool.length} onClick={start}>▶ START（{pool.length} 题可选）</button>
-        <span className="vt text-[14px] text-[var(--muted)]">全键盘：1–4 选择 · Enter 确认/下一题 · H 提示 · F 收藏 · 5–8 错因</span>
-      </div>
-      {f.origin === 'past_exam' && !pool.length && <p className="text-[var(--amber)] mt-4">你本地文件夹里没有往年真题，所以 past_exam 目前是空的。往 questions.json 里加题并标 origin: "past_exam" 后这里就会出现。</p>}
-      <details className="mt-6"><summary className="px text-[13px] text-[var(--muted)] cursor-pointer">各章题量</summary>
+      {f.origin === 'past_exam' && !pool.length && <p className="text-[var(--amber)] mt-4">当前条件没有匹配的往年真题，请更换筛选条件。</p>}
+      <details className="mt-6"><summary className="px text-[13px] text-[var(--muted)] cursor-pointer">题量与快捷键</summary>
+        <p>1–4 选择 · Enter 确认或下一题 · H 提示 · F 收藏 · 5–8 标错因</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-3 text-[14px]">
           {Object.entries(CHAPTER_LABEL).map(([k, v]) => <div key={k}>{v}：{QUESTIONS.filter(q => q.chapter === k).length}</div>)}
         </div></details>

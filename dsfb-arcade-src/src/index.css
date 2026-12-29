@@ -182,3 +182,127 @@ table.rs tr.extra td { background: rgba(255,214,10,.15); }
   .arena .shopbar { border-top: 2px solid var(--line); background: color-mix(in srgb, var(--panel) 85%, #000); }
   .arena .shopbtn { padding: 2px 6px; font-size: 11px; }
 }
+
+/* Quiet study surfaces. The arena keeps its own game colors. */
+:root,[data-theme="night"]{
+ --bg:#111315;--bg2:#111315;--panel:#1a1d20;--panel2:#22262a;--line:#34393e;--text:#f2f1ec;--muted:#a3aab1;--ink:#131516;
+ --cyan:#ff9353;--pink:#ff9353;--violet:#e6b893;--green:#73d3ad;--amber:#e5b980;--red:#ff8583;--action:#ff904c;--r:12px;
+ --read:Inter,"Segoe UI","PingFang SC","Microsoft Yahei",system-ui,sans-serif;--pixel:var(--read);--vt:var(--read)
+}
+[data-theme="paper"]{--bg:#f6f6f3;--bg2:#f6f6f3;--panel:#fff;--panel2:#f0f1ee;--line:#d8dbd9;--text:#1e2426;--ink:#141516;--muted:#5e666b;--cyan:#a84612;--pink:#a84612;--violet:#80502e;--green:#157451;--red:#b12a35;--amber:#89501d}
+body{background:var(--bg);line-height:1.55;font-family:var(--read);font-variant-numeric:tabular-nums}
+::selection{background:var(--action);color:#141414}
+.topline{border-bottom:1px solid var(--line);position:relative;z-index:60;background:var(--bg)}
+.shell{margin:auto;max-width:1152px;display:flex;align-items:center;padding:0 20px;height:68px;gap:32px}
+.shell a{text-decoration:none;color:var(--muted);font-size:14px}
+.shell a.active,.shell a:hover{color:var(--text)}
+.shell .brand{display:flex;align-items:center;color:var(--text);font-size:18px;font-weight:720;letter-spacing:-.6px}
+.brand i{width:20px;height:20px;transform:skew(-16deg);background:repeating-linear-gradient(90deg,var(--action) 0 4px,transparent 4px 7px);margin:0 11px 0 3px}
+.brand span{font-weight:420;color:var(--muted);margin-left:5px}
+.quick{display:flex;gap:28px;margin-left:auto;height:100%}
+.quick a{display:grid;align-items:center;position:relative}
+.quick .active:after{content:"";height:2px;position:absolute;inset:auto 0 0;background:var(--action)}
+.drawer{position:relative}
+.drawer summary{display:grid;place-items:center;cursor:pointer;width:40px;height:40px;border-radius:8px;color:var(--text)}
+.drawer[open] summary,.drawer summary:hover{background:var(--panel2)}
+.drawer section{width:min(330px,90vw);border:1px solid var(--line);padding:18px;position:absolute;right:0;top:48px;box-shadow:0 14px 60px #0003;border-radius:14px;background:var(--panel);max-height:76dvh;overflow:auto}
+.drawer nav{display:grid;grid-template-columns:repeat(2,1fr)}
+.drawer nav a{padding:10px 6px}
+.metrics{border-block:1px solid var(--line);padding:14px 0;margin:10px 0 16px;color:var(--muted);font-size:13px;line-height:1.9}
+.drawer section>div:last-child{flex-wrap:wrap}
+.frame,.arena{background:var(--panel);border:1px solid var(--line);backdrop-filter:none;box-shadow:none;border-radius:var(--r)}
+.frame:before{display:none}
+.frame>.frame{background:var(--panel2)}
+.px{letter-spacing:0}
+.btn,.btn:hover,.btn.amber,.btn.violet,.btn.red,.btn.green,.btn.cyan{box-shadow:none;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);padding:11px 17px;font-size:14px;font-weight:550;min-height:42px}
+.btn.sm{font-size:13px;min-height:34px;padding:7px 11px}
+.btn.cyan,.qactions .btn.green,.btn[aria-pressed=true]{background:var(--action);color:#191812;border-color:transparent}
+.btn.red{color:var(--red)}.btn.green{color:var(--green)}
+.btn:hover:not(:disabled),.opt:hover:not(:disabled){filter:none;transform:none;border-color:var(--cyan);box-shadow:none}
+.btn:disabled{opacity:.52}
+.badge{border:none;background:none;box-shadow:none;padding:0;font:500 12px var(--read)}
+main{min-height:calc(100dvh - 152px)}
+main :is(input,textarea,select){border:1px solid var(--line);box-shadow:none!important;border-radius:8px;max-width:100%;min-width:0}
+select{cursor:pointer}
+footer{font-size:12px!important}footer a{color:inherit;text-decoration:none}
+.practiceSetup{max-width:720px;margin:6vh auto 0}
+.kicker,.chapterGrid a>div:first-child>span:first-child{font:500 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--cyan)}
+.practiceSetup h1,.welcome h1{font-size:clamp(28px,4vw,36px);margin:8px 0 26px;letter-spacing:-.04em;font-weight:620}
+.practiceForm{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}
+.setupGrid,.filterGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(120px,1fr);gap:18px}
+.filterGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:20px}
+.practiceForm label{min-width:0;gap:8px}
+.practiceForm select{font-size:15px;height:46px;padding:0 10px;width:100%;text-overflow:ellipsis}
+.filters{border-block:1px solid var(--line);margin:24px 0}
+.filters summary,.setupActions{display:flex;align-items:center;gap:12px;font-size:14px}
+.filters summary{cursor:pointer;padding:18px 0}
+.filters summary::after{content:'+';font-size:19px;margin-left:auto}
+.filters[open] summary:after{content:'−'}
+.filters small,.setupActions>span{color:var(--muted);font-size:13px}
+.setupActions{justify-content:space-between}
+.setupActions button span{margin-left:30px}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:16px 0 20px}
+.welcome h1{margin-bottom:6px}.welcome p{color:var(--muted);margin:0;font-size:14px}
+.sectionTitle{font-size:16px;font-weight:600;margin:0 0 16px}
+.chapterGrid .bar,.progressTrack{height:3px;border:0;border-radius:2px;background:var(--line);overflow:hidden}
+.chapterGrid .bar i,.progressTrack i{height:100%;display:block;background:var(--action)}
+.chapterGrid a{padding:21px}
+.quiz{padding:26px;overflow-wrap:anywhere}
+.progressTrack{position:absolute;inset:0 8px auto}
+.qmeta{gap:14px;min-height:36px;margin-bottom:16px}
+.qmeta>.badge:first-child{font:600 13px "JetBrains Mono",monospace}
+.qinfo{position:relative;color:var(--muted);font-size:12px}
+.qinfo summary{cursor:pointer;list-style:none;padding:6px 0}
+.qinfo summary:after{content:" ﹀";font-size:10px}
+.qinfo>div{position:absolute;z-index:5;top:100%;left:0;min-width:12em;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.quiz h2{font-size:19px;line-height:1.58;font-weight:570;letter-spacing:-.012em}
+.quiz .btn.sm{background:transparent;color:var(--muted);border:0;padding:5px 0}
+.opt{background:transparent;border:1px solid var(--line);box-shadow:none;border-radius:9px;min-height:52px;padding:13px 15px;line-height:1.56;font-size:15px;font-weight:410;gap:14px}
+.opt .key{background:var(--panel2);color:var(--muted);border:0;border-radius:5px;box-shadow:none;font:500 13px/25px "JetBrains Mono",monospace;width:25px;height:25px;flex:0 0 25px;text-align:center;padding:0}
+.opt.sel{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 7%,transparent);box-shadow:none}
+.opt.sel .key{background:var(--action);color:#171717}
+.opt.right{border-color:var(--green);box-shadow:none}.opt.wrong{border-color:var(--red);box-shadow:none}
+.qactions .btn:first-child{min-width:134px}
+.fight aside{min-width:0}.fight .arena{overflow:hidden}
+@media(max-width:760px){
+ .shell{height:56px;padding:0 12px 0 17px;gap:14px}.shell .brand{font-size:16px}
+ .quick{gap:16px}.quick a{font-size:13px}.quick a:first-child,.quick a:nth-child(n+4){display:none}
+ main{padding:18px 16px 28px!important;min-height:calc(100dvh - 130px)}
+ .practiceSetup{margin:18px 0}.practiceForm{padding:18px}
+ .setupGrid{grid-template-columns:minmax(0,1fr)}.filterGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .practiceForm select,main input,main textarea{font-size:16px}
+ .filters{margin:20px 0}.setupActions button{min-height:46px}
+ .welcome{padding:4px 0}.chapterGrid{gap:10px}.chapterGrid a{padding:15px}.chapterGrid a p{min-height:0;margin:0 0 12px}
+ .chapterGrid a>div:nth-child(2){margin:6px 0}.chapterGrid a>div:last-child{display:none}
+ .quiz{padding:16px 0;border:0;background:transparent}
+ .progressTrack{inset-inline:0}.qmeta{gap:10px;margin-bottom:10px}.qmeta>.badge{font-size:12px}
+ .quiz h2{font-size:17px;font-weight:570}.quiz .grid.gap-3{gap:9px}
+ .opt{padding:12px;background:var(--panel);font-size:15px;gap:11px}
+ .qactions{margin-top:16px;gap:9px}.qactions .btn{min-height:46px}.qactions .btn:first-child{flex:1}
+ .fight{gap:4px}.fight>div:first-child>div:first-child:not(.quiz){font-size:12px}
+ .fight .arena .stage.stage3d{min-height:162px}
+ .qinfo>div{left:-60px}.quiz button[aria-expanded] span{display:none}
+ .btn.sm{min-height:38px}
+}
+@media(max-width:360px){.brand span{display:none}.quick{gap:11px}.qmeta{gap:7px}.practiceForm{padding:14px}}
+
+@media(max-width:760px){
+ .fight:has(.opt.right) {display:flex;flex-direction:column;align-items:stretch}
+ .fight:has(.opt.right)>div:first-child,.fight:has(.opt.right) .quiz {display:contents}
+ .fight:has(.opt.right) .progressTrack{display:none}
+ .fight:has(.opt.right) .qactions~*{order:2}
+ .fight:has(.opt.right) aside{order:1;margin:10px 0}
+ .fight .arena .stage.stage3d{min-height:0}
+ .arena .shopbar .btn.sm{min-height:30px}
+ .fight .arena{height:clamp(225px,31vh,270px)!important}
+}
+
+.opt{color:var(--text);transition:transform .12s}
+.opt.right{background:color-mix(in srgb,var(--green) 11%,var(--panel))}
+.opt.wrong{background:color-mix(in srgb,var(--red) 9%,var(--panel))}
+.opt.right .key{background:var(--green);color:var(--panel)}
+.opt.wrong .key{background:var(--red);color:var(--panel)}
+.quiz .frame button.btn.sm{padding:7px 10px;background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.quiz .frame button.btn.sm.red{border-color:var(--red);color:var(--red)}
+@media(max-width:760px){.qactions .keyHint,.keyboard{display:none}.qmeta .qinfo>div{min-width:145px}.drawer .btn.sm{min-height:44px}}
+

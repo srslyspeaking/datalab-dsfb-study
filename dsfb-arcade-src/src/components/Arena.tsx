@@ -172,8 +172,8 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
       </div>
       <div className="stage stage3d" ref={box} style={{ background: `radial-gradient(120% 90% at 50% 20%, ${scene.bg[0]} 0%, ${scene.bg[1]} 72%)`, transition: 'background .4s' }}>
         {failed ? <div className="vt text-[14px] text-[var(--muted)] m-auto">3D 场景加载失败 · 题目不受影响</div> : <canvas ref={canvas} aria-hidden="true" className={hidden ? 'fading' : ''} />}
-        <div className="scene-tag px">{scene.en} · {scene.zh}{dist > 0 ? ` · ▶ ${dist}M` : ""}</div>
-        {!failed && <button className="view-tip vt" onClick={() => stage.current?.resetView()} title="拖动旋转视角，滚轮或双指缩放，双击画面复位">⟲ 拖动旋转 · 滚轮缩放 · 点我复位</button>}
+        <div className="scene-tag px">{scene.zh}{dist > 0 ? ` · ▶ ${dist}M` : ""}</div>
+        {!failed && <button className="view-tip vt" onClick={() => stage.current?.resetView()} title="拖动旋转视角，滚轮或双指缩放，双击画面复位">复位</button>}
         {bubble && <div className="bubble" key={bubble.id}>{bubble.text}</div>}
         {food && <div className="loot" key={loot!.id}><img src={`${ASSETS}previews/food/${food.id}.png`} alt="" />获得 {food.zh}{food.tier === 3 ? ' ★稀有' : ''}</div>}
         <div className="fxlayer">

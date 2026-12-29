@@ -70,42 +70,43 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
 
   const fav = save.favorites.includes(q.id)
   return (
-    <motion.article animate={shake} className={`frame ${q.difficulty === 3 ? 'violet' : ''} p-5 relative`}>
+    <motion.article animate={shake} className={`quiz frame ${q.difficulty === 3 ? 'violet' : ''} p-5 relative`}>
       <Float {...fx} />
-      <div className="flex flex-wrap gap-2 items-center mb-3">
+      <div className="progressTrack"><i style={{width: ((index+1)/total)*100+'%'}}/></div>
+      <div className="qmeta flex flex-wrap gap-2 items-center mb-3">
         <span className="badge text-[var(--cyan)]">{index + 1}/{total}</span>
         <span className="badge text-[var(--muted)]">{CHAPTER_LABEL[q.chapter]}</span>
-        <span className="badge text-[var(--muted)]">{KIND_LABEL[q.kind]}</span>
+        <details className="qinfo"><summary>题目详情</summary><div>{KIND_LABEL[q.kind]} · 
         <span className={`badge ${q.difficulty === 3 ? 'text-[var(--violet)]' : 'text-[var(--muted)]'}`}>{'★'.repeat(q.difficulty)}{q.difficulty === 3 ? ' BOSS' : ''}</span>
-        <span className="badge text-[var(--muted)]">{q.origin === 'past_exam' ? 'PAST EXAM' : 'GENERATED'}</span>
-        <button className={`btn sm ml-auto ${fav ? 'amber' : ''}`} onClick={() => toggleFav(q.id)} title="F">{fav ? '★ 道具箱' : '☆ 收藏 F'}</button>
+        <span className="badge text-[var(--muted)]">{q.origin === 'past_exam' ? '往年真题' : '生成题'}</span></div></details>
+        <button className={`btn sm ml-auto ${fav ? 'amber' : ''}`} onClick={() => toggleFav(q.id)} title="F">{fav ? '★ 已收藏' : '☆ 收藏'}</button>
       </div>
       {save.hp.value <= 0 && !revive && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">GAME OVER · CONTINUE?</span> 今天的 5 颗心用完了：继续答题照样记录进度和错题，但不再加分，明天恢复。</div>}
       <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}>{q.q}</h2>
       {q.img && <img src={SITE + q.img} alt="题目附图" loading="lazy" className="block max-w-full mb-4 rounded-xl border border-[var(--line)] bg-white" />}
       {q.zh && <div className="mb-4">
-        <button className="btn sm" aria-expanded={zh} onClick={() => setZh(!zh)}>{zh ? '收起中文 ▲' : '中文翻译 ▼'} <span className="text-[var(--muted)]">T</span></button>
+        <button className="btn sm" aria-expanded={zh} onClick={() => setZh(!zh)}>{zh ? '收起中文' : '中文翻译'} <span className="text-[var(--muted)]">T</span></button>
         {zh && <p className="mt-2 mb-0 pl-3 border-l-2 border-[var(--cyan)] text-[15px] leading-relaxed text-[var(--muted)]">{q.zh}</p>}
       </div>}
       <div className="grid gap-3">
         {q.options.map((o, i) => {
           const cls = done ? (i === q.answer ? 'right' : i === sel ? 'wrong' : '') : (i === sel ? 'sel' : '')
           return <button key={i} className={`opt ${cls} ${i === gone ? 'gone' : ''}`} disabled={done || i === gone} onClick={() => { setSel(i); sfx('key'); window.dispatchEvent(new CustomEvent('pdbm-ready')) }}>
-            <span className="key">{i + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[i]}.</b>{o.text}{zh && o.zh && <small className="block mt-1 text-[13px] text-[var(--muted)] font-normal">{o.zh}</small>}</span></button>
+            <span className="key">{L[i]}</span><span>{o.text}{zh && o.zh && <small className="block mt-1 text-[13px] text-[var(--muted)] font-normal">{o.zh}</small>}</span></button>
         })}
       </div>
       {!done && save.notes[q.id] && <div className="vt text-[14px] text-[var(--cyan)] mt-3">📝 你给这题写过笔记，答完后显示</div>}
       {hint && !done && <div className="frame amber p-3 mt-4 text-[14px]"><span className="px text-[13px] text-[var(--amber)]">HINT · 已划掉一个错误选项，本题得分减半</span><br />回看课件：{q.refs[0] ? `${q.refs[0].file} p.${q.refs[0].page}${q.refs[0].title ? `「${q.refs[0].title}」` : ''}` : q.source_file}，先想清楚这一页讲的定义，再看剩下三个选项。</div>}
-      <div className="flex flex-wrap gap-3 mt-5 items-center">
+      <div className="qactions flex flex-wrap gap-3 mt-5 items-center">
         {!done ? <>
-          <button className="btn cyan" disabled={sel === null} onClick={submit}>确认 ENTER</button>
-          <button className="btn amber" disabled={hint} onClick={() => setHint(true)}>提示 H</button>
-          <span className="vt text-[14px] text-[var(--muted)]">1–4 选择 · Enter 确认 · H 提示 · F 收藏{q.zh ? ' · T 中文' : ''}</span>
+          <button className="btn cyan" disabled={sel === null} onClick={submit}>确认答案</button>
+          <button className="btn amber" disabled={hint} onClick={() => setHint(true)}>提示</button>
+          
         </> : <>
-          {!last && <button className="btn green" disabled={!canNext} onClick={onNext}>下一题 ENTER ▶</button>}
-          {!canNext && <span className="vt text-[14px] text-[var(--red)]">先按 5–8 标错因（笔记可写可不写）</span>}
-          {last && canNext && <span className="vt text-[14px] text-[var(--green)]">✓ 最后一题答完了 · 笔记、解析慢慢看，看完点右上角「🏁 结算」</span>}
-          <span className="vt text-[14px] text-[var(--muted)]">N 写笔记</span>
+          {!last && <button className="btn green" disabled={!canNext} onClick={onNext}>下一题 →</button>}
+          {!canNext && <span className="vt text-[14px] text-[var(--red)]">请在下方选择错因，再继续练习</span>}
+          {last && canNext && <span className="vt text-[14px] text-[var(--green)]">已答完，点右上角「结束练习」查看结果</span>}
+          <span className="keyHint vt text-[14px] text-[var(--muted)]">N 写笔记</span>
         </>}
       </div>
       {done && sel !== q.answer && <div className="mt-4"><TagMenu value={tag} onPick={pickTag} /></div>}

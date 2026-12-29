@@ -6,7 +6,7 @@ export function FightLayout({ children, arena }: { children: ReactNode; arena: R
   const { save } = useStore()
   if (save.fx === 'off') return <>{children}</>
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] items-start">
+    <div className="fight grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] items-start">
       <div className="min-w-0">{children}</div>
       <aside className="lg:sticky lg:top-24">{arena}</aside>
     </div>
