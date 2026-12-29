@@ -94,10 +94,10 @@ export default function Practice() {
       <select value={String(f[k])} onChange={set(k)} className="bg-[var(--panel2)] text-[var(--text)] p-2 mono text-[14px]" style={{ boxShadow: '0 0 0 2px var(--line)' }}>
         {opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>)
 
-  if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`命中一次扣 100 HP`} />}>
-    <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
+  if (run && i < run.length) return <FightLayout questionId={run[i].id} arena={<Arena s={battle.s} chapter={run[i].chapter} note={`命中一次扣 100 HP`} />}>
+    <div className="practiceActions flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
       {!history.viewing&&history.previous}
-      <span>{CHAPTER_LABEL[run[i].chapter]} · 自动保存</span>
+      <span><span className="repeatChapter">{CHAPTER_LABEL[run[i].chapter]} · </span>自动保存</span>
       <button className="btn sm ml-auto" onClick={()=>setParams({new:'1'})}>换题组</button>
       <button className={`btn sm ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>结束练习{ready ? ' ▶' : ''}</button>
     </div>

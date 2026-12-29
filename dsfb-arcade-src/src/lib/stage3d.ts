@@ -3,9 +3,9 @@ import { Jelly } from './jelly'
 import { Edge, MeleeCut, weaponFrame } from './contact'
 import { ImpactSparks } from './impactSparks'
 import { Elemental } from './elemental.js'
-import { specialSound } from './sound'
+import { specialSound, footfall } from './sound'
 import { DualGrip, fitSidearm } from './dualGrip'
-import { fitGrip, fitCuff } from './hands'
+import { fitGrip, fitCuff, fitPhoenixSleeve } from './hands'
 import { scenery, moveLayers } from './scenery'
 // A small Three.js diorama for the battle arena. Every chapter gets its own scene built from Kenney packs (CC0):
 // floor tiles, a back row (walls, trees or terrain tiles) and props. Hero and weapon are chosen in the settings page.
@@ -277,7 +277,7 @@ class Actor {
             const spine=tgt.Spine??(tgt.Spine=[0,0,0])
             spine[1]=0
             tgt.Chest=[0,(this.fitted?.52:this.dancer?.304:.12)*(1-this.limp),-.046+.045*this.recoil]
-            tgt.Head=[.05,.14,.07]
+            tgt.Head=[.026,.155,-.09+.13*this.limp]
           }
         }
         // Start IK in bind space every frame. Never blend aiming angles twice.
@@ -290,6 +290,19 @@ class Actor {
         chest[2]-=.092*w
         head[0]+=.074*w
         head[2]-=.17*w
+      }
+      if(this.drive>0){
+        // Keep attack and recoil on the upper body while the legs follow
+        // distance travelled, including the final foot plant on contact.
+        const u=(this.stride+.25)*Math.PI/6,run=rigPose('sprint',u,this.style,this.cast,this.native,0)
+        for(const limb of ['UpperLegL','LowerLegL','UpperLegR','LowerLegR']){
+          const from=tgt[limb]??[0,0,0]
+          tgt[limb]=run[limb].map((x,i)=>lerp(from[i],x,this.drive)) as E3
+        }
+        const spine=tgt.Spine??(tgt.Spine=[0,0,0])
+        spine[0]+=.046*this.drive*Math.sin(u*12)
+        spine[2]-=.12*this.drive
+        if(!this.dual)spine[1]+=.10*this.drive*Math.sin(u*12-.4)
       }
       if (this.blade) {
         for(const limb of ['UpperArm','LowerArm','Hand'])tgt[limb+this.cast]=[0,0,0]
@@ -343,14 +356,24 @@ class Actor {
       y=this.carryY
       lean=this.carryLean
     }
-    b.position.set(-.022*this.recoil, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
+    b.position.set(-.022*this.recoil, y, 0); b.rotation.set(sway, spin+(this.dual?.turn??0), lean); b.scale.set(sx, sy, sx)
     if(this.dancer && !this.contact && !this.trail && !this.tuck && /idle|static|holding|crouch|attack-melee-left/.test(this.pose)){
       const depth=this.crouchDepth
       b.position.y=-.005-.074*depth-.01*this.recoil
       b.scale.setScalar(1)
-      this.setDancerFeet(depth)
     }
-    if(this.pose==='sprint'&&this.rigged)this.plantFeet()
+    const pace=this.pose==='sprint'?1:this.drive
+    const support=this.fitted||this.dancer||this.boots
+    const landing=support&&this.floorBlend>0 && this.contact>0 && !this.trail && this.tuck<.04
+    if(this.rigged && (landing || ((pace>0||support) && !this.trail && !this.contact && !this.tuck &&
+      (pace>0||/idle|static|holding|crouch|attack|emote-no/.test(this.pose)))) && !this.sol?.progress){
+      // Inhale through the spine instead of lifting both shoes off the floor.
+      if(landing)b.position.y=-.014-.155*this.contact
+      else if(support&&!this.dancer)b.position.y=-.014-.04*this.stance-.007*this.recoil
+      b.position.y=lerp(b.position.y,-.072+.019*Math.cos((this.stride+.044)*4*P),pace)
+      b.scale.setScalar(1)
+      this.plantFeet(dt,pace)
+    }
     this.sol?.update(dt,b,this.pose,this.native,this.cast,!!this.dual)
     if(this.dual){
       this.dual.update(this.root,this.bones,this.aim,dt,/holding|crouch|attack|melee|jump/.test(this.pose),
@@ -467,36 +490,59 @@ class Actor {
       .multiply(rotation(.85,.31).invert())
     hand.position.copy(this.smgBind!).add(pivot).sub(pivot.applyQuaternion(hand.quaternion))
   }
-  private setDancerFeet(depth:number){
-    for(const side of ['L','R']){
-      const foot=this.bones['Foot'+side]
-      if(!foot)continue
-      const dir=side==='L'?-1:1
-      // Rest offsets include the thickness of the toes and actual ankle height.
-      const offset=new THREE.Vector3()
-      for(let o:THREE.Object3D|null=foot;o && o!==this.body;o=o.parent)offset.add(o.position)
-      offset.x-=dir*depth*.111
-      offset.z+=dir*depth*.032
-      const q=this.root.getWorldQuaternion(new THREE.Quaternion())
-      this.reach(side,this.root.localToWorld(offset),new THREE.Vector3(1,.03,dir*.14).applyQuaternion(q),1,undefined,true)
-      this.turnWorld(foot,q.multiply(foot.getWorldQuaternion(new THREE.Quaternion()).invert()))
+  private feet:Record<string,{rest:THREE.Vector3;angle:THREE.Quaternion;toe:number;sole:number}>={}
+  private stance=0
+  private boots=false
+  drive=0
+  // Capture ankle-to-floor distance before scene scale, not a sum of bone
+  // translations (several of these rigs have a scaled parent).
+  bindSoles(id:string){
+    const ball:Record<string,[number,number]>={
+      ivory:[.061,.069],visor:[.083,.043],alf:[.041,.041],bentham:[.039,.039],
+      mielsie:[.031,.050],ruby:[.107,.073],merc:[.070,.038],phoenix:[.056,.068]
     }
-  }
-
-  // During stance the ankle travels exactly as far as the moving floor.
-  private plantFeet(){
+    this.boots=id in ball
     for(const side of ['L','R']){
       const foot=this.bones['Foot'+side]
       if(!foot)continue
-      const phase=(this.stride+(side==='L'?0:.5))%1
-      const u=Math.max(0,(phase-.41)/.59), lift=Math.sin(u*Math.PI)
-      let y=0,z=0
-      for(let o:THREE.Object3D|null=foot;o&&o!==this.body;o=o.parent){y+=o.position.y;z+=o.position.z}
+      const rest=this.root.worldToLocal(this.bonePos('Foot'+side))
+      const angle=foot.getWorldQuaternion(new THREE.Quaternion())
+      // Offset from the ankle to the ball of the foot on the original soles.
+      const toe=ball[id]?.[side==='L'?0:1]??.055
+      const sole=this.fitted?.097:id==='visor'?(side==='R'?.096:.103):id==='merc'?rest.y-(side==='R'?.005:.001):rest.y
+      this.feet[side]={rest,angle,toe,sole}
+    }
+    const soles=Object.values(this.feet)
+    if(soles.length===2)this.ankleHeight=Math.min(...soles.map(f=>f.sole))
+  }
+  private plantFeet(dt:number,run:number){
+    const ready=/holding|crouch|attack/.test(this.pose)
+    this.stance+=((ready?1:0)-this.stance)*(1-Math.exp(-dt*13))
+    const depth=Math.max(this.dancer?this.crouchDepth:this.stance,this.contact)
+    // The camera shows a three-quarter stance. The ground travels along
+    // world X, so align the stride with that axis instead of sliding sideways.
+    const yaw=this.root.rotation.y
+    const track=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),
+      run*(Math.round(yaw/Math.PI)*Math.PI-yaw))
+    for(const side of ['L','R']){
+      const foot=this.bones['Foot'+side],data=this.feet[side]
+      if(!foot||!data)continue
+      const {rest,angle,toe,sole}=data
+      const dir=side==='L'?-1:1,phase=(this.stride+(side==='L'?0:.5))%1
+      const u=Math.max(0,(phase-.41)/.59),lift=Math.sin(u*Math.PI)
       const x=1.1*(u ? -.205+.41*u*u*(3-2*u)-.062*Math.sin(2*Math.PI*u) : .205-phase)
-      const target=this.root.localToWorld(new THREE.Vector3(x,y+.153*lift,z))
-      const q=this.root.getWorldQuaternion(new THREE.Quaternion())
-      this.reach(side,target,new THREE.Vector3(1,.06,z*.8).applyQuaternion(q),1,undefined,true)
-      q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),lift*(u-.68)*1.12))
+      const stanceX=rest.x-dir*depth*(this.dancer?.111:.073)
+      const z=lerp(rest.z+dir*depth*.028,dir*Math.min(.10,Math.max(.05,Math.abs(rest.z))),run)
+      // Roll over the ball at toe-off. Keep its lowest point on the ground
+      // through support and point the toe down as the foot meets the floor.
+      const push=THREE.MathUtils.smoothstep(phase,.29,.41)*(1-THREE.MathUtils.smoothstep(u,0,.4))
+      const pitch=(this.fitted?-.024:-.008)-run*(push*.29+.43*lift)
+      const y=sole*Math.cos(pitch)-toe*Math.sin(pitch)+run*lift*.138
+      const pivot=toe*(1-Math.cos(pitch))-sole*Math.sin(pitch)
+      const offset=new THREE.Vector3(lerp(stanceX,x,run)+pivot,y,z).applyQuaternion(track)
+      const q=this.root.getWorldQuaternion(new THREE.Quaternion()).multiply(track)
+      this.reach(side,this.root.localToWorld(offset),new THREE.Vector3(1,.04,dir*.14).applyQuaternion(q),1,undefined,true)
+      q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),pitch)).multiply(angle)
       this.turnWorld(foot,q.multiply(foot.getWorldQuaternion(new THREE.Quaternion()).invert()))
     }
   }
@@ -972,7 +1018,7 @@ export class Stage3D {
     a.fitted=h.id==='ivory'
     a.dancer=h.id==='phoenix'
     // Preserve the actual offset from the ankle pivot to the sole on fitted heels and boots.
-    if(h.id==='ivory' || h.id==='visor' || h.id==='sol') a.ankleHeight=a.bonePos('FootR').y
+    if(a.rigged)a.bindSoles(h.id)
     a.carvedSword=h.id==='merc' && wp.kind==='own'
     a.staffRoll=wm.id==='eclipse'?Math.PI/2:0
     if(h.id==='alf' && wp.kind==='own') wp=WEAPON_BY_ID.blaster
@@ -1018,6 +1064,7 @@ export class Stage3D {
         }
       }
     }
+    if(a.dancer)fitPhoenixSleeve(a.body)
     const bb = boxOf(a.root); a.baseScale = (h.h || HERO_H) / Math.max(0.01, bb.max.y - bb.min.y); a.root.scale.setScalar(a.baseScale)
     a.root.position.set(-1.05, 0, 0.45); a.root.rotation.y = (h.yaw ?? Math.PI / 2) - 0.45; a.home.copy(a.root.position)
     if (h.statue) {
@@ -1136,6 +1183,7 @@ export class Stage3D {
     const entering=()=>token===this.spawnToken&&this.foe===a&&entryAction===this.actionId
     await this.tween(260, t => { if(!entering())return; a.root.position.y = 2.2 * (1 - ease.in(t)); a.root.scale.set(a.baseScale * .85, a.baseScale * 1.2, a.baseScale * .85) })
     if(!entering())return
+    this.tread(true,1.08)
     this.burst(a.root.position.clone().add(new THREE.Vector3(0, 0.05, 0)), 8, [0x9a93b0, 0x6e6a80], -1, 0.6, 0.55, Math.PI)
     await this.tween(200, t => { if(!entering())return;const k = Math.sin(t * Math.PI) * 0.25; a.root.scale.set(a.baseScale * (1 + k), a.baseScale * (1 - k), a.baseScale * (1 + k)) })
     if(!entering())return
@@ -1274,7 +1322,7 @@ export class Stage3D {
   /** Side-scroller run: the hero runs forward `steps` stretches; the monster keeps its distance; scenery slides by. */
   /** steps > 0: run forward (scene scrolls right). steps < 0: retreat (the hero turns and runs back left). */
   async advance(steps = 1) {
-    await this.ready; if (this.heroInFlight) return; this.pending += steps
+    await this.ready; if (this.heroInFlight||this.inCombat) return; this.pending += steps
     if (this.running) return                      // already running: the extra steps are queued and run on
     const H = this.hero; if (!H) { this.pending = 0; return }
     this.running = true
@@ -1288,31 +1336,39 @@ export class Stage3D {
       const ms = (this.lite ? 380 : back ? 640 : 720) * Math.max(0.6, an)
       const yaw0 = H.root.rotation.y
       if (back) { this.cue('retreat'); await this.tween(140, t => { H.root.rotation.y = yaw0 + Math.PI * ease.inOut(t) }) }   // turn around
+      if(this.inCombat||this.hero!==H){H.root.rotation.y=yaw0;break}
+      H.stride=0
       H.play('sprint', { fade: 0.1 }); F?.play(F.clips['run'] ? 'run' : 'walk', { fade: 0.1 })
       this.cue('run')
-      let leapt = false, step=-1
+      let leapt = false, step=-1, paw=0
       const d0 = this.dist
       await this.tween(ms, t => {
+        if(this.inCombat||this.hero!==H)return
         const e = t-.52*Math.sin(2*Math.PI*t)/(2*Math.PI); this.scroll = from + dist * e; this.world.position.x = -this.scroll; this.dist = Math.max(0, d0 + dist * e)
-        if(this.inCombat)return
         const hop = Math.abs(Math.sin(t * Math.PI * 2 * Math.max(1, an)))
         const phase = Math.max(0, Math.min(1, (t - .22) / .56))
         const arc = this.lite ? 0 : 4 * phase * (1 - phase)
         H.stride=Math.abs(dist*e)/(1.1*H.baseScale)
         H.root.rotation.y=yaw0+(back?Math.PI:0)+.45*Math.min(1,t*9,(1-t)*9)
         H.root.position.y=H.rigged?0:hop*.055
-        if(!this.lite&&H.rigged&&Math.floor(H.stride*2)!==step){
+        if(Math.floor(H.stride*2)!==step){
           step=Math.floor(H.stride*2)
-          const foot=H.bonePos('Foot'+(step%2?'R':'L'))
-          this.burst(foot.setY(.035),3,[0xe6dabe,0xb5ab96],back?1:-1,.52,.044,1)
+          this.plantStep(H,step,back)
         }
         if (F && F === this.foe && !F.dead) {
           if (!leapt && phase > 0 && !this.lite && F.clips.jump) {
             leapt = true
             F.play('jump', {loop:false, fade:.07, speed: F.clips.jump.duration / (ms * .00056)})
           }
-          if (leapt && phase >= 1 && F.current?.getClip().name === 'jump') F.play('run', {fade:.08})
-          F.root.position.y = arc * .22 + hop * .04
+          if (leapt && phase >= 1 && F.current?.getClip().name === 'jump') {
+            F.play('run', {fade:.08})
+            this.tread(true,1.08)
+          }
+          const pawPhase=Math.abs(dist*e)/.47, beat=Math.floor(pawPhase)
+          if(beat!==paw&&arc<.04)this.tread(true,.73,beat%2?-1:1)
+          paw=beat
+          const spring=Math.abs(Math.sin(Math.PI*pawPhase))*Math.min(1,(1-t)*7)
+          F.root.position.y = arc * .22 + spring * .042
         }
       })
       if(this.inCombat||this.hero!==H){H.root.rotation.y=yaw0;break}
@@ -1330,6 +1386,22 @@ export class Stage3D {
   }
 
   /* ---------- choreography ---------- */
+  private rush?:{actor:Actor;x:number;distance:number;step:number}
+  private lastTread=[-Infinity,-Infinity]
+  private tread(foe=false,force=1,side=1) {
+    if(!this.visible||document.hidden)return
+    const n=Number(foe),now=performance.now()
+    if(now-this.lastTread[n]<(force>1.1?55:82))return
+    this.lastTread[n]=now
+    footfall(foe,force,side,!['forest','camp','pines','mill','snow'].includes(this.themeId))
+  }
+  private plantStep(H:Actor,step:number,back=false){
+    this.tread(false,back?.87:1,step%2?1:-1)
+    if(!this.lite&&H.rigged){
+      const foot=H.bonePos('Foot'+(step%2?'R':'L'))
+      this.burst(foot.setY(.035),3,[0xe6dabe,0xb5ab96],back?1:-1,.52,.044,1)
+    }
+  }
   private actionId=0
   private inCombat=false
   private revivePending=false
@@ -1424,8 +1496,10 @@ export class Stage3D {
         const point=root.position.clone();point.x-=dir*.14;point.y+=hero?.64:.31
         this.burst(point,3,fiery,-dir,.84,.042,.52)
       }
+      if(!hero&&!reduced&&!ko&&t===1&&landed)this.tread(true,.71,-1)
       if(u===1&&!landed){
         landed=true
+        this.tread(!hero,heavy?1.64:1.35)
         actor.jelly?.kick(heavy?-8:-6.6,heavy?4.8:3.3)
         if(!hero)specialSound('',true)
         this.shake(hero?.035:heavy?.105:.065,hero?115:170,-dir)
@@ -1502,7 +1576,7 @@ export class Stage3D {
         const valid=!cancel&&alive()&&this.hero===H&&this.foe===F
         if(valid){
           const feet=H.rigged?Math.min(H.bonePos('FootL').y,H.bonePos('FootR').y):0
-          const stand=H.rigged?H.root.position.y+(H.ankleHeight??.053)*H.baseScale-feet:0
+          const stand=H.drive>0?0:H.rigged?H.root.position.y+(H.ankleHeight??.053)*H.baseScale-feet:0
           H.followPitch=cut.place(stand)
           if(cut.progress<1)return
           this.impact(cut.surface,tint,heavy,1)
@@ -1523,12 +1597,18 @@ export class Stage3D {
     const token=++this.actionId
     this.inCombat=true
     try { await this.strikeAnim(crit,ko) } finally {
-      if(token===this.actionId){this.inCombat=false;this.zoomTo=0;this.advance(ko?2:1)}
+      if(token===this.actionId){
+        this.inCombat=false;this.zoomTo=0
+        if(this.rush){this.rush.actor.drive=0;this.rush=undefined}
+        if(ko)void this.advance(1)
+        else if(this.scroll>RUN_LEN-12){const id=this.themeId;this.themeId='';void this.setTheme(id)}
+      }
     }
   }
   private async strikeAnim(crit: boolean, ko: boolean) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
+    this.sweep?.(true)
     H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home);F.root.scale.setScalar(F.baseScale); F.root.rotation.z = 0
     const ranged = H.rigged && H.style !== 'sword'
     const kind=this.skill()
@@ -1538,7 +1618,15 @@ export class Stage3D {
     const element=this.element()
     const tint = element!==kind?this.heroFx:crit ? (this.heroFx||0xffd60a) : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
     this.readyTarget = 0; if (H.rigged) this.zoomTo = 1
-    H.play('crouch', { loop: false, fade: 0.05 })
+    H.drive=H.stride=0
+    this.rush={actor:H,x:this.scroll+H.home.x,distance:0,step:-1}
+    let spent=0
+    const travel=(x:number)=>{
+      this.scroll+=x-spent;this.dist+=x-spent;spent=x
+      this.world.position.x=-this.scroll
+    }
+    H.play(H.rigged?'crouch':'sprint', { loop: !H.rigged, fade: 0.05 })
+    F.play(F.clips.run?'run':'walk',{fade:.09})
     const aerial=ranged&&crit&&!this.lite&&['tide','frost','void','flare'].includes(kind)
     if(crit){
       if(!this.lite)this.elements.charge(element,this.tipPos(H))
@@ -1548,9 +1636,17 @@ export class Stage3D {
     }
     const dance=crit&&H.sol
     if(H.sol)H.sol.progress=0
-    const windup=dance?(this.lite?680:1020):crit?195:ranged?112:125
-    await this.tween(H.limp?Math.max(windup,220):windup,t=>{
-      H.root.position.x=H.home.x-(ranged?.08:.18)*ease.out(t)
+    const windup=dance?(this.lite?680:1020):crit?258:ranged?236:213
+    const ramp=THREE.MathUtils.smoothstep
+    let paw=0
+    await this.tween(windup,t=>{
+      if(!alive())return
+      const w=dance?ramp(t,0,.26):t*t*(2-t)
+      H.drive=ramp(t,0,dance?.12:.38)*(dance||aerial?1-ramp(t,.12,.43):1)
+      H.root.position.x=H.home.x+(ranged?.22:.32)*w
+      travel((ranged?.63:.42)*w)
+      const step=Math.floor(spent/.42)
+      if(step!==paw){this.tread(true,.70,-1);paw=step}
       if(aerial)H.root.position.y=.36*ease.inOut(t)
       if(dance){
         dance.progress=.67*t
@@ -1625,18 +1721,28 @@ export class Stage3D {
     if (!alive()) return
     F.play('hurt', { loop: false, fade: 0.03, speed: 1.4 })
     this.shake(ko ? 0.16 : crit ? 0.1 : 0.05, ko ? 340 : crit ? 240 : 130, 1)
+    if(!aerial&&!dance&&H.root.position.y<.045)this.tread(false,1.19)
     const flight=this.launch(F,1,crit,ko,alive)
     const back = H.root.position.x - H.home.x, side=H.root.position.z-H.home.z
     H.special=''
-    const lift=H.root.position.y
-    await this.tween(dance?510:ranged?300:365,t=>{
-      if(dance)dance.progress=.67+.33*t
+    const lift=H.root.position.y,approach=spent
+    if(!H.rigged)H.play('sprint',{fade:.10})
+    // Carry the attack through the target. Move the floor farther than
+    // the screen-space recovery so the planted foot never runs backwards.
+    await this.tween(this.lite?392:dance?510:ranged?586:528,t=>{
       if(!alive())return
-      const k=ease.inOut(t)
+      if(dance)dance.progress=.67+.33*t
+      const k=t+t*t-t*t*t
+      travel(approach+(RUN_STEP-approach)*k)
+      H.drive=(1-ramp(t,.61,1))*(dance?0:aerial?ramp(t,.29,.69):1)
       H.root.position.set(H.home.x+back*(1-k),lift*(1-k),H.home.z+side*(1-k))
     })
     if (!alive()) return
     if(H.sol)H.sol.progress=0
+    this.rush=undefined;H.drive=0
+    H.play('idle',{fade:.16})
+    this.tread(false,.81,-1)
+    this.cue('step')
     await flight; if (!alive()) return
     if (ko) {
       const k = this.head(F)
@@ -1756,6 +1862,8 @@ export class Stage3D {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run
     if(H.sol)H.sol.progress=0
+    this.rush=undefined;H.drive=0
+    this.sweep?.(true)
     H.special='';this.heroInFlight=false;H.floorBlend=H.contact=H.tuck=H.trail=0;this.revivePending=false;this.flightX=this.flightY=0
     H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home);F.root.scale.setScalar(F.baseScale)
     const reach = F.home.x - H.home.x - 0.95
@@ -1767,13 +1875,14 @@ export class Stage3D {
     if (!alive()) return
     this.cue('whoosh')
     await this.tween(85, t => { F.root.position.x = F.home.x + 0.2 - (reach + 0.2) * ease.in(t); F.root.position.y = 0.35 * (1 - t) }); if (!alive()) return
+    this.tread(true,1.23)
     const at = this.head(H)
     if (blocked) { // the shield takes it: bright blue burst, monster bounces off
       this.cue('impact'); this.cue('blocked')
       this.shieldPulse = 1; this.ring(at, 0x7fdcff); this.burst(at, 14, [0x7fdcff, 0xffffff], 1, 2.2)
       this.shake(0.04, 140, 1)
       await this.tween(380, t => { F.root.position.y = this.lite ? 0 : .38 * 4 * t * (1-t); F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
-      if (alive()) F.play('idle', { fade: 0.2 })
+      if (alive()) {this.tread(true);F.play('idle', { fade: 0.2 })}
       return
     }
     if(!this.lite)this.elements.hit('counter',at,false,false)
@@ -1787,6 +1896,7 @@ export class Stage3D {
     const flight=this.launch(H,-1,false,false,alive)
     await this.tween(320, t => { F.root.position.y = this.lite ? 0 : .25 * 4*t*(1-t); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
     if (!alive()) return
+    this.tread(true,.96,-1)
     await flight; if(!alive()) return
     if(this.revivePending){this.cue('revive');this.heal(true);this.revivePending=false}
     if(!alive())return
@@ -1810,6 +1920,18 @@ export class Stage3D {
     if (this.hero && this.foe) this.hero.aim = this.head(this.foe)
     const cutting=this.hero?.cut
     if(cutting)cutting.progress=Math.min(1,cutting.progress+live/cutting.duration)
+    // Include the sword lunge and camera travel in the same stride clock.
+    const r=this.rush
+    if(r&&r.actor===this.hero){
+      const H=r.actor,x=this.scroll+H.root.position.x
+      r.distance+=Math.max(0,x-r.x);r.x=x
+      H.stride=r.distance/(H.rigged?1.1*H.baseScale:1.2)
+      const beat=Math.floor(2*H.stride)
+      if(H.drive>.24&&beat!==r.step&&H.root.position.y<.045){
+        r.step=beat
+        this.plantStep(H,beat)
+      }
+    }
     this.hero?.update(live);this.foe?.update(live)
     this.foe?.jelly?.update(live,this.lite)
     if (this.world) moveLayers(this.world, performance.now() / 1000)
@@ -1825,6 +1947,7 @@ export class Stage3D {
           if (pet.clips[trick]) pet.play(trick, {loop:false, fade:.11})
         }
       } else if (action && !action.isRunning() && ['head-tilt','jump','look-around','wave','sniff'].includes(action.getClip().name)) {
+        if(action.getClip().name==='jump')this.tread(true,.71)
         pet.play('idle', {fade:.15})
       }
     }
@@ -1836,7 +1959,7 @@ export class Stage3D {
       if (this.hero) this.hero.body.position.y = -0.03 * k
       if (this.weapon) this.weapon.rotation.x = THREE.MathUtils.lerp(0.5, W[3] ?? 0.5, k)   // blade tips up in the stance
     }
-    if(!cutting&&this.hero?.edge&&this.hero.rigged&&this.hero.followTime<.32){
+    if(!cutting&&this.hero?.edge&&this.hero.rigged&&!this.hero.drive&&this.hero.followTime<.32){
       const h=this.hero
       const feet=Math.min(h.bonePos('FootL').y,h.bonePos('FootR').y)-(h.ankleHeight??.053)*h.baseScale
       h.root.position.y-=feet*(1-THREE.MathUtils.smoothstep(h.followTime,.05,.32))
@@ -1973,7 +2096,7 @@ export class Stage3D {
     const ratio = Math.min(target, Math.max(1, Math.sqrt(budget / (w * h))))
     this.renderer.setDrawingBufferSize(w, h, ratio)
     this.camera.aspect = w / h
-    const k = Math.max(1, 1.75 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
+    const k = Math.max(1, 1.56 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
   dispose() { cancelAnimationFrame(this.raf); this.run++;this.spawnToken++;this.visible = false; this.flightStep?.(true);this.sweep?.(true);this.sparks.dispose();this.glowProgram.dispose();this.lootProgram.dispose();this.ringGeometry.dispose();for(const p of this.rings)p.m.material.dispose();this.elements.dispose();this.hero?.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
 }

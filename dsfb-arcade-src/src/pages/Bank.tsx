@@ -13,6 +13,7 @@ function read(key:string):Position {
   try {return JSON.parse(localStorage.getItem(key)||'{}')||{}} catch {return {}}
 }
 export default function Bank() {
+  const [toolsOpen,setToolsOpen]=useState(false)
   const [params,change]=useSearchParams()
   const chapter=params.get('chapter'), stage=params.get('stage')
   const scope=chapter||stage||'all'
@@ -70,6 +71,7 @@ export default function Bank() {
     if(battle.s.foeHp<=0)battle.respawn(800,items[next].difficulty)
     else battle.setTier(items[next].difficulty)
     setAnswered(restored); setJump(String(next+1)); setDeck({list:items,index:next}); setRound(n=>n+1)
+    setToolsOpen(false)
     window.scrollTo(0,0)
   }
   function select(unit:string,mixed:boolean) {
@@ -81,8 +83,9 @@ export default function Bank() {
   const done=list.filter(item=>save.stats[item.id]).length
   const unseen=list.findIndex(item=>!save.stats[item.id])
   const title=CHAPTER_LABEL[scope]||STAGES.find(s=>s.id===scope)?.title||'全部题库'
-  return <section className={save.fx==="off"?"bank":"bank expanded"}>
-    <div className="bankRow"><Link to="/">‹ 课程大纲</Link><span>已做 {done} / {list.length} 题</span></div>
+  return <section className={`bank ${save.fx==="off"?"":"expanded"} ${toolsOpen?"toolsOpen":""}`}>
+    <div className="bankRow"><Link to="/">‹ 课程大纲</Link><span>已做 {done} / {list.length} 题</span>
+      <button className="bankToggle" aria-expanded={toolsOpen} onClick={()=>setToolsOpen(v=>!v)}>{toolsOpen?'收起':'选单元 · '+(random?'随机':'顺序')+' ﹀'}</button></div>
     <h1>{title}</h1>
     <div className="bankRow bankTools">
       <select aria-label="选择章节或单元" value={scope} onChange={e=>select(e.target.value,random)}>
@@ -98,7 +101,7 @@ export default function Bank() {
         {unseen>=0 && <button onClick={()=>move(unseen)}>首道未做题</button>}
         {random && <button onClick={()=>move(0,shuffle(list))}>重新洗牌</button>}
       </div>
-      <FightLayout arena={<Arena s={battle.s} chapter={q.chapter} visualOnly note="自由刷题"/>}>
+      <FightLayout questionId={q.id} arena={<Arena s={battle.s} chapter={q.chapter} visualOnly note="自由刷题"/>}>
       <QuestionCard bookmark={key+'-card'} key={round} study q={q} index={index} total={list.length} onAnswered={o=>{
         setAnswered(true)
         if(o.correct)battle.hit(100,battle.s.combo+1)

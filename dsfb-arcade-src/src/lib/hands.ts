@@ -42,7 +42,7 @@ export function fitCuff(body:T.Object3D,id:string,side:string,hand:T.Bone) {
       for(let c=0;c<4;c++)if(skinIndex.getComponent(i,c)===j)weight+=skinWeight.getComponent(i,c)
       if(weight<.22)continue
       p.fromBufferAttribute(position,i).applyMatrix4(basis)
-      const d=p.length(),along=p.dot(axis)
+      const d=p.length(),along=id==='phoenix'&&side==='L'?d:p.dot(axis)
       if(d<.009 || d>.112 || along<-.012)continue
       const k=T.MathUtils.smoothstep(weight,.22,.59)*T.MathUtils.smoothstep(along,-.012,.012)
       p.multiplyScalar(1-k*(1-.009/d)).applyMatrix4(inv)
@@ -114,4 +114,28 @@ export function fitGrip(body:T.Object3D,id:string,side:string,hand:T.Bone) {
     thumb.quaternion.setFromAxisAngle(curl,-k*.26)
     palm.quaternion.setFromAxisAngle(across,k*.06)
   }}
+}
+
+// The red trailing point on Phoenix's cuff is welded to the left arm. Fold
+// that flare against the forearm in bind space. Leave the torso and fingers alone.
+export function fitPhoenixSleeve(body:T.Object3D){
+  body.traverse(o=>{
+    const mesh=o as T.SkinnedMesh
+    if(!mesh.isSkinnedMesh)return
+    if(!mesh.userData.uniqueGrip){mesh.geometry=mesh.geometry.clone();mesh.userData.uniqueGrip=true}
+    const {position:p,skinIndex}=mesh.geometry.attributes
+    const names=mesh.skeleton.bones.map(b=>b.name),smooth=T.MathUtils.smoothstep
+    for(let i=0;i<p.count;i++){
+      const bone=names[skinIndex.getX(i)]
+      if(bone!=='LowerArmL'&&bone!=='UpperArmL')continue
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+      const dist=.79*(y-.32)-.61*(z+.30)
+      const amount=smooth(dist,.005,.054)*smooth(-z,.211,.339)*smooth(y,.21,.286)
+      if(!amount)continue
+      const a=amount*.90
+      p.setXYZ(i,x*(1-.65*a),y-a*(y-.292),z-a*(z+.30))
+    }
+    p.needsUpdate=true
+    mesh.geometry.computeVertexNormals()
+  })
 }

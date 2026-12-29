@@ -90,6 +90,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       <div className="qmeta flex flex-wrap gap-2 items-center mb-3">
         <span className="badge text-[var(--cyan)]">{index + 1}/{total}</span>
         <span className="badge text-[var(--muted)]">{CHAPTER_LABEL[q.chapter]}</span>
+        {q.zh && <button className="quickTranslate" aria-label="中文翻译" aria-expanded={zh} onClick={()=>setZh(!zh)}>{zh?'收起中文':'中文翻译'}</button>}
         <details className="qinfo"><summary>题目详情</summary><div>{KIND_LABEL[q.kind]} · 
         <span className={`badge ${q.difficulty === 3 ? 'text-[var(--violet)]' : 'text-[var(--muted)]'}`}>{'★'.repeat(q.difficulty)}{q.difficulty === 3 ? ' BOSS' : ''}</span>
         <span className="badge text-[var(--muted)]">{q.origin === 'past_exam' ? '往年真题' : '生成题'}</span></div></details>
@@ -98,7 +99,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       {save.hp.value <= 0 && !revive && !study && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">♥ 0 / 5</span> 当前没有爱心。答对一题即可恢复 1 颗，下一题起继续计分。</div>}
       <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}><MathText text={q.q}/></h2>
       <SourceFigure q={q}/>
-      {q.zh && <div className="mb-4">
+      {q.zh && <div className="translation mb-4">
         <button className="btn sm" aria-expanded={zh} onClick={() => setZh(!zh)}>{zh ? '收起中文' : '中文翻译'} <span className="text-[var(--muted)]">T</span></button>
         {zh && <p className="mt-2 mb-0 pl-3 border-l-2 border-[var(--cyan)] text-[15px] leading-relaxed text-[var(--muted)]"><MathText text={q.zh}/></p>}
       </div>}
@@ -127,7 +128,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       {done && <div className="mt-3"><NoteBox ref={note} q={q} wrong={sel !== q.answer} /></div>}
       {done && q.slide && <details className="mt-3" open={!!q.verified || !!q.img}>
         <summary className="cursor-pointer px text-[14px] text-[var(--cyan)]">📄 {q.id.startsWith('scenario-')?'相关知识':'课件原页'} p.{q.source_page}</summary>
-        <a href={SITE + q.slide} target="_blank" rel="noreferrer"><img src={SITE + q.slide} alt={`课件第 ${q.source_page} 页`} loading="lazy" className="block max-w-full mt-2 rounded-xl border border-[var(--line)]" /></a>
+        <a href={SITE + q.slide} target="dsfb-course-review" referrerPolicy="no-referrer"><img src={SITE + q.slide} alt={`课件第 ${q.source_page} 页`} loading="lazy" className="block max-w-full mt-2 rounded-xl border border-[var(--line)]" /></a>
       </details>}
       {done && <Review q={q} choice={sel} />}
     </motion.article>

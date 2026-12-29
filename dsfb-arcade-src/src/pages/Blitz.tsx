@@ -107,7 +107,7 @@ export default function Blitz() {
     </section>
   )
   return (
-    <FightLayout arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note={`每只怪 ${FOE_HP} HP`} />}>
+    <FightLayout questionId={q?.id} arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note={`每只怪 ${FOE_HP} HP`} />}>
     {history.review??<motion.section animate={shake} className={`frame ${warn ? 'red' : 'green'} p-5 relative`}>
       <Float {...fx} />
       <div className="mb-3">{!flash&&history.previous}</div>

@@ -271,23 +271,11 @@ footer{font-size:12px!important}footer a{color:inherit;text-decoration:none}
  .quiz h2{font-size:17px;font-weight:570}.quiz .grid.gap-3{gap:9px}
  .opt{padding:12px;background:var(--panel);font-size:15px;gap:11px}
  .qactions{margin-top:16px;gap:9px}.qactions .btn{min-height:46px}.qactions .btn:first-child{flex:1}
- .fight{gap:4px}.fight>div:first-child>div:first-child:not(.quiz){font-size:12px}
- .fight .arena .stage.stage3d{min-height:162px}
  .qinfo>div{left:-60px}.quiz button[aria-expanded] span{display:none}
  .btn.sm{min-height:38px}
 }
 @media(max-width:360px){.brand span{display:none}.quick{gap:11px}.qmeta{gap:7px}.practiceForm{padding:14px}}
 
-@media(max-width:760px){
- .fight:has(.opt.right) {display:flex;flex-direction:column;align-items:stretch}
- .fight:has(.opt.right)>div:first-child,.fight:has(.opt.right) .quiz {display:contents}
- .fight:has(.opt.right) .progressTrack{display:none}
- .fight:has(.opt.right) .qactions~*{order:2}
- .fight:has(.opt.right) aside{order:1;margin:10px 0}
- .fight .arena .stage.stage3d{min-height:0}
- .arena .shopbar .btn.sm{min-height:30px}
- .fight .arena{height:clamp(225px,31vh,270px)!important}
-}
 
 .opt{color:var(--text);transition:transform .12s}
 .opt.right{background:color-mix(in srgb,var(--green) 11%,var(--panel))}
@@ -327,7 +315,7 @@ footer{font-size:12px!important}footer a{color:inherit;text-decoration:none}
 
 .bank.expanded{max-width:100%}
 .bank .fight aside{min-width:0}
-@media(max-width:760px){.bank .fight:has(.opt.right) .bankFoot{order:3}.bankFoot{width:100%}}
+@media(max-width:760px){.bankFoot{width:100%}}
 
 /* Course figures crop the original slide. Expressions may scroll within a choice. */
 .courseFigure {margin:.75rem 0 1.15rem; display:grid; gap:.45rem; justify-items:start; min-width:0}
@@ -345,3 +333,114 @@ footer{font-size:12px!important}footer a{color:inherit;text-decoration:none}
 .opt>span:last-child {max-width:100%;overflow-wrap:anywhere}
 .katex .base,.katex .strut,.katex span{overflow-wrap:normal;word-break:normal}
 @media (max-width:550px){.mathBlock .katex{font-size:1em}.courseFigure svg{max-width:100%}}
+
+/* Compact, persistent battle window. The question and feedback always stay in document order. */
+.arenaAction,.quickTranslate,.bankToggle{display:none}
+@media (width < 64rem){
+ html:has(.fight){scroll-padding-top:calc(clamp(136px,19svh,188px) + 10px)}
+ html:has(.fight .arenaFolded){scroll-padding-top:46px}
+ .fight{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ .fight>.battlePane{position:sticky;top:0;order:-1;z-index:16;background:var(--bg);padding-bottom:3px}
+ .fight .arena{height:clamp(136px,19svh,188px)!important;border-radius:10px;overflow:hidden}
+ .fight .battleMeters{height:34px;padding:0 2px 0 10px;align-items:center;gap:6px;flex-shrink:0}
+ .battleMeters>div{min-width:0;gap:3px}
+ .battleMeters>div>span{font:600 10px/1.1 var(--read);white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+ .battleMeters>.px{font-size:10px;letter-spacing:0}
+ .battleMeters .bar{height:4px!important}
+ .arenaAction{display:grid;place-items:center;min-width:34px;height:34px;color:var(--muted);cursor:pointer}
+ .arenaAction+.arenaAction{margin-left:-6px}
+ .arenaAction[aria-label="战斗商店"][aria-expanded=true]{color:var(--cyan)}
+ .fight .arena .stage.stage3d{min-height:0;border-top:0}
+ .fight .stage3d canvas{touch-action:pan-y!important}
+ .fight .arena .stage3d .view-tip{font-size:11px;bottom:4px;right:5px;padding:4px 8px;opacity:.9;border-radius:6px}
+ .fight .battleCaption,.fight .shopbar,.fight .scene-tag{display:none}
+ .fight .arena.showShop .battleCaption,.fight .arena.showShop .shopbar{position:absolute;inset:auto 0 0;display:flex;align-items:center;z-index:7;background:var(--panel);margin:0}
+ .fight .arena.showShop .battleCaption{bottom:48px;min-height:31px;font-size:11px;gap:6px;padding:3px 9px}
+ .fight .arena.showShop .shopbar{height:48px;gap:4px;border-top-width:1px}
+ .fight .shopbar .btn.sm{padding:4px 6px;font-size:11px;min-height:37px}
+ .fight .shopbar .px{font-size:11px}
+ .fight .arena.arenaFolded{height:36px!important}
+ .fight .arenaFolded .stage{visibility:hidden}
+ .fight:has(textarea:focus)>.battlePane{position:static}
+ .fight .arena .stage3d :is(.loot,.bubble){font-size:11px;top:4px;padding-block:2px}
+ .fight .arena .stage3d .loot img{width:20px;height:20px}
+}
+@media(max-width:760px){
+ body:has(.questionPane) .shell{height:46px}
+ main:has(.questionPane){padding:8px 12px 20px!important}
+ .practiceActions{margin:0 0 5px;flex-wrap:nowrap;font-size:12px;gap:6px}
+ .practiceActions .btn.sm,.questionPane>.flex.mb-3 .btn.sm{padding:5px 9px;min-height:34px;font-size:12px;white-space:nowrap}
+ .repeatChapter{display:none}
+ .questionPane .quiz{padding:5px 0 0}
+ .questionPane .qmeta{flex-wrap:nowrap;min-height:35px;gap:10px;margin-bottom:4px}
+ .qmeta>.badge:nth-child(2){min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .qmeta>*:not(:nth-child(2)){white-space:nowrap;flex-shrink:0}
+ .qmeta .qinfo>div{white-space:normal;left:auto;right:-48px}
+ .qmeta .btn.sm,.quickTranslate,.qmeta summary{font-size:12px;min-height:34px;display:inline-flex;align-items:center;cursor:pointer}
+ .quickTranslate{color:var(--cyan);margin-left:auto}
+ .quickTranslate~.btn.sm{margin-left:0}
+ .translation>button.btn.sm,.translation:not(:has(p)){display:none}
+ .questionPane .quiz h2,.questionPane .translation{margin-bottom:10px;line-height:1.45}
+ .questionPane .quiz h2{font-size:16.5px}
+ .questionPane .grid.gap-3{gap:7px}
+ .questionPane .opt{padding:8px 10px;gap:9px;line-height:1.45;font-size:15px;min-height:45px}
+ .questionPane .opt .key{width:22px;height:22px;line-height:22px;flex-basis:22px}
+ .questionPane .qactions{margin-top:11px}
+ .questionPane .qactions .btn{min-height:44px}
+ .questionPane .frame.p-5:not(.quiz){padding:12px}
+ .questionPane .frame.p-5>.mb-3{margin-bottom:5px}
+ .questionPane .frame.p-5>.bar{margin-bottom:10px}
+ .bankToggle{display:block;color:var(--cyan);min-height:34px}
+ .bank:has(.questionPane)>.bankRow:first-child{gap:6px;font-size:12px;margin-bottom:5px}
+ .bank:has(.questionPane):not(.toolsOpen)>:is(h1,.bankTools,.bankJump){display:none}
+ .bank:has(.questionPane) h1{font-size:17px;margin:6px 0}
+ .bankFoot{padding:6px 0 calc(6px + env(safe-area-inset-bottom));gap:5px}
+ .bankFoot .btn{font-size:13px;padding:7px 10px}
+}
+@media(max-width:360px){
+ .questionPane .qmeta{gap:6px}
+ .practiceActions>span{display:none}
+ .fight .shopbar .btn.sm{padding:3px}
+}
+@media (width < 64rem) and (max-height:510px){
+ .fight .arena{height:clamp(92px,27svh,126px)!important}
+ html:has(.fight){scroll-padding-top:calc(27svh + 10px)}
+}
+
+/* Keep a readable measure for the question and use the rest for combat. */
+@media(min-width:64rem){
+ body:has(.fight){--studyW:1860px;--gutter:clamp(16px,1.8vw,36px);--studyCol:clamp(526px,47%,788px)}
+ body:has(.fight) :is(.shell,main,footer){max-width:var(--studyW);padding-inline:var(--gutter)}
+ body:has(.fight) .shell{height:54px}
+ main:has(.fight){padding-block:16px 20px}
+ .fight{grid-template-columns:var(--studyCol) minmax(0,1fr);gap:clamp(14px,1.45vw,28px)}
+ .fight>.battlePane{position:sticky;top:14px;container-type:inline-size}
+ .fight .arena{height:clamp(345px,calc(65cqw + 100px),calc(100svh - 92px))!important}
+ .fight .battleMeters{padding:10px 16px 0;gap:14px}
+ .fight .battleMeters .bar{height:7px!important}
+ .fight .battleCaption{padding:0 16px 7px;font-size:12px}
+ .fight .shopbar{gap:12px;padding:5px 13px;background:var(--panel);border-top-width:1px}
+ .fight .shopbar .btn{min-height:32px;padding:4px 11px}
+ .fight .shopbar .btn:disabled{opacity:.68}
+ .fight .practiceActions{margin:0 0 9px;gap:10px}
+ .fight .questionPane .quiz{padding:14px clamp(16px,1.4vw,25px) 18px}
+ .fight .qmeta{gap:14px;min-height:31px;margin-bottom:10px}
+ .fight .quickTranslate{display:inline-flex;align-items:center;min-height:31px;cursor:pointer;color:var(--cyan);font-size:13px;margin-left:auto}
+ .fight .quickTranslate~.btn.sm{margin-left:0}
+ .fight .translation>button.btn.sm,.fight .translation:not(:has(p)){display:none}
+ .fight .quiz h2{margin-bottom:15px;line-height:1.5}
+ .fight .quiz .grid.gap-3{gap:9px}
+ .fight .questionPane .opt{padding:10px 13px;gap:11px;line-height:1.48;min-height:47px}
+ .fight .qactions{margin-top:16px;gap:10px}
+ .fight .qactions>.btn{min-height:42px}
+ .bank.expanded:has(.fight){display:grid;grid-template-columns:var(--studyCol) minmax(0,1fr);column-gap:clamp(14px,1.45vw,28px);row-gap:7px;align-items:center}
+ .bank.expanded>.fight{grid-column:1/-1;margin-top:6px}
+ .bank.expanded:has(.fight)>h1{grid-area:1/1;margin:0;font-size:18px}
+ .bank.expanded:has(.fight)>.bankRow:first-child{grid-area:1/2;justify-content:flex-end;gap:22px}
+ .bank.expanded .bankJump{margin:0}
+ .bank.expanded .bankJump form{margin-right:auto}
+ .bank.expanded .bankTools{flex-wrap:nowrap}
+ .bank.expanded .bankTools select{height:39px;padding:4px 10px}
+ .bank.expanded .bankFoot{padding:8px 0}
+ .bank.expanded .orderTabs{padding:4px}
+}

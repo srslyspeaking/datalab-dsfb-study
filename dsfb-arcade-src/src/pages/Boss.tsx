@@ -100,7 +100,7 @@ export default function Boss() {
     const q = exam[cur], done = ans.filter(a => a !== null).length
     const warn = left <= 600
     return (
-      <FightLayout arena={<Arena s={battle.s} chapter={q.chapter} visualOnly note="交卷后判分"/>}>
+      <FightLayout questionId={q.id} arena={<Arena s={battle.s} chapter={q.chapter} visualOnly note="交卷后判分"/>}>
       <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_200px]">
         <article className="frame violet p-5">
           <div className="flex justify-between mb-2 flex-wrap gap-2"><span className="px text-[14px] text-[var(--violet)]">Q {cur + 1}/{exam.length}</span><span className="vt text-[14px] text-[var(--muted)]">本题已用 {time[cur] || 0}s</span></div>

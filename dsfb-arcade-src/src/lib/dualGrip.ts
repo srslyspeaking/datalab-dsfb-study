@@ -32,7 +32,11 @@ function glove(kind:'grip'|'support'|'string'|'relaxed', wrist:T.Vector3) {
     finger([[-.011,.010,0],[-.021,.020,.008],[-.021,.035,.016]],.006)
   }else if(kind==='support'){
     // Cup the fore-end. Fingers wrap up its far wall and thumb runs down the near wall.
-    pad(0,(x+.026)/2,(y-.009)/2,(z-.010)/2,.016,.018,.019)
+    const base=V(x,y,z),palm=V(.026,-.009,-.010),axis=palm.clone().sub(base)
+    const bridge=new T.CylinderGeometry(.017,.018,axis.length(),12)
+    bridge.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),axis.normalize()))
+    const mid=base.lerp(palm,.5)
+    pieces[0].push(bridge.translate(mid.x,mid.y,mid.z))
     pad(0,.026,-.009,-.010,.012,.030,.021)
     pad(0,.021,-.001,-.017,.016,.024,.010)
     for(let i=0;i<4;i++){
@@ -80,6 +84,7 @@ export function fitSidearm(frame:T.Group,gun:T.Group,side:Side,blaster:boolean){
 
 export class DualGrip {
   private lift=0
+  turn=0
   private motion=0
   private release=0
   private yaw=-.45
@@ -99,6 +104,7 @@ export class DualGrip {
   private reachForward:number
   private shoulder:T.Vector3
   private depth:number
+  private angle:number
   private height:number
   private outset:number
   constructor(holder:T.Group, built:BuiltWeapon, hands:Record<string,T.Bone>,id:string,weapon:string){
@@ -110,6 +116,7 @@ export class DualGrip {
     this.reachForward=({ivory:.039,visor:.046,phoenix:.057,mielsie:.038,shinobi:.035} as Record<string,number>)[id]??.029
     this.depth=({visor:.043,ivory:.022,sol:.030,phoenix:.046,mielsie:.034,summer:.027,shinobi:.016,bentham:.021,ruby:.022} as Record<string,number>)[id]??.027
     this.outset=({ivory:.023,visor:.019,sol:.022,shinobi:-.012,phoenix:.026,summer:.021,mielsie:.024} as Record<string,number>)[id]??.012
+    this.angle=id==='visor'?.405:this.dancer?.21:.29
     this.height=({shinobi:.003,ruby:.004,summer:.006,phoenix:.029,bentham:.004} as Record<string,number>)[id]??.012
     this.holder=holder
     this.built=built
@@ -213,8 +220,19 @@ export class DualGrip {
       // shoulder pocket by a few millimetres, never translates the gun away.
       const seat=upper.R.clone().addScaledVector(front,this.depth-.004*kick)
         .addScaledVector(right,this.outset).addScaledVector(up,this.height)
-      const pitch=((this.dancer?-.37:-.47)+.06*pump)*(1-raise)+this.pitch*raise+.136*kick+.013*Math.sin(3*this.motion)
-      const roll=-.32-.12*(1-raise)
+      // Pivot the stance to meet the shot line. Solve from the actual butt
+      // and the height of the bore instead of aiming from the torso centre.
+      const ray=aim&&!running?root.worldToLocal(aim.clone()).sub(seat):V(2,0,0)
+      const az=Math.atan2(ray.z,Math.max(.15,ray.x))
+      const bore=this.pad.x-built.tip.position.x*built.obj.scale.y
+      const pitchToTarget=Math.atan2(ray.y,Math.hypot(ray.x,ray.z))-Math.asin(T.MathUtils.clamp(bore/Math.max(.1,ray.length()),-.3,.3))
+      const roll=-.27*(1-raise)
+      const pitch=((-.55+.06*pump)+.012*Math.sin(3*this.motion))*(1-raise)+
+        T.MathUtils.clamp(pitchToTarget,-.54,.48)*raise+.116*kick
+      const desiredYaw=az-Math.sin(roll)*bore/Math.max(.15,Math.hypot(ray.x,ray.z))
+      const cross=this.angle
+      const turn=T.MathUtils.clamp(this.turn+yaw0-desiredYaw-cross,-.37,.64)
+      this.turn+=((running?0:turn*(1-limp))-this.turn)*(1-Math.exp(-dt*24))
       // Rotate about the pad until the palm lies inside the off-arm reach
       // sphere. In plan view this is a circle intersection (law of cosines).
       const base=seat.clone().sub(upper.L)
@@ -223,7 +241,7 @@ export class DualGrip {
       const cos=(r*r-base.lengthSq()-v.lengthSq()-2*base.y*v.y)/
         Math.max(1e-6,2*Math.hypot(base.x,base.z)*Math.hypot(v.x,v.z))
       const limit=Math.atan2(base.z,base.x)-Math.atan2(v.z,v.x)-Math.acos(T.MathUtils.clamp(cos,-1,1))
-      const yaw=Math.min(limit,T.MathUtils.clamp(this.yaw,yaw0-(this.dancer?.17:.34),yaw0-.06))
+      const yaw=Math.min(limit,T.MathUtils.clamp(desiredYaw,yaw0-(this.dancer?.43:.55),yaw0+.12))
       holder.quaternion.copy(orient(yaw,pitch,roll))
       pos.copy(seat).sub(this.pad.clone().applyQuaternion(holder.quaternion))
     }
@@ -256,8 +274,8 @@ export class DualGrip {
       const target=root.localToWorld(wrist[s])
       const pole=right.clone().multiplyScalar(s==='R'?(bow?1.38:1.04):-.74).addScaledVector(up,bow&&s==='L'?-.47:-1)
         .addScaledVector(front,-.40).transformDirection(root.matrixWorld)
-      if(!bow&&s==='L')pole.copy(right).multiplyScalar(-1.6).addScaledVector(up,(this.dancer?.85:-.42)-.9*limp)
-        .addScaledVector(front,.14-.58*limp).transformDirection(root.matrixWorld)
+      if(!bow&&s==='L')pole.copy(right).multiplyScalar(this.dancer?-1.35:-1.6).addScaledVector(up,(this.dancer?-1.2:-.42)-.9*limp)
+        .addScaledVector(front,(this.dancer?.47:.14)-.58*limp).transformDirection(root.matrixWorld)
       if(this.fitted&&bow)pole.set(-.36,-.43,s==='L'?-1:1).transformDirection(root.matrixWorld)
       reach(s,target,pole)
       const hand=bones['Hand'+s],g=this.gloves[s]

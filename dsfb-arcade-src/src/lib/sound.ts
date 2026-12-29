@@ -26,6 +26,7 @@ export function sfx(name: keyof typeof SEQ | string) {
   const seq = SEQ[name]; if (!seq) return
   try {
     ctx = ctx || new AudioContext()
+    if(ctx.state==='suspended')void ctx.resume().catch(()=>{})
     let t = ctx.currentTime
     for (const [f, d, type = 'square', g = 0.05] of seq) {
       const o = ctx.createOscillator(), v = ctx.createGain()
@@ -87,4 +88,25 @@ export function specialSound(kind:string,landing=false) {
       sq(c,t+.18,kind==='cleave'?410:1020,.36,.065,132,'triangle')
     }
   } catch { /* browser audio unavailable */ }
+}
+
+// Short contact transients. The sole arrives first, followed by a lighter
+// heel tap. Jelly creatures compress with a softer, lower, pitched bounce.
+export function footfall(foe:boolean,force=1,side=1,hard=false){
+  if(muted||document.hidden||(!ctx&&navigator.userActivation&&!navigator.userActivation.hasBeenActive))return
+  try{
+    const c=ctx??(ctx=new AudioContext())
+    if(c.state!=='running')return
+    const t=c.currentTime,p=1+side*.046,g=Math.min(1.7,force)
+    if(foe){
+      sq(c,t,171*p,.115,.104*g,57,'sine')
+      sq(c,t+.019,98*p,.091,.054*g,227*p,'triangle')
+      noise(c,t,.075,.09*g,'lowpass',810,225)
+    }else{
+      sq(c,t,139*p,.081,.099*g,48,'triangle')
+      noise(c,t,.065,.115*g,'bandpass',hard?1710:1030,390)
+      sq(c,t+.024,(hard?1410:936)*p,.032,.048*g,399,'triangle')
+      noise(c,t+.023,.037,.087*g,'highpass',2600,1060)
+    }
+  }catch{ /* audio may be unavailable */ }
 }

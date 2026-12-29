@@ -139,7 +139,7 @@ export default function Hunter() {
   )
   const warn = (stage === 'find' && findLeft <= 50) || (stage === 'answer' && ansLeftView <= 50)
   return (
-    <FightLayout arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note="命中一次扣 100 HP" />}>
+    <FightLayout questionId={q?.id} arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note="命中一次扣 100 HP" />}>
     {history.review??<motion.section animate={shake} className="frame amber p-5 relative">
       <Float {...fx} />
       <div className="mb-3">{history.previous}</div>

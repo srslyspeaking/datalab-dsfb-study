@@ -33,7 +33,7 @@ export default function Graveyard() {
   const due = all.filter(g => g.due <= Date.now())
   const byTag = useMemo(() => Object.fromEntries(ERROR_TAGS.map(t => [t.id, all.filter(g => g.tag === t.id).length])), [all])
 
-  if (run && i < run.length && QMAP[run[i]]) return <FightLayout arena={<Arena s={battle.s} chapter={QMAP[run[i]].chapter} note="复活的错题" />}>
+  if (run && i < run.length && QMAP[run[i]]) return <FightLayout questionId={run[i]} arena={<Arena s={battle.s} chapter={QMAP[run[i]].chapter} note="复活的错题" />}>
     <div className="flex items-center mb-3">{!history.viewing&&history.previous}<button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`}
       onClick={() => { if (ready || confirm(`还有 ${run.length - i} 题没复活，现在就结束？`)) { setI(run.length) } }}>🏁 结算{ready ? ' ▶' : ''}</button></div>
     {history.review??<QuestionCard key={i} bookmark="dsfb-card-review" revive q={QMAP[run[i]]} index={i} total={run.length} onTag={battle.taunt} onSettleReady={setReady}

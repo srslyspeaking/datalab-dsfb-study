@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, ChevronUp, ShoppingBag } from 'lucide-react'
 import { pickFoe, type Tier } from '../lib/foes3d'
 import { THEMES, themeForChapter, FOOD_BY_ID, HERO_BY_ID, WEAPON_BY_ID, THEME_BY_ID } from '../lib/themes'
 import type { Stage3D } from '../lib/stage3d'
@@ -48,6 +49,8 @@ const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
 export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly?:boolean; s: BattleState; warn?: boolean; note?: string; chapter?: string }) {
   const { save, setChp, buy } = useStore()
   const fx = save.fx
+  const [folded,setFolded]=useState(false)
+  const [shopOpen,setShopOpen]=useState(false)
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), stage = useRef<Stage3D | null>(null)
   const [pops, setPops] = useState<Pop[]>([])
   const [bubble, setBubble] = useState<{ id: number; text: string } | null>(null)
@@ -74,7 +77,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
   useEffect(() => { const f = () => { blockedAt.current = Date.now() }; window.addEventListener('pdbm-shield', f); return () => window.removeEventListener('pdbm-shield', f) }, [])
   // picking an answer puts the hero in battle stance
-  useEffect(() => { const f = () => stage.current?.setReady(true); window.addEventListener('pdbm-ready', f); return () => window.removeEventListener('pdbm-ready', f) }, [])
+  useEffect(() => { const f = () => {setShopOpen(false);stage.current?.setReady(true)}; window.addEventListener('pdbm-ready', f); return () => window.removeEventListener('pdbm-ready', f) }, [])
   const pendingLoot = useRef<string[]>([])
   // the scene changes together with the monster (not on every question), so fast modes don't flicker between places
   const [shown, setShown] = useState(theme.id)
@@ -162,6 +165,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   useEffect(() => {
     const ev = s.event, st = stage.current
     if (ev.id === 0 || fx === 'off' || !st) return
+    setShopOpen(false)
     if(ev.kind==='crit' || (ev.kind==='ko' && s.combo>0 && s.combo%2===0 && ev.text!=='K.O.')){
       const moves:Record<string,string>={alf:'过载齐射',bentham:'月弧十字',summer:'潮汐回响',merc:'裂地斩',queen:'暗星坠落',ruby:'绯红断刃',maid:'脉冲连射',neon:'霓光交错',shinobi:'影切',snowqueen:'冰晶风暴',mielsie:'雪莓星雨',sol:'流光花舞',ivory:'绯樱月华',visor:'白夜连射',phoenix:'焰羽',sorceress:'流火',bunny:'王牌星阵'}
       setBubble({id:Date.now(),text:moves[hero.id]||'破阵'})
@@ -185,13 +189,15 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const chp = save.chp ?? CHP_MAX, gold = save.gold || 0, shields = save.shield || 0
   const tryBuy = (it: ShopItem) => { if (!buy(it)) { sfx('wrong'); return } if (it !== 'shield') { stage.current?.heal(true); setPops(p => [...p.slice(-3), { id: Date.now(), text: it === 'elixir' ? '满血！' : '+40 HP', cls: 'heal', side: 'hero' }]) } }
   return (
-    <section aria-label="battle" className={`arena frame ${boss ? 'violet' : ''} ${fx === 'lite' ? 'lite' : ''}`} style={{ height: 'clamp(250px, 34vh, 320px)' }}>
-      <div className="flex items-end gap-3 px-3 pt-2">
+    <section aria-label="battle" className={`arena frame ${folded?"arenaFolded":""} ${shopOpen?"showShop":""} ${boss ? 'violet' : ''} ${fx === 'lite' ? 'lite' : ''}`} style={{ height: 'clamp(250px, 34vh, 320px)' }}>
+      <div className="battleMeters flex items-end gap-3 px-3 pt-2">
         <Bar label={`${hero.en} ${Math.round(chp)}/${CHP_MAX}`} v={chp} max={CHP_MAX} color="var(--green)" />
         <span className={`px text-[16px] ${down ? 'text-[var(--red)] blink' : 'text-[var(--amber)]'}`}>{down ? 'K.O.' : 'VS'}</span>
         <Bar label={`${foeInfo.name}${boss ? ' · BOSS' : ''}`} v={shownHp} max={s.foeMax} color={boss ? 'var(--red)' : 'var(--amber)'} right />
+        <button className="arenaAction" aria-label="战斗商店" aria-expanded={shopOpen} onClick={()=>{setFolded(false);setShopOpen(!shopOpen)}}><ShoppingBag size={16}/></button>
+        <button className="arenaAction" aria-label={folded?'展开战斗':'收起战斗'} aria-expanded={!folded} onClick={()=>{setShopOpen(false);setFolded(!folded)}}>{folded?<ChevronDown size={17}/>:<ChevronUp size={17}/>}</button>
       </div>
-      <div className="flex justify-between px-3 mt-1 vt text-[13px] text-[var(--muted)]">
+      <div className="battleCaption flex justify-between px-3 mt-1 vt text-[13px] text-[var(--muted)]">
         <span>{hero.zh} · {weapon.kind === 'own' ? '自带武器' : weapon.zh}{s.combo > 1 ? <b className="text-[var(--green)]"> COMBO x{s.combo}</b> : ''}</span>
         <span>{note ?? foeName}{s.kos ? ` · KO ×${s.kos}` : ''}</span>
       </div>
