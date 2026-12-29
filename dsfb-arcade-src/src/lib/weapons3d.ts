@@ -30,6 +30,15 @@ export interface BuiltWeapon {
 export function buildWeapon(kind: ProcKind, compact=false): BuiltWeapon {
   const g = new THREE.Group(), tip = new THREE.Object3D()
   const dark = std(0x2b2540, 0.6, 0.35), metal = std(0xc9cfe0, 0.9, 0.25), wood = std(0x8a5a35, 0.1, 0.7)
+  // A full stock ends at the rear face of the rubber pad. The same point
+  // is the rotation pivot for aiming, low ready and recoil.
+  const stock=(start:number)=>{
+    const end=compact?-.195:-.183
+    g.add(box(.026,start-end,.025,wood,-.006,(start+end)/2),
+      box(.041,.060,.026,wood,.008,end+.039),
+      box(.069,.014,.032,dark,.009,end+.007))
+    return end
+  }
   let stringRest:number|undefined
   let arrow: THREE.Object3D | undefined, draw: BuiltWeapon['draw'], hold: BuiltWeapon['hold'] = 'one', butt: number | undefined, fore: number | undefined
   switch (kind) {
@@ -40,10 +49,8 @@ export function buildWeapon(kind: ProcKind, compact=false): BuiltWeapon {
     }
     case 'rifle': {
       g.add(box(0.03, 0.30, 0.026, dark, -0.01, 0.12), cyl(0.008, 0.14, metal, -0.016, 0.33))
-      // A folded carbine stock clears bulky sleeves and breastplates.
-      g.add(compact?box(.018,.092,.012,wood,-.002,.048,.015):box(.026,.078,.024,wood,-.006,-.066))
       g.add(box(0.05, 0.024, 0.02, dark, 0.03, 0.0), box(0.018, 0.08, 0.018, metal, -0.035, 0.12))   // grip, scope
-      tip.position.set(-0.016, 0.4, 0); hold = 'long'; butt = compact?-.03:-.105; fore = compact?.122:.145; break
+      tip.position.set(-0.016, 0.4, 0); hold = 'long'; butt = stock(-.027); fore = compact?.14:.158; break
     }
     case 'blaster': {
       const glow = std(0x7fd8ff, 0.2, 0.3, 0x7fd8ff, 1.4)
@@ -80,7 +87,7 @@ export function buildWeapon(kind: ProcKind, compact=false): BuiltWeapon {
       limb.rotation.set(0, Math.PI / 2, Math.PI / 2 - arc / 2); limb.position.set(0, 0.2 - r, 0)
       g.add(limb)
       const ar = makeArrow(0.18); ar.position.set(-0.02, 0.06, 0); g.add(ar); arrow = ar
-      tip.position.set(-0.02, 0.22, 0); hold = 'long'; butt = -0.07; fore = 0.101; break
+      tip.position.set(-0.02, 0.22, 0); hold = 'long'; butt = stock(-.068); fore = 0.101; break
     }
     case 'staff': {
       const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.04, 0), std(0xff9ed2, 0.2, 0.2, 0xff6fb5, 1.6))

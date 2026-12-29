@@ -9,7 +9,7 @@ const sides:Side[]=['R','L']
 // All distances in fractions of character height. In the weapon frame +X is down,
 // +Y points along the barrel and +Z is the shooter's right. The wrist is the origin
 // of each glove, so a failed reach is visible (and measurable) rather than concealed.
-function glove(kind:'grip'|'support'|'string', wrist:T.Vector3) {
+function glove(kind:'grip'|'support'|'string'|'relaxed', wrist:T.Vector3) {
   const group=new T.Group()
   const pieces:T.BufferGeometry[][]=[[],[],[]]
   const pad=(m:number,x:number,y:number,z:number,a:number,b:number,c:number)=>{
@@ -23,7 +23,14 @@ function glove(kind:'grip'|'support'|'string', wrist:T.Vector3) {
   const {x,y,z}=wrist
   pad(0,x,y,z,.021,.020,.020)
   pad(2,x,y-.007,z,.0213,.0045,.0204)
-  if(kind==='support'){
+  if(kind==='relaxed'){
+    pad(0,0,.015,0,.019,.022,.012)
+    for(let i=0;i<4;i++){
+      const a=i*.0105-.016,end=.061-.002*Math.abs(i-1)-.004*Math.max(0,i-2)
+      finger([[a,.026,0],[a,.041,.002],[a,.050,.009],[a,end,.015]],.0051-i*.00017)
+    }
+    finger([[-.011,.010,0],[-.021,.020,.008],[-.021,.035,.016]],.006)
+  }else if(kind==='support'){
     // Cup the fore-end. Fingers wrap up its far wall and thumb runs down the near wall.
     pad(0,(x+.026)/2,(y-.009)/2,(z-.010)/2,.016,.018,.019)
     pad(0,.026,-.009,-.010,.012,.030,.021)
@@ -60,6 +67,17 @@ function glove(kind:'grip'|'support'|'string', wrist:T.Vector3) {
   return group
 }
 
+// The pivot is the wrist, not the top of the receiver. Both the palm and
+// the gun are children of the same frame throughout recoil and the drop.
+export function fitSidearm(frame:T.Group,gun:T.Group,side:Side,blaster:boolean){
+  const wrist=V(.018,-.032,.021)
+  const hand=glove('grip',wrist)
+  const sign=side==='L'?-1:1
+  hand.scale.z=sign
+  gun.position.set(-wrist.x-(blaster?.030:.021),-wrist.y+(blaster?0:.005),-wrist.z*sign)
+  frame.add(hand)
+}
+
 export class DualGrip {
   private lift=0
   private motion=0
@@ -76,30 +94,46 @@ export class DualGrip {
   private built:BuiltWeapon
   private fitted:boolean
   private dancer:boolean
-  private clearance:number
-  private sleeves:boolean
+  private relaxed:T.Group
+  private pad=V()
+  private reachForward:number
+  private shoulder:T.Vector3
+  private depth:number
+  private height:number
+  private outset:number
   constructor(holder:T.Group, built:BuiltWeapon, hands:Record<string,T.Bone>,id:string,weapon:string){
     this.fitted=id==='ivory'
     this.dancer=id==='phoenix'
-    this.clearance=({ivory:.022,visor:.033,phoenix:.068,shinobi:.035,summer:.024,bentham:.018,alf:.016} as Record<string,number>)[id]??0
-    this.sleeves=id==='mielsie'
+    // In bind space the deltoid thickness and collar angle differ considerably.
+    // Forward travel of the left clavicle lets the elbow pass outside the ribs.
+    this.shoulder=hands.UpperArmL.position.clone()
+    this.reachForward=({ivory:.039,visor:.046,phoenix:.057,mielsie:.038,shinobi:.035} as Record<string,number>)[id]??.029
+    this.depth=({visor:.043,ivory:.022,sol:.030,phoenix:.046,mielsie:.034,summer:.027,shinobi:.016,bentham:.021,ruby:.022} as Record<string,number>)[id]??.027
+    this.outset=({ivory:.023,visor:.019,sol:.022,shinobi:-.012,phoenix:.026,summer:.021,mielsie:.024} as Record<string,number>)[id]??.012
+    this.height=({shinobi:.003,ruby:.004,summer:.006,phoenix:.029,bentham:.004} as Record<string,number>)[id]??.012
     this.holder=holder
     this.built=built
     this.bow=built.hold==='bow'
     const imported=weapon==='stm556'
-    this.fore=(built.fore??0)+(this.dancer&&!imported?.011:0)
-    this.grip=this.bow||built.tip.position.y>.3?0:-.02*built.obj.scale.y
-    if(this.dancer&&!imported)this.sockets.L.z=-.048
-    if(this.sleeves){this.sockets.L.x=.050;if(!this.bow)this.sockets.R.x=.065}
-    if(this.bow)this.sockets.L.set(.009,-.036,-.025)
-    this.gloves={R:glove('grip',V(this.sleeves&&!this.bow?.032:.018,-.032,.021)),L:glove(this.bow?'string':'support',this.sockets.L)}
-    if(imported){
-      this.clearance=({shinobi:.086,phoenix:.096,alf:.024,mielsie:.026,ruby:.026} as Record<string,number>)[id]??.055
-      // Palm pads meet the underside of the vented handguard and the sloped grip.
-      this.sockets.L.x-=.008
-      this.sockets.R.x+=.014
-      this.grip=-.006
+    this.fore=built.fore??0
+    this.grip=imported?-.006:this.bow||built.tip.position.y>.3?0:-.02*built.obj.scale.y
+    if(this.bow){
+      this.sockets.L.set(.009,-.036,-.025)
+    }else{
+      this.pad.set((imported?.019:.009)*built.obj.scale.y,built.butt!,0)
+      // A rubber shoulder pad spans the stock face, including slim stocks
+      // whose rear polygon is narrower than the shoulder seam.
+      const rubber=new T.Mesh(new T.BoxGeometry(.061,.014,.032),new T.MeshStandardMaterial({color:0x332c38,roughness:.88}))
+      rubber.position.copy(this.pad)
+      holder.add(rubber)
+      this.sockets.R.set(imported?.065:.051,this.grip-.032,.021)
+      this.sockets.L.set(imported?.031:.039,this.fore-.050,this.dancer?-.049:-.033)
     }
+    const palmR=V(.018,-.032,.021),palmL=this.bow?this.sockets.L:V(.039,-.050,this.sockets.L.z)
+    this.gloves={R:glove('grip',palmR),L:glove(this.bow?'string':'support',palmL)}
+    this.relaxed=glove('relaxed',V())
+    this.relaxed.visible=false
+    hands.HandL.add(this.relaxed)
     for(const s of sides)hands['Hand'+s].add(this.gloves[s])
     if(!this.bow && !imported){
       // A solid underside and a full-length pistol grip even on shorter characters.
@@ -112,10 +146,19 @@ export class DualGrip {
   }
 
   update(root:T.Object3D,bones:Record<string,T.Bone>,aim:T.Vector3|undefined,dt:number,
-    aiming:boolean,running:boolean,kick:number,tuck:number,reach:(s:Side,target:T.Vector3,pole:T.Vector3)=>void) {
+    aiming:boolean,running:boolean,kick:number,tuck:number,trail:number,limp:number,reach:(s:Side,target:T.Vector3,pole:T.Vector3)=>void) {
     const {holder,built,bow,sockets}=this
     const joint=(n:string)=>root.worldToLocal(bones[n].getWorldPosition(V()))
+    if(!bow)bones.UpperArmL.position.copy(this.shoulder)
     const upper={L:joint('UpperArmL'),R:joint('UpperArmR')}
+    const right=upper.R.clone().sub(upper.L).setY(0).normalize()
+    const front=V(0,1,0).cross(right)
+    if(!bow){
+      const advance=(1-limp)*this.reachForward
+      upper.L.addScaledVector(front,advance).addScaledVector(right,-.25*advance)
+      const collar=bones.UpperArmL.parent!
+      bones.UpperArmL.position.copy(collar.worldToLocal(root.localToWorld(upper.L.clone())))
+    }
     const center=upper.L.clone().lerp(upper.R,.5)
     const span=(s:Side)=>{
       const elbow=joint('LowerArm'+s)
@@ -124,22 +167,29 @@ export class DualGrip {
     const length={R:span('R'),L:span('L')}
     const arm=Math.min(length.R,length.L)
     this.motion+=dt
-    this.lift+=((aiming?1:0)-this.lift)*(1-Math.exp(-dt*(aiming?19:10)))
+    this.lift+=((aiming?1:0)-this.lift)*(1-Math.exp(-dt*(aiming?13:9)))
     const raise=this.lift,pump=running?Math.sin(this.motion*12):0
     const d=aim&&!running?root.worldToLocal(aim.clone()).sub(center):V(1,0,0)
     const smooth=1-Math.exp(-dt*17)
     this.yaw+=(T.MathUtils.clamp(Math.atan2(d.z,d.x),-.67,.22)*(1-.18*tuck)-this.yaw)*smooth
     this.pitch+=(T.MathUtils.clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.24,.17)-this.pitch)*smooth
-    const yaw=this.fitted?(bow?-.06:T.MathUtils.clamp(this.yaw-.11,-.8,-.55)):this.yaw-.09*(1-raise)-.09*tuck-(bow?0:2.9*this.clearance)
-    const f=V(Math.cos(yaw),0,Math.sin(yaw)),up=V(0,1,0),side=V().crossVectors(f,up)
-    const elev=(bow?.16:-.38+.06*pump)*(1-raise)+this.pitch*raise*(bow?.23:1)+(bow?.065:.146)*kick+.13*tuck
-    const barrel=f.clone().multiplyScalar(Math.cos(elev)).addScaledVector(up,Math.sin(elev))
-    const down=V().crossVectors(barrel,side)
-    holder.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(down,barrel,side))
-    const pos=holder.position.copy(center)
+    const up=V(0,1,0)
+    const yaw0=Math.atan2(front.z,front.x)
     const bob=.004*Math.sin(this.motion*3.1)+.012*pump
+    const pos=holder.position.copy(center)
+    const orient=(yaw:number,pitch:number,roll=0)=>{
+      const f=V(Math.cos(yaw),0,Math.sin(yaw))
+      const side=f.clone().cross(up)
+      const barrel=f.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(up,Math.sin(pitch))
+      const down=barrel.clone().cross(side)
+      return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(down,barrel,side))
+        .multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),roll))
+    }
+    const offset=(s:Side)=>sockets[s].clone().applyQuaternion(holder.quaternion)
     if(bow){
-      holder.rotateY(this.fitted?-.55:.19)
+      const yaw=this.fitted?-.06:this.yaw-.09*(1-raise)-.09*tuck
+      const f=V(Math.cos(yaw),0,Math.sin(yaw)),side=f.clone().cross(up)
+      holder.quaternion.copy(orient(yaw,.16*(1-raise)+this.pitch*raise*.23+.065*kick+.13*tuck,this.fitted?-.55:.19))
       const fired=built.arrow?.visible===false
       this.release+=((fired?1:0)-this.release)*(1-Math.exp(-dt*32))
       const rest=built.stringRest??.086
@@ -148,48 +198,86 @@ export class DualGrip {
       sockets.L.set(.009,nock.y-.036,nock.z-.025)
       built.draw?.(nock)
       pos.addScaledVector(f,arm*(1.015+.125*raise)).addScaledVector(up,-.040+.036*raise+bob+(this.dancer?.030:0)).addScaledVector(side,this.dancer?.100:.048)
-    }else{
-      sockets.R.y=this.grip-.032
-      sockets.L.y=this.fore-.030
-      pos.addScaledVector(f,arm*.69+.014*raise-.014*kick+.40*this.clearance)
-        .addScaledVector(up,-.083+.066*raise+.009*kick+bob).addScaledVector(side,.089+.84*this.clearance)
-    }
-    // Project the common weapon origin into the intersection of both reach spheres.
-    // Moving the whole frame preserves barrel, trigger, palm and fingertip contact.
-    const delta={R:sockets.R.clone().applyQuaternion(holder.quaternion),L:sockets.L.clone().applyQuaternion(holder.quaternion)}
-    // The asymmetric sculpt rests with its right shoulder behind the chest.
-    // Place the wrist outside the rib cage first, then fit both reach spheres.
-    if(this.fitted){
-      const offset=bow?V(.192,.04+.015*raise,.070)
-        :V(.154-.008*kick,-.058+.022*raise+bob,this.fore<.12?.095:.13)
-      pos.copy(center).add(offset).sub(delta.R)
-    }
-    for(let i=0;i<8;i++){
-      let changed=false
-      for(const s of sides){
-        const diff=pos.clone().add(delta[s]).sub(upper[s]),r=length[s]*(this.fitted?.95:bow&&s==='R'?.985:.965)
-        if(diff.lengthSq()>r*r){pos.addScaledVector(diff,r/diff.length()-1);changed=true}
+      const delta={R:offset('R'),L:offset('L')}
+      if(this.fitted)pos.copy(center).add(V(.192,.04+.015*raise,.070)).sub(delta.R)
+      for(let i=0;i<8;i++){
+        let changed=false
+        for(const s of sides){
+          const diff=pos.clone().add(delta[s]).sub(upper[s]),r=length[s]*(this.fitted?.95:s==='R'?.985:.965)
+          if(diff.lengthSq()>r*r){pos.addScaledVector(diff,r/diff.length()-1);changed=true}
+        }
+        if(!changed)break
       }
-      if(!changed)break
+    }else{
+      // The rear face pivots on the moving deltoid. Recoil compresses the
+      // shoulder pocket by a few millimetres, never translates the gun away.
+      const seat=upper.R.clone().addScaledVector(front,this.depth-.004*kick)
+        .addScaledVector(right,this.outset).addScaledVector(up,this.height)
+      const pitch=((this.dancer?-.37:-.47)+.06*pump)*(1-raise)+this.pitch*raise+.136*kick+.013*Math.sin(3*this.motion)
+      const roll=-.32-.12*(1-raise)
+      // Rotate about the pad until the palm lies inside the off-arm reach
+      // sphere. In plan view this is a circle intersection (law of cosines).
+      const base=seat.clone().sub(upper.L)
+      const v=sockets.L.clone().sub(this.pad).applyQuaternion(orient(0,pitch,roll))
+      const r=length.L*.965
+      const cos=(r*r-base.lengthSq()-v.lengthSq()-2*base.y*v.y)/
+        Math.max(1e-6,2*Math.hypot(base.x,base.z)*Math.hypot(v.x,v.z))
+      const limit=Math.atan2(base.z,base.x)-Math.atan2(v.z,v.x)-Math.acos(T.MathUtils.clamp(cos,-1,1))
+      const yaw=Math.min(limit,T.MathUtils.clamp(this.yaw,yaw0-(this.dancer?.17:.34),yaw0-.06))
+      holder.quaternion.copy(orient(yaw,pitch,roll))
+      pos.copy(seat).sub(this.pad.clone().applyQuaternion(holder.quaternion))
+    }
+    const wrist={R:pos.clone().add(offset('R')),L:pos.clone().add(offset('L'))}
+    if(limp>0){
+      // Release the left hand first. The right wrist carries the entire prop
+      // through an outward arc, so even mid-transition the trigger stays held.
+      const swing=Math.sin(limp*Math.PI)
+      const arc=.27*tuck+.14*trail+.25*swing
+      const drift=.04*Math.sin(this.motion*4)+.09*pump
+      const loose=(s:Side)=>{
+        const dir=s==='R'?1:-1
+        const reach=length[s]
+        return upper[s].clone().addScaledVector(front,reach*(.235+dir*drift+.25*arc))
+          .addScaledVector(right,dir*reach*((s==='R'?.31:.21)+.52*arc))
+          .addScaledVector(up,-reach*((s==='R'?.865:.926)-.43*arc))
+      }
+      wrist.R.lerp(loose('R'),limp).addScaledVector(right,.06*swing).addScaledVector(front,.048*swing)
+      wrist.L.lerp(loose('L'),T.MathUtils.smoothstep(limp,0,.91)).addScaledVector(front,.062*swing)
+        .addScaledVector(right,-.042*swing)
+      for(const s of sides){
+        wrist[s].sub(upper[s]).clampLength(0,.977*length[s]).add(upper[s])
+      }
+      const dropped=orient(yaw0+.21+arc,bow?-.38:-1.22+arc+drift,bow?-.5:-.26)
+      holder.quaternion.slerp(dropped,limp)
+      pos.copy(wrist.R).sub(offset('R'))
     }
     holder.updateWorldMatrix(true,true)
     for(const s of sides){
-      const target=root.localToWorld(pos.clone().add(delta[s]))
-      const pole=side.clone().multiplyScalar(s==='R'?(bow?1.38:this.sleeves?.24:.82):-.68).addScaledVector(up,bow&&s==='L'?-.47:-1)
-        .addScaledVector(f,-.34).transformDirection(root.matrixWorld)
-      if(this.fitted)pole.set(-.36,-.43,s==='L'?-1:1).transformDirection(root.matrixWorld)
+      const target=root.localToWorld(wrist[s])
+      const pole=right.clone().multiplyScalar(s==='R'?(bow?1.38:1.04):-.74).addScaledVector(up,bow&&s==='L'?-.47:-1)
+        .addScaledVector(front,-.40).transformDirection(root.matrixWorld)
+      if(!bow&&s==='L')pole.copy(right).multiplyScalar(-1.6).addScaledVector(up,(this.dancer?.85:-.42)-.9*limp)
+        .addScaledVector(front,.14-.58*limp).transformDirection(root.matrixWorld)
+      if(this.fitted&&bow)pole.set(-.36,-.43,s==='L'?-1:1).transformDirection(root.matrixWorld)
       reach(s,target,pole)
       const hand=bones['Hand'+s],g=this.gloves[s]
-      // Orient from the weapon, translate from the actual wrist. Compensate for
-      // inherited pose squash without moving either hand off the solved joint.
       hand.updateWorldMatrix(true,false)
-      g.matrixAutoUpdate=false
-      g.matrix.copy(hand.matrixWorld).invert().multiply(holder.matrixWorld).setPosition(0,0,0)
-      g.matrixWorldNeedsUpdate=true
+      const open=s==='L'&&limp>.17
+      g.visible=!open
+      const gloveFrame=open?this.relaxed:g
+      if(s==='L')this.relaxed.visible=open
+      gloveFrame.matrixAutoUpdate=false
+      const m=gloveFrame.matrix.copy(hand.matrixWorld).invert()
+      if(open){
+        const q=holder.quaternion.clone().slerp(orient(yaw0,-1.34+.1*tuck,-.18),T.MathUtils.smoothstep(limp,.17,.85))
+        m.multiply(root.matrixWorld).multiply(new T.Matrix4().makeRotationFromQuaternion(q))
+      }else m.multiply(holder.matrixWorld)
+      m.setPosition(0,0,0)
+      gloveFrame.matrixWorldNeedsUpdate=true
     }
   }
   dispose(){
-    for(const root of [this.holder,...Object.values(this.gloves)])root.traverse(o=>{
+    for(const root of [this.holder,this.relaxed,...Object.values(this.gloves)])root.traverse(o=>{
       const mesh=o as T.Mesh
       if(!mesh.isMesh)return
       mesh.geometry.dispose()
