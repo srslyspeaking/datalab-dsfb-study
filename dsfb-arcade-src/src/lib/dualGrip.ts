@@ -77,21 +77,29 @@ export class DualGrip {
   private dancer:boolean
   private clearance:number
   private sleeves:boolean
-  constructor(holder:T.Group, built:BuiltWeapon, hands:Record<string,T.Bone>,id:string){
+  constructor(holder:T.Group, built:BuiltWeapon, hands:Record<string,T.Bone>,id:string,weapon:string){
     this.dancer=id==='phoenix'
-    this.clearance=({phoenix:.068,shinobi:.035,summer:.024,bentham:.018,alf:.016} as Record<string,number>)[id]??0
+    this.clearance=({ivory:.022,visor:.033,phoenix:.068,shinobi:.035,summer:.024,bentham:.018,alf:.016} as Record<string,number>)[id]??0
     this.sleeves=id==='mielsie'
     this.holder=holder
     this.built=built
     this.bow=built.hold==='bow'
-    this.fore=(built.fore??0)+(this.dancer?.011:0)
+    const imported=weapon==='stm556'
+    this.fore=(built.fore??0)+(this.dancer&&!imported?.011:0)
     this.grip=this.bow||built.tip.position.y>.3?0:-.02*built.obj.scale.y
-    if(this.dancer)this.sockets.L.z=-.048
-    if(this.sleeves)this.sockets.L.x=.050
+    if(this.dancer&&!imported)this.sockets.L.z=-.048
+    if(this.sleeves){this.sockets.L.x=.050;if(!this.bow)this.sockets.R.x=.065}
     if(this.bow)this.sockets.L.set(.009,-.036,-.025)
     this.gloves={R:glove('grip',V(this.sleeves&&!this.bow?.032:.018,-.032,.021)),L:glove(this.bow?'string':'support',this.sockets.L)}
+    if(imported){
+      this.clearance=({shinobi:.086,phoenix:.096,alf:.024,mielsie:.026,ruby:.026} as Record<string,number>)[id]??.055
+      // Palm pads meet the underside of the vented handguard and the sloped grip.
+      this.sockets.L.x-=.008
+      this.sockets.R.x+=.014
+      this.grip=-.006
+    }
     for(const s of sides)hands['Hand'+s].add(this.gloves[s])
-    if(!this.bow){
+    if(!this.bow && !imported){
       // A solid underside and a full-length pistol grip even on shorter characters.
       const rail=new T.Mesh(new T.BoxGeometry(.020,.076,.028),new T.MeshStandardMaterial({color:0x906039,roughness:.58}))
       rail.position.set(.008,this.fore,0)
@@ -140,7 +148,6 @@ export class DualGrip {
       pos.addScaledVector(f,arm*(1.015+.125*raise)).addScaledVector(up,-.040+.036*raise+bob+(this.dancer?.030:0)).addScaledVector(side,this.dancer?.100:.048)
     }else{
       sockets.R.y=this.grip-.032
-      if(this.sleeves)sockets.R.x=.065
       sockets.L.y=this.fore-.030
       pos.addScaledVector(f,arm*.69+.014*raise-.014*kick+.40*this.clearance)
         .addScaledVector(up,-.083+.066*raise+.009*kick+bob).addScaledVector(side,.089+.84*this.clearance)

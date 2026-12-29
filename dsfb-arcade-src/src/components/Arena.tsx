@@ -163,7 +163,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
     const ev = s.event, st = stage.current
     if (ev.id === 0 || fx === 'off' || !st) return
     if(ev.kind==='crit' || (ev.kind==='ko' && s.combo>0 && s.combo%2===0 && ev.text!=='K.O.')){
-      const moves:Record<string,string>={alf:'过载齐射',bentham:'月弧十字',summer:'潮汐回响',merc:'裂地斩',queen:'暗星坠落',ruby:'绯红断刃',maid:'脉冲连射',neon:'霓光交错',shinobi:'影切',snowqueen:'冰晶风暴',mielsie:'雪莓星雨',phoenix:'焰羽',sorceress:'流火',bunny:'王牌星阵'}
+      const moves:Record<string,string>={alf:'过载齐射',bentham:'月弧十字',summer:'潮汐回响',merc:'裂地斩',queen:'暗星坠落',ruby:'绯红断刃',maid:'脉冲连射',neon:'霓光交错',shinobi:'影切',snowqueen:'冰晶风暴',mielsie:'雪莓星雨',ivory:'绯樱月华',visor:'白夜连射',phoenix:'焰羽',sorceress:'流火',bunny:'王牌星阵'}
       setBubble({id:Date.now(),text:moves[hero.id]||'破阵'})
     }
     if(ev.kind==='pose'){st.setReady(false);st.setReady(true);return}

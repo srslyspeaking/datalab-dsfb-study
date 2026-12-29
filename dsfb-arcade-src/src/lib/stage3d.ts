@@ -317,7 +317,7 @@ class Actor {
     this.recoil*=Math.exp(-dt*12)
     if(this.rigged && (this.blade||this.carvedSword)) this.guard(dt,t)
     if(this.rigged && this.floorBlend>0 && this.bones.FootL && this.bones.FootR){
-      const foot=Math.min(this.bonePos('FootL').y,this.bonePos('FootR').y)-.054*this.baseScale
+      const foot=Math.min(this.bonePos('FootL').y,this.bonePos('FootR').y)-(this.ankleHeight??.054)*this.baseScale
       this.root.position.y+=(this.root.position.y-foot)*this.floorBlend
     }
     if(this.rigged&&!this.dual)this.keepHandsInFront(t)
@@ -420,6 +420,7 @@ class Actor {
   tuck=0
   trail=0
   floorBlend=0
+  ankleHeight?:number
   private carryY=0
   private carryLean=0
   dancer=false
@@ -852,10 +853,11 @@ export class Stage3D {
   private disposeTree(o: THREE.Object3D) { o.traverse(c => { c.userData.trailMaterial?.dispose(); if (c.userData.flies || c.userData.flowers) { (c as THREE.InstancedMesh).dispose(); ((c as THREE.Mesh).material as THREE.Material).dispose() } const m = c as THREE.Mesh; if (m.isMesh) m.geometry?.dispose?.() }) }
 
   async setHero(heroId: string, weaponId: string) {
-    const h = HERO_BY_ID[heroId] || HEROES[0], wp0 = WEAPON_BY_ID[weaponId] || WEAPON_BY_ID.sword
+    const h = HERO_BY_ID[heroId] || HEROES[0], selected = WEAPON_BY_ID[weaponId] || WEAPON_BY_ID.sword
+    const wp0 = selected.kind !== 'own' ? selected : h.id === 'visor' ? WEAPON_BY_ID.stm556 : h.id === 'ivory' ? WEAPON_BY_ID.eclipse : selected
     if (h.id === this.heroId && wp0.id === this.weaponId) return
     // block figures can only swing the melee models; the heroines can use anything
-    let wp = !h.statue && !wp0.m ? WEAPON_BY_ID.sword : wp0
+    let wp = !h.statue && (!wp0.m || wp0.two) ? WEAPON_BY_ID.sword : wp0
     // "自带" for a sword heroine means her usual short sword
     if (!canHold(h, wp)) wp = WEAPON_BY_ID.own   // both hands needed, but one is busy
     const wm = h.id==='merc' && wp.kind==='own' ? wp : wp.kind === 'own' && (h.style || 'sword') === 'sword' ? WEAPON_BY_ID.sword : wp
@@ -869,6 +871,8 @@ export class Stage3D {
     a.wear.value=Number(this.wounded)
     a.draped=['summer','queen','merc','ruby'].includes(h.id)
     a.dancer=h.id==='phoenix'
+    // Preserve the actual offset from the ankle pivot to the sole on fitted heels and boots.
+    if(h.id==='ivory' || h.id==='visor') a.ankleHeight=a.bonePos('FootR').y
     a.carvedSword=h.id==='merc' && wp.kind==='own'
     a.staffRoll=wm.id==='eclipse'?Math.PI/2:0
     if(h.id==='alf' && wp.kind==='own') wp=WEAPON_BY_ID.blaster
@@ -892,7 +896,18 @@ export class Stage3D {
       else {
         a.native = false; a.cast = free[0]
         a.style = wp.kind === 'gun' ? 'gun' : wp.kind === 'bow' ? 'bow' : wp.kind === 'magic' ? 'magic' : 'sword'
-        if (wp.proc) {
+        if (wp.id === 'stm556' && wg) {
+          const obj=new THREE.Group(), rifle=wg.scene.clone(true)
+          const size=({ivory:.90,visor:.80,phoenix:.76,bentham:.76} as Record<string,number>)[h.id]??.84
+          // The imported rifle shares the dual grip frame. Use its actual handguard and muzzle.
+          shadowy(rifle)
+          obj.add(rifle)
+          const tip=new THREE.Object3D()
+          tip.position.set(-.012,.446,0)
+          obj.add(tip)
+          obj.scale.setScalar(size)
+          built={obj,tip,hold:'long',butt:-.182*size,fore:.161*size}
+        } else if (wp.proc) {
           built = buildWeapon(wp.proc,a.dancer||h.id==='bentham'||(wp.proc==='rifle'&&h.id==='mielsie'))
           if (built.hold==='long') {
             const size=h.id==='bentham'||a.dancer?.62:.78
@@ -917,7 +932,7 @@ export class Stage3D {
           hand.add(holder)
         }else{
           holder.add(built.obj);a.root.add(holder)
-          a.dual=new DualGrip(holder,built,a.bones,h.id)
+          a.dual=new DualGrip(holder,built,a.bones,h.id,wp.id)
         }
         this.weapon = holder; this.weaponTip = built.tip; this.nockedArrow = built.arrow
         a.hold = built.hold; a.wpn = { holder, built }; if (a.style === 'magic') a.blade=holder
@@ -1345,7 +1360,7 @@ export class Stage3D {
   private skill(){
     return ({alf:'volley',maid:'volley',bentham:'cross',neon:'cross',shinobi:'cross',
       ruby:'cleave',merc:'cleave',summer:'tide',queen:'void',bunny:'void',snowqueen:'frost',mielsie:'frost',
-      phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
+      ivory:'void',visor:'volley',phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
   }
   private element(){
     return ['ember','tempest','eclipse'].includes(this.weaponId)?this.weaponId:this.skill()
@@ -1372,7 +1387,7 @@ export class Stage3D {
         const valid=!cancel&&alive()&&this.hero===H&&this.foe===F
         if(valid){
           const feet=H.rigged?Math.min(H.bonePos('FootL').y,H.bonePos('FootR').y):0
-          const stand=H.rigged?H.root.position.y+.053*H.baseScale-feet:0
+          const stand=H.rigged?H.root.position.y+(H.ankleHeight??.053)*H.baseScale-feet:0
           H.followPitch=cut.place(stand)
           if(cut.progress<1)return
           this.impact(cut.surface,tint,heavy,1)
@@ -1698,7 +1713,7 @@ export class Stage3D {
     }
     if(!cutting&&this.hero?.edge&&this.hero.rigged&&this.hero.followTime<.32){
       const h=this.hero
-      const feet=Math.min(h.bonePos('FootL').y,h.bonePos('FootR').y)-.053*h.baseScale
+      const feet=Math.min(h.bonePos('FootL').y,h.bonePos('FootR').y)-(h.ankleHeight??.053)*h.baseScale
       h.root.position.y-=feet*(1-THREE.MathUtils.smoothstep(h.followTime,.05,.32))
     }
     if(this.armL&&this.hero?.edge&&!this.hero.cut){

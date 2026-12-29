@@ -11,9 +11,11 @@ export default function Credits() {
         <ul className="m-0 pl-5 grid gap-1">
           {anime.map(h => <li key={h.id}>{h.zh}（{h.en}）· 作者 {h.by} · {h.src ? <a href={h.src} target="_blank" rel="noreferrer">原模型页 ↗</a> : '原模型页待补'} · 许可 {h.share ? <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0（含改制模型）</a> : <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>} · 改动：减面、压缩贴图、去掉法线贴图、自动绑定骨骼并加上程序动画</li>)}
         </ul>
+        <p>绯樱舞姬（Stand pose women）补建了裙摆、双腿、长袜与高跟鞋。白夜游侠（2B The Yo R Ha // Android Warrior）移除了固定武器。两者均重建了手部和部分衣袖。</p>
       </div>
       <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">武器模型</h2>
+        <p><a href="https://sketchfab.com/3d-models/low-poly-stm-556-bd1b7c5385724474b6efff71b0b0bb1a">Low-poly STM-556</a> · D_U · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 清理展示零件，重做材质并适配双手握持。</p>
         <p className="m-0">暗王魔剑（Darklord Weapons，用户提供的模型文件）· 作者 Eveston - Elite Big Speakerman - Hugo（@EvesStudio2008）· <a href="https://sketchfab.com/3d-models/darklord-sword-4eeff893eaab4e9fb29eb133c9bbbbab">模型页</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 改动：只保留剑身和剑柄、压缩贴图。</p>
       </div>
       <div>

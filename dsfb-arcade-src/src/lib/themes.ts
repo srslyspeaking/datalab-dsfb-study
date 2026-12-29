@@ -228,6 +228,8 @@ export const HEROES: Hero[] = [
   { id: 'shinobi', zh: '紫发忍者', en: 'SHINOBI', m: 'anime:shinobi', preview: 'heroes/shinobi.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xb388ff, by: 'saramarin', src: 'https://sketchfab.com/3d-models/purple-haired-shinobi-0bd8e186912a422c83164f143f427ffc' },
   { id: 'maid', busy: ['R'], zh: '猫耳女仆枪手', en: 'MAID', m: 'anime:maid', preview: 'heroes/maid.png', statue: true, h: 1.5, yaw: 0, style: 'gun', fx: 0xffd36e, by: 'benvidal18', src: 'https://sketchfab.com/3d-models/cat-eared-maid-gunner-png-to-stl-snapshapy-f5ef3c1dab814f798a510010f5b2022e' },
   { id: 'sorceress', busy: ['L'], zh: '沙漠女术士', en: 'SORCERESS', m: 'anime:sorceress', preview: 'heroes/sorceress.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'L', fx: 0xffb347, by: 'zoekimura94', src: 'https://sketchfab.com/3d-models/desert-sorceress-ca1e0859b36f478bb951ee7236cac537' },
+  { id: 'ivory', zh: '绯樱舞姬', en: 'IVORY', m: 'anime:ivory', preview: 'heroes/ivory.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'R', fx: 0xff84bb, by: 'YØD', src: 'https://sketchfab.com/3d-models/stand-pose-women-0540b523d0544e99aa0cd20387379367' },
+  { id: 'visor', zh: '白夜游侠', en: 'VISOR', m: 'anime:visor', preview: 'heroes/visor.png', statue: true, h: 1.55, yaw: 0, style: 'gun', cast: 'R', fx: 0x7ae2ff, by: '6 (@Atahan3D)', src: 'https://sketchfab.com/3d-models/2b-the-yo-r-ha-android-warrior-bcb0eb51c3964c36b4a74763fd44aa5e' },
   { id: 'phoenix', zh: '凤凰舞姬', en: 'PHOENIX', m: 'anime:phoenix', preview: 'heroes/phoenix.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'R', fx: 0xff5a1f, by: 'luciaeriksen16', src: 'https://sketchfab.com/3d-models/phoenix-flame-dancer-image-to-3d-snapshapy-1266c374be19456eb747aec8fa246207' },
   { id: 'mielsie', zh: '雪莓甜心', en: 'MIELSIE', m: 'anime:mielsie', preview: 'heroes/mielsie.png?v=2', statue: true, h: 1.45, yaw: 0, style: 'magic', cast: 'L', fx: 0x8fd8ff, by: 'Atahan3D', src: 'https://sketchfab.com/3d-models/mielsie-the-snowberry-sweetheart-56147abbb9a94431939196379517515a' },
   { id: 'snowqueen', busy: ['R'], tip: [0.42, 0.8, 0.47], zh: '冰雪女王', en: 'SNOW QUEEN', m: 'anime:snowqueen', preview: 'heroes/snowqueen.png', statue: true, h: 1.6, yaw: 0, style: 'magic', cast: 'R', fx: 0x9fe8ff, by: '作者待补（Sketchfab 下载，snow-queen-png-to-stl-snapshapy）' },
@@ -255,6 +257,7 @@ export const WEAPONS: Weapon[] = [
   { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.32, grip: 0.15, tilt: [-Math.PI / 2, 0, 0], kind: 'melee' },
   // ranged weapons (built from shapes in weapons3d.ts; for the anime heroines)
   { id: 'pistol', zh: '手枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'pistol', icon: '🔫' },
+  { id: 'stm556', two: true, zh: 'STM-556 步枪', m: 'relics:stm556', len: .63, grip: 0, kind: 'gun' },
   { id: 'rifle', two: true, zh: '步枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'rifle', icon: '︻' },
   { id: 'blaster', zh: '光线枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'blaster', icon: '⚡' },
   { id: 'bow', two: true, zh: '长弓', m: '', len: 0, grip: 0, kind: 'bow', proc: 'bow', icon: '🏹' },
