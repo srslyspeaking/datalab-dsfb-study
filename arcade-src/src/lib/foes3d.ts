@@ -1,6 +1,6 @@
-// Foe roster for the 3D arena: Kenney Cube Pets (+ the Mini Dungeon orc as a boss), all CC0.
+// Original tiered pixel roster plus the three imported opponents.
 export type Tier = 1 | 2 | 3
-export interface FoeInfo { id: string; name: string; zh: string; file: string; scale: number }
+export interface FoeInfo { id: string; name: string; zh: string; file: string; scale: number; statue?: boolean; yaw?: number; custom?:boolean }
 const pet = (id: string, zh: string, scale = 1): FoeInfo => ({ id, name: id.toUpperCase(), zh, file: `pets/animal-${id}.glb`, scale })
 export const POOLS: Record<Tier, FoeInfo[]> = {
   1: [pet('chick', '小鸡'), pet('bunny', '兔兔'), pet('hamster', '仓鼠'), pet('mouse', '小鼠'), pet('bee', '蜜蜂'), pet('caterpillar', '毛毛虫'), pet('fish', '小鱼'),
@@ -9,8 +9,29 @@ export const POOLS: Record<Tier, FoeInfo[]> = {
     pet('koala', '考拉'), pet('skunk', '臭鼬'), pet('cow', '奶牛'), pet('deer', '小鹿'), pet('donkey', '毛驴'), pet('zebra', '斑马'), pet('eagle', '老鹰'),
     pet('tapir', '貘'), pet('platypus', '鸭嘴兽'), pet('beaver', '河狸'), pet('panda', '熊猫'), pet('jackalope', '鹿角兔'), pet('hyena', '鬣狗')],
   3: [pet('dragon', '小龙', 1.55), pet('crystal-golem', '水晶魔像', 1.55), pet('yeti', '雪怪', 1.5), pet('lion', '狮子', 1.5), pet('tiger', '老虎', 1.5),
-    pet('buffalo', '水牛', 1.5), pet('elephant', '大象', 1.45), pet('unicorn', '独角兽', 1.5), pet('polar', '北极熊', 1.5), pet('giraffe', '长颈鹿', 1.35),
-    { id: 'orc', name: 'ORC', zh: '兽人', file: 'dungeon/character-orc.glb', scale: 1.5 }],
+    pet('buffalo', '水牛', 1.5), pet('elephant', '大象', 1.45), pet('unicorn', '独角兽', 1.5), pet('polar', '北极熊', 1.5), pet('giraffe', '长颈鹿', 1.35)],
 }
-export function pickFoe(tier: Tier, seed: number): FoeInfo { const p = POOLS[tier]; return p[Math.abs(seed * 2654435761 | 0) % p.length] }
+export function pickFoe(tier: Tier, seed: number, heroModel = ''): FoeInfo {
+  const p = POOLS[tier].filter(f => !heroModel || f.file !== heroModel.replace(':', '/') + '.glb')
+  return p[Math.abs(seed * 2654435761 | 0) % p.length]
+}
 
+export const GUESTS:FoeInfo[]=[
+  {id:'bat',name:'BAT',zh:'蓝莓蝙蝠',file:'kawaii/bat.glb',scale:.62,custom:true,yaw:2.02},
+  {id:'flan',name:'FLAN',zh:'焦糖布丁猫',file:'kawaii/flan.glb',scale:.86,custom:true,yaw:2.04},
+  {id:'ghast',name:'GHAST',zh:'腮红小幽灵',file:'kawaii/ghast.glb',scale:.93,custom:true,yaw:2.52},
+]
+
+export function encounter(tier:Tier,seed:number,kos:number,look:string,hero:string){
+  const fixed=GUESTS.find(p=>p.id===look)
+  if(fixed)return fixed
+  const mixed=look!=='guest'&&look!=='pixel'
+  const turn=mixed?Math.floor(kos/2):kos
+  // Alternate groups only on a KO. Cycle through all three visitors and
+  // advance one slot per pixel turn, including pools of even length.
+  if(look==='pixel'||(mixed&&kos%2===1)){
+    const pool=POOLS[tier].filter(f=>f.file!==hero.replace(':','/')+'.glb')
+    return pool[(seed+turn)%pool.length]
+  }
+  return GUESTS[(seed+turn)%GUESTS.length]
+}

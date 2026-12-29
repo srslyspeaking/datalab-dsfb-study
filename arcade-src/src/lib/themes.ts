@@ -1,4 +1,5 @@
-// Scenes, heroes, weapons and food rewards for the 3D arena. All models are Kenney packs (CC0).
+import type { ProcKind } from './weapons3d'
+// Scenes, heroes, weapons and food rewards for the 3D arena. See Credits for sources.
 // A model is named 'pack:file', e.g. 'shop:shelf-boxes' → assets/3d/shop/shelf-boxes.glb.
 
 export interface Prop {
@@ -31,9 +32,30 @@ export interface Air { kind: 'embers' | 'dust' | 'snow' | 'pollen' | 'sparkle'; 
 
 const P = (m: Prop['m'], x: number, z: number, h?: number, ry = 0, extra: Partial<Prop> = {}): Prop => ({ m, x, z, h, ry, ...extra })
 
+function trail(pines: boolean): Theme {
+  return {
+    id: pines ? 'pines' : 'mill', zh: pines ? '暮色松林' : '风车面包坊', en: pines ? 'PINES' : 'MILL',
+    chapters: [pines ? 'ch03b' : 'ch06b'],
+    bg: pines ? ['#ffbc78', '#66475f'] : ['#a7eef8','#659ccc'],
+    fog: pines ? 0xbe7885 : 0x9fcee0, hemi: [0xfff8ea, 0x645778, 1.55], sun: [pines ? 0xffc479 : 0xffedd4, 2.1],
+    accent: { color: pines ? 0xff9446 : 0xffd695, power: 5, pos: [-1,2.4,.4] },
+    floor: { m: ['forest:patch-grass', '', 'forest:patch-grass'], rows: { 0: ['forest:patch-dirt'], 1: ['forest:patch-dirt'] } },
+    ground: pines ? 0x837441 : 0x669649,
+    props: [
+      P('forest:tree-high',-3.1,-2.3,3.8), P('forest:tree',2.95,-2.45,3.05),
+      P('forest:tree-high',4.4,-2.25,3.8), P('forest:fence',-1.9,-1.55,.44),
+      P('forest:fence',1.9,-1.55,.44), P('forest:flag',2.15,-1.75,1.24),
+      P('forest:plant',-.7,-1.55,.25), P('forest:stones',.9,-1.5,.2),
+      P('forest:rocks-low',-2.85,2.1,.22), P('forest:plant',2.3,2.1,.19),
+    ],
+    air: {kind: pines ? 'embers':'pollen', n: 74, color: pines ? 0xffaa45 : 0xfff9cd},
+    mood: {boss: pines ? 0x8c4764 : 0x836daa},
+  }
+}
 export const THEMES: Theme[] = [
+  trail(false), trail(true),
   {
-    id: 'arcade', zh: '街机厅', en: 'ARCADE HALL', chapters: ['ch00'],
+    id: 'arcade', zh: '街机厅', en: 'ARCADE HALL', chapters: ["ch00"],
     bg: ['#2a1840', '#120a1e'], fog: 0x1a0f26, hemi: [0xe6d6ff, 0x2a1838, 1.15], sun: [0xffffff, 1.4],
     accent: { color: 0xff4fd8, power: 12, pos: [2.4, 1.8, -0.4] },
     floor: { m: ['arcade:floor'] },
@@ -48,7 +70,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'shop', zh: '便利店', en: 'MINI MART', chapters: ['ch01'],
+    id: 'shop', zh: '便利店', en: 'MINI MART', chapters: ["ch01"],
     bg: ['#203038', '#0f171c'], fog: 0x14202a, hemi: [0xf2f6ff, 0x2a3036, 1.3], sun: [0xfff4e0, 1.5],
     accent: { color: 0xfff1c9, power: 8, pos: [0, 2.2, -0.8] },
     floor: { m: ['shop:floor'], rows: { 2: ['shop:floor-wood'], 3: ['shop:floor-wood'] } },
@@ -63,7 +85,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'space', zh: '太空站', en: 'SPACE STATION', chapters: ['ch02'],
+    id: 'space', zh: '太空站', en: 'SPACE STATION', chapters: ["ch02"],
     bg: ['#16203a', '#0a0f1e'], fog: 0x0d1426, hemi: [0xcfe2ff, 0x1a2236, 1.15], sun: [0xe6f0ff, 1.5],
     accent: { color: 0x38d6ff, power: 12, pos: [-2.0, 1.8, -0.6] },
     floor: { m: ['space:floor', 'space:floor', 'space:floor-detail', 'space:floor-panel'] },
@@ -76,7 +98,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'forest', zh: '森林', en: 'GREEN WOODS', chapters: ['ch03'],
+    id: 'forest', zh: '森林', en: 'GREEN WOODS', chapters: ["ch03a"],
     bg: ['#2c4a3a', '#13201a'], fog: 0x1a2a22, hemi: [0xeaffdc, 0x223322, 1.2], sun: [0xfff2cc, 1.7],
     accent: { color: 0xffd27a, power: 7, pos: [1.5, 2.6, 0.5] },
     floor: { m: ['forest:patch-grass', 'forest:patch-grass', '', 'forest:patch-dirt', ''] }, ground: 0x5f9f4f,
@@ -90,7 +112,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'camp', zh: '荒野营地', en: 'WILD CAMP', chapters: ['ch04'],
+    id: 'camp', zh: '荒野营地', en: 'WILD CAMP', chapters: ["ch04"],
     bg: ['#3a2a24', '#1a120e'], fog: 0x24180f, hemi: [0xfff0dc, 0x33241a, 1.05], sun: [0xffe2b8, 1.4],
     accent: { color: 0xff8a2a, power: 14, pos: [0.05, 0.7, -1.35], flicker: true },
     floor: { m: ['forest:patch-dirt', '', 'forest:patch-grass', ''] }, ground: 0x8c5e3e,
@@ -104,7 +126,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'dungeon', zh: '地下城', en: 'DUNGEON', chapters: ['ch06'],
+    id: 'dungeon', zh: '地下城', en: 'DUNGEON', chapters: ["ch06a"],
     bg: ['#2a2638', '#14121c'], fog: 0x14121c, hemi: [0xcfd8ff, 0x2a2233, 1.25], sun: [0xffffff, 1.6],
     accent: { color: 0xffa24a, power: 14, pos: [-2.2, 2.0, -0.6], flicker: true },
     floor: { m: ['dungeon:floor', 'dungeon:floor', 'dungeon:floor', 'dungeon:floor-detail'] },
@@ -118,7 +140,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'towers', zh: '塔防草原', en: 'TOWER FIELDS', chapters: ['ch07'],
+    id: 'towers', zh: '塔防草原', en: 'TOWER FIELDS', chapters: ["ch07a","ch07b"],
     bg: ['#2c4a6a', '#16263a'], fog: 0x1c2c40, hemi: [0xeaf4ff, 0x26331f, 1.25], sun: [0xfff6dc, 1.7],
     accent: { color: 0xfff0b0, power: 6, pos: [0, 2.8, 0.6] },
     floor: { m: ['tower:tile'] },
@@ -132,7 +154,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'harbor', zh: '港口码头', en: 'HARBOR', chapters: ['ch14'],
+    id: 'harbor', zh: '港口码头', en: 'HARBOR', chapters: ["ch14"],
     bg: ['#3a5e86', '#1a2b44'], fog: 0x22344c, hemi: [0xf0f6ff, 0x1e3048, 1.25], sun: [0xffe6c8, 1.6],
     accent: { color: 0xffb36b, power: 7, pos: [2.0, 2.4, 0.4] },
     floor: { m: ['shop:floor-wood'], rows: { [-2]: null } },
@@ -146,7 +168,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'street', zh: '复古街区', en: 'OLD TOWN', chapters: ['ch15'],
+    id: 'street', zh: '复古街区', en: 'OLD TOWN', chapters: ["ch15"],
     bg: ['#3a3346', '#17141e'], fog: 0x1d1a26, hemi: [0xf2eaff, 0x2a2430, 1.15], sun: [0xfff0dc, 1.4],
     accent: { color: 0xffd58a, power: 12, pos: [2.4, 1.9, -1.4] },
     floor: { m: ['urban:road-asphalt-pavement'], rows: { 0: ['urban:road-asphalt-center'], 1: ['urban:road-asphalt-center'] } },
@@ -159,7 +181,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'snow', zh: '雪原', en: 'SNOWFIELD', chapters: ['ch17'],
+    id: 'snow', zh: '雪原', en: 'SNOWFIELD', chapters: ["ch17a","ch17b"],
     bg: ['#4a5a78', '#1e2638'], fog: 0x2a3550, hemi: [0xe8f0ff, 0x3a4660, 1.0], sun: [0xe6f2ff, 1.2],
     accent: { color: 0xbfe6ff, power: 6, pos: [-1.5, 2.6, 0.4] },
     floor: { m: ['tower:snow-tile'] },
@@ -188,25 +210,61 @@ const LAYERS: Record<string, Partial<Theme>> = {
 for (const t of THEMES) Object.assign(t, LAYERS[t.id] || {})
 export const THEME_BY_ID = Object.fromEntries(THEMES.map(t => [t.id, t])) as Record<string, Theme>
 export function themeForChapter(ch?: string) {
-  const key = (ch || '').slice(0, 4)
+  const key = ch || ''
   return THEMES.find(t => t.chapters.includes(key)) || THEME_BY_ID.dungeon
 }
 
-export interface Hero { id: string; zh: string; en: string; m: string; preview: string }
+export interface Hero { share?:boolean; id: string; zh: string; en: string; m: string; preview: string; statue?: boolean; h?: number; yaw?: number; by?: string; src?: string; style?: 'sword' | 'gun' | 'magic' | 'bow'; cast?: 'L' | 'R'; fx?: number; busy?: ('L' | 'R')[]; base?: Record<string, [number, number, number]>; tip?: [number, number, number] }
+// tip: where her own spell / throw leaves from (the staff's crystal, the cards), in the model's raw coordinates
 export const HEROES: Hero[] = [
+  // anime heroines (Sketchfab, CC BY; auto-rigged here; the credits page lists the authors)
+  { id:'merc', zh:'沙海佣兵', en:'MERC', busy:['R'], cast:'L', m:'anime:merc', preview:'heroes/merc.png', statue:true, h:1.56, yaw:0, style:'sword', fx:0xffb653, by:'Wen Eriksen', src:'https://sketchfab.com/models/52ebd30caf494c36abfb0275476802de' },
+  { id:'queen', zh:'魔域女王', en:'QUEEN', busy:['R'], cast:'L', m:'anime:queen', preview:'heroes/queen.png', statue:true, h:1.56, yaw:0, style:'magic', fx:0xba61ff, by:'ineshart', src:'https://sketchfab.com/models/a22c18796dae4101b69d28785052286d' },
+  { id:'ruby', zh:'赤绶剑士', en:'RUBY',  m:'anime:ruby', preview:'heroes/ruby.png', statue:true, h:1.56, yaw:0, style:'sword', fx:0xff404f, by:'Anders Mehta', src:'https://sketchfab.com/models/c79c965d6b66439b962c27d32d117c29' },
+  { id:'summer', zh:'夏日潮汐', en:'TIDE',  m:'anime:summer', preview:'heroes/summer.png?v=2', statue:true, h:1.56, yaw:0, style:'magic', fx:0x55dbff, by:'LessaB3D / 31_UserTs-', src:'https://sketchfab.com/models/f8cbafcf1c744bcd8e94e26c03261cae' },
+  { id:'bentham', zh:'边沁', en:'BENTHAM', share:true, m:'anime:bentham', preview:'heroes/bentham.png', statue:true, h:1.56, yaw:0, style:'sword', fx:0xc1afff, by:'collector-x', src:'https://sketchfab.com/models/00cfc84c2a644a54893d2abf1970e7bf' },
+  { id:'alf', zh:'阿尔芙', en:'ALF', share:true, m:'anime:alf', preview:'heroes/alf.png', statue:true, h:1.44, yaw:0, style:'gun', fx:0xff9476, by:'collector-x', src:'https://sketchfab.com/models/7980dd2cb5bd42249afb8922594b19e4' },
+  { id: 'neon', busy: ['L'], zh: '霓虹赛车少女', en: 'NEON', m: 'anime:neon', preview: 'heroes/neon.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xff7ad9, by: 'hfischer7', src: 'https://sketchfab.com/3d-models/neon-racer-girl-image-to-3d-snapshapy-1733723cb5a0410e90fca9a55667d4d1' },
+  { id: 'shinobi', zh: '紫发忍者', en: 'SHINOBI', m: 'anime:shinobi', preview: 'heroes/shinobi.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xb388ff, by: 'saramarin', src: 'https://sketchfab.com/3d-models/purple-haired-shinobi-0bd8e186912a422c83164f143f427ffc' },
+  { id: 'maid', busy: ['R'], zh: '猫耳女仆枪手', en: 'MAID', m: 'anime:maid', preview: 'heroes/maid.png', statue: true, h: 1.5, yaw: 0, style: 'gun', fx: 0xffd36e, by: 'benvidal18', src: 'https://sketchfab.com/3d-models/cat-eared-maid-gunner-png-to-stl-snapshapy-f5ef3c1dab814f798a510010f5b2022e' },
+  { id: 'sorceress', busy: ['L'], zh: '沙漠女术士', en: 'SORCERESS', m: 'anime:sorceress', preview: 'heroes/sorceress.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'L', fx: 0xffb347, by: 'zoekimura94', src: 'https://sketchfab.com/3d-models/desert-sorceress-ca1e0859b36f478bb951ee7236cac537' },
+  { id: 'sol', zh: '曦光舞者', en: 'SOL', m: 'anime:sol', preview: 'heroes/sol.png', statue: true, h: 1.65, yaw: 0, style: 'magic', cast: 'R', fx: 0xffc054, by: 'Vasian-Digital3D', src: 'https://sketchfab.com/3d-models/sol-3652c66adbf142438de2c8e7ad877e94' },
+  { id: 'ivory', zh: '绯樱舞姬', en: 'IVORY', m: 'anime:ivory', preview: 'heroes/ivory.png?v=2', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'R', fx: 0xff84bb, by: 'YØD', src: 'https://sketchfab.com/3d-models/stand-pose-women-0540b523d0544e99aa0cd20387379367' },
+  { id: 'visor', zh: '白夜游侠', en: 'VISOR', m: 'anime:visor', preview: 'heroes/visor.png', statue: true, h: 1.55, yaw: 0, style: 'gun', cast: 'R', fx: 0x7ae2ff, by: '6 (@Atahan3D)', src: 'https://sketchfab.com/3d-models/2b-the-yo-r-ha-android-warrior-bcb0eb51c3964c36b4a74763fd44aa5e' },
+  { id: 'phoenix', zh: '凤凰舞姬', en: 'PHOENIX', m: 'anime:phoenix', preview: 'heroes/phoenix.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'R', fx: 0xff5a1f, by: 'luciaeriksen16', src: 'https://sketchfab.com/3d-models/phoenix-flame-dancer-image-to-3d-snapshapy-1266c374be19456eb747aec8fa246207' },
+  { id: 'mielsie', zh: '雪莓甜心', en: 'MIELSIE', m: 'anime:mielsie', preview: 'heroes/mielsie.png?v=2', statue: true, h: 1.45, yaw: 0, style: 'magic', cast: 'L', fx: 0x8fd8ff, by: 'Atahan3D', src: 'https://sketchfab.com/3d-models/mielsie-the-snowberry-sweetheart-56147abbb9a94431939196379517515a' },
+  { id: 'snowqueen', busy: ['R'], tip: [0.42, 0.8, 0.47], zh: '冰雪女王', en: 'SNOW QUEEN', m: 'anime:snowqueen', preview: 'heroes/snowqueen.png', statue: true, h: 1.6, yaw: 0, style: 'magic', cast: 'R', fx: 0x9fe8ff, by: '作者待补（Sketchfab 下载，snow-queen-png-to-stl-snapshapy）' },
+  { id: 'bunny', busy: ['R'], tip: [0.255, 0.685, 0.263], zh: '兔女郎荷官', en: 'BUNNY DEALER', m: 'anime:bunny', preview: 'heroes/bunny.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'R', fx: 0xff5fa2, by: 'Luca Nygaard', src: 'https://sketchfab.com/models/39ee596997434b48b365c1a118de1d72' },
   { id: 'mint', zh: '薄荷', en: 'MINT', m: 'shop:character-employee', preview: 'heroes/mint.png' },
   { id: 'tangerine', zh: '橘子', en: 'TANGERINE', m: 'arcade:character-employee', preview: 'heroes/tangerine.png' },
   { id: 'cap', zh: '小帽', en: 'CAP', m: 'arcade:character-gamer', preview: 'heroes/cap.png' },
 ]
-export interface Weapon { id: string; zh: string; m: string; len: number; grip: number; tilt?: [number, number, number] }
+export type WeaponKind = 'own' | 'melee' | 'gun' | 'bow' | 'magic'
+export interface Weapon { id: string; zh: string; m: string; len: number; grip: number; tilt?: [number, number, number]; kind: WeaponKind; proc?: ProcKind; icon?: string; two?: boolean }
+/** two-handed weapons need both hands free: a hand that holds something in the sculpt (helmet, orb, her own gun) can't take one */
+export const canHold = (h: Hero | undefined, w: Weapon | undefined) => !w?.two || !(h?.busy?.length)
 // len: length in the character's own units; grip: share of the length below the hand
 export const WEAPONS: Weapon[] = [
-  { id: 'sword', zh: '短剑', m: 'dungeon:weapon-sword', len: 0.5, grip: 0.22 },
-  { id: 'spear', zh: '长矛', m: 'dungeon:weapon-spear', len: 0.75, grip: 0.35 },
-  { id: 'hammer', zh: '锤子', m: 'survival:tool-hammer-upgraded', len: 0.46, grip: 0.12 },
-  { id: 'axe', zh: '斧头', m: 'survival:tool-axe-upgraded', len: 0.5, grip: 0.12 },
-  { id: 'pickaxe', zh: '十字镐', m: 'survival:tool-pickaxe-upgraded', len: 0.5, grip: 0.12 },
-  { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.5, grip: 0.05, tilt: [-Math.PI / 2, 0, 0] },
+  { id: 'own', zh: '自带', m: '', len: 0, grip: 0, kind: 'own', icon: '✦' },
+  { id: 'sword', zh: '短剑', m: 'dungeon:weapon-sword', len: 0.5, grip: 0.22, kind: 'melee' },
+  { id: 'spear', zh: '长矛', m: 'dungeon:weapon-spear', len: 0.75, grip: 0.35, kind: 'melee' },
+  { id: 'hammer', zh: '锤子', m: 'survival:tool-hammer-upgraded', len: 0.46, grip: 0.12, kind: 'melee' },
+  { id: 'axe', zh: '斧头', m: 'survival:tool-axe-upgraded', len: 0.5, grip: 0.12, kind: 'melee' },
+  { id: 'pickaxe', zh: '十字镐', m: 'survival:tool-pickaxe-upgraded', len: 0.5, grip: 0.12, kind: 'melee' },
+  { id: 'darklord', zh: '暗王魔剑', m: 'extra:darklord-sword', len: 1.25, grip: 0.07, kind: 'melee' },
+  { id:'ember',zh:'炎狱战斧',kind:'melee',m:'relics:axe',len:1.06,grip:.2003,icon:'🪓' },
+  { id:'tempest',zh:'霆光裂刃',kind:'melee',m:'relics:blade',len:1.16,grip:.2200,icon:'⚡' },
+  { id:'eclipse',zh:'蚀月法杖',kind:'magic',m:'relics:staff',len:1.29,grip:.4027,icon:'🔮' },
+  { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.32, grip: 0.15, tilt: [-Math.PI / 2, 0, 0], kind: 'melee' },
+  // ranged weapons (built from shapes in weapons3d.ts; for the anime heroines)
+  { id: 'pistol', zh: '手枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'pistol', icon: '🔫' },
+  { id: 'stm556', two: true, zh: 'STM-556 步枪', m: 'relics:stm556', len: .63, grip: 0, kind: 'gun' },
+  { id: 'rifle', two: true, zh: '步枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'rifle', icon: '︻' },
+  { id: 'blaster', zh: '光线枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'blaster', icon: '⚡' },
+  { id: 'bow', two: true, zh: '长弓', m: '', len: 0, grip: 0, kind: 'bow', proc: 'bow', icon: '🏹' },
+  { id: 'crossbow', two: true, zh: '弩', m: '', len: 0, grip: 0, kind: 'bow', proc: 'crossbow', icon: '➶' },
+  { id: 'staff', zh: '法杖', m: '', len: 0, grip: 0, kind: 'magic', proc: 'staff', icon: '🔮' },
+  { id: 'wand', zh: '魔杖', m: '', len: 0, grip: 0, kind: 'magic', proc: 'wand', icon: '🪄' },
 ]
 export const HERO_BY_ID = Object.fromEntries(HEROES.map(h => [h.id, h])) as Record<string, Hero>
 export const WEAPON_BY_ID = Object.fromEntries(WEAPONS.map(w => [w.id, w])) as Record<string, Weapon>
@@ -235,7 +293,7 @@ export function allModels(): string[] {
     t.props.forEach(p => (Array.isArray(p.m) ? p.m : [p.m]).forEach(m => s.add(m)))
     ;[t.mid, t.fore, t.far].forEach(l => l?.m.forEach(m => s.add(m)))
   }
-  HEROES.forEach(h => s.add(h.m)); WEAPONS.forEach(w => s.add(w.m)); FOODS.forEach(f => s.add('food:' + f.id))
+  HEROES.forEach(h => s.add(h.m)); WEAPONS.forEach(w => w.m && s.add(w.m)); FOODS.forEach(f => s.add('food:' + f.id))
   s.add('dungeon:character-orc'); s.add('dungeon:coin'); s.add('dungeon:potion')
   return [...s].filter(Boolean)
 }

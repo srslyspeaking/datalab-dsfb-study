@@ -1,8 +1,38 @@
 // Tiny 8-bit sound effects synthesised with the Web Audio API (no audio files).
 let ctx: AudioContext | null = null
 export const musicContext=()=>ctx??(ctx=new AudioContext())
-let muted = false
-export const setMuted = (m: boolean) => { muted = m }
+const volumeKey='pdbm-sync-local-dsfb-master'
+function readVolume(){
+  try{
+    const v=Number(localStorage.getItem(volumeKey))
+    if(v>=10&&v<=100)return Math.round(v/10)*10
+  }catch{ /* private browsing */ }
+  return 80
+}
+let muted=false,level=readVolume()
+let master:GainNode|undefined
+export const masterVolume=()=>level
+// Music and every effect share this final node, including sounds already playing.
+export function output(c:AudioContext){
+  if(!master){
+    master=c.createGain()
+    master.gain.value=muted?0:level/100
+    master.connect(c.destination)
+  }
+  return master
+}
+function applyVolume(){
+  if(!master)return
+  const t=master.context.currentTime
+  master.gain.cancelScheduledValues(t)
+  master.gain.setTargetAtTime(muted?0:level/100,t,.008)
+}
+export function setMuted(m:boolean){muted=m;applyVolume()}
+export function setMasterVolume(value:number){
+  level=Math.max(10,Math.min(100,value))
+  try{localStorage.setItem(volumeKey,String(level))}catch{ /* session only */ }
+  applyVolume()
+}
 type Tone = [freq: number, dur: number, type?: OscillatorType, gain?: number]
 const SEQ: Record<string, Tone[]> = {
   key: [[880, 0.03, 'square', 0.04]],
@@ -33,7 +63,7 @@ export function sfx(name: keyof typeof SEQ | string) {
       const o = ctx.createOscillator(), v = ctx.createGain()
       o.type = type; o.frequency.value = f
       v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d)
-      o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + d + 0.02)
+      o.connect(v).connect(output(ctx)); o.start(t); o.stop(t + d + 0.02)
       t += d * 0.9
     }
   } catch { /* audio not available */ }
@@ -47,11 +77,11 @@ function noise(c: AudioContext, t: number, d: number, g: number, type: BiquadFil
   const s = c.createBufferSource(), fl = c.createBiquadFilter(), v = c.createGain()
   s.buffer = b; fl.type = type; fl.frequency.setValueAtTime(f, t); if (to) fl.frequency.exponentialRampToValueAtTime(to, t + d)
   v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d)
-  s.connect(fl).connect(v).connect(c.destination); s.start(t); s.stop(t + d)
+  s.connect(fl).connect(v).connect(output(c)); s.start(t); s.stop(t + d)
 }
 function sq(c: AudioContext, t: number, f: number, d: number, g: number, to?: number, type: OscillatorType = 'square') {
   const o = c.createOscillator(), v = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d)
-  v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(v).connect(c.destination); o.start(t); o.stop(t + d + 0.02)
+  v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(v).connect(output(c)); o.start(t); o.stop(t + d + 0.02)
 }
 export function hitSfx(kind: 'whoosh' | 'impact' | 'crit' | 'heavy' | 'boom') {
   if (muted) return

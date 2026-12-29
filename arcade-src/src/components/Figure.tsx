@@ -19,7 +19,7 @@ export function Figure({ fig }: { fig: Fig }) {
           <T x={cx} y={152} s={12}>{c}</T>
         </g>
       })}
-    </svg><figcaption className="px text-[9px] text-[var(--muted)] mt-1">{fig.caption}</figcaption></figure>
+    </svg><figcaption className="px text-[13px] text-[var(--muted)] mt-1">{fig.caption}</figcaption></figure>
   }
   if (fig.kind === 'graph') {
     const pos: Record<string, [number, number]> = { [fig.nodes[0]]: [150, 85], [fig.nodes[1]]: [470, 85] }
@@ -31,7 +31,7 @@ export function Figure({ fig }: { fig: Fig }) {
           <T x={310} y={up ? y - 14 : y + 24} s={12} c={C.amber}>{label}</T></g>
       })}
       {fig.nodes.map(n => <g key={n}><rect x={pos[n][0] - 34} y={65} width={68} height={40} fill={C.panel} stroke={C.text} strokeWidth={3} /><T x={pos[n][0]} y={90} s={15}>{n}</T></g>)}
-    </svg><figcaption className="px text-[9px] text-[var(--muted)] mt-1">{fig.caption}</figcaption></figure>
+    </svg><figcaption className="px text-[13px] text-[var(--muted)] mt-1">{fig.caption}</figcaption></figure>
   }
   return <figure className="frame p-3 mt-3"><svg viewBox="0 0 620 130" className="w-full" role="img" aria-label={fig.caption}>
     <rect x={20} y={45} width={140} height={44} fill={C.panel} stroke={C.cyan} strokeWidth={3} /><T x={90} y={72}>{fig.left}</T>
@@ -40,5 +40,5 @@ export function Figure({ fig }: { fig: Fig }) {
     <line x1={160} y1={67} x2={220} y2={67} stroke={C.text} strokeWidth={3} /><line x1={400} y1={67} x2={460} y2={67} stroke={C.text} strokeWidth={3} />
     <T x={190} y={58} s={12} c={C.green}>{fig.leftCard}</T><T x={430} y={58} s={12} c={C.green}>{fig.rightCard}</T>
     <T x={310} y={124} s={11} c={C.muted}>{`${fig.leftCard} 写在 STUDENT 旁，描述的是对面 COURSE 每门课有多少学生`}</T>
-  </svg><figcaption className="px text-[9px] text-[var(--muted)] mt-1">{fig.caption}</figcaption></figure>
+  </svg><figcaption className="px text-[13px] text-[var(--muted)] mt-1">{fig.caption}</figcaption></figure>
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { THEMES, themeForChapter } from './themes'
-import { musicContext } from './sound'
+import { musicContext, output } from './sound'
 
 export const musicKey='dsfb-bgm-level'
 // Start the new lineup in mixed rotation, including users with a retired pet pinned.
@@ -84,7 +84,7 @@ export function useScore(scene:string,on:boolean,level:number){
           lastTrack={scene,buffer}
         }
         context=c
-        if(!bus){bus=c.createGain();bus.connect(c.destination)}
+        if(!bus){bus=c.createGain();bus.connect(output(c))}
         src=c.createBufferSource();src.buffer=buffer;src.loop=true
         gain=c.createGain();gain.gain.value=0
         src.connect(gain);gain.connect(bus)

@@ -1,3 +1,4 @@
+import { VolumeControls } from './VolumeControls'
 import { lastArcade } from '../lib/round'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useSync } from '../lib/cloud'
@@ -7,7 +8,7 @@ import { useStore, multiplierOf } from '../lib/store'
 import { RULES, STAGES } from '../lib/config'
 
 export function HUD() {
-  const { save, toggleSound, setTheme, setFx } = useStore()
+  const { save, setTheme, setFx } = useStore()
   const mult = multiplierOf(save.combo)
   const [sync, api] = useSync()
   const nav = useNavigate()
@@ -37,6 +38,7 @@ export function HUD() {
         <NavLink to="/notes">笔记</NavLink>
         <NavLink to={arcadePath}>街机</NavLink>
       </nav>
+      <VolumeControls/>
       <button className="themeSwitch" aria-label={save.theme==='night'?'切换浅色':'切换暗色'} title={save.theme==='night'?'切换浅色':'切换暗色'} onClick={()=>setTheme(save.theme==='night'?'paper':'night')}>{save.theme==='night'?<Sun size={18}/>:<Moon size={18}/>}</button>
       <details className="drawer"  ref={menu}>
         <summary aria-label="更多功能和设置"><Menu size={19}/></summary>
@@ -48,7 +50,6 @@ export function HUD() {
           </nav>
           <div className="metrics">积分 {save.score.toLocaleString()} · 连击 {save.combo} ×{mult} · 生命 {save.hp.value}/{RULES.dailyHp}<br/>金币 {save.gold||0} · 护盾 {save.shield||0} · 通关 {save.coins.length}/{STAGES.length}</div>
         <div className="flex gap-2">
-          <button className="btn sm" onClick={toggleSound} aria-pressed={save.sound}>声音 {save.sound ? 'ON' : 'OFF'}</button>
 
           <button className="btn sm" title="战斗动画：完整 / 精简 / 关闭" onClick={() => setFx(save.fx === 'full' ? 'lite' : save.fx === 'lite' ? 'off' : 'full')}>动画 {save.fx === 'full' ? '完整' : save.fx === 'lite' ? '精简' : '关闭'}</button>
           <button className="btn sm" onClick={() => setTheme(save.theme === 'night' ? 'paper' : 'night')}>{save.theme === 'night' ? '深色' : '浅色'}</button>

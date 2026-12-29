@@ -36,7 +36,7 @@ function UiSounds() {
   useEffect(() => {
     const f = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.('a, button, [role=tab], summary, select, input[type=checkbox], input[type=radio]')
-      if (!el || el.closest('.opt') || (el as HTMLButtonElement).disabled) return
+      if (!el || el.closest('.opt,.soundBar') || (el as HTMLButtonElement).disabled) return
       if (el.matches('a, [role=tab]')) sfx('nav')
       else if (el.matches('summary, select, input') || /SOUND|FX|NIGHT|PAPER/.test(el.textContent || '')) sfx('toggle')
       else sfx('click')

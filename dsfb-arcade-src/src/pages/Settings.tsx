@@ -101,7 +101,7 @@ export default function Settings() {
                 <span>{music}%</span>
                 <button className="btn sm" disabled={!music||!save.sound} onClick={()=>preview(!listen)}>{listen?'停止试听':'试听配乐'}</button>
               </div>
-              {!save.sound&&<small>总声音已关闭，可在右上角菜单中开启。</small>}
+              {!save.sound&&<small>总声音已关闭，可在顶部音量栏开启。</small>}
             </div>
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">战斗场景</h2>

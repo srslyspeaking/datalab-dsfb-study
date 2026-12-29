@@ -10,7 +10,20 @@ const stamp = { name: 'build-stamp', generateBundle(this: { emitFile: (f: { type
 // (e.g. https://<user>.github.io/<repo>/arcade/) and from file previews.
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss(), stamp],
+  plugins: [react(), tailwindcss(), stamp, {
+    name:'katex-woff2',enforce:'pre',
+    transform(css,id){
+      if(!id.endsWith('/katex.min.css'))return
+      // Let the browser fetch just the math fonts actually used on a page.
+      return css.replace(/,url\([^)]+\.(?:woff|ttf)\) format\([^)]+\)/g,'')
+    },
+  }],
   define: { __BUILD__: JSON.stringify(BUILD) },
-  build: { outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 },
+  build: {
+    outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 1500,
+    // Preserve the question bank's content hash when only the game changes.
+    rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: 'questions', test: /questions\.json$/ },
+    ] } } },
+  },
 })

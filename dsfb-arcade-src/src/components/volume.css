@@ -1,0 +1,12 @@
+.soundBar{display:inline-flex;flex:none;align-items:center;color:var(--text);border:1px solid var(--line);border-radius:8px;background:var(--panel);height:34px}
+.soundBar button{cursor:pointer;display:grid;place-items:center;width:30px;height:100%;padding:0;border-radius:6px;color:inherit}
+.soundBar button:disabled{opacity:.32;cursor:default}
+.soundBar button[aria-pressed=true]{color:var(--red)}
+.soundBar button:first-child{border-right:1px solid var(--line);border-top-right-radius:0;border-bottom-right-radius:0}
+.soundBar button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.soundBar output{width:33px;text-align:center;font:600 12px/1 var(--read);font-variant-numeric:tabular-nums}
+@media(hover:hover){.soundBar button:enabled:hover{background:var(--panel2)}}
+@media(max-width:900px){.shell .quick{gap:15px}.shell{gap:8px}}
+@media(max-width:520px){.shell{gap:4px;padding-inline:9px}.shell .quick{gap:10px}.shell .themeSwitch,.shell .drawer summary{width:32px}.shell .brand i{margin-right:7px;width:15px}.shell .quick a{font-size:12px}.soundBar button{width:28px}}
+@media(max-width:380px){.shell .brand i,.shell .quick a:nth-child(2){display:none}}
+@media(max-width:340px){.shell .quick a:nth-child(3){display:none}.shell .soundBar{margin-left:auto}}

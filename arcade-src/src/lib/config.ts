@@ -42,11 +42,27 @@ export const ARCADE = {
   boss: { questions: 20, minutes: 40, wrongPenalty: 1 / 3 },
 }
 
+export const ERROR_GROUPS = [
+  { id: 'read', label: '读题' }, { id: 'concept', label: '概念' }, { id: 'calc', label: '计算' },
+  { id: 'judge', label: '判断' }, { id: 'state', label: '状态' },
+] as const
 export const ERROR_TAGS = [
-  { id: 'misread', label: '审题漏条件' },
-  { id: 'confused', label: '概念混淆' },
-  { id: 'skipped_step', label: '推导漏步' },
-  { id: 'edge_case', label: '边界算错' },
+  { id: 'misread', label: '审题漏条件', group: 'read' },
+  { id: 'confused', label: '概念混淆', group: 'concept' },
+  { id: 'skipped_step', label: '推导漏步', group: 'calc' },
+  { id: 'edge_case', label: '边界算错', group: 'calc' },
+  { id: 'negation', label: '没看到 NOT / FALSE', group: 'read' },
+  { id: 'term', label: '英文术语没看懂', group: 'read' },
+  { id: 'forgot', label: '定义 / 公式记不住', group: 'concept' },
+  { id: 'wrong_tool', label: '方法用错场景', group: 'concept' },
+  { id: 'formula', label: '公式套错 / 分母错', group: 'calc' },
+  { id: 'arith', label: '算术 / 百分比 / 单位错', group: 'calc' },
+  { id: 'distractor', label: '被干扰项带偏', group: 'judge' },
+  { id: 'two_left', label: '二选一选错', group: 'judge' },
+  { id: 'changed', label: '改答案改错了', group: 'judge' },
+  { id: 'guess', label: '完全没把握，蒙的', group: 'state' },
+  { id: 'rushed', label: '时间太赶', group: 'state' },
+  { id: 'careless', label: '手滑点错', group: 'state' },
 ] as const
 
 export const STUDY_SITE = 'https://srslyspeaking.github.io/datalab-dsfb-study/pdbm/'
