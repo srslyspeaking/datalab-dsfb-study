@@ -1,6 +1,6 @@
-// All encounter tiers use animated Kenney Cube Pets (CC0).
+// Keep the pixel roster available alongside the sewn creatures.
 export type Tier = 1 | 2 | 3
-export interface FoeInfo { id: string; name: string; zh: string; file: string; scale: number; statue?: boolean; yaw?: number }
+export interface FoeInfo { id: string; name: string; zh: string; file: string; scale: number; statue?: boolean; yaw?: number; plush?:boolean }
 const pet = (id: string, zh: string, scale = 1): FoeInfo => ({ id, name: id.toUpperCase(), zh, file: `pets/animal-${id}.glb`, scale })
 export const POOLS: Record<Tier, FoeInfo[]> = {
   1: [pet('chick', '小鸡'), pet('bunny', '兔兔'), pet('hamster', '仓鼠'), pet('mouse', '小鼠'), pet('bee', '蜜蜂'), pet('caterpillar', '毛毛虫'), pet('fish', '小鱼'),
@@ -16,3 +16,12 @@ export function pickFoe(tier: Tier, seed: number, heroModel = ''): FoeInfo {
   return p[Math.abs(seed * 2654435761 | 0) % p.length]
 }
 
+export const SOFT_PETS:FoeInfo[]=[
+  ['maple','枫糖小熊猫'],['nori','海星水獭'],['pip','飞行猫'],['momo','蜜桃兔']
+].map(([id,zh])=>({id,zh,name:id.toUpperCase(),file:'plush:'+id,scale:1,plush:true,yaw:1.85}))
+export function encounter(tier:Tier,seed:number,kos:number,look:string,hero:string){
+  const fixed=SOFT_PETS.find(p=>p.id===look)
+  if(fixed)return fixed
+  if(look==='pixel'||(look!=='plush'&&kos%3===2))return pickFoe(tier,kos*11+tier+seed,hero)
+  return SOFT_PETS[(seed+kos)%SOFT_PETS.length]
+}

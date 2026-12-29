@@ -6,12 +6,14 @@ export default function Credits() {
   return (
     <section className="frame p-6 grid gap-4">
       <h1 className="px text-[22px] text-[var(--pink)] m-0">素材署名 · CREDITS</h1>
+      <p className="m-0">枫糖小熊猫、海星水獭、飞行猫和蜜桃兔由 Codex 为 DSFB Arcade 原创建模和编排动作。12 首场景器乐使用 OpenAI Sound 生成并剪辑。</p>
       <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">二次元角色（Sketchfab）</h2>
         <ul className="m-0 pl-5 grid gap-1">
           {anime.map(h => <li key={h.id}>{h.zh}（{h.en}）· 作者 {h.by} · {h.src ? <a href={h.src} target="_blank" rel="noreferrer">原模型页 ↗</a> : '原模型页待补'} · 许可 {h.share ? <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0（含改制模型）</a> : <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>} · {h.id==='sol'?'保留原始骨架，压缩模型和贴图，制作程序动画':'减面、压缩贴图、调整骨骼并加上程序动画'}</li>)}
         </ul>
-        <p>绯樱舞姬（Stand pose women）沿用原装造型，补建双腿和高跟鞋。白夜游侠（2B The Yo R Ha // Android Warrior）移除了固定武器。两者均重建了手部和部分衣袖。兔女郎荷官重设了右手、纸牌和发丝的绑定权重。曦光舞者（Sol）沿用原有骨架和蒙皮，适配了舞蹈、衣摆和发梢动作。</p>
+        <p>绯樱舞姬的露趾高跟鞋采用 Lavisher（@Lavish3r）的 <a href="https://sketchfab.com/3d-models/high-heels-peep-toes-1fce9cf2512a431580ea2c1bdcdd2157">High heels peep toes</a>（Sketchfab Free Standard）。为适配角色，调整了鞋楦与尺寸，精简网格、压缩贴图，分别绑定左右脚。</p>
+        <p>绯樱舞姬（Stand pose women）沿用原装造型，补建双腿并调整脚部。白夜游侠（2B The Yo R Ha // Android Warrior）移除了固定武器。两者均重建了手部和部分衣袖。兔女郎荷官重设了右手、纸牌和发丝的绑定权重。曦光舞者（Sol）沿用原有骨架和蒙皮，适配了舞蹈、衣摆和发梢动作。</p>
       </div>
       <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">武器模型</h2>

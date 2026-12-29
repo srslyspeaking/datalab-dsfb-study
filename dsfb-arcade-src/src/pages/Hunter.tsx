@@ -1,3 +1,4 @@
+import { beginSet } from '../lib/score'
 import { MathText } from '../components/MathText'
 import { SourceFigure } from '../components/SourceFigure'
 import { useHistory } from '../components/History'
@@ -92,7 +93,7 @@ export default function Hunter() {
   }, [i, deck, endRound, setFindLeft, battle])
 
   const begin = () => {
-    history.reset();setPicks([])
+    beginSet();history.reset();setPicks([])
     const d = shuffle(eligible).slice(0, 10); setDeck(d); setStreak(0)
     battle.reset({ foeMax: Math.max(800,d.length*100), foeHp: Math.max(800,d.length*100), heroHp: 5, heroMax: 5, tier: d[0].difficulty }); setI(0); setFound([]); setStage('find'); setPick(null)
     setPts(0); setWrong([]); setRight(0); setRoundLeft(ARCADE.hunterRoundSeconds * 10); setFindLeft(ARCADE.hunterFindSeconds * 10); judgedRef.current = false; setPhase('play'); sfx('start')

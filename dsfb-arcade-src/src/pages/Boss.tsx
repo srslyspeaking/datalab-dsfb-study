@@ -1,3 +1,4 @@
+import { beginSet } from '../lib/score'
 import { MathText } from '../components/MathText'
 import { SourceFigure } from '../components/SourceFigure'
 import { Arena } from '../components/Arena'
@@ -68,7 +69,7 @@ export default function Boss() {
     addBoss({ at: Date.now(), raw, correct: c, wrong: w, skipped: exam.length - c - w, score20: Math.max(0, raw) / exam.length * 20, minutes: Math.round((mins * 600 - left) / 600) })
   }, [phase]) // eslint-disable-line
 
-  const begin = () => { const e = buildExam(n); setExam(e); setAns(e.map(() => null)); setTime(e.map(() => 0)); setCur(0); setLeft(mins * 600); recorded.current = false; setPhase('play'); sfx('start') }
+  const begin = () => { beginSet();const e = buildExam(n); setExam(e); setAns(e.map(() => null)); setTime(e.map(() => 0)); setCur(0); setLeft(mins * 600); recorded.current = false; setPhase('play'); sfx('start') }
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {

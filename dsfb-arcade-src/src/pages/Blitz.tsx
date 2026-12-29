@@ -1,3 +1,4 @@
+import { beginSet } from '../lib/score'
 import { MathText } from '../components/MathText'
 import { SourceFigure } from '../components/SourceFigure'
 import { useHistory } from '../components/History'
@@ -46,7 +47,7 @@ export default function Blitz() {
     battle:battle.s.foeHp>0?battle.s:{...battle.s,foeHp:FOE_HP,foeMax:FOE_HP,kos:battle.s.kos+1}})
 
   const begin = () => {
-    history.reset();setPicks([])
+    beginSet();history.reset();setPicks([])
     const pool = QUESTIONS.filter(q => q.difficulty <= 2 && (scope === 'ALL' || (scope === 'HOT' ? HOT.includes(q.stage) : q.stage === scope)))
     const d = shuffle(pool); setDeck(d); battle.reset({ foeHp: FOE_HP, foeMax: FOE_HP, heroHp: 5, heroMax: 5, tier: d[0]?.difficulty || 1 }); setI(0); setPts(0); setStreak(0); setMax(0); setWrong([]); setRight(0); setLeft(secs * 10); setPhase('play'); sfx('start')
   }

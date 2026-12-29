@@ -1,3 +1,4 @@
+import { beginSet } from '../lib/score'
 import { FightLayout } from '../components/FightLayout'
 import { Arena } from '../components/Arena'
 import { useBattle } from '../lib/battle'
@@ -99,7 +100,7 @@ export default function Bank() {
       <div className="bankRow bankJump">
         <form onSubmit={e=>{e.preventDefault();move(Number(jump)-1)}}>第 <input type="number" aria-label="题号" min="1" max={list.length} required value={jump} onChange={e=>setJump(e.target.value)}/> 题 <button>跳转</button></form>
         {unseen>=0 && <button onClick={()=>move(unseen)}>首道未做题</button>}
-        {random && <button onClick={()=>move(0,shuffle(list))}>重新洗牌</button>}
+        {random && <button onClick={()=>{beginSet();move(0,shuffle(list))}}>重新洗牌</button>}
       </div>
       <FightLayout questionId={q.id} arena={<Arena s={battle.s} chapter={q.chapter} visualOnly note="自由刷题"/>}>
       <QuestionCard bookmark={key+'-card'} key={round} study q={q} index={index} total={list.length} onAnswered={o=>{

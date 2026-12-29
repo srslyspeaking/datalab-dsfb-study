@@ -444,3 +444,30 @@ footer{font-size:12px!important}footer a{color:inherit;text-decoration:none}
  .bank.expanded .bankFoot{padding:8px 0}
  .bank.expanded .orderTabs{padding:4px}
 }
+
+/* Draggable desktop column boundary. Keep the whole gutter interactive. */
+.splitHandle{display:none}
+@media(min-width:64rem){
+ .fight{--divider-gap:clamp(20px,1.65vw,30px);grid-template-columns:var(--question-size,var(--studyCol)) minmax(0,1fr);column-gap:var(--divider-gap)}
+ .splitHandle{position:absolute;inset:0 100% 0 auto;z-index:6;display:grid;place-items:center;width:var(--divider-gap);cursor:col-resize;touch-action:none;user-select:none;outline:none}
+ .splitHandle:before,.splitHandle i{content:"";position:absolute;background:var(--line);border-radius:8px;transition:background .12s}
+ .splitHandle:before{width:1px;inset-block:5px}
+ .splitHandle i{height:39px;width:5px;background:var(--muted);opacity:.66;box-shadow:0 0 0 4px var(--bg)}
+ .splitHandle:is(:hover,:focus-visible,[data-dragging]):before,.splitHandle:is(:hover,:focus-visible,[data-dragging]) i{background:var(--action);opacity:1}
+ .splitHandle:is(:focus-visible,[data-dragging]):after{content:attr(data-label);position:absolute;top:calc(50% - 60px);padding:4px 10px;border-radius:7px;background:var(--text);color:var(--bg);font:600 12px/1.5 var(--read);white-space:nowrap;pointer-events:none}
+ body:has(.splitHandle[data-dragging]){cursor:col-resize;user-select:none}
+ .fight .questionPane{container-type:inline-size}
+ @container (max-width:510px){
+  .fight .questionPane .quiz{padding:10px 12px 14px}
+  .fight .qmeta,.fight .practiceActions{gap:7px;font-size:12px}
+  .fight .repeatChapter{display:none}
+  .fight .quiz h2{font-size:17px}
+  .fight .questionPane .opt{padding:9px 10px;gap:8px}
+ }
+ @container (max-width:450px){
+  .fight .battleMeters{padding-inline:10px;gap:7px}
+  .fight .battleCaption{font-size:11px;padding-inline:10px}
+  .fight .shopbar{gap:6px;padding:4px 7px}
+  .fight .shopbar .btn{font-size:11px;padding:3px 6px}
+ }
+}

@@ -1,6 +1,7 @@
+import { useSetScene, useScore, duckMusic, creatureKey, preference, volume } from '../lib/score'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, ShoppingBag } from 'lucide-react'
-import { pickFoe, type Tier } from '../lib/foes3d'
+import { encounter, type Tier } from '../lib/foes3d'
 import { THEMES, themeForChapter, FOOD_BY_ID, HERO_BY_ID, WEAPON_BY_ID, THEME_BY_ID } from '../lib/themes'
 import type { Stage3D } from '../lib/stage3d'
 import type { BattleState } from '../lib/battle'
@@ -70,8 +71,10 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const [hidden, setHidden] = useState(false)
   const hero = HERO_BY_ID[save.hero] || HERO_BY_ID.neon, weapon = WEAPON_BY_ID[save.weapon] || WEAPON_BY_ID.sword
   const foeTier=s.foeTier??s.tier
-  const foeInfo = pickFoe(foeTier, s.kos * 11 + foeTier + SEED, hero.m)
-  const theme = save.scene === 'chapter' ? themeForChapter(chapter) : save.scene === 'shuffle' ? THEMES[(s.kos + SEED) % THEMES.length] : (THEME_BY_ID[save.scene] || themeForChapter(chapter))
+  const group=useSetScene(chapter)
+  const [look]=useState(()=>preference(creatureKey,'mix'))
+  const foeInfo=encounter(foeTier,SEED+group.serial,s.kos,look,hero.m)
+  const theme = save.scene === 'chapter' ? THEMES[group.index] : save.scene === 'shuffle' ? THEMES[(s.kos + SEED) % THEMES.length] : (THEME_BY_ID[save.scene] || themeForChapter(chapter))
   const live = useRef({ ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
   live.current = { ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
   const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
@@ -83,6 +86,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const [shown, setShown] = useState(theme.id)
   const [dist, setDist] = useState(0)   // metres run (1 unit = 2 m)
   const scene = THEME_BY_ID[shown] || theme
+  useScore(theme.id,save.sound,volume())
 
   useEffect(() => {
     if (fx === 'off' || !canvas.current || !box.current) return
@@ -157,7 +161,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
     if (live.current.theme !== st.themeId) { st.setTheme(live.current.theme); setShown(live.current.theme) }
     st.spawn(foeInfo, foeTier)
   }, [foeInfo.id, foeTier, s.kos, fx]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const st = stage.current; if (st && st.themeId && theme.id !== st.themeId) { st.setTheme(theme.id); setShown(theme.id) } }, [save.scene]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const st = stage.current; if (st && st.themeId && theme.id !== st.themeId) { st.setTheme(theme.id); setShown(theme.id) } }, [save.scene,theme.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stage.current?.setHero(hero.id, weapon.id) }, [hero.id, weapon.id])
   useEffect(() => { stage.current?.setWarn(!!warn && s.foeHp > 0) }, [warn, s.foeHp])
   useEffect(() => { stage.current?.setShield(save.shield || 0) }, [save.shield, stage.current])
@@ -166,6 +170,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
     const ev = s.event, st = stage.current
     if (ev.id === 0 || fx === 'off' || !st) return
     setShopOpen(false)
+    if(['attack','counter','crit','ko'].includes(ev.kind))duckMusic()
     if(ev.kind==='crit' || (ev.kind==='ko' && s.combo>0 && s.combo%2===0 && ev.text!=='K.O.')){
       const moves:Record<string,string>={alf:'过载齐射',bentham:'月弧十字',summer:'潮汐回响',merc:'裂地斩',queen:'暗星坠落',ruby:'绯红断刃',maid:'脉冲连射',neon:'霓光交错',shinobi:'影切',snowqueen:'冰晶风暴',mielsie:'雪莓星雨',sol:'流光花舞',ivory:'绯樱月华',visor:'白夜连射',phoenix:'焰羽',sorceress:'流火',bunny:'王牌星阵'}
       setBubble({id:Date.now(),text:moves[hero.id]||'破阵'})

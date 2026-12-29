@@ -1,5 +1,6 @@
 // Tiny 8-bit sound effects synthesised with the Web Audio API (no audio files).
 let ctx: AudioContext | null = null
+export const musicContext=()=>ctx??(ctx=new AudioContext())
 let muted = false
 export const setMuted = (m: boolean) => { muted = m }
 type Tone = [freq: number, dur: number, type?: OscillatorType, gain?: number]

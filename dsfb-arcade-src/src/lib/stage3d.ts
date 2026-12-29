@@ -1,3 +1,4 @@
+import { plush } from './plush'
 import { SolDance } from './solDance'
 import { Jelly } from './jelly'
 import { Edge, MeleeCut, weaponFrame } from './contact'
@@ -31,7 +32,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
 const MODEL_V = '?v=rig15'   // bump when model files change, so browsers don't keep an old copy
-const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
+const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f==='anime/ivory.glb' ? '?v=peep16' : f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
 const hash = (a: number, b: number) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x) }
@@ -152,7 +153,7 @@ class Actor {
     })
   }
   get rigged() { return !!this.bones.Hips }
-  constructor(g: GLTF, skinned: boolean, statue = false) {
+  constructor(g: Pick<GLTF,'scene'|'animations'>, skinned: boolean, statue = false) {
     this.statue = statue
     const obj = skinned ? skClone(g.scene) : g.scene.clone(true)
     obj.traverse(o => {
@@ -498,7 +499,7 @@ class Actor {
   // translations (several of these rigs have a scaled parent).
   bindSoles(id:string){
     const ball:Record<string,[number,number]>={
-      ivory:[.061,.069],visor:[.083,.043],alf:[.041,.041],bentham:[.039,.039],
+      ivory:[.0424,.0517],visor:[.083,.043],alf:[.041,.041],bentham:[.039,.039],
       mielsie:[.031,.050],ruby:[.107,.073],merc:[.070,.038],phoenix:[.056,.068]
     }
     this.boots=id in ball
@@ -509,7 +510,7 @@ class Actor {
       const angle=foot.getWorldQuaternion(new THREE.Quaternion())
       // Offset from the ankle to the ball of the foot on the original soles.
       const toe=ball[id]?.[side==='L'?0:1]??.055
-      const sole=this.fitted?.097:id==='visor'?(side==='R'?.096:.103):id==='merc'?rest.y-(side==='R'?.005:.001):rest.y
+      const sole=this.fitted?.09781:id==='visor'?(side==='R'?.096:.103):id==='merc'?rest.y-(side==='R'?.005:.001):rest.y
       this.feet[side]={rest,angle,toe,sole}
     }
     const soles=Object.values(this.feet)
@@ -536,7 +537,7 @@ class Actor {
       // Roll over the ball at toe-off. Keep its lowest point on the ground
       // through support and point the toe down as the foot meets the floor.
       const push=THREE.MathUtils.smoothstep(phase,.29,.41)*(1-THREE.MathUtils.smoothstep(u,0,.4))
-      const pitch=(this.fitted?-.024:-.008)-run*(push*.29+.43*lift)
+      const pitch=(this.fitted?-.013:-.008)-run*(push*.29+.43*lift)
       const y=sole*Math.cos(pitch)-toe*Math.sin(pitch)+run*lift*.138
       const pivot=toe*(1-Math.cos(pitch))-sole*Math.sin(pitch)
       const offset=new THREE.Vector3(lerp(stanceX,x,run)+pivot,y,z).applyQuaternion(track)
@@ -1162,17 +1163,17 @@ export class Stage3D {
   async spawn(info: FoeInfo, tier: Tier) {
     this.petClock = 0
     const token = ++this.spawnToken
-    const g = await load(info.file); await this.ready
+    const g = info.plush?plush(info.id):await load(info.file); await this.ready
     while(this.inCombat && !this.foe?.dead && token===this.spawnToken)await sleep(35)
     if (token !== this.spawnToken) return
     this.lastTier=tier
     if (this.foe) { this.foe.root.removeFromParent(); this.foe.dispose() }
     const a = new Actor(g, info.file.includes('character-') || !!info.statue, !!info.statue)
     const bb = boxOf(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
-    a.baseScale = (info.statue ? info.scale : TIER_H[tier] * (info.scale > 1.4 ? 1.1 : 1)) / hgt
+    a.baseScale = (info.statue ? info.scale : TIER_H[tier] * (info.plush ? (tier===1?1.27:tier===2?1.16:1.05) : info.scale > 1.4 ? 1.1 : 1)) / hgt
     a.root.scale.setScalar(a.baseScale)
     a.root.position.set(1.1, 0, 0.45); a.root.rotation.y = (info.yaw ?? Math.PI / 2) + Math.PI + 0.45; a.home.copy(a.root.position)
-    if(!info.statue)a.jelly=new Jelly(a.root,a.body)
+    if(!info.statue)a.jelly=new Jelly(a.root,a.body,!!info.plush)
     this.scene.add(a.root); this.foe = a; this.foeInfo = info
     this.bossLight.intensity = tier === 3 ? 6 : 0
     this.fogTarget.copy(this.themeFog); if (tier === 3) this.fogTarget.lerp(this.moodBoss, .26)

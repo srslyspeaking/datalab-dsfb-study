@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { encounter, SOFT_PETS } from '../lib/foes3d'
+import { preference, remember, creatureKey, musicKey, useScore, volume } from '../lib/score'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
 import { HERO_BY_ID, HEROES, WEAPONS, THEMES, FOODS, THEME_BY_ID, canHold } from '../lib/themes'
 import { STAGES } from '../lib/config'
@@ -7,21 +9,23 @@ import type { Stage3D } from '../lib/stage3d'
 const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
 
 /** A small live 3D preview of the chosen hero, weapon and scene. */
-function Preview({ hero, weapon, theme }: { hero: string; weapon: string; theme: string }) {
+function Preview({ hero, weapon, theme, look }: { look:string; hero: string; weapon: string; theme: string }) {
+  const pet=encounter(3,0,0,look,'')
   const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), st = useRef<Stage3D | null>(null)
-  const want = useRef({ hero, weapon, theme }); want.current = { hero, weapon, theme }
+  const want = useRef({ hero, weapon, theme, pet }); want.current = { hero, weapon, theme, pet }
   useEffect(() => {
     let s: Stage3D | null = null, gone = false
     const ro = new ResizeObserver(([e]) => s?.resize(Math.max(1, e.contentRect.width), Math.max(1, e.contentRect.height)))
     import('../lib/stage3d').then(({ Stage3D }) => {
       if (gone || !cv.current || !box.current) return
       try { s = new Stage3D(cv.current, want.current) } catch { return }
-      st.current = s; ro.observe(box.current)
+      st.current = s; ro.observe(box.current);void s.spawn(want.current.pet,3)
     })
     return () => { gone = true; ro.disconnect(); s?.dispose(); st.current = null }
   }, [])
   useEffect(() => { st.current?.setHero(hero, weapon) }, [hero, weapon])
   useEffect(() => { st.current?.setTheme(theme) }, [theme])
+  useEffect(()=>{void st.current?.spawn(pet,3)},[pet])
   const t = THEME_BY_ID[theme]
   return (
     <div ref={box} className="arena frame relative" style={{ height: 220, background: `radial-gradient(120% 90% at 50% 20%, ${t.bg[0]} 0%, ${t.bg[1]} 72%)` }}>
@@ -34,10 +38,14 @@ function Preview({ hero, weapon, theme }: { hero: string; weapon: string; theme:
 
 export default function Settings() {
   const { save, setLook } = useStore()
+  const [look,choose]=useState(()=>preference(creatureKey,'mix'))
+  const [music,setMusic]=useState(volume)
+  const [listen,preview]=useState(false)
   const got = FOODS.filter(f => save.pantry[f.id]).length
   const total = Object.values(save.pantry).reduce((a, b) => a + b, 0)
   const chapterName = (ch: string) => STAGES.find(s => s.chapters.some(c => c.startsWith(ch)))?.title ?? ''
   const previewTheme = save.scene === 'chapter' || save.scene === 'shuffle' ? 'dungeon' : save.scene
+  useScore(previewTheme,listen&&save.sound,music)
 
   return (
     <div className="grid gap-5">
@@ -69,9 +77,32 @@ export default function Settings() {
               </div>
             </div>
             <div className="grid gap-2">
+              <h2 className="px text-[14px] text-[var(--amber)] m-0">对战伙伴</h2>
+              <div className="flex flex-wrap gap-2">
+                {[['mix','混合轮换'],['plush','毛绒轮换'],['pixel','像素轮换'],...SOFT_PETS.map(f=>[f.id,f.zh])].map(([key,title])=>
+                <button key={key} className={'btn sm '+(look===key?'cyan':'')} aria-pressed={look===key}
+                onClick={()=>{choose(key);remember(creatureKey,key)}}>{title}</button>)}
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <h2 className="px text-[14px] text-[var(--amber)] m-0">场景音乐</h2>
+              <div className="flex gap-3 items-center flex-wrap">
+                <button className="btn sm" aria-pressed={music>0} onClick={()=>{
+                  const next=music?0:Number(preference('dsfb-last-volume','29'))||29
+                  if(music)remember('dsfb-last-volume',String(music))
+                  remember(musicKey,String(next));setMusic(next)
+                }}>{music?'关闭配乐':'开启配乐'}</button>
+                <input aria-label="背景音乐音量" type="range" min="0" max="100" step="1" value={music} style={{accentColor:'var(--action)'}}
+                  onChange={e=>{remember(musicKey,e.target.value);setMusic(Number(e.target.value))}}/>
+                <span>{music}%</span>
+                <button className="btn sm" disabled={!music||!save.sound} onClick={()=>preview(!listen)}>{listen?'停止试听':'试听配乐'}</button>
+              </div>
+              {!save.sound&&<small>总声音已关闭，可在右上角菜单中开启。</small>}
+            </div>
+            <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">战斗场景</h2>
               <div className="flex gap-2 flex-wrap">
-                <button className={`btn sm ${save.scene === 'chapter' ? 'cyan' : ''}`} onClick={() => setLook({ scene: 'chapter' })}>按章节自动（推荐）</button>
+                <button className={`btn sm ${save.scene === 'chapter' ? 'cyan' : ''}`} onClick={() => setLook({ scene: 'chapter' })}>每组换景（推荐）</button>
                 <button className={`btn sm ${save.scene === 'shuffle' ? 'cyan' : ''}`} onClick={() => setLook({ scene: 'shuffle' })}>每打倒一只怪换一个</button>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -81,12 +112,12 @@ export default function Settings() {
                     <span>{t.zh} <small className="opacity-70">· {t.chapters.map(c => c.replace('ch', 'Ch')).join('/')} {chapterName(t.chapters[0])}</small></span>
                   </button>))}
               </div>
-              <p className="m-0 text-[var(--muted)] text-[13px]">“按章节自动”时，每章有自己的场景；混合练习里，换怪物时才换场景。点某个场景就固定用它。</p>
+              <p className="m-0 text-[var(--muted)] text-[13px]">每组换景会在新题组开始时切换场景和配乐。选中具体场景可固定使用。</p>
             </div>
           </div>
           <div className="grid gap-2 lg:sticky lg:top-24">
-            <Preview hero={save.hero} weapon={save.weapon} theme={previewTheme} />
-            <p className="m-0 vt text-[14px] text-[var(--muted)]">预览：换主角会挥手打招呼</p>
+            <Preview look={look} hero={save.hero} weapon={save.weapon} theme={previewTheme} />
+            <p className="m-0 vt text-[14px] text-[var(--muted)]">选择对战伙伴可预览动作。拖动旋转，滚轮缩放。</p>
           </div>
         </div>
       </section>

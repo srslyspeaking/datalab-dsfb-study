@@ -1,3 +1,4 @@
+import { beginSet } from '../lib/score'
 import { practiceRound } from '../lib/practiceRound'
 import { useHistory } from '../components/History'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -61,6 +62,7 @@ export default function Practice() {
     if (!count) return
     const list = (f.order === 'random' ? shuffle(round.available) : round.available).slice(0,count)
     if(params.has('new') && save.run && save.run.i<save.run.ids.length && !confirm('开始新题组将替换当前专项进度，继续吗？'))return
+    beginSet()
     history.reset()
     localStorage.removeItem("dsfb-card-practice")
     setRunState({ids:list.map(q=>q.id),i:0,correct:[],streak:0,filter:f,foeHp:Math.max(800,list.length*100),foeMax:Math.max(800,list.length*100),at:Date.now()},round.restart?round.key:undefined)
