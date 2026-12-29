@@ -32,7 +32,22 @@ export default function Bank() {
   const [answered,setAnswered]=useState(()=>{
     try {const d=JSON.parse(localStorage.getItem(key+'-card')||'{}');return d.id===q?.id && !!d.done} catch {return false}
   })
-  const battle=useBattle({foeMax:500,foeHp:500,tier:q?.difficulty||1})
+  // Match the question checkpoint, without replaying its attack or rewards.
+  const [encounter]=useState(()=>{
+    const fresh={foeMax:800,foeHp:800,tier:q?.difficulty||1}
+    try {
+      const pet=JSON.parse(sessionStorage.getItem(key+'-pet')||'{}')
+      if(pet.foeHp>=0&&pet.foeHp<=800&&[1,2,3].includes(pet.foeTier)){
+        return {...fresh,foeHp:pet.foeHp,foeTier:pet.foeTier,kos:pet.kos,combo:pet.combo}
+      }
+    }catch{ /* storage disabled */ }
+    return fresh
+  })
+  const battle=useBattle(encounter)
+  useEffect(()=>{
+    const {foeHp,foeTier,kos,combo}=battle.s
+    try {sessionStorage.setItem(key+'-pet',JSON.stringify({foeHp,foeTier,kos,combo}))}catch{ /* storage disabled */ }
+  },[key,battle.s])
   const [round,setRound]=useState(0)
   useEffect(()=>{
     if(!q) return
@@ -52,7 +67,7 @@ export default function Bank() {
         restored=!!JSON.parse(prior).done
       }else localStorage.removeItem(key+'-card')
     }catch{ /* session only */ }
-    if(battle.s.foeHp<=0)battle.respawn(500,items[next].difficulty)
+    if(battle.s.foeHp<=0)battle.respawn(800,items[next].difficulty)
     else battle.setTier(items[next].difficulty)
     setAnswered(restored); setJump(String(next+1)); setDeck({list:items,index:next}); setRound(n=>n+1)
     window.scrollTo(0,0)

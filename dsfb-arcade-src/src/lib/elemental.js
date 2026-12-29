@@ -24,7 +24,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import { Mesh, IcosahedronGeometry, ShaderMaterial, AdditiveBlending, Color, Group,
+import { Mesh, Vector4, IcosahedronGeometry, ShaderMaterial, AdditiveBlending, Color, Group,
   DoubleSide, Vector2, Vector3, BufferGeometry, BufferAttribute, InstancedBufferGeometry,
   InstancedBufferAttribute, Sphere } from 'three'
 const LAYER = {VFX:0}
@@ -1672,6 +1672,41 @@ export class Elemental {
     this.cast=null
   }
 
+  // Compile the equipped variants before the first answer. A tiny proxy
+  // group shares the materials without displaying a warm-up frame.
+  prepare(kind,camera,renderer) {
+    const lightning=['tempest','cross','volley','frost'].includes(kind)
+    const group=this.path(lightning)
+    const proxy=new Group()
+    for(const obj of group.children)proxy.add(new Mesh(obj.geometry,obj.material))
+    for(const mode of new Set([palettes[kind][0],palettes.counter[0]])){
+      const pool=this.bursts._poolFor(mode)
+      const burst=pool.acquire()
+      proxy.add(new Mesh(burst.mesh.geometry,burst.material))
+      pool.release(burst)
+    }
+    // Some mobile drivers defer the expensive link until the first draw.
+    // Submit each actual program once with colour and depth writes disabled
+    // during loading, then restore the renderer before any visible frame.
+    for(const obj of proxy.children){
+      obj.frustumCulled=false
+      obj.material.colorWrite=false
+    }
+    const scissor=renderer.getScissorTest()
+    const old=renderer.getScissor(new Vector4())
+    this.scene.add(proxy)
+    try{
+      renderer.setScissorTest(true)
+      renderer.setScissor(0,0,1,1)
+      renderer.render(this.scene,camera)
+    }finally{
+      renderer.setScissor(old)
+      renderer.setScissorTest(scissor)
+      for(const obj of proxy.children)obj.material.colorWrite=true
+      proxy.removeFromParent()
+    }
+  }
+
   path(lightning) {
     if(this.paths.has(lightning))return this.paths.get(lightning)
     const shape=lightning?createBoltRibbonGeometry(52,6):createBeamTubeGeometry(42,14)
@@ -1695,6 +1730,7 @@ export class Elemental {
       group.add(mesh)
     }
     this.scene.add(group)
+    group.visible=false
     this.paths.set(lightning,group)
     return group
   }

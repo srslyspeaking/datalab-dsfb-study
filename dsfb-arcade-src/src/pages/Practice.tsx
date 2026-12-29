@@ -39,7 +39,7 @@ export default function Practice() {
     setF(x => ({ ...x, ...(r.filter as Partial<Filter>) }))
     setRun(list); setI(done); setStreak(r.streak || 0)
     setLog(r.correct.map((c,k) => ({ correct: c, choice: r.choices?.[k]??(c?list[k]?.answer:null), hinted: false, mult: 1, gained: 0 })))
-    battle.reset({ combo:r.streak, foeMax: r.foeMax, foeHp: r.foeHp, heroHp: save.hp.value, heroMax: 5, tier: list[Math.min(done, list.length - 1)]?.difficulty || 1 })
+    battle.reset({ combo:r.streak, foeMax: r.foeMax, foeHp: r.foeHp, heroHp: save.hp.value, heroMax: 5, tier: list[Math.min(done,list.length-1)]?.difficulty||1, foeTier:list[0]?.difficulty||1 })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!restored.current) return
@@ -60,10 +60,10 @@ export default function Practice() {
     const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
     if(params.has('new') && save.run && save.run.i<save.run.ids.length && !confirm('开始新题组将替换当前专项进度，继续吗？'))return
     localStorage.removeItem("dsfb-card-practice")
-    setRunState({ids:list.map(q=>q.id),i:0,correct:[],streak:0,filter:f,foeHp:list.length*100,foeMax:list.length*100,at:Date.now()})
+    setRunState({ids:list.map(q=>q.id),i:0,correct:[],streak:0,filter:f,foeHp:Math.max(800,list.length*100),foeMax:Math.max(800,list.length*100),at:Date.now()})
     if(params.toString()!=='resume=1') { setParams({resume:'1'},{replace:true}); return }
     setRun(list); setI(0); setLog([]); setStreak(0)
-    battle.reset({ foeMax: list.length * 100, foeHp: list.length * 100, heroHp: save.hp.value, heroMax: 5, tier: list[0]?.difficulty || 1 })
+    battle.reset({ foeMax: Math.max(800,list.length*100), foeHp: Math.max(800,list.length*100), heroHp: save.hp.value, heroMax: 5, tier: list[0]?.difficulty || 1 })
   }
   const answered = (o: Outcome) => {
     setLog(l => [...l, o])
@@ -72,7 +72,7 @@ export default function Practice() {
   }
   const next = () => {
     if (!run) return
-    if (i + 1 >= run.length) battle.ko(); else battle.setTier(run[i + 1].difficulty)
+    if (i + 1 < run.length) battle.setTier(run[i + 1].difficulty)
     setI(i + 1)
   }
   // 结算 lives in the bar above the card, away from 下一题: after the last question it lights up;
@@ -83,7 +83,7 @@ export default function Practice() {
     const n = log.length, left = run.length - n
     if (!n) { if (confirm('还一题都没答，直接结束这一局？')) { setRunState(null); setRun(null) }; return }
     if (!confirm(`还有 ${left} 题没做，现在就结算前 ${n} 题？没做的题不算错。`)) return
-    battle.ko(); setRun(run.slice(0, n)); setI(n)
+    setRun(run.slice(0, n)); setI(n)
   }
   const set = (k: keyof Filter) => (e: React.ChangeEvent<HTMLSelectElement>) => setF({ ...f, [k]: k === 'n' ? +e.target.value : e.target.value })
   const Sel = ({ k, label, opts }: { k: keyof Filter; label: string; opts: [string, string][] }) => (
@@ -91,7 +91,7 @@ export default function Practice() {
       <select value={String(f[k])} onChange={set(k)} className="bg-[var(--panel2)] text-[var(--text)] p-2 mono text-[14px]" style={{ boxShadow: '0 0 0 2px var(--line)' }}>
         {opts.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>)
 
-  if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
+  if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`命中一次扣 100 HP`} />}>
     <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
       {!history.viewing&&history.previous}
       <span>{CHAPTER_LABEL[run[i].chapter]} · 自动保存</span>

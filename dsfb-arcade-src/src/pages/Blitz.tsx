@@ -16,7 +16,7 @@ import { WrongTagger } from '../components/WrongTagger'
 import { Arena } from '../components/Arena'
 import { FightLayout } from '../components/FightLayout'
 import { useBattle } from '../lib/battle'
-const FOE_HP = 500
+const FOE_HP = 1600
 
 const HOT = ['S2', 'S3', 'S5'] // 树与评估 / 模型 / 成本敏感：高频考点
 const multOf = (streak: number) => Math.min(4, 1 + Math.floor(streak / 3))
@@ -40,10 +40,10 @@ export default function Blitz() {
   const battle = useBattle(ck?.battle??{ foeHp: FOE_HP, foeMax: FOE_HP, tier: 1 })
 
   const finish = useCallback(() => { setPhase('end'); sfx('over') }, [])
-  const [left, setLeft] = useCountdown(secs, phase === 'play' && !history.viewing, finish, s => { if (s <= ARCADE.blitzWarnAt && s > 0) sfx('tick') },ck?.left)
+  const [left, setLeft] = useCountdown(secs, phase === 'play' && !history.viewing && battle.s.foeHp>0, finish, s => { if (s <= ARCADE.blitzWarnAt && s > 0) sfx('tick') },ck?.left)
   const ids=useMemo(()=>deck.map(q=>q.id),[deck])
   useCheckpoint('blitz',phase==='play',{picks,ids,i:flash?i+1:i,pts,streak,maxStreak,wrong,right,left,secs,scope,
-    battle:battle.s.foeHp>0?battle.s:{...battle.s,foeHp:FOE_HP,kos:battle.s.kos+1}})
+    battle:battle.s.foeHp>0?battle.s:{...battle.s,foeHp:FOE_HP,foeMax:FOE_HP,kos:battle.s.kos+1}})
 
   const begin = () => {
     history.reset();setPicks([])
@@ -64,9 +64,8 @@ export default function Blitz() {
       setStreak(s); setMax(x => Math.max(x, s)); setPts(p => p + g); setRight(r => r + 1)
       setFx(f => ({ id: f.id + 1, text: `+${g}${m > 1 ? ` COMBO x${m}` : ''}`, color: 'var(--green)' }))
       if (m > multOf(streak)) sfx('combo')
-      const nextQ = deck[(i + 1) % deck.length]
       battle.hit(g, s)
-      if (battle.s.foeHp - g <= 0) setTimeout(() => battle.respawn(FOE_HP, nextQ?.difficulty || 1), 1300)
+
     } else {
       battle.counter(Math.max(0, 4 - wrong.length))
       setStreak(0); setWrong(w => w.includes(q.id) ? w : [...w, q.id]); setLeft(l => Math.max(1, l - ARCADE.blitzWrongPenalty * 10))
@@ -74,7 +73,11 @@ export default function Blitz() {
       if (save.fx === 'full') shake.start({ x: [0, -10, 10, -6, 6, 0], transition: { duration: .3 } })
     }
     setFlash({ pick })
-    setTimeout(() => { setFlash(null); setI(n => n + 1) }, ok ? 350 : 900)
+    const defeated=ok&&battle.s.foeHp<=100*multOf(streak+1)
+    setTimeout(()=>{
+      if(defeated)battle.respawn(FOE_HP,deck[(i+1)%deck.length]?.difficulty||1)
+      setFlash(null);setI(n=>n+1)
+    },defeated?1250:ok?350:900)
   }, [flash, phase, q, record, streak, setLeft, shake, battle, deck, i, wrong.length, save.fx])
 
   useEffect(() => {

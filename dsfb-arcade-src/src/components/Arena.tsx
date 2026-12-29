@@ -31,7 +31,15 @@ function Bar({ label, v, max, color, right }: { label: string; v: number; max: n
 type Pop = { id: number; text: string; cls: string; side: 'hero' | 'foe' }
 // rewards per monster tier
 const DMG = [0, 12, 18, 26]
-const SEED = Math.floor(Math.random() * 1000)
+const SEED=(()=>{
+  const seed=Math.floor(Math.random()*1000)
+  try {
+    const saved=sessionStorage.getItem('dsfb-pet-seed')
+    if(saved!==null&&Number.isInteger(Number(saved)))return Number(saved)
+    sessionStorage.setItem('dsfb-pet-seed',String(seed))
+  } catch { /* tab-only seed */ }
+  return seed
+})()
 const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
 
 /** Turn-based fight shown beside the question, as a small 3D diorama (Kenney packs, CC0). Each chapter has its own scene;
@@ -44,13 +52,25 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const [pops, setPops] = useState<Pop[]>([])
   const [bubble, setBubble] = useState<{ id: number; text: string } | null>(null)
   const [loot, setLoot] = useState<{ id: number; food: string } | null>(null)
+  // Record answers immediately, but show damage on the frame the blow lands.
+  const [shownHp,setShownHp]=useState(s.foeHp)
+  useEffect(()=>{
+    if(!stage.current||!['attack','crit','ko'].includes(s.event.kind)){
+      setShownHp(s.foeHp)
+      return
+    }
+    // A hidden canvas or a skipped animation must not strand the bar.
+    const timer=setTimeout(()=>setShownHp(s.foeHp),1150)
+    return ()=>clearTimeout(timer)
+  },[s.event,s.foeHp])
   const [failed, setFailed] = useState(false)
   const [hidden, setHidden] = useState(false)
   const hero = HERO_BY_ID[save.hero] || HERO_BY_ID.neon, weapon = WEAPON_BY_ID[save.weapon] || WEAPON_BY_ID.sword
-  const foeInfo = pickFoe(s.tier as Tier, s.kos * 7 + s.tier + SEED, hero.m)
+  const foeTier=s.foeTier??s.tier
+  const foeInfo = pickFoe(foeTier, s.kos * 11 + foeTier + SEED, hero.m)
   const theme = save.scene === 'chapter' ? themeForChapter(chapter) : save.scene === 'shuffle' ? THEMES[(s.kos + SEED) % THEMES.length] : (THEME_BY_ID[save.scene] || themeForChapter(chapter))
-  const live = useRef({ ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
-  live.current = { ev: s.event, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
+  const live = useRef({ ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
+  live.current = { ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
   const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
   useEffect(() => { const f = () => { blockedAt.current = Date.now() }; window.addEventListener('pdbm-shield', f); return () => window.removeEventListener('pdbm-shield', f) }, [])
   // picking an answer puts the hero in battle stance
@@ -86,7 +106,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
 
   function setup(st: Stage3D) {
     st.lite = fx === 'lite' || matchMedia('(prefers-reduced-motion: reduce)').matches
-    st.spawn(live.current.foeInfo, live.current.tier)
+    st.spawn(live.current.foeInfo, live.current.foeTier)
     st.ready.catch(() => setFailed(true))
     st.onFade = h => setHidden(h)
     st.setShield(live.current.shield)
@@ -96,6 +116,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
       const L = live.current, ev = L.ev
       if (k === 'whoosh' || k === 'impact' || k === 'crit' || k === 'heavy' || k === 'boom') hitSfx(k)
       else if (k === 'hit') {
+        setShownHp(L.foeHp)
         const r=ev.reward
         if(!r)return
         pop(ev.text||'命中','foe',ev.kind==='crit'?'crit':'hit')
@@ -131,8 +152,8 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   useEffect(() => {
     const st = stage.current; if (!st) return
     if (live.current.theme !== st.themeId) { st.setTheme(live.current.theme); setShown(live.current.theme) }
-    st.spawn(foeInfo, s.tier as Tier)
-  }, [foeInfo.id, s.tier, s.kos, fx]) // eslint-disable-line react-hooks/exhaustive-deps
+    st.spawn(foeInfo, foeTier)
+  }, [foeInfo.id, foeTier, s.kos, fx]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const st = stage.current; if (st && st.themeId && theme.id !== st.themeId) { st.setTheme(theme.id); setShown(theme.id) } }, [save.scene]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stage.current?.setHero(hero.id, weapon.id) }, [hero.id, weapon.id])
   useEffect(() => { stage.current?.setWarn(!!warn && s.foeHp > 0) }, [warn, s.foeHp])
@@ -158,7 +179,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   useEffect(() => { if (!pops.length) return; const t = setTimeout(() => setPops(p => p.slice(1)), 1000); return () => clearTimeout(t) }, [pops])
 
   if (fx === 'off') return null
-  const down = s.foeHp <= 0, boss = s.tier === 3
+  const down = shownHp <= 0, boss = foeTier === 3
   const foeName = `${foeInfo.name} ${foeInfo.zh}`
   const food = loot ? FOOD_BY_ID[loot.food] : null
   const chp = save.chp ?? CHP_MAX, gold = save.gold || 0, shields = save.shield || 0
@@ -168,7 +189,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
       <div className="flex items-end gap-3 px-3 pt-2">
         <Bar label={`${hero.en} ${Math.round(chp)}/${CHP_MAX}`} v={chp} max={CHP_MAX} color="var(--green)" />
         <span className={`px text-[16px] ${down ? 'text-[var(--red)] blink' : 'text-[var(--amber)]'}`}>{down ? 'K.O.' : 'VS'}</span>
-        <Bar label={`${foeInfo.name}${boss ? ' · BOSS' : ''}`} v={s.foeHp} max={s.foeMax} color={boss ? 'var(--red)' : 'var(--amber)'} right />
+        <Bar label={`${foeInfo.name}${boss ? ' · BOSS' : ''}`} v={shownHp} max={s.foeMax} color={boss ? 'var(--red)' : 'var(--amber)'} right />
       </div>
       <div className="flex justify-between px-3 mt-1 vt text-[13px] text-[var(--muted)]">
         <span>{hero.zh} · {weapon.kind === 'own' ? '自带武器' : weapon.zh}{s.combo > 1 ? <b className="text-[var(--green)]"> COMBO x{s.combo}</b> : ''}</span>

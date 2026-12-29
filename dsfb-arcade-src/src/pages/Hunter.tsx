@@ -75,7 +75,7 @@ export default function Hunter() {
     const ok = k === q.answer
     record(q.id, ok, { points: false, combo: false })
     setPick(k); setStage('judged')
-    if (ok) { const st = streak + 1; setStreak(st); battle.hit(100, st, st >= 3 ? 200 : 100); setPts(p => p + 150); setRight(r => r + 1); setFx(f => ({ id: f.id + 1, text: '+150', color: 'var(--green)' })) }
+    if (ok) { const st = streak + 1; setStreak(st); battle.hit(100, st, 100); setPts(p => p + 150); setRight(r => r + 1); setFx(f => ({ id: f.id + 1, text: '+150', color: 'var(--green)' })) }
     else { setStreak(0); battle.counter(Math.max(0, 4 - wrong.length), k === null ? '超时！' : undefined); setWrong(w => [...w, q.id]); if (save.fx === 'full') shake.start({ x: [0, -8, 8, 0], transition: { duration: .3 } }) }
   }, [i,q, record, shake, streak, battle, wrong.length, save.fx])
   const [findLeft, setFindLeft] = useCountdown(ARCADE.hunterFindSeconds, phase === 'play' && !history.viewing && stage === 'find', () => { setFound(need); setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10) },undefined,ck?.findLeft)
@@ -85,7 +85,7 @@ export default function Hunter() {
   useEffect(() => { if (history.viewing || stage !== 'answer') return; const t = setInterval(() => setAnsView(v => Math.max(0, v - 1)), 100); return () => clearInterval(t) }, [stage,history.viewing])
 
   const next = useCallback(() => {
-    if (i + 1 >= deck.length) { battle.ko(); endRound(); return }
+    if (i + 1 >= deck.length) { endRound(); return }
     battle.setTier(deck[i + 1].difficulty)
     judgedRef.current = false
     setI(i + 1); setFound([]); setStage('find'); setPick(null); setFindLeft(ARCADE.hunterFindSeconds * 10); setAnsView(ARCADE.hunterAnswerSeconds * 10)
@@ -94,7 +94,7 @@ export default function Hunter() {
   const begin = () => {
     history.reset();setPicks([])
     const d = shuffle(eligible).slice(0, 10); setDeck(d); setStreak(0)
-    battle.reset({ foeMax: d.length * 100, foeHp: d.length * 100, heroHp: 5, heroMax: 5, tier: d[0].difficulty }); setI(0); setFound([]); setStage('find'); setPick(null)
+    battle.reset({ foeMax: Math.max(800,d.length*100), foeHp: Math.max(800,d.length*100), heroHp: 5, heroMax: 5, tier: d[0].difficulty }); setI(0); setFound([]); setStage('find'); setPick(null)
     setPts(0); setWrong([]); setRight(0); setRoundLeft(ARCADE.hunterRoundSeconds * 10); setFindLeft(ARCADE.hunterFindSeconds * 10); judgedRef.current = false; setPhase('play'); sfx('start')
   }
   useEffect(() => { if (phase === 'end') { addScore(pts); setBest('hunter', pts) } }, [phase]) // eslint-disable-line
@@ -139,7 +139,7 @@ export default function Hunter() {
   )
   const warn = (stage === 'find' && findLeft <= 50) || (stage === 'answer' && ansLeftView <= 50)
   return (
-    <FightLayout arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note="怪物 HP = 剩余题目" />}>
+    <FightLayout arena={<Arena s={battle.s} warn={warn} chapter={q?.chapter} note="命中一次扣 100 HP" />}>
     {history.review??<motion.section animate={shake} className="frame amber p-5 relative">
       <Float {...fx} />
       <div className="mb-3">{history.previous}</div>
