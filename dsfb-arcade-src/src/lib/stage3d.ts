@@ -1,3 +1,4 @@
+import { scenery, moveLayers } from './scenery'
 // A small Three.js diorama for the battle arena. Every chapter gets its own scene built from Kenney packs (CC0):
 // floor tiles, a back row (walls, trees or terrain tiles) and props. Hero and weapon are chosen in the settings page.
 // Every hit follows the game-feel recipe: wind-up → dash → hit-stop → hit flash → debris → knockback → decaying camera shake.
@@ -492,13 +493,14 @@ export class Stage3D {
       jobs.push(this.place(p, w)); used.push([x, z, 0.5])
     }
     const indoor = !!t.back?.some(b => b.mode === 'wall')
-    this.scatter(t.mid, w, jobs, used, 'mid', indoor)
-    this.scatter(t.fore, w, jobs, used, 'fore', indoor)
-    if (!indoor) this.scatter(t.far, w, jobs, used, 'far', indoor)
+    if (t.id !== 'snow') this.scatter(t.mid, w, jobs, used, 'mid', indoor)
+    if (t.id !== 'snow') this.scatter(t.fore, w, jobs, used, 'fore', indoor)
+    if (!indoor && t.id !== 'snow') this.scatter(t.far, w, jobs, used, 'far', indoor)
     if (t.ground) {
       const g = new THREE.Mesh(new THREE.PlaneGeometry(RUN_LEN + 40, 16), new THREE.MeshStandardMaterial({ color: t.ground, roughness: 1 }))
       g.rotation.x = -Math.PI / 2; g.position.set(RUN_LEN / 2, -0.01, -1); g.receiveShadow = true; w.add(g)
     }
+    scenery(t.id, w, BASE, this.lite)
     await Promise.all(jobs)
     return w
   }
@@ -542,7 +544,7 @@ export class Stage3D {
     this.world = w; this.scene.add(w); this.applyLook(t); this.scroll = 0; w.position.x = 0
     if (!first) this.onFade(false)
   }
-  private disposeTree(o: THREE.Object3D) { o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) m.geometry?.dispose?.() }) }
+  private disposeTree(o: THREE.Object3D) { o.traverse(c => { c.userData.trailMaterial?.dispose(); if (c.userData.flies || c.userData.flowers) { (c as THREE.InstancedMesh).dispose(); ((c as THREE.Mesh).material as THREE.Material).dispose() } const m = c as THREE.Mesh; if (m.isMesh) m.geometry?.dispose?.() }) }
 
   async setHero(heroId: string, weaponId: string) {
     const h = HERO_BY_ID[heroId] || HEROES[0], wp0 = WEAPON_BY_ID[weaponId] || WEAPON_BY_ID.sword
@@ -617,6 +619,7 @@ export class Stage3D {
   }
 
   async spawn(info: FoeInfo, tier: Tier) {
+    this.petClock = 0
     const token = ++this.spawnToken; this.lastTier = tier
     const g = await load(info.file); await this.ready
     if (token !== this.spawnToken) return
@@ -786,11 +789,22 @@ export class Stage3D {
       if (back) { this.cue('retreat'); await this.tween(140, t => { H.root.rotation.y = yaw0 + Math.PI * ease.inOut(t) }) }   // turn around
       H.play('sprint', { fade: 0.1 }); F?.play(F.clips['run'] ? 'run' : 'walk', { fade: 0.1 })
       this.cue('run')
+      let leapt = false
       const d0 = this.dist
       await this.tween(ms, t => {
         const e = ease.inOut(t); this.scroll = from + dist * e; this.world.position.x = -this.scroll; this.dist = Math.max(0, d0 + dist * e)
         const hop = Math.abs(Math.sin(t * Math.PI * 2 * Math.max(1, an)))
-        H.root.position.y = hop * 0.1; if (F) F.root.position.y = Math.abs(Math.sin(t * Math.PI * 2 * an + 0.8)) * 0.06
+        const phase = Math.max(0, Math.min(1, (t - .22) / .56))
+        const arc = this.lite ? 0 : 4 * phase * (1 - phase)
+        H.root.position.y = hop * .075 + arc * (an > 1 ? .33 : .13)
+        if (F && F === this.foe && !F.dead) {
+          if (!leapt && phase > 0 && !this.lite && F.clips.jump) {
+            leapt = true
+            F.play('jump', {loop:false, fade:.07, speed: F.clips.jump.duration / (ms * .00056)})
+          }
+          if (leapt && phase >= 1 && F.current?.getClip().name === 'jump') F.play('run', {fade:.08})
+          F.root.position.y = arc * .22 + hop * .04
+        }
       })
       this.burst(new THREE.Vector3(H.root.position.x + (back ? 0.2 : -0.2), 0.06, H.root.position.z), 5, [0xcfc6b0, 0x9a93b0], -1, 0.8, 0.1, Math.PI / 2)   // dust as it stops
       H.root.position.y = 0; if (F) F.root.position.y = 0
@@ -811,7 +825,7 @@ export class Stage3D {
   private async strikeAnim(crit: boolean, ko: boolean) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
-    H.root.position.copy(H.home); F.root.position.copy(F.home)
+    H.root.position.copy(H.home); F.root.position.copy(F.home); F.root.rotation.z = 0
     const reach = F.home.x - H.home.x - 0.9, ranged = H.rigged && H.style !== 'sword'
     const tint = crit ? 0xffd60a : H.style === 'magic' ? (this.heroFx || 0xff7ad9) : 0xbfe9ff
     this.readyTarget = 0; if (H.rigged) this.zoomTo = 1
@@ -851,7 +865,13 @@ export class Stage3D {
     F.play('hurt', { loop: false, fade: 0.03, speed: 1.4 })
     this.shake(ko ? 0.16 : crit ? 0.1 : 0.05, ko ? 340 : crit ? 240 : 130, 1)
     const kb = heavy ? 0.55 : 0.3
-    this.tween(heavy ? 420 : 320, t => { F.root.position.x = F.home.x + kb * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * (1 - ease.out(Math.max(0, t - 0.3) / 0.7)) })
+    this.tween(heavy ? 420 : 320, t => {
+      if (!alive() || F.dead) return
+      if (!this.lite) {
+        F.root.position.y = (heavy ? .29 : .14) * 4*t*(1-t)
+        F.root.rotation.z = -(heavy ? .28 : .13) * Math.sin(t*Math.PI*2) * (1-t)
+      }
+      F.root.position.x = F.home.x + kb * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * (1 - ease.out(Math.max(0, t - 0.3) / 0.7)) })
     const back = H.root.position.x - H.home.x
     await this.tween(300, t => { H.root.position.x = H.home.x + back * (1 - ease.inOut(t)) })
     if (!alive()) return
@@ -963,7 +983,7 @@ export class Stage3D {
       this.shieldPulse = 1; this.ring(at, 0x7fdcff); this.burst(at, 14, [0x7fdcff, 0xffffff], 1, 2.2)
       await this.hitstop(70); if (!alive()) return
       this.shake(0.04, 140, 1)
-      await this.tween(380, t => { F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
+      await this.tween(380, t => { F.root.position.y = this.lite ? 0 : .38 * 4 * t * (1-t); F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
       if (alive()) F.play('idle', { fade: 0.2 })
       return
     }
@@ -975,18 +995,36 @@ export class Stage3D {
     H.play('emote-no', { loop: false, fade: 0.03, speed: 1.3 })
     this.shake(0.11, 260, -1)
     this.tween(380, t => { H.root.position.x = H.home.x - 0.45 * Math.sin(Math.min(1, t * 1.6) * Math.PI / 2) * (1 - ease.out(Math.max(0, t - 0.3) / 0.7)); H.root.rotation.z = 0.18 * Math.sin(t * Math.PI) })
-    await this.tween(320, t => { F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
+    await this.tween(320, t => { F.root.position.y = this.lite ? 0 : .25 * 4*t*(1-t); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
     if (!alive()) return
     H.root.rotation.z = 0; H.play('idle', { fade: 0.2 }); F.play('idle', { fade: 0.2 })
   }
 
   /* ---------- frame loop ---------- */
+  private petClock = 0
+  private petTurn = 0
   private loop() {
     this.raf = 0
     if (!this.visible) return
     const dt = Math.min(0.05, this.clock.getDelta()), live = this.frozen > 0 ? 0 : dt
     if (this.hero && this.foe) this.hero.aim = this.head(this.foe)
     this.hero?.update(live); this.foe?.update(live)
+    if (this.world) moveLayers(this.world, performance.now() / 1000)
+    const pet = this.foe
+    if (pet && !pet.dead && !this.running && !this.lite && !this.down && !this.warn) {
+      const action = pet.current
+      if (action?.getClip().name === 'idle') {
+        this.petClock += live
+        if (this.petClock > 3.8) {
+          this.petClock = 0
+          const tricks = ['head-tilt','jump','look-around','wave','sniff']
+          const trick = tricks[this.petTurn++ % tricks.length]
+          if (pet.clips[trick]) pet.play(trick, {loop:false, fade:.11})
+        }
+      } else if (action && !action.isRunning() && ['head-tilt','jump','look-around','wave','sniff'].includes(action.getClip().name)) {
+        pet.play('idle', {fade:.15})
+      }
+    }
     this.readyK += (this.readyTarget - this.readyK) * Math.min(1, dt * 12)
     if (this.armL && this.readyK > 0.001) {   // weapon arm raised up in front, body turned a little toward the foe
       const W = (window as unknown as { __readyPose?: number[] }).__readyPose || READY_POSE, k = this.readyK
@@ -1036,6 +1074,11 @@ export class Stage3D {
     const z = this.lite ? 0 : this.zoom, fx = this.hero && this.foe ? (this.hero.root.position.x + this.foe.root.position.x) / 2 : 0.05
     c.position.copy(this.camBase).lerp(new THREE.Vector3(fx + 0.1, 1.5, 4.1), z * 0.5)
     const look = new THREE.Vector3(lerp(0.05, fx, z * 0.6), lerp(0.6, 0.72, z), 0.2)
+    if (['mill','pines','snow'].includes(this.themeId)) {
+      c.position.y = 1.48 + .2 * (this.camBase.z / 4.3 - 1)
+      c.position.z += .5
+      look.y = .8
+    }
     { // the player's orbit around the look point
       const o = this.orbit, g = this.orbitTo, kk = Math.min(1, dt * 10)
       o.yaw += (g.yaw - o.yaw) * kk; o.pitch += (g.pitch - o.pitch) * kk; o.dist += (g.dist - o.dist) * kk
@@ -1062,5 +1105,5 @@ export class Stage3D {
     this.renderer.setSize(w, h, false); this.camera.aspect = w / h
     const k = Math.max(1, 1.75 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
-  dispose() { cancelAnimationFrame(this.raf); this.visible = false; this.orbitOff?.(); this.renderer.dispose() }
+  dispose() { cancelAnimationFrame(this.raf); this.visible = false; this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
 }

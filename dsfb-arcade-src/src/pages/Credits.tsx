@@ -14,10 +14,20 @@ export default function Credits() {
       </div>
       <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">武器模型</h2>
-        <p className="m-0">暗王魔剑（Darklord Weapons，用户提供的模型文件）· 作者与许可待补 · 改动：只保留剑身和剑柄、压缩贴图。</p>
+        <p className="m-0">暗王魔剑（Darklord Weapons，用户提供的模型文件）· 作者 Eveston - Elite Big Speakerman - Hugo（@EvesStudio2008）· <a href="https://sketchfab.com/3d-models/darklord-sword-4eeff893eaab4e9fb29eb133c9bbbbab">模型页</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 改动：只保留剑身和剑柄、压缩贴图。</p>
       </div>
       <div>
-        <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">场景、小怪与道具（Kenney · CC0）</h2>
+        <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">远景素材（Sketchfab · CC BY 4.0）</h2>
+        <p>以下模型经过取景、材质调整和透明背景渲染，用作分层远景。均采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 许可。</p>
+        <ul className="pl-5 grid gap-1">
+          <li><a href="https://sketchfab.com/3d-models/low-poly-forest-74e0a8f713bb4998a678bffe0e40a455">Low Poly Forest</a> · mikeW (@mikewee)</li>
+          <li><a href="https://sketchfab.com/3d-models/pine-forest-at-sunset-bef89be6b189456095db79107045d726">Pine Forest at Sunset</a> · Jagobo</li>
+          <li><a href="https://sketchfab.com/3d-models/first-snow-fca1d21541724148a38f7636777394fa">First snow</a> · nedo</li>
+          <li><a href="https://sketchfab.com/3d-models/dae-villages-ancient-greek-bakery-364b1b220b1943999d69180b5f322ca5">DAE Villages | Ancient Greek Bakery</a> · Bram Verheyen</li>
+        </ul>
+      </div>
+      <div>
+        <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">小怪、近景与道具（Kenney · CC0）</h2>
         <p className="m-0">Mini Dungeon、Cube Pets、Nature Kit、Furniture Kit 等 Kenney 素材包，<a href="https://kenney.nl" target="_blank" rel="noreferrer">kenney.nl</a>，公共领域（CC0）。</p>
       </div>
       <div>

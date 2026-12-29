@@ -66,7 +66,7 @@ export default function App() {
             <Route path="*" element={<Lobby />} />
           </Routes>
         </main>
-        <footer className="max-w-6xl mx-auto px-4 pb-10 vt text-[14px] text-[var(--muted)]">DSFB ARCADE · 题目按课程课件整理，出处写在每题解析里 · 进度存在浏览器里，可在存档页开启云同步 · 3D 场景：Kenney（CC0）· 角色与怪物来源见 <a href="#/credits">素材署名</a></footer>
+        <footer className="max-w-6xl mx-auto px-4 pb-10 vt text-[14px] text-[var(--muted)]">DSFB ARCADE · 题目按课程课件整理，出处写在每题解析里 · 进度存在浏览器里，可在存档页开启云同步 · 角色、小怪与场景来源见 <a href="#/credits">素材署名</a></footer>
       </HashRouter>
     </StoreProvider>
   )

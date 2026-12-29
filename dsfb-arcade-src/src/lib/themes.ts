@@ -1,5 +1,5 @@
 import type { ProcKind } from './weapons3d'
-// Scenes, heroes, weapons and food rewards for the 3D arena. All models are Kenney packs (CC0).
+// Scenes, heroes, weapons and food rewards for the 3D arena. See Credits for sources.
 // A model is named 'pack:file', e.g. 'shop:shelf-boxes' → assets/3d/shop/shelf-boxes.glb.
 
 export interface Prop {
@@ -32,7 +32,28 @@ export interface Air { kind: 'embers' | 'dust' | 'snow' | 'pollen' | 'sparkle'; 
 
 const P = (m: Prop['m'], x: number, z: number, h?: number, ry = 0, extra: Partial<Prop> = {}): Prop => ({ m, x, z, h, ry, ...extra })
 
+function trail(pines: boolean): Theme {
+  return {
+    id: pines ? 'pines' : 'mill', zh: pines ? '暮色松林' : '风车面包坊', en: pines ? 'PINES' : 'MILL',
+    chapters: [pines ? 'credit-02' : 'credit-01'],
+    bg: pines ? ['#ffbc78', '#66475f'] : ['#a7eef8','#659ccc'],
+    fog: pines ? 0xbe7885 : 0x9fcee0, hemi: [0xfff8ea, 0x645778, 1.55], sun: [pines ? 0xffc479 : 0xffedd4, 2.1],
+    accent: { color: pines ? 0xff9446 : 0xffd695, power: 5, pos: [-1,2.4,.4] },
+    floor: { m: ['forest:patch-grass', '', 'forest:patch-grass'], rows: { 0: ['forest:patch-dirt'], 1: ['forest:patch-dirt'] } },
+    ground: pines ? 0x837441 : 0x669649,
+    props: [
+      P('forest:tree-high',-3.1,-2.3,3.8), P('forest:tree',2.95,-2.45,3.05),
+      P('forest:tree-high',4.4,-2.25,3.8), P('forest:fence',-1.9,-1.55,.44),
+      P('forest:fence',1.9,-1.55,.44), P('forest:flag',2.15,-1.75,1.24),
+      P('forest:plant',-.7,-1.55,.25), P('forest:stones',.9,-1.5,.2),
+      P('forest:rocks-low',-2.85,2.1,.22), P('forest:plant',2.3,2.1,.19),
+    ],
+    air: {kind: pines ? 'embers':'pollen', n: 74, color: pines ? 0xffaa45 : 0xfff9cd},
+    mood: {boss: pines ? 0x8c4764 : 0x836daa},
+  }
+}
 export const THEMES: Theme[] = [
+  trail(false), trail(true),
   {
     id: 'arcade', zh: '街机厅', en: 'ARCADE HALL', chapters: ['dsfb-01'],
     bg: ['#2a1840', '#120a1e'], fog: 0x1a0f26, hemi: [0xe6d6ff, 0x2a1838, 1.15], sun: [0xffffff, 1.4],
@@ -147,7 +168,7 @@ export const THEMES: Theme[] = [
     ],
   },
   {
-    id: 'street', zh: '复古街区', en: 'OLD TOWN', chapters: ['credit-01', 'credit-02'],
+    id: 'street', zh: '复古街区', en: 'OLD TOWN', chapters: [],
     bg: ['#3a3346', '#17141e'], fog: 0x1d1a26, hemi: [0xf2eaff, 0x2a2430, 1.15], sun: [0xfff0dc, 1.4],
     accent: { color: 0xffd58a, power: 12, pos: [2.4, 1.9, -1.4] },
     floor: { m: ['urban:road-asphalt-pavement'], rows: { 0: ['urban:road-asphalt-center'], 1: ['urban:road-asphalt-center'] } },

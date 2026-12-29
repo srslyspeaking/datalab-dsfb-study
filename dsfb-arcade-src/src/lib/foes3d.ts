@@ -1,8 +1,6 @@
-// Foe roster for the 3D arena: Kenney Cube Pets (+ the Mini Dungeon orc as a boss), all CC0.
+// All encounter tiers use animated Kenney Cube Pets (CC0).
 export type Tier = 1 | 2 | 3
 export interface FoeInfo { id: string; name: string; zh: string; file: string; scale: number; statue?: boolean; yaw?: number }
-// rival heroines as bosses: scale is their height
-const rival = (id: string, zh: string): FoeInfo => ({ id, name: id.toUpperCase(), zh, file: `anime/${id}.glb`, scale: 1.6, statue: true, yaw: 0 })
 const pet = (id: string, zh: string, scale = 1): FoeInfo => ({ id, name: id.toUpperCase(), zh, file: `pets/animal-${id}.glb`, scale })
 export const POOLS: Record<Tier, FoeInfo[]> = {
   1: [pet('chick', '小鸡'), pet('bunny', '兔兔'), pet('hamster', '仓鼠'), pet('mouse', '小鼠'), pet('bee', '蜜蜂'), pet('caterpillar', '毛毛虫'), pet('fish', '小鱼'),
@@ -11,9 +9,7 @@ export const POOLS: Record<Tier, FoeInfo[]> = {
     pet('koala', '考拉'), pet('skunk', '臭鼬'), pet('cow', '奶牛'), pet('deer', '小鹿'), pet('donkey', '毛驴'), pet('zebra', '斑马'), pet('eagle', '老鹰'),
     pet('tapir', '貘'), pet('platypus', '鸭嘴兽'), pet('beaver', '河狸'), pet('panda', '熊猫'), pet('jackalope', '鹿角兔'), pet('hyena', '鬣狗')],
   3: [pet('dragon', '小龙', 1.55), pet('crystal-golem', '水晶魔像', 1.55), pet('yeti', '雪怪', 1.5), pet('lion', '狮子', 1.5), pet('tiger', '老虎', 1.5),
-    pet('buffalo', '水牛', 1.5), pet('elephant', '大象', 1.45), pet('unicorn', '独角兽', 1.5), pet('polar', '北极熊', 1.5), pet('giraffe', '长颈鹿', 1.35),
-    { id: 'orc', name: 'ORC', zh: '兽人', file: 'dungeon/character-orc.glb', scale: 1.5 },
-    rival('neon', '霓虹赛车少女'), rival('shinobi', '紫发忍者'), rival('phoenix', '凤凰舞姬'), rival('maid', '猫耳女仆枪手'), rival('sorceress', '沙漠女术士'), rival('mielsie', '雪莓甜心')],
+    pet('buffalo', '水牛', 1.5), pet('elephant', '大象', 1.45), pet('unicorn', '独角兽', 1.5), pet('polar', '北极熊', 1.5), pet('giraffe', '长颈鹿', 1.35)],
 }
 export function pickFoe(tier: Tier, seed: number, heroModel = ''): FoeInfo {
   const p = POOLS[tier].filter(f => !heroModel || f.file !== heroModel.replace(':', '/') + '.glb')
