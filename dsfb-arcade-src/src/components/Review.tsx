@@ -37,7 +37,7 @@ export function Review({ q, choice }: { q: Question; choice: number | null }) {
       <section className="frame p-4">
         <h3 className="px text-[14px] mb-2 text-[var(--muted)]">④ 出处</h3>
         <ul className="m-0 pl-5 grid gap-1 text-[14px]">
-          {q.refs.map((r, i) => <li key={i}>{CHAPTER_LABEL[r.lesson] || r.lesson} · <span className="text-[var(--muted)]">{r.file}</span> · p.{r.page}{r.title ? ` 「${r.title}」` : ''} · <a href={STUDY_SITE} target="_blank" rel="noreferrer">去 DSFB 学习站看课件 ↗</a></li>)}
+          {q.refs.map((r, i) => <li key={i}>{CHAPTER_LABEL[r.lesson] || r.lesson} · <span className="text-[var(--muted)]">{r.file}</span> · p.{r.page}{r.title ? ` 「${r.title}」` : ''} · <a href={STUDY_SITE+'slides.html?lesson='+encodeURIComponent(r.lesson)+'&page='+r.page} target="_blank" rel="noreferrer">打开课件第 {r.page} 页 ↗</a></li>)}
         </ul>
       </section>
     </div>

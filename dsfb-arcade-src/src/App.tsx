@@ -19,9 +19,14 @@ import Credits from './pages/Credits'
 function Remember() {
   const loc = useLocation(), { save, setLastPath } = useStore()
   useEffect(() => {
-    if (!['/save', '/settings'].includes(loc.pathname)) setLastPath(loc.pathname + loc.search)   // settings pages are not a place to resume
+    if (/^\/(bank|practice|graveyard|arcade\/(boss|hunter|blitz))$/.test(loc.pathname)) setLastPath(loc.pathname + loc.search)   // settings pages are not a place to resume
   }, [loc.pathname, loc.search]) // eslint-disable-line react-hooks/exhaustive-deps
   const r = save.run
+  if(['/settings','/save','/notes','/credits'].includes(loc.pathname)){
+    const back=save.lastPath
+    if(back && /^\/(bank|practice|graveyard|arcade\/(boss|hunter|blitz))(\?|$)/.test(back))
+      return <Link className="btn sm mb-4" to={back}>← 返回当前题目</Link>
+  }
   if (loc.pathname !== '/' || !r || r.i >= r.ids.length) return null
   return <Link to="/practice?resume=1" className="frame green p-3 mb-5 flex items-center gap-3 no-underline text-[var(--text)]"><span className="px text-[14px] text-[var(--green)]">继续专项</span><span>第 {Math.min(r.ids.length, r.i + 1)} / {r.ids.length} 题</span></Link>
 }

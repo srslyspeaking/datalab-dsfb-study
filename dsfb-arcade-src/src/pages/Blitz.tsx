@@ -1,3 +1,5 @@
+import { useRound,useCheckpoint } from '../lib/round'
+import { QMAP } from '../lib/data'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { motion, useAnimationControls } from 'framer-motion'
@@ -18,21 +20,25 @@ const multOf = (streak: number) => Math.min(4, 1 + Math.floor(streak / 3))
 
 export default function Blitz() {
   const [params] = useSearchParams()
+  const ck=useRound('blitz')
   const { record, addScore, setBest, save } = useStore()
-  const [secs, setSecs] = useState(+(params.get('t') || 90))
-  const [scope, setScope] = useState('HOT')
-  const [phase, setPhase] = useState<'menu' | 'play' | 'end'>(params.get('auto') ? 'play' : 'menu')
-  const [deck, setDeck] = useState(() => shuffle(QUESTIONS.filter(q => q.difficulty <= 2 && HOT.includes(q.stage))))
-  const [i, setI] = useState(0)
-  const [pts, setPts] = useState(0), [streak, setStreak] = useState(0), [maxStreak, setMax] = useState(0)
-  const [wrong, setWrong] = useState<string[]>([]), [right, setRight] = useState(0)
+  const [secs, setSecs] = useState(ck?.secs??+(params.get('t') || 90))
+  const [scope, setScope] = useState(ck?.scope??'HOT')
+  const [phase, setPhase] = useState<'menu' | 'play' | 'end'>(ck || params.get('auto') ? 'play' : 'menu')
+  const [deck, setDeck] = useState(() => ck?.ids.map(id=>QMAP[id])??shuffle(QUESTIONS.filter(q => q.difficulty <= 2 && HOT.includes(q.stage))))
+  const [i, setI] = useState(ck?.i??0)
+  const [pts, setPts] = useState(ck?.pts??0), [streak, setStreak] = useState(ck?.streak??0), [maxStreak, setMax] = useState(ck?.maxStreak??0)
+  const [wrong, setWrong] = useState<string[]>(ck?.wrong??[]), [right, setRight] = useState(ck?.right??0)
   const [flash, setFlash] = useState<null | { pick: number }>(null)
   const [fx, setFx] = useState({ id: 0, text: '', color: '' })
   const shake = useAnimationControls()
-  const battle = useBattle({ foeHp: FOE_HP, foeMax: FOE_HP, tier: 1 })
+  const battle = useBattle(ck?.battle??{ foeHp: FOE_HP, foeMax: FOE_HP, tier: 1 })
 
   const finish = useCallback(() => { setPhase('end'); sfx('over') }, [])
-  const [left, setLeft] = useCountdown(secs, phase === 'play', finish, s => { if (s <= ARCADE.blitzWarnAt && s > 0) sfx('tick') })
+  const [left, setLeft] = useCountdown(secs, phase === 'play', finish, s => { if (s <= ARCADE.blitzWarnAt && s > 0) sfx('tick') },ck?.left)
+  const ids=useMemo(()=>deck.map(q=>q.id),[deck])
+  useCheckpoint('blitz',phase==='play',{ids,i:flash?i+1:i,pts,streak,maxStreak,wrong,right,left,secs,scope,
+    battle:battle.s.foeHp>0?battle.s:{...battle.s,foeHp:FOE_HP,kos:battle.s.kos+1}})
 
   const begin = () => {
     const pool = QUESTIONS.filter(q => q.difficulty <= 2 && (scope === 'ALL' || (scope === 'HOT' ? HOT.includes(q.stage) : q.stage === scope)))

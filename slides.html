@@ -282,7 +282,13 @@ document.addEventListener('keydown', function(e){
 load().then(function(){
   if (!DATA[S.lec]) S.lec = 'dsfb-01';
   if (!DATA[S.lec].secs[S.sec]) S.sec = 0;
+  var params=new URLSearchParams(location.search), lesson=params.get('lesson'), num=Number(params.get('page'));
+  var chosen=ORDER.indexOf(lesson)>=0 && DATA[lesson].pages.find(function(page){return page.number===num});
+  if(chosen){
+    S.mode='chapter'; S.lec=lesson; S.sec=DATA[lesson].secs.indexOf(sectionOf(chosen));
+  }
   S.open[S.lec] = 1; render();
+  if(chosen) openViewer(lesson,num);
 }).catch(function(){ $('#main').innerHTML = '<p class="empty">课件数据加载失败，请刷新重试。</p>'; });
 </script>
 <script src="cloud-sync.js?v=5" defer></script>

@@ -1,3 +1,6 @@
+import { FightLayout } from '../components/FightLayout'
+import { Arena } from '../components/Arena'
+import { useBattle } from '../lib/battle'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { STAGES, CHAPTER_LABEL } from '../lib/config'
@@ -29,6 +32,7 @@ export default function Bank() {
   const [answered,setAnswered]=useState(()=>{
     try {const d=JSON.parse(localStorage.getItem(key+'-card')||'{}');return d.id===q?.id && !!d.done} catch {return false}
   })
+  const battle=useBattle({foeMax:500,foeHp:500,tier:q?.difficulty||1})
   const [round,setRound]=useState(0)
   useEffect(()=>{
     if(!q) return
@@ -38,6 +42,8 @@ export default function Bank() {
   function move(i:number,items=list) {
     const next=Math.max(0,Math.min(items.length-1,i))
     try {localStorage.removeItem(key+'-card')}catch{ /* session only */ }
+    if(battle.s.foeHp<=0)battle.respawn(500,items[next].difficulty)
+    else battle.setTier(items[next].difficulty)
     setAnswered(false); setJump(String(next+1)); setDeck({list:items,index:next}); setRound(n=>n+1)
     window.scrollTo(0,0)
   }
@@ -50,7 +56,7 @@ export default function Bank() {
   const done=list.filter(item=>save.stats[item.id]).length
   const unseen=list.findIndex(item=>!save.stats[item.id])
   const title=CHAPTER_LABEL[scope]||STAGES.find(s=>s.id===scope)?.title||'全部题库'
-  return <section className="bank">
+  return <section className={save.fx==="off"?"bank":"bank expanded"}>
     <div className="bankRow"><Link to="/">‹ 课程大纲</Link><span>已做 {done} / {list.length} 题</span></div>
     <h1>{title}</h1>
     <div className="bankRow bankTools">
@@ -67,12 +73,18 @@ export default function Bank() {
         {unseen>=0 && <button onClick={()=>move(unseen)}>首道未做题</button>}
         {random && <button onClick={()=>move(0,shuffle(list))}>重新洗牌</button>}
       </div>
-      <QuestionCard bookmark={key+'-card'} key={round} study q={q} index={index} total={list.length} onAnswered={()=>setAnswered(true)} onNext={()=>move(index+1)}/>
+      <FightLayout arena={<Arena s={battle.s} chapter={q.chapter} visualOnly note="自由刷题"/>}>
+      <QuestionCard bookmark={key+'-card'} key={round} study q={q} index={index} total={list.length} onAnswered={o=>{
+        setAnswered(true)
+        if(o.correct)battle.hit(100,battle.s.combo+1)
+        else battle.counter(battle.s.heroHp)
+      }} onNext={()=>move(index+1)}/>
       <div className="bankRow bankFoot">
         <button className="btn" disabled={!index} onClick={()=>move(index-1)}>上一题</button>
         {index+1<list.length ? <button className="btn cyan" onClick={()=>move(index+1)}>{answered?'下一题 →':'跳过此题 →'}</button>
         : unseen>=0 ? <button className="btn cyan" onClick={()=>move(unseen)}>继续未做题</button> : <Link className="btn cyan" to="/">完成 · 返回大纲</Link>}
       </div>
+      </FightLayout>
     </>}
   </section>
 }

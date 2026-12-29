@@ -37,7 +37,7 @@ const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
 /** Turn-based fight shown beside the question, as a small 3D diorama (Kenney packs, CC0). Each chapter has its own scene;
  *  the hero and weapon come from the settings page; beaten monsters drop food that goes into the pantry.
  *  Each hit follows the usual "game feel" recipe: wind-up → dash → hit-stop → hit-flash → debris → knockback → decaying camera shake → recovery. */
-export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boolean; note?: string; chapter?: string }) {
+export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly?:boolean; s: BattleState; warn?: boolean; note?: string; chapter?: string }) {
   const { save, addFood, addGold, setChp, buy } = useStore()
   const fx = save.fx
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), stage = useRef<Stage3D | null>(null)
@@ -95,6 +95,10 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
     st.cue = k => {
       const L = live.current, ev = L.ev
       if (k === 'whoosh' || k === 'impact' || k === 'crit' || k === 'heavy' || k === 'boom') hitSfx(k)
+      else if(visualOnly && (k==='hit'||k==='hurt'||k==='ko')){
+        if(k==='hit')pop(ev.kind==='crit'?'连击！':'命中','foe',ev.kind==='crit'?'crit':'hit')
+        else if(k==='hurt')pop('反击','hero','hurt')
+      }
       else if (k === 'hit') {
         if (ev.text && ev.text !== 'K.O.') pop(ev.text, 'foe', ev.kind === 'crit' ? 'crit' : 'hit')
         if (ev.kind !== 'ko' && L.combo > 0 && L.combo % 5 === 0) drop(pickFood(1).id)       // combo bonus: a snack
@@ -114,7 +118,7 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
       else if (k === 'hurt') {
         const dmg = DMG[L.tier], left = L.chp - dmg
         pop(`-${dmg} HP`, 'hero', 'hurt'); if (ev.text) setBubble({ id: Date.now(), text: ev.text })
-        if (left <= 0) { L.setChp(0); setTimeout(() => st.knockdown(), 500) }                     // down, but never out
+        if (left <= 0) { L.setChp(0); st.knockdown() }                     // down, but never out
         else L.setChp(left)
       }
       else if (k === 'blocked') { pop('护盾抵挡！', 'hero', 'shield'); sfx('shield') }
@@ -146,6 +150,7 @@ export function Arena({ s, warn, note, chapter }: { s: BattleState; warn?: boole
       const moves:Record<string,string>={alf:'过载齐射',bentham:'月弧十字',summer:'潮汐回响',merc:'裂地斩',queen:'暗星坠落',ruby:'绯红断刃',maid:'脉冲连射',neon:'霓光交错',shinobi:'影切',snowqueen:'冰晶风暴',mielsie:'雪莓星雨',phoenix:'焰羽',sorceress:'流火',bunny:'王牌星阵'}
       setBubble({id:Date.now(),text:moves[hero.id]||'破阵'})
     }
+    if(ev.kind==='pose'){st.setReady(false);st.setReady(true);return}
     if (ev.kind === 'attack') st.strike(false, false)
     else if (ev.kind === 'crit') st.strike(true, false)
     else if (ev.kind === 'ko') st.strike(s.combo>0 && s.combo%2===0 && ev.text!=='K.O.', true)

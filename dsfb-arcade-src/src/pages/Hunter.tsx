@@ -1,3 +1,5 @@
+import { useRound,useCheckpoint } from '../lib/round'
+import { QMAP } from '../lib/data'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useAnimationControls } from 'framer-motion'
 import { ARCADE } from '../lib/config'
@@ -14,11 +16,17 @@ import { useBattle } from '../lib/battle'
 
 type Seg = { text: string; key?: string; word?: boolean }
 const ascii = (s: string) => /^[\x00-\x7f]+$/.test(s)
+// DSFB rows often have no author-supplied constraint labels. Match words actually in the stem.
+const pattern=/\b(?:at least|at most|more than|less than|only|not|never|except|always|every|all|true|false|incorrect|correct|best|worst|maximum|minimum|highest|lowest|first|last|most|least|same|different|before|after|without|given|expected|absolute|mean|average|positive|negative|training|test|validation|binary|linear|logistic|regression|probability|threshold|cost|loss|fraud|prediction|PD|LGD|EAD|AUC|ROC|precision|recall|[0-9]+(?:\.[0-9]+)?)\b|至少|至多|不超过|小于|大于|低于|高于|不能|不适合|不正确|错误|正确|只有|仅有|所有|最符合|最大|最小|最高|最低|平均|违约|概率|损失|成本|风险|阈值|欺诈|预测|分类|训练集|测试集|验证集|正例|负例|样本|准确率|召回率|[0-9]+(?:\.[0-9]+)?%/gi
+function keysFor(q:Question){
+  if(q.keys.length>=2)return q.keys
+  return [...new Set((q.q.match(pattern)||[]).map(k=>k.toLowerCase()))].slice(0,4)
+}
 function segment(q: Question): { segs: Seg[]; need: string[] } {
   const text = q.q, spans: [number, number, string][] = []
-  for (const k of q.keys) {
+  for (const k of keysFor(q)) {
     const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const re = ascii(k) ? new RegExp(`(^|[^A-Za-z0-9_])(${esc})(?![A-Za-z0-9_])`, 'g' + (k === k.toUpperCase() ? '' : 'i')) : new RegExp(`()(${esc})`, 'g')
+    const re = ascii(k) && !k.endsWith('%') ? new RegExp(`(^|[^A-Za-z0-9_])(${esc})(?![A-Za-z0-9_])`, 'g' + (k === k.toUpperCase() ? '' : 'i')) : new RegExp(`()(${esc})`, 'g')
     let m: RegExpExecArray | null
     while ((m = re.exec(text))) { const s = m.index + m[1].length; spans.push([s, s + m[2].length, k.toLowerCase()]) }
   }
@@ -33,26 +41,28 @@ function segment(q: Question): { segs: Seg[]; need: string[] } {
   return { segs, need: [...new Set(keep.map(k => k[2]))] }
 }
 
+const eligible=QUESTIONS.filter(x=>keysFor(x).length>=2 && segment(x).need.length>=2)
 export default function Hunter() {
+  const ck=useRound('hunter')
   const { record, addScore, setBest, save } = useStore()
-  const [phase, setPhase] = useState<'menu' | 'play' | 'end'>('menu')
-  const [deck, setDeck] = useState<Question[]>([])
-  const [i, setI] = useState(0)
-  const [found, setFound] = useState<string[]>([])
+  const [phase, setPhase] = useState<'menu' | 'play' | 'end'>(ck?'play':'menu')
+  const [deck, setDeck] = useState<Question[]>(()=>ck?.ids.map(id=>QMAP[id])??[])
+  const [i, setI] = useState(ck?.i??0)
+  const [found, setFound] = useState<string[]>(ck?.found??[])
   const [miss, setMiss] = useState<number | null>(null)
-  const [stage, setStage] = useState<'find' | 'answer' | 'judged'>('find')
-  const [pick, setPick] = useState<number | null>(null)
-  const [pts, setPts] = useState(0), [wrong, setWrong] = useState<string[]>([]), [right, setRight] = useState(0)
+  const [stage, setStage] = useState<'find' | 'answer' | 'judged'>(ck?.stage??'find')
+  const [pick, setPick] = useState<number | null>(ck?.pick??null)
+  const [pts, setPts] = useState(ck?.pts??0), [wrong, setWrong] = useState<string[]>(ck?.wrong??[]), [right, setRight] = useState(ck?.right??0)
   const [fx, setFx] = useState({ id: 0, text: '', color: '' })
   const shake = useAnimationControls()
-  const battle = useBattle()
-  const [streak, setStreak] = useState(0)
+  const battle = useBattle(ck?.battle)
+  const [streak, setStreak] = useState(ck?.streak??0)
   const q = deck[i]
   const { segs, need } = useMemo(() => q ? segment(q) : { segs: [], need: [] }, [q])
 
   const endRound = useCallback(() => { setPhase('end'); sfx('over') }, [])
-  const [roundLeft, setRoundLeft] = useCountdown(ARCADE.hunterRoundSeconds, phase === 'play', endRound)
-  const judgedRef = useRef(false)
+  const [roundLeft, setRoundLeft] = useCountdown(ARCADE.hunterRoundSeconds, phase === 'play', endRound,undefined,ck?.left)
+  const judgedRef = useRef(ck?.stage==='judged')
   const judge = useCallback((k: number | null) => {
     if (!q || judgedRef.current) return
     judgedRef.current = true
@@ -62,9 +72,10 @@ export default function Hunter() {
     if (ok) { const st = streak + 1; setStreak(st); battle.hit(100, st, st >= 3 ? 200 : 100); setPts(p => p + 150); setRight(r => r + 1); setFx(f => ({ id: f.id + 1, text: '+150', color: 'var(--green)' })) }
     else { setStreak(0); battle.counter(Math.max(0, 4 - wrong.length), k === null ? '超时！' : undefined); setWrong(w => [...w, q.id]); if (save.fx === 'full') shake.start({ x: [0, -8, 8, 0], transition: { duration: .3 } }) }
   }, [q, record, shake, streak, battle, wrong.length, save.fx])
-  const [findLeft, setFindLeft] = useCountdown(ARCADE.hunterFindSeconds, phase === 'play' && stage === 'find', () => { setFound(need); setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10) })
-  const [, setAnsLeft] = useCountdown(ARCADE.hunterAnswerSeconds, phase === 'play' && stage === 'answer', () => judge(null))
-  const [ansLeftView, setAnsView] = useState(ARCADE.hunterAnswerSeconds * 10)
+  const [findLeft, setFindLeft] = useCountdown(ARCADE.hunterFindSeconds, phase === 'play' && stage === 'find', () => { setFound(need); setStage('answer'); setAnsLeft(ARCADE.hunterAnswerSeconds * 10) },undefined,ck?.findLeft)
+  const [answerLeft, setAnsLeft] = useCountdown(ARCADE.hunterAnswerSeconds, phase === 'play' && stage === 'answer', () => judge(null),undefined,ck?.answerLeft)
+  useCheckpoint('hunter',phase==='play',{ids:deck.map(q=>q.id),i,pts,streak,wrong,right,found,stage,pick,findLeft,answerLeft,left:roundLeft,battle:battle.s})
+  const [ansLeftView, setAnsView] = useState(ck?.answerLeft??ARCADE.hunterAnswerSeconds * 10)
   useEffect(() => { if (stage !== 'answer') return; const t = setInterval(() => setAnsView(v => Math.max(0, v - 1)), 100); return () => clearInterval(t) }, [stage])
 
   const next = useCallback(() => {
@@ -75,7 +86,7 @@ export default function Hunter() {
   }, [i, deck, endRound, setFindLeft, battle])
 
   const begin = () => {
-    const d = shuffle(QUESTIONS.filter(x => x.keys.length >= 2)).slice(0, 10); setDeck(d); setStreak(0)
+    const d = shuffle(eligible).slice(0, 10); setDeck(d); setStreak(0)
     battle.reset({ foeMax: d.length * 100, foeHp: d.length * 100, heroHp: 5, heroMax: 5, tier: d[0].difficulty }); setI(0); setFound([]); setStage('find'); setPick(null)
     setPts(0); setWrong([]); setRight(0); setRoundLeft(ARCADE.hunterRoundSeconds * 10); setFindLeft(ARCADE.hunterFindSeconds * 10); judgedRef.current = false; setPhase('play'); sfx('start')
   }
@@ -106,8 +117,8 @@ export default function Hunter() {
   if (phase === 'menu') return (
     <section className="frame amber p-6 grid gap-4">
       <h1 className="px text-[20px] text-[var(--amber)] m-0">CONSTRAINT HUNTER · 审题拆弹</h1>
-      <p className="m-0 text-[var(--muted)]">每题先在 {ARCADE.hunterFindSeconds} 秒内点中题干里所有<b className="text-[var(--amber)]">关键约束词</b>（比如 NOT、at least、ALL、Every、uncommitted）。点错普通词扣 {ARCADE.hunterMissPenalty} 秒。全部点中才解锁选项，然后有 {ARCADE.hunterAnswerSeconds} 秒作答。</p>
-      <p className="m-0 text-[var(--muted)]">一局 {ARCADE.hunterRoundSeconds / 60} 分钟、最多 10 题。题库里能玩这个模式的题有 {QUESTIONS.filter(x => x.keys.length >= 2).length} 道。最高分 {save.best['hunter'] || 0}。</p>
+      <p className="m-0 text-[var(--muted)]">每题先在 {ARCADE.hunterFindSeconds} 秒内点中题干里所有<b className="text-[var(--amber)]">关键条件与概念</b>（比如 NOT、at least、违约、阈值、题目中的数值）。点错普通词扣 {ARCADE.hunterMissPenalty} 秒。全部点中才解锁选项，然后有 {ARCADE.hunterAnswerSeconds} 秒作答。</p>
+      <p className="m-0 text-[var(--muted)]">一局 {ARCADE.hunterRoundSeconds / 60} 分钟、最多 10 题。题库里能玩这个模式的题有 {eligible.length} 道。最高分 {save.best['hunter'] || 0}。</p>
       <button className="btn amber justify-self-start" onClick={begin}>▶ START</button>
     </section>
   )

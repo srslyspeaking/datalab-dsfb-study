@@ -28,7 +28,10 @@ export default function Practice() {
   useEffect(() => {
     if (restored.current) return; restored.current = true
     const r = save.run
-    if (!r?.ids?.length || params.get('resume')!=='1' || params.has('stage') || params.has('scope')) return
+    if(!params.has('resume') && !params.has('stage') && !params.has('scope') && !params.has('new') && r && r.i<r.ids.length){
+      setParams({resume:'1'},{replace:true});return
+    }
+    if (!r?.ids?.length || params.has('new') || (!params.has('resume') && r.i>=r.ids.length) || params.has('stage') || params.has('scope')) return
     const list = r.ids.map(id => QMAP[id]).filter(Boolean)
     if (!list.length) return
     const done = Math.min(list.length, r.i)
@@ -52,6 +55,7 @@ export default function Practice() {
   const start = () => {
     if (!pool.length) return
     const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
+    if(params.has('new') && save.run && save.run.i<save.run.ids.length && !confirm('开始新题组将替换当前专项进度，继续吗？'))return
     localStorage.removeItem("dsfb-card-practice")
     setRunState({ids:list.map(q=>q.id),i:0,correct:[],streak:0,filter:f,foeHp:list.length*100,foeMax:list.length*100,at:Date.now()})
     if(params.toString()!=='resume=1') { setParams({resume:'1'},{replace:true}); return }
@@ -87,7 +91,8 @@ export default function Practice() {
   if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
     <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
       <span>{CHAPTER_LABEL[run[i].chapter]} · 自动保存</span>
-      <button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>结束练习{ready ? ' ▶' : ''}</button>
+      <button className="btn sm ml-auto" onClick={()=>setParams({new:'1'})}>换题组</button>
+      <button className={`btn sm ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>结束练习{ready ? ' ▶' : ''}</button>
     </div>
     <QuestionCard key={i} bookmark="dsfb-card-practice" completed={log[i]?.correct} q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} onSettleReady={setReady} />
   </FightLayout>
@@ -104,6 +109,7 @@ export default function Practice() {
     <section className="practiceSetup">
       <div className="kicker">Practice / {f.stage==='ALL' ? 'All' : f.stage}</div>
       <h1>专项练习</h1>
+      {save.run && save.run.i<save.run.ids.length && <button className="btn sm mb-4" onClick={()=>setParams({resume:'1'})}>继续原题组 · 第 {save.run.i+1} 题</button>}
       <div className="practiceForm">
         <div className="setupGrid">
         <Sel k="stage" label="关卡" opts={[['ALL', '全部关卡'], ...STAGES.map(s => [s.id, `${s.code} ${s.title}`] as [string, string])]} />

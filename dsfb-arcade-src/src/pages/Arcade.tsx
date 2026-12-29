@@ -1,3 +1,4 @@
+import { lastArcade } from '../lib/round'
 import { Link } from 'react-router-dom'
 import { ARCADE } from '../lib/config'
 import { useStore } from '../lib/store'
@@ -11,9 +12,11 @@ export default function Arcade() {
       <p className="text-[14px] text-[var(--muted)] m-0">{desc}</p>
       {best && <div className="vt text-[14px] text-[var(--amber)] mt-3">{best}</div>}
     </Link>
+  const active=lastArcade()
   const last = save.bossRuns[0]
   return (
     <div className="grid gap-5">
+      {active!=='/arcade' && <Link to={active} className="btn cyan">继续上次街机 · {active.split('/').pop()?.toUpperCase()} →</Link>}
       <h1 className="px text-[20px] text-[var(--cyan)] m-0">ARCADE · 考场节奏训练</h1>
       <div className="grid gap-5 md:grid-cols-3">
         {card('/arcade/blitz?t=90', 'green', 'MODE 1 · 90 秒 / 3 分钟', '排雷冲刺 BLITZ', `限时快答。连对 3/6/9 题触发 COMBO x2/x3/x4，答错扣 ${ARCADE.blitzWrongPenalty} 秒，最后 ${ARCADE.blitzWarnAt} 秒红灯倒计时。`, `最高分 90s ${save.best['blitz90'] || 0} · 3min ${save.best['blitz180'] || 0}`)}

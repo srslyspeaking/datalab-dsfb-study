@@ -1,3 +1,8 @@
+import { Arena } from '../components/Arena'
+import { FightLayout } from '../components/FightLayout'
+import { useBattle } from '../lib/battle'
+import { useRound,useCheckpoint } from '../lib/round'
+import { QMAP } from '../lib/data'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ARCADE, STAGES } from '../lib/config'
@@ -23,20 +28,28 @@ const CAT: Record<Cat, [string, string]> = {
 }
 
 export default function Boss() {
+  const ck=useRound('boss')
   const { record, addBoss, save } = useStore()
+  const battle=useBattle()
   const cfg = ARCADE.boss
-  const [n, setN] = useState(cfg.questions), [mins, setMins] = useState(cfg.minutes)
-  const [phase, setPhase] = useState<'menu' | 'play' | 'end' | 'tag'>('menu')
-  const [exam, setExam] = useState<Question[]>([])
-  const [ans, setAns] = useState<(number | null)[]>([])
-  const [time, setTime] = useState<number[]>([])
-  const [cur, setCur] = useState(0)
+  const [n, setN] = useState<number>(ck?.ids.length??cfg.questions), [mins, setMins] = useState<number>(ck?.mins??cfg.minutes)
+  const [phase, setPhase] = useState<'menu' | 'play' | 'end' | 'tag'>(ck?'play':'menu')
+  const [exam, setExam] = useState<Question[]>(()=>ck?.ids.map(id=>QMAP[id])??[])
+  const [ans, setAns] = useState<(number | null)[]>(ck?.ans??[])
+  const [time, setTime] = useState<number[]>(ck?.time??[])
+  const [cur, setCur] = useState(ck?.i??0)
   const curRef = useRef(0); curRef.current = cur
 
   const submit = useCallback(() => {
     setPhase('end'); sfx('over')
   }, [])
-  const [left, setLeft] = useCountdown(mins * 60, phase === 'play', submit, s => { if (s <= 60 && s % 10 === 0) sfx('tick') })
+  const [left, setLeft] = useCountdown(mins * 60, phase === 'play', submit, s => { if (s <= 60 && s % 10 === 0) sfx('tick') },ck?.left)
+  useCheckpoint('boss',phase==='play',{ids:exam.map(q=>q.id),i:cur,ans,time,mins,left})
+  useEffect(()=>{
+    if(phase==='play' && ans[cur]!=null){
+      battle.set({foeMax:exam.length,foeHp:Math.max(1,ans.filter(v=>v===null).length), event:{id:Date.now(),kind:'pose'}})
+    }
+  },[cur,ans,phase])
   useEffect(() => {
     if (phase !== 'play') return
     const t = setInterval(() => setTime(ts => { const c = ts.slice(); c[curRef.current] = (c[curRef.current] || 0) + 1; return c }), 1000)
@@ -85,7 +98,8 @@ export default function Boss() {
     const q = exam[cur], done = ans.filter(a => a !== null).length
     const warn = left <= 600
     return (
-      <section className="grid gap-4 md:grid-cols-[1fr_230px]">
+      <FightLayout arena={<Arena s={battle.s} chapter={q.chapter} visualOnly note="交卷后判分"/>}>
+      <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_200px]">
         <article className="frame violet p-5">
           <div className="flex justify-between mb-2 flex-wrap gap-2"><span className="px text-[14px] text-[var(--violet)]">Q {cur + 1}/{exam.length}</span><span className="vt text-[14px] text-[var(--muted)]">本题已用 {time[cur] || 0}s</span></div>
           <h2 className="text-[17px] font-bold m-0 mb-4">{q.q}</h2>
@@ -104,7 +118,7 @@ export default function Boss() {
           <div className="grid grid-cols-5 gap-2">{exam.map((_, k) => <button key={k} onClick={() => setCur(k)} className="px text-[12px] h-8" style={{ background: k === cur ? 'var(--violet)' : ans[k] !== null ? 'var(--panel2)' : 'var(--bg)', color: 'var(--text)', boxShadow: `0 0 0 2px ${ans[k] !== null ? 'var(--cyan)' : 'var(--line)'}` }}>{k + 1}</button>)}</div>
           <button className="btn red" onClick={() => { if (confirm(`交卷？还有 ${exam.length - done} 题没答（留空记 0 分）。`)) submit() }}>交卷 SUBMIT</button>
         </aside>
-      </section>
+      </section></FightLayout>
     )
   }
 

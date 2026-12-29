@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 
-export type BattleKind = 'attack' | 'crit' | 'counter' | 'ko' | 'taunt' | 'spawn'
+export type BattleKind = 'pose' | 'attack' | 'crit' | 'counter' | 'ko' | 'taunt' | 'spawn'
 export interface BattleEvent { id: number; kind: BattleKind; text?: string }
 export interface BattleState {
   heroHp: number; heroMax: number

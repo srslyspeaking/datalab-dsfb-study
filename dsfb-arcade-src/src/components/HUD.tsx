@@ -1,4 +1,5 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { lastArcade } from '../lib/round'
+import { NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useSync } from '../lib/cloud'
 import { useEffect, useRef } from 'react'
 import { Menu, Sun, Moon } from 'lucide-react'
@@ -10,6 +11,14 @@ export function HUD() {
   const mult = multiplierOf(save.combo)
   const [sync, api] = useSync()
   const nav = useNavigate()
+  const loc=useLocation()
+  const backFromOptions=['/settings','/save','/notes','/credits'].includes(loc.pathname)
+  const arcadePath=backFromOptions?lastArcade():'/arcade'
+  let bankPath='/bank'
+  try{
+    const b=JSON.parse(localStorage.getItem('dsfb-last-bank')||'null')
+    if(b?.search)bankPath+='?'+b.search
+  }catch{ /* no saved deck */ }
   const due = Object.values(save.graveyard).filter(g => g.due <= Date.now()).length
   const menu = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
@@ -23,18 +32,18 @@ export function HUD() {
       <NavLink to="/" className="brand"><i aria-hidden="true" />DSFB<span>Arcade</span></NavLink>
       <nav className="quick">
         <NavLink to="/" end>首页</NavLink>
-        <NavLink to="/bank">题库</NavLink><NavLink to="/practice">专项</NavLink>
+        <NavLink to={bankPath}>题库</NavLink><NavLink to="/practice">专项</NavLink>
         <NavLink to="/graveyard">错题{due ? ' · '+due : ''}</NavLink>
         <NavLink to="/notes">笔记</NavLink>
-        <NavLink to="/arcade">街机</NavLink>
+        <NavLink to={arcadePath}>街机</NavLink>
       </nav>
       <button className="themeSwitch" aria-label={save.theme==='night'?'切换浅色':'切换暗色'} title={save.theme==='night'?'切换浅色':'切换暗色'} onClick={()=>setTheme(save.theme==='night'?'paper':'night')}>{save.theme==='night'?<Sun size={18}/>:<Moon size={18}/>}</button>
       <details className="drawer"  ref={menu}>
         <summary aria-label="更多功能和设置"><Menu size={19}/></summary>
         <section>
           <nav onClick={()=>{if(menu.current)menu.current.open=false}}>
-            <NavLink to="/" end>首页</NavLink><NavLink to="/bank">题库</NavLink><NavLink to="/practice">专项</NavLink><NavLink to="/graveyard">错题 {due||''}</NavLink>
-            <NavLink to="/notes">笔记</NavLink><NavLink to="/arcade">街机</NavLink>
+            <NavLink to="/" end>首页</NavLink><NavLink to={bankPath}>题库</NavLink><NavLink to="/practice">专项</NavLink><NavLink to="/graveyard">错题 {due||''}</NavLink>
+            <NavLink to="/notes">笔记</NavLink><NavLink to={arcadePath}>街机</NavLink>
             <NavLink to="/settings">设置</NavLink><NavLink to="/save">存档</NavLink><NavLink to="/credits">署名</NavLink>
           </nav>
           <div className="metrics">积分 {save.score.toLocaleString()} · 连击 {save.combo} ×{mult} · 生命 {save.hp.value}/{RULES.dailyHp}<br/>金币 {save.gold||0} · 护盾 {save.shield||0} · 通关 {save.coins.length}/{STAGES.length}</div>
