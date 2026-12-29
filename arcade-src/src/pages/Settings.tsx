@@ -1,5 +1,5 @@
 import { encounter, GUESTS } from '../lib/foes3d'
-import { preference, remember, creatureKey, musicKey, useScore, volume } from '../lib/score'
+import { preference, remember, creatureKey, useMusicLevel, setMusicLevel, toggleMusic } from '../lib/score'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
 import { HERO_BY_ID, HEROES, WEAPONS, THEMES, FOODS, THEME_BY_ID, canHold } from '../lib/themes'
@@ -42,13 +42,11 @@ function Preview({ hero, weapon, theme, look }: { look:string; hero: string; wea
 export default function Settings() {
   const { save, setLook } = useStore()
   const [look,choose]=useState(()=>preference(creatureKey,'mix'))
-  const [music,setMusic]=useState(volume)
-  const [listen,preview]=useState(false)
+  const music=useMusicLevel()
   const got = FOODS.filter(f => save.pantry[f.id]).length
   const total = Object.values(save.pantry).reduce((a, b) => a + b, 0)
   const chapterName = (ch: string) => STAGES.find(s => s.chapters.some(c => c.startsWith(ch)))?.title ?? ''
   const previewTheme = save.scene === 'chapter' || save.scene === 'shuffle' ? 'dungeon' : save.scene
-  useScore(previewTheme,listen&&save.sound,music)
 
   return (
     <div className="grid gap-5">
@@ -91,15 +89,11 @@ export default function Settings() {
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">场景音乐</h2>
               <div className="flex gap-3 items-center flex-wrap">
-                <button className="btn sm" aria-pressed={music>0} onClick={()=>{
-                  const next=music?0:Number(preference('pdbm-last-volume','29'))||29
-                  if(music)remember('pdbm-last-volume',String(music))
-                  remember(musicKey,String(next));setMusic(next)
-                }}>{music?'关闭配乐':'开启配乐'}</button>
+                <button className="btn sm" aria-pressed={music>0} onClick={toggleMusic}>{music?'关闭配乐':'开启配乐'}</button>
                 <input aria-label="背景音乐音量" type="range" min="0" max="100" step="1" value={music} style={{accentColor:'var(--action)'}}
-                  onChange={e=>{remember(musicKey,e.target.value);setMusic(Number(e.target.value))}}/>
+                  onChange={e=>setMusicLevel(Number(e.target.value))}/>
                 <span>{music}%</span>
-                <button className="btn sm" disabled={!music||!save.sound} onClick={()=>preview(!listen)}>{listen?'停止试听':'试听配乐'}</button>
+                <small>切换标签页时继续播放</small>
               </div>
               {!save.sound&&<small>总声音已关闭，可在顶部音量栏开启。</small>}
             </div>

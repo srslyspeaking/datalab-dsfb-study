@@ -1,4 +1,4 @@
-import { useSetScene, useScore, duckMusic, creatureKey, preference, volume } from '../lib/score'
+import { useSetScene, useBattleMusic, duckMusic, creatureKey, preference } from '../lib/score'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, ShoppingBag } from 'lucide-react'
 import { encounter, type Tier } from '../lib/foes3d'
@@ -86,7 +86,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const [shown, setShown] = useState(theme.id)
   const [dist, setDist] = useState(0)   // metres run (1 unit = 2 m)
   const scene = THEME_BY_ID[shown] || theme
-  useScore(theme.id,save.sound,volume())
+  useBattleMusic(theme.id)
 
   useEffect(() => {
     if (fx === 'off' || !canvas.current || !box.current) return

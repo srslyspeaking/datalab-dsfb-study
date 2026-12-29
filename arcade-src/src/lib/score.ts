@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { THEMES, themeForChapter } from './themes'
 import { musicContext, output } from './sound'
 
@@ -14,6 +14,40 @@ export function remember(key:string,value:string){
 export function volume(){
   const n=Number(preference(musicKey,'29'))
   return Number.isFinite(n)?Math.min(100,Math.max(0,n)):29
+}
+
+// Keep one player mounted with the header, even outside a fight.
+const listeners=new Set<()=>void>()
+const subscribe=(fn:()=>void)=>{ listeners.add(fn);return ()=>{listeners.delete(fn)} }
+function changed(){listeners.forEach(fn=>fn())}
+let level=volume(), sceneId='arcade'
+export function useMusicLevel(){
+  return useSyncExternalStore(subscribe,()=>level)
+}
+export function setMusicLevel(value:number){
+  if(level>0 && !value)remember('pdbm-last-volume',String(level))
+  level=Math.min(100,Math.max(0,value))
+  remember(musicKey,String(level))
+  changed()
+}
+export function toggleMusic(){
+  setMusicLevel(level?0:Number(preference('pdbm-last-volume','29'))||29)
+}
+export function useBattleMusic(id:string){
+  useEffect(()=>{
+    if(sceneId!==id){sceneId=id;changed()}
+  },[id])
+}
+export function useSiteMusic(selected:string,on:boolean){
+  const scene=useSyncExternalStore(subscribe,()=>sceneId)
+  const fixed=THEMES.find(t=>t.id===selected)
+  const music=useMusicLevel()
+  useScore(fixed?.id??scene,on,music)
+  useEffect(()=>{
+    const sync=()=>{level=volume();changed()}
+    window.addEventListener('pdbm-sync-remote',sync)
+    return ()=>window.removeEventListener('pdbm-sync-remote',sync)
+  },[])
 }
 
 const setKey='pdbm-set-scene'
@@ -61,13 +95,13 @@ export function useScore(scene:string,on:boolean,level:number){
     let cancelled=false,src:AudioBufferSourceNode|undefined,gain:GainNode|undefined
     const ctrl=new AbortController()
     const unlock=()=>{
-      try{const c=musicContext();if(c.state==='suspended')void c.resume().catch(()=>{})}catch{ /* no Web Audio */ }
+      try{const c=musicContext();if(c.state!=='running'&&c.state!=='closed')void c.resume().catch(()=>{})}catch{ /* no Web Audio */ }
     }
     const fade=()=>{
       if(!gain)return
       const t=gain.context.currentTime
       gain.gain.cancelScheduledValues(t)
-      gain.gain.setTargetAtTime(document.hidden?0:loud.current*.006,t,.12)
+      gain.gain.setTargetAtTime(loud.current*.006,t,.12)
     }
     adjust.current=fade
     const load=async()=>{
@@ -94,13 +128,18 @@ export function useScore(scene:string,on:boolean,level:number){
     }
     document.addEventListener('pointerdown',unlock)
     document.addEventListener('keydown',unlock)
-    document.addEventListener('visibilitychange',fade)
+    const resume=()=>{if(!document.hidden)unlock()}
+    document.addEventListener('visibilitychange',resume)
+    document.addEventListener('pointerup',unlock)
+    window.addEventListener('pageshow',resume)
     void load()
     return ()=>{
       adjust.current=null;cancelled=true;ctrl.abort()
       document.removeEventListener('pointerdown',unlock)
       document.removeEventListener('keydown',unlock)
-      document.removeEventListener('visibilitychange',fade)
+      document.removeEventListener('visibilitychange',resume)
+      document.removeEventListener('pointerup',unlock)
+      window.removeEventListener('pageshow',resume)
       if(gain&&src){
         const t=gain.context.currentTime
         gain.gain.cancelScheduledValues(t);gain.gain.setTargetAtTime(0,t,.038)

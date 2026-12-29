@@ -1,3 +1,5 @@
+import { useSiteMusic, toggleMusic, useMusicLevel } from '../lib/score'
+import { Music2, Music4 } from 'lucide-react'
 import { VolumeControls } from './VolumeControls'
 import { lastArcade } from '../lib/round'
 import { NavLink, useNavigate, useLocation } from 'react-router-dom'
@@ -14,6 +16,8 @@ const Heart = ({ on }: { on: boolean }) => (
 
 export function HUD() {
   const { save, toggleCrt, setTheme, setFx } = useStore()
+  useSiteMusic(save.scene,save.sound)
+  const music=useMusicLevel()
   const mult = multiplierOf(save.combo)
   const [sync, api] = useSync()
   const nav = useNavigate()
@@ -31,7 +35,13 @@ export function HUD() {
     <header className="dbHud relative md:sticky top-0 z-50 bg-[var(--bg2)]" style={{ boxShadow: '0 3px 0 0 var(--line)' }}>
       <div className="max-w-6xl mx-auto px-3 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <NavLink to="/" className="px text-[12px] no-underline text-[var(--cyan)]">PDBM<span className="text-[var(--amber)]">▸</span>ARCADE</NavLink>
-        <VolumeControls />
+        <div className="audioTools">
+          <VolumeControls />
+          <button type="button" className="musicSwitch" aria-label={music?'关闭背景音乐':'开启背景音乐'}
+            title={music?'关闭背景音乐（保留音效）':'开启背景音乐'} aria-pressed={music>0} onClick={toggleMusic}>
+            {music?<Music2 size={15}/>:<Music4 size={15}/>}<span>配乐{music?'开':'关'}</span>
+          </button>
+        </div>
         <div className="flex items-center gap-4 flex-wrap" aria-label="status">
           <span className="px text-[9px] text-[var(--muted)]">SCORE <b className="text-[var(--amber)] text-[11px]">{save.score.toLocaleString()}</b></span>
           <span className="px text-[9px] text-[var(--muted)] flex items-center gap-1">COMBO

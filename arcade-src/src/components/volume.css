@@ -10,3 +10,10 @@
 @media(max-width:520px){.shell{gap:4px;padding-inline:9px}.shell .quick{gap:10px}.shell .themeSwitch,.shell .drawer summary{width:32px}.shell .brand i{margin-right:7px;width:15px}.shell .quick a{font-size:12px}.soundBar button{width:28px}}
 @media(max-width:380px){.shell .brand i,.shell .quick a:nth-child(2){display:none}}
 @media(max-width:340px){.shell .quick a:nth-child(3){display:none}.shell .soundBar{margin-left:auto}}
+
+.audioTools{display:flex;align-items:center;gap:7px;flex:none}
+.musicSwitch{font:600 12px/1 var(--read);display:flex;align-items:center;gap:5px;height:34px;background:var(--panel);color:var(--muted);border:2px solid var(--line);box-shadow:3px 3px 0 #0003;padding:0 7px;cursor:pointer;white-space:nowrap}
+.musicSwitch[aria-pressed=true]{color:var(--cyan);border-color:var(--cyan)}
+.musicSwitch:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media(max-width:390px){.musicSwitch{padding:0 4px;gap:3px}.audioTools{gap:5px}}
+@media(max-width:345px){.musicSwitch svg{display:none}.dbHud>div>a{font-size:9px}}
