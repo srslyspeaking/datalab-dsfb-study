@@ -21,7 +21,7 @@ const LANE = (z: number) => z > -1.25 && z < 1.9     // the running lane: nothin
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
-const MODEL_V = '?v=rig5'   // bump when model files change, so browsers don't keep an old copy
+const MODEL_V = '?v=rig10'   // bump when model files change, so browsers don't keep an old copy
 const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
@@ -157,97 +157,150 @@ class Actor {
       }
     }
     b.position.set(0, y, 0); b.rotation.set(sway, spin, lean); b.scale.set(sx, sy, sx)
-    if (this.rigged && this.wpn && this.hold !== 'one') this.twoHands(dt, t)
+    if (this.rigged && this.wpn && (this.hold !== 'one' || this.style === 'gun')) this.twoHands(dt, t)
   }
 
+  /** the palm: centre of the skin that follows this hand most (bone space). The grip goes here, not at the wrist joint. */
+  palm(side: string) {
+    const hb = this.bones['Hand' + side]; if (!hb) return null
+    let sm: THREE.SkinnedMesh | undefined; this.body.traverse(o => { if ((o as THREE.SkinnedMesh).isSkinnedMesh && !sm) sm = o as THREE.SkinnedMesh })
+    if (!sm) return null
+    const j = sm.skeleton.bones.indexOf(hb); if (j < 0) return null
+    const g = sm.geometry, P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight
+    const v = new THREE.Vector3(), acc = new THREE.Vector3(), M = sm.skeleton.boneInverses[j].clone().multiply(sm.bindMatrix); let n = 0
+    for (let i = 0; i < P.count; i++) {
+      let w = 0; for (let c = 0; c < 4; c++) if (SI.getComponent(i, c) === j) w += SW.getComponent(i, c)
+      if (w > 0.6) { acc.add(v.fromBufferAttribute(P, i).applyMatrix4(M)); n++ }
+    }
+    return n > 20 ? acc.divideScalar(n) : null
+  }
+  /** palm offsets, bone space */
+  palmOf: Record<string, THREE.Vector3> = {}
+  dbgFore?: THREE.Vector3
   /* ---------- two-handed holds, placed with two-bone IK on top of the pose above ----------
-     Long gun (rifle, crossbow): the butt sits in the pocket of the shooting shoulder, the shooting hand is on the
-     grip, the support hand under the fore-end; both elbows hang down. Ready / aiming: level at the foe; otherwise
+     Long gun (rifle, crossbow): the butt sits in the pocket of the shooting shoulder, the shooting palm is on the
+     grip, the support palm under the fore-end; both elbows hang down. Ready / aiming: level at the foe; otherwise
      low ready (stock still in the shoulder, muzzle down about 35°). Bow: the bow arm is straight toward the foe,
      the drawing hand pulls the string to the anchor under the jaw with its elbow up behind, in line with the arrow;
-     on release the string snaps back and the drawing hand follows through backward along the jaw. */
+     on release the string snaps back and the drawing hand follows through backward along the jaw.
+     The wrists bend only as far as a real wrist does (WRIST); the rest of the weapon's turn happens in the grip. */
   private twoHands(dt: number, t: number) {
     const { holder, built } = this.wpn!, W = this.cast, O = W === 'R' ? 'L' : 'R', B = this.bones
     if (!B['UpperArm' + W] || !B['UpperArm' + O] || !B.Head) return
     const p = this.pose, aiming = /holding|crouch|attack|melee|jump/.test(p), cheer = /emote-yes|positive/.test(p)
-    const bow = this.hold === 'bow'
-    // target weights: main hand / support (or drawing) hand / raised to aim
+    const bow = this.hold === 'bow', one = this.hold === 'one', atk = /attack|melee|jump/.test(p)
     let main = 1, off = 1, raise = aiming ? 1 : 0
-    if (bow) { main = aiming ? 1 : 0; off = aiming ? (/attack|melee|jump/.test(p) ? (t < 0.55 ? 1 : 0) : 1) : 0 }
+    if (bow) { main = aiming ? 1 : 0; off = aiming ? (atk ? (t < 0.55 ? 1 : 0) : 1) : 0 }
+    if (one) { main = aiming ? 1 : 0; off = 0 }
     if (cheer) { main = 0; off = 0; raise = 0 }
     const k = Math.min(1, dt * 10)
     this.ik.main += (main - this.ik.main) * k; this.ik.off += (off - this.ik.off) * k; this.ik.raise += (raise - this.ik.raise) * k
     const wm = this.ik.main, wo = this.ik.off, wr = this.ik.raise
     this.root.updateMatrixWorld(true)
     const V = () => new THREE.Vector3(), wp = (n: string) => B[n].getWorldPosition(V())
-    const sW = wp('UpperArm' + W), sO = wp('UpperArm' + O), head = wp('Head'), sc = B['Hand' + W].getWorldScale(V()).x
     const up = new THREE.Vector3(0, 1, 0)
-    // aim: horizontal toward the foe (or straight ahead of the stage), a little pitch toward its chest
+    {   // blade the torso: long guns bring the support shoulder forward (it has to reach the fore-end), bows the bow shoulder
+      const aimAt = this.aim || wp('Chest').add(new THREE.Vector3(1, 0, 0))
+      const lead = bow ? W : O, c = wp('Chest'), v = wp('UpperArm' + lead).sub(c), f = aimAt.clone().sub(c); v.y = 0; f.y = 0
+      if (v.lengthSq() > 1e-8 && f.lengthSq() > 1e-8 && B.Chest) {
+        const ang = Math.atan2(new THREE.Vector3().crossVectors(v, f).y, v.dot(f))   // how far that shoulder is from pointing at the foe
+        const k2 = one ? 0 : bow ? 0.45 * wm : (0.25 + 0.3 * wr) * Math.max(wm, wo)
+        this.turnWorld(B.Chest, new THREE.Quaternion().setFromAxisAngle(up, Math.max(-0.7, Math.min(0.7, ang)) * k2))
+        this.root.updateMatrixWorld(true)
+      }
+    }
+    const sW = wp('UpperArm' + W), sO = wp('UpperArm' + O), head = wp('Head'), sc = B['Hand' + W].getWorldScale(V()).x
     const fwd = this.aim ? this.aim.clone().sub(sW) : new THREE.Vector3(1, 0, 0)
     const pitch = Math.max(-0.25, Math.min(0.2, Math.atan2(fwd.y, Math.hypot(fwd.x, fwd.z))))
     fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(1, 0, 0); fwd.normalize()
     const side = sW.clone().sub(sO); side.addScaledVector(up, -side.dot(up)); side.addScaledVector(fwd, -side.dot(fwd))
-    if (side.lengthSq() < 1e-8) side.crossVectors(fwd, up); side.normalize()        // from the support shoulder to the main one
+    if (side.lengthSq() < 1e-8) side.crossVectors(fwd, up); side.normalize()
     const shw = Math.max(0.02, sW.distanceTo(sO))
-    // weapon frame: +y along the barrel / arrow, +x "down"; rel = its turn inside the hand
-    const rel = holder.quaternion.clone().multiply(holder.children[0].quaternion), off3 = holder.position.clone().multiplyScalar(sc)
+    const inner = holder.children[0].quaternion
     const frame = (dir: THREE.Vector3) => {
       const y = dir.clone().normalize(), x = up.clone().addScaledVector(y, -up.dot(y)).normalize().negate(), z = new THREE.Vector3().crossVectors(x, y)
       return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z))
     }
-    const handFor = (wq: THREE.Quaternion) => wq.clone().multiply(rel.clone().invert())
-    const wristFor = (grip: THREE.Vector3, hq: THREE.Quaternion) => grip.clone().sub(off3.clone().applyQuaternion(hq))
+    /** the main hand: palm onto `grip`, weapon turned to `wq` (wrist bent at most WRIST, the grip takes the rest) */
+    const holdAt = (grip: THREE.Vector3, wq: THREE.Quaternion, pole: THREE.Vector3) => {
+      const want = wq.clone().multiply(inner.clone().invert())     // hand turn that would need no turn in the grip
+      for (let pass = 0; pass < 2; pass++) {
+        const H = B['Hand' + W], hq = H.getWorldQuaternion(new THREE.Quaternion())
+        const off3 = holder.position.clone().multiplyScalar(sc).applyQuaternion(this.wristLimit(hq, want, 1))
+        this.reach(W, grip.clone().sub(off3), pole, wm, want)
+      }
+      const hq = B['Hand' + W].getWorldQuaternion(new THREE.Quaternion())
+      const need = hq.clone().invert().multiply(wq).multiply(inner.clone().invert())
+      holder.quaternion.copy(new THREE.Quaternion().slerp(need, wm))
+    }
+    /** the other hand: palm onto `pt` */
+    const palmTo = (pt: THREE.Vector3, pole: THREE.Vector3, w: number) => {
+      const po = this.palmOf[O] || new THREE.Vector3(0, -0.04, 0)
+      for (let pass = 0; pass < 4; pass++) {
+        const hq = B['Hand' + O].getWorldQuaternion(new THREE.Quaternion())
+        this.reach(O, pt.clone().sub(po.clone().multiplyScalar(sc).applyQuaternion(hq)), pole, w)
+      }
+    }
+    if (one) {   // pistol / blaster: arm straight out at the foe from the shoulder, gun level; the kick lifts it a little
+      const kick = atk && t < 0.4 ? Math.exp(-((t * 9) % 1) * 6) : 0
+      const dir = fwd.clone().multiplyScalar(Math.cos(pitch + 0.12 * kick)).addScaledVector(up, Math.sin(pitch + 0.12 * kick)).normalize()
+      const armW = wp('LowerArm' + W).distanceTo(sW) + wp('Hand' + W).distanceTo(wp('LowerArm' + W)) + (this.palmOf[W]?.length() ?? 0.04) * sc
+      const grip = sW.clone().addScaledVector(fwd, armW * (0.93 - 0.04 * kick)).addScaledVector(side, -0.08 * shw).addScaledVector(up, -0.02 * sc)
+      holdAt(grip, frame(dir), side.clone().addScaledVector(up, -0.8))
+      return
+    }
     if (!bow) {
-      // recoil: the gun kicks back into the shoulder and the muzzle climbs a little, then settles
-      const kick = /attack|melee|jump/.test(p) && t < 0.4 ? Math.exp(-((t * 9) % 1) * 6) : 0
+      const kick = atk && t < 0.4 ? Math.exp(-((t * 9) % 1) * 6) : 0
       const lowA = 0.6 * (1 - wr), aimA = pitch * wr + 0.07 * kick
       const dir = fwd.clone().multiplyScalar(Math.cos(aimA - lowA)).addScaledVector(up, Math.sin(aimA - lowA))
-      dir.addScaledVector(side, -0.18 * (1 - wr)).normalize()                          // at low ready the muzzle drifts toward the body's centre line
+      dir.addScaledVector(side, -0.18 * (1 - wr)).normalize()
       const pocket = sW.clone().addScaledVector(side, -0.22 * shw).addScaledVector(fwd, 0.02 * sc - 0.012 * sc * kick).addScaledVector(up, -0.03 * sc)
       const wq = frame(dir), down = new THREE.Vector3(1, 0, 0).applyQuaternion(wq)
       const grip = pocket.clone().addScaledVector(dir, -(built.butt ?? -0.15) * sc)
-      const hq = handFor(wq)
-      this.reach(W, wristFor(grip, hq), up.clone().negate().addScaledVector(side, 0.7).addScaledVector(fwd, -0.2), wm, hq)
-      const fore = grip.clone().addScaledVector(dir, (built.fore ?? 0.15) * sc).addScaledVector(down, 0.03 * sc)
-      const sq = wq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), W === 'R' ? -Math.PI / 2 : Math.PI / 2))
-      this.reach(O, fore.addScaledVector(dir, -0.02 * sc), up.clone().negate().addScaledVector(side, -0.25), wo, handFor(sq))
-      // cheek on the stock: the head tips toward the shooting shoulder and down a little while aiming
-      if (wr > 0.01) { const hb = B.Head, q = new THREE.Quaternion().setFromAxisAngle(fwd, (W === 'R' ? -0.18 : 0.18) * wr * wm).multiply(new THREE.Quaternion().setFromAxisAngle(side.clone().cross(up).normalize(), 0)); this.turnWorld(hb, q) }
+      holdAt(grip, wq, up.clone().negate().addScaledVector(side, 0.7).addScaledVector(fwd, -0.2))
+      // the support hand goes as far up the fore-end as her arm reaches (never closer than a hand's width to the grip)
+      const armO = wp('LowerArm' + O).distanceTo(sO) + wp('Hand' + O).distanceTo(wp('LowerArm' + O)) + (this.palmOf[O]?.length() ?? 0.04) * sc
+      let along = (built.fore ?? 0.15) * sc
+      for (let i = 0; i < 8 && grip.clone().addScaledVector(dir, along).distanceTo(sO) > armO * 0.97 && along > 0.07 * sc; i++) along -= 0.015 * sc
+      const fore = grip.clone().addScaledVector(dir, along).addScaledVector(down, 0.025 * sc)
+      palmTo(fore, up.clone().negate().addScaledVector(side, -0.25), wo); this.dbgFore = fore
+      if (wr > 0.01) this.turnWorld(B.Head, new THREE.Quaternion().setFromAxisAngle(fwd, (W === 'R' ? -0.18 : 0.18) * wr * wm))
     } else {
-      // the anchor under the jaw on the drawing side; the arrow runs from it toward the foe
       const anchor = head.clone().addScaledVector(up, -0.035 * sc).addScaledVector(side, -0.2 * shw).addScaledVector(fwd, 0.035 * sc)
       const dir = fwd.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(up, Math.sin(pitch)).normalize()
-      // straight bow arm: the grip is where the arrow line meets her arm's reach from the bow shoulder
-      const U = B['UpperArm' + W], L = B['LowerArm' + W], H = B['Hand' + W]
-      const reachLen = (wp(L.name).distanceTo(sW) + wp(H.name).distanceTo(wp(L.name))) * 0.97 + off3.length() * 0.6
+      const L = B['LowerArm' + W], H = B['Hand' + W]
+      const reachLen = (wp(L.name).distanceTo(sW) + wp(H.name).distanceTo(wp(L.name))) * 0.97 + holder.position.length() * sc * 0.6
       const a = anchor.clone().sub(sW), pb = a.dot(dir), c = a.lengthSq() - reachLen * reachLen
       const len = -pb + Math.sqrt(Math.max(0, pb * pb - c))
       const grip = anchor.clone().addScaledVector(dir, Math.max(0.15 * sc, len))
-      const wq = frame(grip.clone().sub(anchor)), hq = handFor(wq)
-      void U
-      this.reach(W, wristFor(grip, hq), side.clone().addScaledVector(up, -0.6), wm, hq)
-      // drawing hand: on the string at the anchor; after the release it follows through backward along the jaw
-      const rel2 = /attack|melee|jump/.test(p) ? ease.out(Math.min(1, t / 0.1)) : 0
-      const hand = anchor.clone().addScaledVector(dir, -(0.045 + 0.07 * rel2) * sc).addScaledVector(side, -0.025 * sc * rel2)
-      this.reach(O, hand, fwd.clone().negate().addScaledVector(up, 0.35).addScaledVector(side, -0.3), wo)
-      // the string follows the drawing fingers while she draws; it snaps back on the release
+      holdAt(grip, frame(grip.clone().sub(anchor)), side.clone().addScaledVector(up, -0.6))
+      const rel2 = atk ? ease.out(Math.min(1, t / 0.1)) : 0
+      const hand = anchor.clone().addScaledVector(dir, -(0.02 + 0.07 * rel2) * sc).addScaledVector(side, -0.025 * sc * rel2)
+      this.dbgFore = hand; palmTo(hand, fwd.clone().negate().addScaledVector(up, 0.35).addScaledVector(side, -0.3), wo)
       if (built.draw) {
         holder.updateMatrixWorld(true)
         const inv = new THREE.Matrix4().copy(built.obj.matrixWorld).invert()
-        const n = rel2 > 0 || wo < 0.05 ? null : anchor.clone().applyMatrix4(inv)
+        const fingers = (this.palmOf[O] || new THREE.Vector3()).clone().applyMatrix4(B['Hand' + O].matrixWorld)   // the string sits in the drawing fingers
+        const n = rel2 > 0 || wo < 0.05 ? null : fingers.applyMatrix4(inv)
         if (n && wo < 0.999) n.lerp(new THREE.Vector3(0, -0.12, 0), 1 - wo)
         built.draw(n)
       }
-      // eyes over the arrow: the head turns to the foe and tips toward the drawing hand
       if (wm > 0.01) this.turnWorld(B.Head, new THREE.Quaternion().setFromAxisAngle(fwd, (W === 'R' ? 0.12 : -0.12) * wm))
     }
+  }
+  /** a real wrist bends roughly ±40° and twists little on its own: limit a hand turn relative to the forearm */
+  private wristLimit(cur: THREE.Quaternion, want: THREE.Quaternion, w: number, max = 0.7) {
+    const d = cur.clone().invert().multiply(want); if (d.w < 0) { d.x = -d.x; d.y = -d.y; d.z = -d.z; d.w = -d.w }
+    const ang = 2 * Math.acos(Math.min(1, d.w)), lim = Math.min(ang, max) * w
+    return ang < 1e-5 ? cur.clone() : cur.clone().multiply(new THREE.Quaternion().slerp(d, lim / ang))
   }
   /** turn a bone by a world-space rotation */
   private turnWorld(b: THREE.Object3D, q: THREE.Quaternion) {
     const pw = b.parent!.getWorldQuaternion(new THREE.Quaternion()), bw = b.getWorldQuaternion(new THREE.Quaternion())
     b.quaternion.copy(pw.invert().multiply(q.clone().multiply(bw))); b.updateMatrixWorld(true)
   }
-  /** two-bone IK for one arm: wrist to `target`, elbow toward `pole`, blended with the pose by `w`; optional hand turn */
+  /** two-bone IK for one arm: wrist to `target`, elbow toward `pole`, blended with the pose by `w`.
+      The hand keeps following the forearm; if a turn is asked for, the wrist bends toward it only within its range. */
   private reach(side: string, target: THREE.Vector3, pole: THREE.Vector3, w: number, hand?: THREE.Quaternion) {
     if (w < 0.001) return
     const U = this.bones['UpperArm' + side], L = this.bones['LowerArm' + side], H = this.bones['Hand' + side]
@@ -265,9 +318,11 @@ class Actor {
     aim(U, E.clone().sub(S), Et.clone().sub(S))
     const E2 = L.getWorldPosition(new THREE.Vector3()), W2 = H.getWorldPosition(new THREE.Vector3())
     aim(L, W2.sub(E2), Tt.sub(E2))
-    if (hand) {
-      const cur = H.getWorldQuaternion(new THREE.Quaternion())
-      this.turnWorld(H, cur.clone().slerp(hand, w).multiply(cur.clone().invert()))
+    if (hand) {   // relative to the forearm, so the hand is not left twisted from the pose
+      const lq = L.getWorldQuaternion(new THREE.Quaternion()), restRel = (this.rest[H.name] || new THREE.Quaternion()).clone()
+      const natural = lq.clone().multiply(restRel)
+      const cur = H.getWorldQuaternion(new THREE.Quaternion()), tgt = this.wristLimit(natural, hand, w)
+      this.turnWorld(H, tgt.multiply(cur.clone().invert()))
     }
   }
   /** world position of a bone (the casting hand, the muzzle) */
@@ -511,6 +566,7 @@ export class Stage3D {
         while (p && (p as THREE.Bone).isBone) { if (a.base[p.name]) chain.unshift(a.base[p.name]); p = p.parent }
         if (chain.length) a.baseAnc[n] = chain.reduce((m, x) => m.multiply(x), new THREE.Quaternion())
       }
+      for (const sd of ['L', 'R']) { const pm = a.palm(sd); if (pm) a.palmOf[sd] = pm }
       const free = (['R', 'L'] as const).filter(x => !a.busy.includes(x))
       if (wp.kind === 'own' || !free.length) { a.style = h.style || 'sword'; a.cast = h.cast || 'R'; a.native = true }
       else {
@@ -526,7 +582,7 @@ export class Stage3D {
       const hand = a.bones['Hand' + a.cast]; this.weaponTip = undefined; this.nockedArrow = undefined
       if (built && hand) {   // gun / bow / staff in her free hand, pointing forward
         const holder = new THREE.Group(), inner = new THREE.Group(); inner.add(built.obj)
-        inner.rotation.z = -Math.PI / 2 + (a.style === 'magic' ? 0.9 : 0.05); holder.add(inner); holder.position.set(0.012, -0.04, 0)
+        inner.rotation.z = -Math.PI / 2 + (a.style === 'magic' ? 0.9 : 0.05); holder.add(inner); holder.position.copy(a.palmOf[a.cast] || new THREE.Vector3(0.012, -0.04, 0))
         hand.add(holder); this.weapon = holder; this.weaponTip = built.tip; this.nockedArrow = built.arrow
         a.hold = built.hold; a.wpn = { holder, built }
       } else if (a.style === 'sword' && hand && wg) {   // a real weapon in her hand, blade forward
@@ -534,7 +590,12 @@ export class Stage3D {
         const wb = boxOf(w), len = Math.max(wb.max.y - wb.min.y, 0.01), holder = new THREE.Group(), inner = new THREE.Group()
         inner.add(w); w.position.set(-(wb.min.x + wb.max.x) / 2, -wb.min.y - len * (wm.grip ?? 0.12), -(wb.min.z + wb.max.z) / 2)
         inner.scale.setScalar((0.36 * (wm.len ?? 1)) / len); inner.rotation.z = -Math.PI / 2 + 0.25
-        holder.add(inner); holder.position.set(0.012, -0.045, 0); hand.add(holder); this.weapon = holder
+        holder.add(inner); holder.position.copy(a.palmOf[a.cast] || new THREE.Vector3(0.012, -0.045, 0)); hand.add(holder); this.weapon = holder
+      }
+      if (!built && a.native && h.tip) {   // her own staff's crystal / the cards: spells leave from there
+        const tp = new THREE.Object3D(); tp.position.set(h.tip[0] / 2, h.tip[1] / 2 + 0.5, h.tip[2] / 2)
+        a.body.add(tp); const hb = a.bones['Hand' + a.cast]; if (hb) { a.root.updateMatrixWorld(true); hb.attach(tp) }
+        this.weaponTip = tp
       }
       if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
       this.scene.add(a.root); this.hero = a; a.play(had ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.play('idle'), 650)

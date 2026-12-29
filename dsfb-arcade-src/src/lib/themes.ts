@@ -193,7 +193,8 @@ export function themeForChapter(ch?: string) {
   return THEMES.find(t => t.chapters.includes(key)) || THEME_BY_ID.dungeon
 }
 
-export interface Hero { id: string; zh: string; en: string; m: string; preview: string; statue?: boolean; h?: number; yaw?: number; by?: string; src?: string; style?: 'sword' | 'gun' | 'magic' | 'bow'; cast?: 'L' | 'R'; fx?: number; busy?: ('L' | 'R')[]; base?: Record<string, [number, number, number]> }
+export interface Hero { id: string; zh: string; en: string; m: string; preview: string; statue?: boolean; h?: number; yaw?: number; by?: string; src?: string; style?: 'sword' | 'gun' | 'magic' | 'bow'; cast?: 'L' | 'R'; fx?: number; busy?: ('L' | 'R')[]; base?: Record<string, [number, number, number]>; tip?: [number, number, number] }
+// tip: where her own spell / throw leaves from (the staff's crystal, the cards), in the model's raw coordinates
 export const HEROES: Hero[] = [
   // anime heroines (Sketchfab, CC BY; auto-rigged here; the credits page lists the authors)
   { id: 'neon', busy: ['L'], zh: '霓虹赛车少女', en: 'NEON', m: 'anime:neon', preview: 'heroes/neon.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xff7ad9, by: 'hfischer7', src: 'https://sketchfab.com/3d-models/neon-racer-girl-image-to-3d-snapshapy-1733723cb5a0410e90fca9a55667d4d1' },
@@ -202,6 +203,8 @@ export const HEROES: Hero[] = [
   { id: 'sorceress', busy: ['L'], zh: '沙漠女术士', en: 'SORCERESS', m: 'anime:sorceress', preview: 'heroes/sorceress.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'L', fx: 0xffb347, by: 'zoekimura94', src: 'https://sketchfab.com/3d-models/desert-sorceress-ca1e0859b36f478bb951ee7236cac537' },
   { id: 'phoenix', zh: '凤凰舞姬', en: 'PHOENIX', m: 'anime:phoenix', preview: 'heroes/phoenix.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'R', fx: 0xff5a1f, by: 'luciaeriksen16', src: 'https://sketchfab.com/3d-models/phoenix-flame-dancer-image-to-3d-snapshapy-1266c374be19456eb747aec8fa246207' },
   { id: 'mielsie', base: { UpperArmR: [1.56, 0, 0], LowerArmR: [2.18, 0, 0] }, zh: '雪莓甜心', en: 'MIELSIE', m: 'anime:mielsie', preview: 'heroes/mielsie.png', statue: true, h: 1.45, yaw: 0, style: 'magic', cast: 'R', fx: 0x8fd8ff, by: 'Atahan3D', src: 'https://sketchfab.com/3d-models/mielsie-the-snowberry-sweetheart-56147abbb9a94431939196379517515a' },
+  { id: 'snowqueen', busy: ['R'], tip: [0.42, 0.8, 0.47], zh: '冰雪女王', en: 'SNOW QUEEN', m: 'anime:snowqueen', preview: 'heroes/snowqueen.png', statue: true, h: 1.6, yaw: 0, style: 'magic', cast: 'R', fx: 0x9fe8ff, by: '作者待补（Sketchfab 下载，snow-queen-png-to-stl-snapshapy）' },
+  { id: 'bunny', busy: ['R'], tip: [0.17, 0.72, 0.27], zh: '兔女郎荷官', en: 'BUNNY DEALER', m: 'anime:bunny', preview: 'heroes/bunny.png', statue: true, h: 1.55, yaw: 0, style: 'magic', cast: 'R', fx: 0xff5fa2, by: '作者待补（Sketchfab 下载，bunny-casino-dealer-image-to-stl-snapshapy）' },
   { id: 'mint', zh: '薄荷', en: 'MINT', m: 'shop:character-employee', preview: 'heroes/mint.png' },
   { id: 'tangerine', zh: '橘子', en: 'TANGERINE', m: 'arcade:character-employee', preview: 'heroes/tangerine.png' },
   { id: 'cap', zh: '小帽', en: 'CAP', m: 'arcade:character-gamer', preview: 'heroes/cap.png' },
@@ -218,6 +221,7 @@ export const WEAPONS: Weapon[] = [
   { id: 'hammer', zh: '锤子', m: 'survival:tool-hammer-upgraded', len: 0.46, grip: 0.12, kind: 'melee' },
   { id: 'axe', zh: '斧头', m: 'survival:tool-axe-upgraded', len: 0.5, grip: 0.12, kind: 'melee' },
   { id: 'pickaxe', zh: '十字镐', m: 'survival:tool-pickaxe-upgraded', len: 0.5, grip: 0.12, kind: 'melee' },
+  { id: 'darklord', zh: '暗王魔剑', m: 'extra:darklord-sword', len: 1.25, grip: 0.07, kind: 'melee' },
   { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.5, grip: 0.05, tilt: [-Math.PI / 2, 0, 0], kind: 'melee' },
   // ranged weapons (built from shapes in weapons3d.ts; for the anime heroines)
   { id: 'pistol', zh: '手枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'pistol', icon: '🔫' },

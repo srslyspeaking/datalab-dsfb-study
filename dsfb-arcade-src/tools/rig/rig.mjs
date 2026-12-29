@@ -6,7 +6,7 @@ import { MeshoptEncoder } from 'meshoptimizer'
 import fs from 'fs'
 await MeshoptEncoder.ready
 const [name, src, out] = process.argv.slice(2)
-const M = JSON.parse(fs.readFileSync('marks.json', 'utf8'))[name]
+const M = JSON.parse(fs.readFileSync(process.env.MARKS || 'marks.json', 'utf8'))[name]
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
 const doc = await io.read(src), root = doc.getRoot(), buf = root.listBuffers()[0]
 const meshNode = root.listNodes().find(n => n.getMesh()), prim = meshNode.getMesh().listPrimitives()[0]
@@ -22,7 +22,8 @@ let y0 = 1e9, y1 = -1e9; for (let i = 1; i < pos.length; i += 3) { y0 = Math.min
 const K = 1 / (y1 - y0); for (let i = 0; i < pos.length; i += 3) { pos[i] *= K; pos[i + 1] = (pos[i + 1] - y0) * K; pos[i + 2] *= K }
 const tf0 = tf; const tfn = p => { const q = tf0(p); return [q[0] * K, (q[1] - y0) * K, q[2] * K] }
 P.setArray(pos); meshNode.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
-const L = {}; for (const k in M) if (!['rot', 'rad', 'base', 'seam', 'armMaxY'].includes(k)) L[k] = tfn(M[k])
+const L = {}; for (const k in M) if (!['rot', 'rad', 'base', 'seam', 'armMaxY', 'crossLegs', 'noArm'].includes(k)) L[k] = tfn(M[k])
+const NOARM = (M.noArm || []).map(([a, b]) => { const p = tfn(a), q = tfn(b); return [[Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.min(p[2], q[2])], [Math.max(p[0], q[0]), Math.max(p[1], q[1]), Math.max(p[2], q[2])]] })
 if (process.env.BAKED_OUT) fs.writeFileSync(process.env.BAKED_OUT, Buffer.from(pos.buffer, pos.byteOffset, pos.byteLength))
 // skeleton: [name, head landmark, tail landmark, parent, falloff]
 const B = [
@@ -45,8 +46,10 @@ B.forEach(([, h], j) => { const p = L[h]; ibm.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0,
 const skin = doc.createSkin('figure').setSkeleton(nodes.Hips).setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(ibm).setBuffer(buf))
 B.forEach(([nm]) => skin.addJoint(nodes[nm])); meshNode.setSkin(skin)
 // weights
+let segT = 0
 const segD = (p, a, b) => { const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]]
-  const t = Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1)))
+  const t0 = (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1); segT = t0
+  const t = Math.max(0, Math.min(1, t0))
   return Math.hypot(ap[0] - ab[0] * t, ap[1] - ab[1] * t, ap[2] - ab[2] * t) }
 const cz = L.hips[2], n = P.getCount(), J = new Uint16Array(n * 4), W = new Float32Array(n * 4)
 const isL = nm => nm.endsWith('L'), isR = nm => nm.endsWith('R') && !nm.startsWith('Chest')
@@ -57,8 +60,12 @@ for (let i = 0; i < n; i++) {
   const p = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]
   const de = B.map(([nm, h, t]) => {
     let d = segD(p, L[h], L[t]) - RAD[nm]
-    if (isL(nm) && p[2] > cz + 0.02) d += 0.15
-    if (isR(nm) && p[2] < cz - 0.02) d += 0.15
+    if (M.noArm && /Arm|Hand/.test(nm) && NOARM.some(([a, b]) => p[0] >= a[0] && p[0] <= b[0] && p[1] >= a[1] && p[1] <= b[1] && p[2] >= a[2] && p[2] <= b[2])) d += 1   // cloth next to the hand, not on it
+    if (/Leg|Foot/.test(nm)) { const raw = d + RAD[nm]; if (raw > 0.115) d += (raw - 0.115) * 6 }   // hair and capes hanging by the thighs stay with the body
+    if (/LowerArm/.test(nm) && segT > 1.08) d += (segT - 1.08) * 0.6   // past the wrist: hand or body, not forearm (tassels, skirts by the hand)
+    const legb = /Leg|Foot/.test(nm) && M.crossLegs   // crossed legs: the left shin is on the right below the knee
+    if (!legb && isL(nm) && p[2] > cz + 0.02) d += 0.15
+    if (!legb && isR(nm) && p[2] < cz - 0.02) d += 0.15
     if (/Arm|Hand|Shoulder/.test(nm)) { const bx = L[h][0]; if (p[0] < bx - 0.035) d += (bx - 0.035 - p[0]) * 3 }
     if (/Hand/.test(nm) && p[1] < L[t][1] - 0.02) d += 0.2
     if (M.armMaxY && /Arm|Hand/.test(nm) && p[1] > M.armMaxY) d += 0.3   // a hand touching the hat: the hat stays on the head
@@ -95,6 +102,31 @@ if (M.base) {
   }
   if (idx) I.setArray(idx); else P.setArray(pos)
   console.log('stretch cut', cut, 'triangles')
+}
+// cut triangles that a raised arm would stretch into sheets (cloth lying against the arm: a sash, a skirt, hair)
+{
+  const I = prim.getIndices(), idx = I ? I.getArray() : null, nt = idx ? idx.length / 3 : n / 3, vi = (t, k) => idx ? idx[t * 3 + k] : t * 3 + k
+  const d3 = (A, i, j) => Math.hypot(A[i * 3] - A[j * 3], A[i * 3 + 1] - A[j * 3 + 1], A[i * 3 + 2] - A[j * 3 + 2])
+  let cut = 0
+  for (const S of ['L', 'R']) for (const ang of [1.5, 2.6]) {
+    const chain = new Set(['UpperArm' + S, 'LowerArm' + S, 'Hand' + S].map(nm => B.findIndex(b => b[0] === nm))), c = L['arm' + S]
+    const ca = Math.cos(ang), sa = Math.sin(ang), def = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      const x = pos[i * 3] - c[0], y = pos[i * 3 + 1] - c[1], r = [c[0] + x * ca - y * sa, c[1] + x * sa + y * ca, pos[i * 3 + 2]]
+      let q = [0, 0, 0]; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k], v = chain.has(J[i * 4 + k]) ? r : [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]; q[0] += v[0] * w; q[1] += v[1] * w; q[2] += v[2] * w }
+      def.set(q, i * 3)
+    }
+    for (let t = 0; t < nt; t++) {
+      const a = vi(t, 0), b = vi(t, 1), cc = vi(t, 2)
+      const r0 = Math.max(d3(pos, a, b), d3(pos, b, cc), d3(pos, cc, a)), r1 = Math.max(d3(def, a, b), d3(def, b, cc), d3(def, cc, a))
+      const aw = v => { let w = 0; for (let k = 0; k < 4; k++) if (chain.has(J[v * 4 + k])) w += W[v * 4 + k]; return w }
+      const ws = [aw(a), aw(b), aw(cc)], jump = Math.max(...ws) - Math.min(...ws)
+      const nearShoulder = Math.hypot(pos[a * 3] - c[0], pos[a * 3 + 1] - c[1], pos[a * 3 + 2] - c[2]) < 0.09
+      if (!nearShoulder && jump > 0.8 && r1 > 0.02 && r1 > r0 * 2.5) { cut++; if (idx) { idx[t * 3 + 1] = a; idx[t * 3 + 2] = a } }
+    }
+  }
+  if (idx) I.setArray(idx)
+  console.log('arm-raise stretch cut', cut, 'triangles')
 }
 prim.setAttribute('JOINTS_0', doc.createAccessor().setType('VEC4').setArray(J).setBuffer(buf))
 prim.setAttribute('WEIGHTS_0', doc.createAccessor().setType('VEC4').setArray(W).setBuffer(buf))
