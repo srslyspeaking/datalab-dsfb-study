@@ -16,14 +16,20 @@ function preferredTheme():Save['theme'] {
 }
 const fresh = (): Save => ({
   v: 1, score: 0, combo: 0, bestCombo: 0, hp: { day: today(), value: RULES.dailyHp }, coins: [],
-  sound: true, crt: false, theme: preferredTheme(), fx: 'full', stats: {}, favorites: [], graveyard: {}, sqlSolved: {}, best: {}, bossRuns: [],
+  sound: true, theme: preferredTheme(), fx: 'full', stats: {}, favorites: [], graveyard: {}, sqlSolved: {}, best: {}, bossRuns: [],
   hero: 'neon', weapon: 'own', scene: 'chapter', pantry: {}, notes: {}, gold: 0, chp: 100, shield: 0,
 })
+// Discard the retired full-screen overlay preference on local, cloud and file restores.
+function restore(data: Partial<Save> & { crt?: unknown }): Save {
+  const s = { ...fresh(), ...data, theme: preferredTheme() }
+  delete s.crt
+  return s
+}
 function load(): Save {
   try {
     const raw = localStorage.getItem(KEY)
     if (!raw) return fresh()
-    const s = { ...fresh(), ...JSON.parse(raw),theme:preferredTheme() } as Save
+    const s = restore(JSON.parse(raw))
     if (s.hp.day !== today()) s.hp = { day: today(), value: RULES.dailyHp }
     return s
   } catch { return fresh() }
@@ -55,7 +61,7 @@ interface Ctx {
   record: (qid: string, correct: boolean, opt?: { hinted?: boolean; points?: boolean; combo?: boolean; hp?: boolean }) => { gained: number; mult: number }
   bury: (qid: string, tag: ErrorTag) => void
   revive: (qid: string, correct: boolean) => void
-  toggle: (k: 'sound' | 'crt') => void
+  toggleSound: () => void
   setTheme: (t: Save['theme']) => void
   setFx: (f: Save['fx']) => void
   toggleFav: (qid: string) => void
@@ -101,7 +107,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => { setMuted(!save.sound) }, [save.sound])
   // the cloud brought newer progress: read it again from storage (cloud-sync.js already wrote it there)
   useEffect(() => { const f = () => setSave(load()); window.addEventListener('pdbm-sync-remote', f); return () => window.removeEventListener('pdbm-sync-remote', f) }, [])
-  useEffect(() => { document.documentElement.dataset.theme = save.theme; document.documentElement.dataset.crt = save.crt ? 'on' : 'off' }, [save.theme, save.crt])
+  useEffect(() => { document.documentElement.dataset.theme = save.theme }, [save.theme])
 
   const update = useCallback((f: (s: Save) => Save) => setSave(s => {
     const n = f(s)
@@ -155,7 +161,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<Ctx>(() => ({
     save, record, bury, revive,
-    toggle: k => update(p => ({ ...p, [k]: !p[k] })),
+    toggleSound: () => update(p => ({ ...p, sound: !p.sound })),
     setTheme: t => {
       try { localStorage.setItem(deviceTheme,t) } catch { /* session only */ }
       update(p => ({ ...p, theme: t }))
@@ -198,7 +204,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setLastPath: lp => update(p => p.lastPath === lp ? p : { ...p, lastPath: lp }),
     setNote: (qid, text) => update(p => { const notes = { ...p.notes }; if (text.trim()) notes[qid] = { text, at: Date.now() }; else delete notes[qid]; return { ...p, notes } }),
     addFood: id => update(p => ({ ...p, pantry: { ...p.pantry, [id]: (p.pantry[id] || 0) + 1 } })),
-    importSave: s => update(() => ({ ...fresh(), ...s, theme:preferredTheme(), v: 1 })),
+    importSave: s => update(() => restore({ ...s, v: 1 })),
     reset: () => update(() => fresh()),
   }), [save, record, bury, revive, update])
   return <C.Provider value={value}>{children}</C.Provider>

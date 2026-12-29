@@ -7,7 +7,7 @@ import { useStore, multiplierOf } from '../lib/store'
 import { RULES, STAGES } from '../lib/config'
 
 export function HUD() {
-  const { save, toggle, setTheme, setFx } = useStore()
+  const { save, toggleSound, setTheme, setFx } = useStore()
   const mult = multiplierOf(save.combo)
   const [sync, api] = useSync()
   const nav = useNavigate()
@@ -48,8 +48,8 @@ export function HUD() {
           </nav>
           <div className="metrics">积分 {save.score.toLocaleString()} · 连击 {save.combo} ×{mult} · 生命 {save.hp.value}/{RULES.dailyHp}<br/>金币 {save.gold||0} · 护盾 {save.shield||0} · 通关 {save.coins.length}/{STAGES.length}</div>
         <div className="flex gap-2">
-          <button className="btn sm" onClick={() => toggle('sound')} aria-pressed={save.sound}>声音 {save.sound ? 'ON' : 'OFF'}</button>
-          <button className="btn sm" onClick={() => toggle('crt')} aria-pressed={save.crt}>扫描线 {save.crt ? 'ON' : 'OFF'}</button>
+          <button className="btn sm" onClick={toggleSound} aria-pressed={save.sound}>声音 {save.sound ? 'ON' : 'OFF'}</button>
+
           <button className="btn sm" title="战斗动画：完整 / 精简 / 关闭" onClick={() => setFx(save.fx === 'full' ? 'lite' : save.fx === 'lite' ? 'off' : 'full')}>动画 {save.fx === 'full' ? '完整' : save.fx === 'lite' ? '精简' : '关闭'}</button>
           <button className="btn sm" onClick={() => setTheme(save.theme === 'night' ? 'paper' : 'night')}>{save.theme === 'night' ? '深色' : '浅色'}</button>
           <button className={`btn sm ${sync.phase === 'error' ? 'red' : sync.connected ? 'green' : ''}`} title={sync.error || (sync.connected ? '云同步已开启 · 点一下立即同步' : '开启云同步')}

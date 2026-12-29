@@ -109,14 +109,6 @@ table.rs th { color: var(--amber); font-weight: 700; }
 table.rs tr.miss td { background: rgba(255,59,107,.18); }
 table.rs tr.extra td { background: rgba(255,214,10,.15); }
 
-/* ---------- CRT (off by default, very light) ---------- */
-[data-crt="on"] body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.045) 0 1px, transparent 1px 3px),
-              radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.28) 100%);
-}
-[data-theme="paper"][data-crt="on"] body::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,.12) 100%); }
-
 /* ---------- hunter tokens ---------- */
 .tok { cursor: pointer; padding: 1px 1px; }
 .tok:hover { background: color-mix(in srgb, var(--cyan) 18%, transparent); }

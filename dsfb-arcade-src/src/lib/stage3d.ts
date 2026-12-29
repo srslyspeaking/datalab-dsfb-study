@@ -753,7 +753,6 @@ export class Stage3D {
   constructor(canvas: HTMLCanvasElement, opts: { theme: string; hero: string; weapon: string }) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
     this.bindOrbit(canvas)
-    this.renderer.setPixelRatio(Math.min(1.6, window.devicePixelRatio || 1))
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.camera = new THREE.PerspectiveCamera(this.fovBase, 2, 0.1, 60)
@@ -1966,7 +1965,14 @@ export class Stage3D {
     this.raf = requestAnimationFrame(this.loop)
   }
   resize(w: number, h: number) {
-    this.renderer.setSize(w, h, false); this.camera.aspect = w / h
+    // Supersample the small battle window on desktop, and match dense phone
+    // screens up to 3x. Bound fragment cost on larger previews and in lite mode.
+    const dpr = window.devicePixelRatio || 1
+    const target = this.lite ? Math.min(dpr, 2) : THREE.MathUtils.clamp(dpr, 2, 3)
+    const budget = this.lite ? 280_000 : 900_000
+    const ratio = Math.min(target, Math.max(1, Math.sqrt(budget / (w * h))))
+    this.renderer.setDrawingBufferSize(w, h, ratio)
+    this.camera.aspect = w / h
     const k = Math.max(1, 1.75 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
   dispose() { cancelAnimationFrame(this.raf); this.run++;this.spawnToken++;this.visible = false; this.flightStep?.(true);this.sweep?.(true);this.sparks.dispose();this.glowProgram.dispose();this.lootProgram.dispose();this.ringGeometry.dispose();for(const p of this.rings)p.m.material.dispose();this.elements.dispose();this.hero?.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
