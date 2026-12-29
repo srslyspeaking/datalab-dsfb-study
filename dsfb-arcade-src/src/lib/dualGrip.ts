@@ -74,10 +74,12 @@ export class DualGrip {
   readonly sockets={R:V(.051,-.032,.021),L:V(.039,-.030,-.024)}
   private holder:T.Group
   private built:BuiltWeapon
+  private fitted:boolean
   private dancer:boolean
   private clearance:number
   private sleeves:boolean
   constructor(holder:T.Group, built:BuiltWeapon, hands:Record<string,T.Bone>,id:string,weapon:string){
+    this.fitted=id==='ivory'
     this.dancer=id==='phoenix'
     this.clearance=({ivory:.022,visor:.033,phoenix:.068,shinobi:.035,summer:.024,bentham:.018,alf:.016} as Record<string,number>)[id]??0
     this.sleeves=id==='mielsie'
@@ -128,7 +130,7 @@ export class DualGrip {
     const smooth=1-Math.exp(-dt*17)
     this.yaw+=(T.MathUtils.clamp(Math.atan2(d.z,d.x),-.67,.22)*(1-.18*tuck)-this.yaw)*smooth
     this.pitch+=(T.MathUtils.clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.24,.17)-this.pitch)*smooth
-    const yaw=this.yaw-.09*(1-raise)-.09*tuck-(bow?0:2.9*this.clearance)
+    const yaw=this.fitted?(bow?-.06:T.MathUtils.clamp(this.yaw-.11,-.8,-.55)):this.yaw-.09*(1-raise)-.09*tuck-(bow?0:2.9*this.clearance)
     const f=V(Math.cos(yaw),0,Math.sin(yaw)),up=V(0,1,0),side=V().crossVectors(f,up)
     const elev=(bow?.16:-.38+.06*pump)*(1-raise)+this.pitch*raise*(bow?.23:1)+(bow?.065:.146)*kick+.13*tuck
     const barrel=f.clone().multiplyScalar(Math.cos(elev)).addScaledVector(up,Math.sin(elev))
@@ -137,7 +139,7 @@ export class DualGrip {
     const pos=holder.position.copy(center)
     const bob=.004*Math.sin(this.motion*3.1)+.012*pump
     if(bow){
-      holder.rotateY(.19)
+      holder.rotateY(this.fitted?-.55:.19)
       const fired=built.arrow?.visible===false
       this.release+=((fired?1:0)-this.release)*(1-Math.exp(-dt*32))
       const rest=built.stringRest??.086
@@ -155,10 +157,17 @@ export class DualGrip {
     // Project the common weapon origin into the intersection of both reach spheres.
     // Moving the whole frame preserves barrel, trigger, palm and fingertip contact.
     const delta={R:sockets.R.clone().applyQuaternion(holder.quaternion),L:sockets.L.clone().applyQuaternion(holder.quaternion)}
+    // The asymmetric sculpt rests with its right shoulder behind the chest.
+    // Place the wrist outside the rib cage first, then fit both reach spheres.
+    if(this.fitted){
+      const offset=bow?V(.192,.04+.015*raise,.070)
+        :V(.154-.008*kick,-.058+.022*raise+bob,this.fore<.12?.095:.13)
+      pos.copy(center).add(offset).sub(delta.R)
+    }
     for(let i=0;i<8;i++){
       let changed=false
       for(const s of sides){
-        const diff=pos.clone().add(delta[s]).sub(upper[s]),r=length[s]*(bow&&s==='R'?.985:.965)
+        const diff=pos.clone().add(delta[s]).sub(upper[s]),r=length[s]*(this.fitted?.95:bow&&s==='R'?.985:.965)
         if(diff.lengthSq()>r*r){pos.addScaledVector(diff,r/diff.length()-1);changed=true}
       }
       if(!changed)break
@@ -168,6 +177,7 @@ export class DualGrip {
       const target=root.localToWorld(pos.clone().add(delta[s]))
       const pole=side.clone().multiplyScalar(s==='R'?(bow?1.38:this.sleeves?.24:.82):-.68).addScaledVector(up,bow&&s==='L'?-.47:-1)
         .addScaledVector(f,-.34).transformDirection(root.matrixWorld)
+      if(this.fitted)pole.set(-.36,-.43,s==='L'?-1:1).transformDirection(root.matrixWorld)
       reach(s,target,pole)
       const hand=bones['Hand'+s],g=this.gloves[s]
       // Orient from the weapon, translate from the actual wrist. Compensate for

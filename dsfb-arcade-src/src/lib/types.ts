@@ -33,6 +33,7 @@ export interface Save {
   pantry: Record<string, number>               // food rewards collected in fights
   notes: Record<string, { text: string; at: number }>   // the user's own notes per question
   gold: number; chp: number; shield: number    // battle gold, battle HP (0–100), shield layers (0–3)
+  practiceRounds?: Record<string,number>
   run?: PracticeRun | null                      // the practice run in progress, so a refresh or another device picks it up
   lastPath?: string                             // last page visited, opened again when the site is opened without a page
 }

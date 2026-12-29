@@ -1,3 +1,4 @@
+import { practiceRound } from '../lib/practiceRound'
 import { useHistory } from '../components/History'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -53,16 +54,18 @@ export default function Practice() {
     (f.scope === 'all' || (f.scope === 'new' && !save.stats[q.id]) || (f.scope === 'wrong' && save.stats[q.id]?.last === 0) || (f.scope === 'fav' && save.favorites.includes(q.id)) || (f.scope === 'noted' && !!save.notes[q.id]))
   ), [f, save.stats, save.favorites, save.notes])
 
+  const round = useMemo(()=>practiceRound(pool,save,f),[pool,save.stats,save.practiceRounds,f])
+  const count = Math.min(f.n || round.available.length,round.available.length)
   const history=useHistory(run??[],i,log.map(o=>o.choice))
   const start = () => {
-    history.reset()
-    if (!pool.length) return
-    const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
+    if (!count) return
+    const list = (f.order === 'random' ? shuffle(round.available) : round.available).slice(0,count)
     if(params.has('new') && save.run && save.run.i<save.run.ids.length && !confirm('开始新题组将替换当前专项进度，继续吗？'))return
+    history.reset()
     localStorage.removeItem("dsfb-card-practice")
-    setRunState({ids:list.map(q=>q.id),i:0,correct:[],streak:0,filter:f,foeHp:Math.max(800,list.length*100),foeMax:Math.max(800,list.length*100),at:Date.now()})
+    setRunState({ids:list.map(q=>q.id),i:0,correct:[],streak:0,filter:f,foeHp:Math.max(800,list.length*100),foeMax:Math.max(800,list.length*100),at:Date.now()},round.restart?round.key:undefined)
     if(params.toString()!=='resume=1') { setParams({resume:'1'},{replace:true}); return }
-    setRun(list); setI(0); setLog([]); setStreak(0)
+    setReady(false); setRun(list); setI(0); setLog([]); setStreak(0)
     battle.reset({ foeMax: Math.max(800,list.length*100), foeHp: Math.max(800,list.length*100), heroHp: save.hp.value, heroMax: 5, tier: list[0]?.difficulty || 1 })
   }
   const answered = (o: Outcome) => {
@@ -106,7 +109,7 @@ export default function Practice() {
       <h2 className="px text-[23px] text-[var(--green)]">STAGE CLEAR</h2>
       <p className="px text-[17px]">{c} / {run.length} 正确</p>
       <p className="text-[var(--muted)]">答错的题都进了复活队列，按间隔重复再挑战。</p>
-      <div className="flex justify-center gap-3 mt-4"><button className="btn cyan" disabled={!pool.length} onClick={start}>重新练习</button><button className="btn" onClick={() => { setRunState(null); setRun(null) }}>换筛选条件</button></div>
+      <div className="flex justify-center gap-3 mt-4"><button className="btn cyan" disabled={!pool.length} onClick={start}>{round.restart ? "开启下一轮" : count ? "继续练习 · 剩余 "+round.available.length+" 题" : "暂无更多题目"}</button><button className="btn" onClick={() => { setRunState(null); setRun(null) }}>换筛选条件</button></div>
     </section></div>
   }
   return (
@@ -130,7 +133,7 @@ export default function Practice() {
 
           </div>
         </details>
-        <div className="setupActions"><span>可选 {pool.length} 题</span><button className="btn cyan" disabled={!pool.length} onClick={start}>开始练习 <span aria-hidden="true">→</span></button></div>
+        <div className="setupActions"><span>{round.restart ? "本轮已完成" : "本轮还剩 "+round.available.length+" / "+round.total+" 题"}{count>0 && " · 本组 "+count+" 题"}</span><button className="btn cyan" disabled={!pool.length} onClick={start}>{round.restart?"开启下一轮":"开始练习"} <span aria-hidden="true">→</span></button></div>
       </div>
       {f.origin === 'past_exam' && !pool.length && <p className="text-[var(--amber)] mt-4">当前条件没有匹配的往年真题，请更换筛选条件。</p>}
       <details className="mt-6"><summary className="px text-[13px] text-[var(--muted)] cursor-pointer">题量与快捷键</summary>

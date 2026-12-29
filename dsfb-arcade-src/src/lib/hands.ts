@@ -8,6 +8,7 @@ const grips: Record<string, Partial<Record<string, number[]>>> = {
   merc:{L:[.014,-.031,-.007]}, queen:{L:[.015,-.019,-.02]},
   neon: {R:[.007,-.036,.006]}, shinobi:{R:[-.002,-.038,.003],L:[.011,-.033,-.006]},
   mielsie:{L:[-.012,-.016,-.025],R:[-.01,-.015,.026]}, maid:{L:[.003,-.026,-.028]},
+  sol:{R:[.015,-.004,.036],L:[.015,-.004,-.036]},
   ivory:{R:[.003,-.026,.003],L:[.003,-.026,-.003]},
   visor:{R:[.003,-.026,.003],L:[.003,-.026,-.003]},
   phoenix:{R:[.009,-.022,.031],L:[.006,-.036,-.006]},
@@ -29,6 +30,13 @@ export function fitCuff(body:T.Object3D,id:string,side:string,hand:T.Bone) {
     const {position,skinWeight,skinIndex}=mesh.geometry.attributes
     const basis=skeleton.boneInverses[j].clone().multiply(mesh.bindMatrix)
     const inv=basis.clone().invert(),p=new T.Vector3()
+    // Sol has independently skinned fingers. Stow those with the palm under the fitted glove.
+    if(id==='sol'){
+      const fingers=skeleton.bones.map(b=>b.name.startsWith('Bip001_'+side+'_Finger'))
+      for(let i=0;i<position.count;i++)for(let c=0;c<4;c++)
+        if(fingers[skinIndex.getComponent(i,c)])skinIndex.setComponent(i,c,j)
+      skinIndex.needsUpdate=true
+    }
     for(let i=0;i<position.count;i++){
       let weight=0
       for(let c=0;c<4;c++)if(skinIndex.getComponent(i,c)===j)weight+=skinWeight.getComponent(i,c)

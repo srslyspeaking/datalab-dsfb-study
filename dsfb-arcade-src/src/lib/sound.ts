@@ -69,6 +69,12 @@ export function specialSound(kind:string,landing=false) {
     const c=(ctx=ctx||new AudioContext()),t=c.currentTime
     if(landing) {
       sq(c,t,135,.26,.18,34,'triangle');noise(c,t,.19,.19,'lowpass',820,95)
+    } else if(kind==='bloom'){
+      for(const [i,f] of [440,659,880,988,1318,1760,1318,1976].entries()){
+        sq(c,t+i*.142,f,.62,.045,undefined,'sine')
+        sq(c,t+i*.142,f*2.002,.24,.011,undefined,'sine')
+      }
+      noise(c,t+.18,.85,.042,'bandpass',380,2900)
     } else if(kind==='volley'){
       for(let i=0;i<4;i++){noise(c,t+i*.072,.115,.16,'bandpass',3800,240);sq(c,t+i*.072,260,.13,.06,58,'sawtooth')}
     } else if(kind==='tide'||kind==='frost'){

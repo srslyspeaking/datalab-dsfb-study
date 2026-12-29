@@ -9,9 +9,9 @@ export default function Credits() {
       <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">二次元角色（Sketchfab）</h2>
         <ul className="m-0 pl-5 grid gap-1">
-          {anime.map(h => <li key={h.id}>{h.zh}（{h.en}）· 作者 {h.by} · {h.src ? <a href={h.src} target="_blank" rel="noreferrer">原模型页 ↗</a> : '原模型页待补'} · 许可 {h.share ? <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0（含改制模型）</a> : <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>} · 改动：减面、压缩贴图、去掉法线贴图、自动绑定骨骼并加上程序动画</li>)}
+          {anime.map(h => <li key={h.id}>{h.zh}（{h.en}）· 作者 {h.by} · {h.src ? <a href={h.src} target="_blank" rel="noreferrer">原模型页 ↗</a> : '原模型页待补'} · 许可 {h.share ? <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0（含改制模型）</a> : <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>} · {h.id==='sol'?'保留原始骨架，压缩模型和贴图，制作程序动画':'减面、压缩贴图、调整骨骼并加上程序动画'}</li>)}
         </ul>
-        <p>绯樱舞姬（Stand pose women）补建了裙摆、双腿、长袜与高跟鞋。白夜游侠（2B The Yo R Ha // Android Warrior）移除了固定武器。两者均重建了手部和部分衣袖。</p>
+        <p>绯樱舞姬（Stand pose women）沿用原装造型，补建双腿和高跟鞋。白夜游侠（2B The Yo R Ha // Android Warrior）移除了固定武器。两者均重建了手部和部分衣袖。兔女郎荷官重设了右手、纸牌和发丝的绑定权重。曦光舞者（Sol）沿用原有骨架和蒙皮，适配了舞蹈、衣摆和发梢动作。</p>
       </div>
       <div>
         <h2 className="px text-[16px] text-[var(--cyan)] m-0 mb-2">武器模型</h2>

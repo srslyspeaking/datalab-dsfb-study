@@ -1,3 +1,4 @@
+import { SolDance } from './solDance'
 import { Jelly } from './jelly'
 import { Edge, MeleeCut, weaponFrame } from './contact'
 import { ImpactSparks } from './impactSparks'
@@ -29,7 +30,7 @@ const LANE = (z: number) => z > -1.25 && z < 1.9     // the running lane: nothin
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 const cache = new Map<string, Promise<GLTF>>()
 const url = (m: string) => { const [pack, file] = m.includes(':') ? m.split(':') : ['', m]; return pack ? `${pack}/${file}.glb` : file }
-const MODEL_V = '?v=rig14'   // bump when model files change, so browsers don't keep an old copy
+const MODEL_V = '?v=rig15'   // bump when model files change, so browsers don't keep an old copy
 const load = (m: string) => { const f = url(m); if (!cache.has(f)) cache.set(f, loader.loadAsync(BASE + f + (f.startsWith('anime/') ? MODEL_V : ''))); return cache.get(f)! }
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 const ease = { out: (t: number) => 1 - (1 - t) ** 3, in: (t: number) => t * t * t, inOut: (t: number) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2 }
@@ -259,6 +260,9 @@ class Actor {
         if(!this.trail&&!this.contact&&!this.tuck){
           tgt.Chest=[0,this.hold==='bow'?.36:-.27-.07*this.recoil,-.045+.08*this.recoil]
           tgt.Head=[0,this.hold==='bow'?-.25:.16,.09]
+          if(this.fitted){
+            tgt.Chest=[0,this.hold==='bow'?.115:.015,-.04+.04*this.recoil];tgt.Head=[0,-.1,.07]
+          }
         }
         // Start IK in bind space every frame. Never blend aiming angles twice.
         for(const side of ['L','R'])for(const limb of ['UpperArm','LowerArm','Hand'])tgt[limb+side]=[0,0,0]
@@ -267,6 +271,14 @@ class Actor {
         for(const limb of ['UpperArm','LowerArm','Hand'])tgt[limb+this.cast]=[0,0,0]
       }
       for (const side of this.busy) for (const n of ['Shoulder', 'UpperArm', 'LowerArm', 'Hand']) delete tgt[n + side]
+      if(this.dealer){
+        // The entire fan is rigged to the raised wrist. Keep its silhouette during a cast.
+        const deal=this.native&&this.pose.startsWith('attack')?Math.sin(Math.PI*Math.min(1,t/.42)):0
+        const ready=this.pose==='holding-left'||this.pose==='crouch'
+        tgt.UpperArmR=[-.06,.07, .19+.19*deal+(ready?.12:0)]
+        tgt.LowerArmR=[.018,.06,-.12-.43*deal-.035*Math.sin(t*3)]
+        tgt.HandR=[.04, .08*Math.sin(t*3),-.05-.12*deal]
+      }
       if(this.draped && this.style==='magic' && this.native){
         const lift=this.pose==='crouch'?1.31:this.pose==='holding-left'?.75:this.pose.startsWith('attack')?1.08:0
         if(lift) {
@@ -310,6 +322,7 @@ class Actor {
       this.setDancerFeet(depth)
     }
     if(this.pose==='sprint'&&this.rigged)this.plantFeet()
+    this.sol?.update(dt,b,this.pose,this.native,this.cast,!!this.dual)
     if(this.dual){
       this.dual.update(this.root,this.bones,this.aim,dt,/holding|crouch|attack|melee|jump/.test(this.pose),
         this.runningPose,this.recoil,this.tuck,(s,target,pole)=>this.reach(s,target,pole,1))
@@ -320,7 +333,7 @@ class Actor {
       const foot=Math.min(this.bonePos('FootL').y,this.bonePos('FootR').y)-(this.ankleHeight??.054)*this.baseScale
       this.root.position.y+=(this.root.position.y-foot)*this.floorBlend
     }
-    if(this.rigged&&!this.dual)this.keepHandsInFront(t)
+    if(this.rigged&&!this.dual&&!(this.sol&&this.native))this.keepHandsInFront(t)
     for (const [k,grip] of Object.entries(this.grips)) {
       const active=!!(this.wpn||this.blade)
       grip.close(active && k===this.cast ? .94 : 0)
@@ -342,6 +355,7 @@ class Actor {
     const neck=this.bonePos(B.Neck?'Neck':'Head')
     const holder=this.wpn?.holder??(this.carvedSword?this.edge?.frame:this.blade)
     for(const side of ['L','R']){
+      if(this.dealer && side==='R')continue
       const hand=B['Hand'+side],elbow=B['LowerArm'+side]
       if(!elbow||!hand)continue
       const dir=side==='R'?1:-1
@@ -423,6 +437,9 @@ class Actor {
   ankleHeight?:number
   private carryY=0
   private carryLean=0
+  fitted=false
+  sol?:SolDance
+  dealer=false
   dancer=false
   dual?: DualGrip
   private crouchDepth=0
@@ -564,6 +581,16 @@ class Actor {
     const U = this.bones[(leg?'UpperLeg':'UpperArm') + side], L = this.bones[(leg?'LowerLeg':'LowerArm') + side], H = this.bones[(leg?'Foot':'Hand') + side]
     if (!U || !L || !H) return
     const S = U.getWorldPosition(new THREE.Vector3()), E = L.getWorldPosition(new THREE.Vector3()), Wr = H.getWorldPosition(new THREE.Vector3())
+    // A one-handed swing must respect the sculpt's shoulder line, including during recoil.
+    // Two-handed props already constrain both wrists together in DualGrip.
+    if(this.fitted&&!this.dual&&!leg&&side==='R'){
+      const outside=S.clone().sub(this.bonePos('UpperArmL')).normalize()
+      const up=new THREE.Vector3(0,1,0).transformDirection(this.bones.Chest.matrixWorld)
+      const front=up.clone().cross(outside).normalize()
+      const delta=.016*this.baseScale-target.clone().sub(S).dot(outside)
+      if(delta>0)target=target.clone().addScaledVector(outside,delta)
+      pole=outside.multiplyScalar(1.55).addScaledVector(up,-.46).addScaledVector(front,-.19)
+    }
     const a = S.distanceTo(E), b = E.distanceTo(Wr), d = target.clone().sub(S)
     const dl = Math.min(Math.max(d.length(), Math.abs(a - b) + 1e-4), (a + b) * 0.999), dn = d.normalize()
     const x = (a * a - b * b + dl * dl) / (2 * dl), h = Math.sqrt(Math.max(0, a * a - x * x))
@@ -586,7 +613,7 @@ class Actor {
   /** world position of a bone (the casting hand, the muzzle) */
   bonePos(name: string, out = new THREE.Vector3()) { const b = this.bones[name]; if (b) b.getWorldPosition(out); else out.copy(this.root.position).setY(0.8); return out }
   glow(color: number, k: number) { for (const m of this.mats) { m.emissive.setHex(color); m.emissiveIntensity = k * (this.statue ? 0.45 : 1) } }
-  dispose() { this.dual?.dispose(); this.mixer.stopAllAction(); this.body.traverse(o=>{const mesh=o as THREE.SkinnedMesh;if(mesh.userData.uniqueGrip){mesh.geometry.dispose();mesh.skeleton.dispose()}}); for (const m of this.mats) m.dispose() }
+  dispose() { this.sol?.dispose();this.dual?.dispose(); this.mixer.stopAllAction(); this.body.traverse(o=>{const mesh=o as THREE.SkinnedMesh;if(mesh.userData.uniqueGrip){mesh.geometry.dispose();mesh.skeleton.dispose()}}); for (const m of this.mats) m.dispose() }
 }
 
 const wearKey = 'dsfb-arcade:bruised:v1'
@@ -870,9 +897,11 @@ export class Stage3D {
     a.enableWear()
     a.wear.value=Number(this.wounded)
     a.draped=['summer','queen','merc','ruby'].includes(h.id)
+    a.dealer=h.id==='bunny'
+    a.fitted=h.id==='ivory'
     a.dancer=h.id==='phoenix'
     // Preserve the actual offset from the ankle pivot to the sole on fitted heels and boots.
-    if(h.id==='ivory' || h.id==='visor') a.ankleHeight=a.bonePos('FootR').y
+    if(h.id==='ivory' || h.id==='visor' || h.id==='sol') a.ankleHeight=a.bonePos('FootR').y
     a.carvedSword=h.id==='merc' && wp.kind==='own'
     a.staffRoll=wm.id==='eclipse'?Math.PI/2:0
     if(h.id==='alf' && wp.kind==='own') wp=WEAPON_BY_ID.blaster
@@ -886,7 +915,7 @@ export class Stage3D {
         if (chain.length) a.baseAnc[n] = chain.reduce((m, x) => m.multiply(x), new THREE.Quaternion())
       }
       for (const sd of ['L','R']) {
-        if (a.busy.includes(sd)) continue
+        if (a.busy.includes(sd) || (h.id==='sol' && wp.kind==='own')) continue
         if(wp.two) {fitCuff(a.body,h.id,sd,a.bones['Hand'+sd]);continue}
         const fit=fitGrip(a.body,h.id,sd,a.bones['Hand'+sd])
         if (fit) {a.grips[sd]=fit;a.palmOf[sd]=fit.centre}
@@ -964,6 +993,10 @@ export class Stage3D {
         }
         inner.scale.setScalar((a.pan ? .245 : .36 * wm.len) / len); inner.rotation.z = -Math.PI / 2 + 0.25
         holder.add(inner); holder.position.copy(a.palmOf[a.cast] || new THREE.Vector3(0.012, -0.045, 0)); hand.add(holder); this.weapon = holder; a.blade = holder
+      }
+      if(h.id==='sol'){
+        a.sol=new SolDance(a.bones,a.root)
+        if(a.native)this.weaponTip=a.bones.Bip001_R_Finger12
       }
       if(a.carvedSword){
         a.cast='R'
@@ -1360,9 +1393,10 @@ export class Stage3D {
   private skill(){
     return ({alf:'volley',maid:'volley',bentham:'cross',neon:'cross',shinobi:'cross',
       ruby:'cleave',merc:'cleave',summer:'tide',queen:'void',bunny:'void',snowqueen:'frost',mielsie:'frost',
-      ivory:'void',visor:'volley',phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
+      sol:'bloom',ivory:'void',visor:'volley',phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
   }
   private element(){
+    if(this.heroId==='sol')return 'flare'
     return ['ember','tempest','eclipse'].includes(this.weaponId)?this.weaponId:this.skill()
   }
   private warm(){
@@ -1431,9 +1465,15 @@ export class Stage3D {
       this.ring(H.home.clone().setY(.82),tint)
       this.burst(H.home.clone().setY(.52),14,[tint,0xffffff],1,1.3,.04,Math.PI*2)
     }
-    await this.tween(crit?195:ranged?112:125,t=>{
+    const dance=crit&&H.sol
+    if(H.sol)H.sol.progress=0
+    await this.tween(dance?(this.lite?680:1020):crit?195:ranged?112:125,t=>{
       H.root.position.x=H.home.x-(ranged?.08:.18)*ease.out(t)
       if(aerial)H.root.position.y=.36*ease.inOut(t)
+      if(dance){
+        dance.progress=.67*t
+        H.root.position.y=.37*THREE.MathUtils.smoothstep(t,.12,.68)*(ranged?1:1-THREE.MathUtils.smoothstep(t,.74,1))
+      }
     }); if (!alive()) return
     this.cue('whoosh')
     H.play(crit&&kind==='cleave'?'attack-melee-right':'attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
@@ -1507,12 +1547,14 @@ export class Stage3D {
     const back = H.root.position.x - H.home.x, side=H.root.position.z-H.home.z
     H.special=''
     const lift=H.root.position.y
-    await this.tween(ranged?300:365,t=>{
+    await this.tween(dance?510:ranged?300:365,t=>{
+      if(dance)dance.progress=.67+.33*t
       if(!alive())return
       const k=ease.inOut(t)
       H.root.position.set(H.home.x+back*(1-k),lift*(1-k),H.home.z+side*(1-k))
     })
     if (!alive()) return
+    if(H.sol)H.sol.progress=0
     await flight; if (!alive()) return
     if (ko) {
       const k = this.head(F)
@@ -1631,6 +1673,7 @@ export class Stage3D {
   private async counterAnim(blocked = false) {
     await this.ready; const H = this.hero!, F = this.foe; if (!F) return
     const id = ++this.run, alive = () => id === this.run
+    if(H.sol)H.sol.progress=0
     H.special='';this.heroInFlight=false;H.floorBlend=H.contact=H.tuck=H.trail=0;this.revivePending=false;this.flightX=this.flightY=0
     H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home);F.root.scale.setScalar(F.baseScale)
     const reach = F.home.x - H.home.x - 0.95
@@ -1787,6 +1830,11 @@ export class Stage3D {
       c.position.z+=Math.max(0,this.camBase.z-4.1)*z*.5*Math.min(1,span+this.flightY)
       look.x+=pan
       look.y+=this.flightY*(this.heroInFlight?.65:boss?.61:.55)
+    }
+    if(this.hero?.sol?.progress){
+      const rise=Math.sin(Math.PI*this.hero.sol.progress)
+      c.position.z+=.48*rise
+      look.y+=.16*rise
     }
     { // the player's orbit around the look point
       const o = this.orbit, g = this.orbitTo, kk = Math.min(1, dt * 10)
