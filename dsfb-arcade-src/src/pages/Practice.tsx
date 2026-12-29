@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CHAPTER_LABEL, KIND_LABEL, STAGES } from '../lib/config'
-import { QUESTIONS, QMAP, shuffle } from '../lib/data'
+import { ORDERED as QUESTIONS, QMAP, shuffle } from '../lib/data'
 import { useStore } from '../lib/store'
 import type { Question } from '../lib/types'
 import { QuestionCard, type Outcome } from '../components/QuestionCard'
@@ -12,9 +12,9 @@ import { useBattle } from '../lib/battle'
 type Filter = { stage: string; kind: string; diff: string; origin: string; scope: string; order: string; n: number }
 
 export default function Practice() {
-  const [params] = useSearchParams()
+  const [params,setParams] = useSearchParams()
   const { save, setRunState } = useStore()
-  const [f, setF] = useState<Filter>({ stage: params.get('stage') || 'ALL', kind: 'ALL', diff: 'ALL', origin: 'ALL', scope: params.get('scope') || 'all', order: 'random', n: params.get('scope') === 'noted' ? 0 : 15 })
+  const [f, setF] = useState<Filter>({ stage: params.get('stage') || 'ALL', kind: 'ALL', diff: 'ALL', origin: 'ALL', scope: params.get('scope') || 'all', order: 'seq', n: 0 })
   const [run, setRun] = useState<Question[] | null>(null)
   const [i, setI] = useState(0)
   const [log, setLog] = useState<Outcome[]>([])
@@ -28,7 +28,7 @@ export default function Practice() {
   useEffect(() => {
     if (restored.current) return; restored.current = true
     const r = save.run
-    if (!r || !r.ids?.length || params.get('scope')) return
+    if (!r?.ids?.length || params.get('resume')!=='1' || params.has('stage') || params.has('scope')) return
     const list = r.ids.map(id => QMAP[id]).filter(Boolean)
     if (!list.length) return
     const done = Math.min(list.length, Math.max(r.i, r.correct.length))
@@ -39,7 +39,7 @@ export default function Practice() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!restored.current) return
-    if (!run) { if (save.run) setRunState(null); return }
+    if (!run) return
     setRunState({ ids: run.map(q => q.id), i, streak, correct: log.map(o => o.correct), filter: f, foeHp: battle.s.foeHp, foeMax: battle.s.foeMax, at: Date.now() })
   }, [run, i, log, streak, battle.s.foeHp]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -50,7 +50,10 @@ export default function Practice() {
   ), [f, save.stats, save.favorites, save.notes])
 
   const start = () => {
+    if (!pool.length) return
     const list = (f.order === 'random' ? shuffle(pool) : pool).slice(0, f.n || pool.length)
+    setRunState({ids:list.map(q=>q.id),i:0,correct:[],streak:0,filter:f,foeHp:list.length*100,foeMax:list.length*100,at:Date.now()})
+    if(params.toString()!=='resume=1') { setParams({resume:'1'},{replace:true}); return }
     setRun(list); setI(0); setLog([]); setStreak(0)
     battle.reset({ foeMax: list.length * 100, foeHp: list.length * 100, heroHp: save.hp.value, heroMax: 5, tier: list[0]?.difficulty || 1 })
   }
@@ -70,7 +73,7 @@ export default function Practice() {
     if (!run) return
     if (ready) return next()
     const n = log.length, left = run.length - n
-    if (!n) { if (confirm('还一题都没答，直接结束这一局？')) setRun(null); return }
+    if (!n) { if (confirm('还一题都没答，直接结束这一局？')) { setRunState(null); setRun(null) }; return }
     if (!confirm(`还有 ${left} 题没做，现在就结算前 ${n} 题？没做的题不算错。`)) return
     battle.ko(); setRun(run.slice(0, n)); setI(n)
   }
@@ -82,7 +85,7 @@ export default function Practice() {
 
   if (run && i < run.length) return <FightLayout arena={<Arena s={battle.s} chapter={run[i].chapter} note={`怪物 HP = 剩余题目`} />}>
     <div className="flex flex-wrap items-center gap-3 mb-3 vt text-[14px] text-[var(--muted)]">
-      <span>自动保存</span>
+      <span>{CHAPTER_LABEL[run[i].chapter]} · 自动保存</span>
       <button className={`btn sm ml-auto ${ready ? 'green animate-pulse' : ''}`} onClick={settle} title={ready ? '查看本轮结果' : '提前结算已答的题'}>结束练习{ready ? ' ▶' : ''}</button>
     </div>
     <QuestionCard q={run[i]} index={i} total={run.length} onAnswered={answered} onTag={battle.taunt} onNext={next} onSettleReady={setReady} />
@@ -93,7 +96,7 @@ export default function Practice() {
       <h2 className="px text-[23px] text-[var(--green)]">STAGE CLEAR</h2>
       <p className="px text-[17px]">{c} / {run.length} 正确</p>
       <p className="text-[var(--muted)]">答错的题都进了复活队列，按间隔重复再挑战。</p>
-      <div className="flex justify-center gap-3 mt-4"><button className="btn cyan" onClick={start}>再来一局</button><button className="btn" onClick={() => setRun(null)}>换筛选条件</button></div>
+      <div className="flex justify-center gap-3 mt-4"><button className="btn cyan" disabled={!pool.length} onClick={start}>重新练习</button><button className="btn" onClick={() => { setRunState(null); setRun(null) }}>换筛选条件</button></div>
     </section></div>
   }
   return (
@@ -104,15 +107,16 @@ export default function Practice() {
         <div className="setupGrid">
         <Sel k="stage" label="关卡" opts={[['ALL', '全部关卡'], ...STAGES.map(s => [s.id, `${s.code} ${s.title}`] as [string, string])]} />
         <Sel k="n" label="题数" opts={[['10', '10 题'], ['15', '15 题'], ['30', '30 题'], ['0', '全部']]} />
+        <Sel k="order" label="顺序" opts={[['random', '随机'], ['seq', '按章节顺序']]} />
         </div>
         <details className="filters">
-          <summary>更多筛选 <small>{[f.kind!=='ALL',f.diff!=='ALL',f.origin!=='ALL',f.scope!=='all',f.order!=='random'].filter(Boolean).length||'题型、来源、难度'}</small></summary>
+          <summary>更多筛选 <small>{[f.kind!=='ALL',f.diff!=='ALL',f.origin!=='ALL',f.scope!=='all'].filter(Boolean).length||'题型、来源、难度'}</small></summary>
           <div className="filterGrid">
         <Sel k="kind" label="题型" opts={[['ALL', '全部题型'], ...Object.entries(KIND_LABEL)]} />
         <Sel k="diff" label="难度" opts={[['ALL', '全部难度'], ['1', '★ 概念'], ['2', '★★ 标准'], ['3', '★★★ BOSS']]} />
         <Sel k="origin" label="来源" opts={[['ALL', '全部'], ['past_exam', '往年真题'], ['generated', '生成题']]} />
         <Sel k="scope" label="范围" opts={[['all', '所有题'], ['new', '没做过的'], ['wrong', '上次做错的'], ['fav', '道具箱（收藏）'], ['noted', '写过笔记的']]} />
-        <Sel k="order" label="顺序" opts={[['random', '随机'], ['seq', '按章节顺序']]} />
+
           </div>
         </details>
         <div className="setupActions"><span>可选 {pool.length} 题</span><button className="btn cyan" disabled={!pool.length} onClick={start}>开始练习 <span aria-hidden="true">→</span></button></div>

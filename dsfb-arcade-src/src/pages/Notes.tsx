@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useSync, timeAgo } from '../lib/cloud'
 import { useStore } from '../lib/store'
 import { QMAP } from '../lib/data'
 import { CHAPTER_LABEL, ERROR_TAGS } from '../lib/config'
@@ -9,6 +10,7 @@ const L = 'ABCD'
 
 /** Every note the user has written, with the question and the right answer, searchable and exportable. */
 export default function Notes() {
+  const [sync,api]=useSync()
   const { save } = useStore()
   const [find, setFind] = useState('')
   const [only, setOnly] = useState<'all' | 'grave' | 'beaten'>('all')
@@ -35,7 +37,11 @@ export default function Notes() {
     <section className="grid gap-5">
       <div className="frame cyan p-5 grid gap-3">
         <h1 className="px text-[20px] text-[var(--cyan)] m-0">NOTEBOOK · 错题笔记本</h1>
-        <p className="m-0 text-[var(--muted)]">答完题（尤其是答错时）在题目下面写的笔记都在这里。可以搜索、直接改，也可以导出成 Markdown 打印复习。笔记保存在这个浏览器里；开了云同步（存档页）就会自动同步到你的其他设备。</p>
+        <div className="flex flex-wrap gap-3 items-center text-[14px] text-[var(--muted)]">
+          {sync.connected ? <><span>{sync.phase==='error'?'同步失败 · '+sync.error:sync.phase==='offline'?'离线 · 联网后重试':sync.phase==='syncing'?'正在同步笔记…':'上次同步 · '+timeAgo(sync.lastSync)}</span>
+            <button className="btn sm" disabled={sync.phase==='syncing'} onClick={()=>void api?.sync()}>立即同步</button></> :
+            <><span>笔记保存在本机，连接后可在其他设备查看。</span><Link to="/save">开启云同步</Link></>}
+        </div>
         <div className="flex flex-wrap gap-3 items-center">
           <input value={find} onChange={e => setFind(e.target.value)} placeholder="搜索笔记 / 题目 / 章节" className="bg-[var(--panel2)] text-[var(--text)] p-2 text-[14px] min-w-[240px]" style={{ boxShadow: '0 0 0 2px var(--line)' }} />
           {(['all', 'grave', 'beaten'] as const).map(k => <button key={k} className={`btn sm ${only === k ? 'cyan' : ''}`} onClick={() => setOnly(k)}>{k === 'all' ? `全部 ${ids.length}` : k === 'grave' ? '还在复活队列' : '已经击败 / 没错过'}</button>)}

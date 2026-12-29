@@ -1,3 +1,4 @@
+import { STAGES } from './config'
 import qsRaw from '../data/questions.json'
 import type { Question } from './types'
 
@@ -11,3 +12,6 @@ export function shuffle<T>(a: T[]): T[] {
   return b
 }
 export const today = () => new Date().toISOString().slice(0, 10)
+
+// Exam rows interleave lessons. Keep file order within each lesson.
+export const ORDERED = STAGES.flatMap(s=>s.chapters.flatMap(ch=>QUESTIONS.filter(q=>q.stage===s.id && q.chapter===ch)))

@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useSync } from '../lib/cloud'
 import { useEffect, useRef } from 'react'
-import { Menu } from 'lucide-react'
+import { Menu, Sun, Moon } from 'lucide-react'
 import { useStore, multiplierOf } from '../lib/store'
 import { RULES, STAGES } from '../lib/config'
 
@@ -23,16 +23,17 @@ export function HUD() {
       <NavLink to="/" className="brand"><i aria-hidden="true" />DSFB<span>Arcade</span></NavLink>
       <nav className="quick">
         <NavLink to="/" end>首页</NavLink>
-        <NavLink to="/practice">练习</NavLink>
+        <NavLink to="/bank">题库</NavLink><NavLink to="/practice">专项</NavLink>
         <NavLink to="/graveyard">错题{due ? ' · '+due : ''}</NavLink>
         <NavLink to="/notes">笔记</NavLink>
         <NavLink to="/arcade">街机</NavLink>
       </nav>
-      <details className="drawer" ref={menu}>
+      <button className="themeSwitch" aria-label={save.theme==='night'?'切换浅色':'切换暗色'} title={save.theme==='night'?'切换浅色':'切换暗色'} onClick={()=>setTheme(save.theme==='night'?'paper':'night')}>{save.theme==='night'?<Sun size={18}/>:<Moon size={18}/>}</button>
+      <details className="drawer"  ref={menu}>
         <summary aria-label="更多功能和设置"><Menu size={19}/></summary>
         <section>
           <nav onClick={()=>{if(menu.current)menu.current.open=false}}>
-            <NavLink to="/" end>首页</NavLink><NavLink to="/practice">练习</NavLink><NavLink to="/graveyard">错题 {due||''}</NavLink>
+            <NavLink to="/" end>首页</NavLink><NavLink to="/bank">题库</NavLink><NavLink to="/practice">专项</NavLink><NavLink to="/graveyard">错题 {due||''}</NavLink>
             <NavLink to="/notes">笔记</NavLink><NavLink to="/arcade">街机</NavLink>
             <NavLink to="/settings">设置</NavLink><NavLink to="/save">存档</NavLink><NavLink to="/credits">署名</NavLink>
           </nav>

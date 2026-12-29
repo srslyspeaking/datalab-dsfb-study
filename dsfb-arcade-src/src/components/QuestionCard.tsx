@@ -15,8 +15,8 @@ const SITE = import.meta.env.DEV ? '/' : '../'
 let zhOpen = false   // 中文翻译：默认折叠，本次打开期间记住
 export interface Outcome { correct: boolean; choice: number | null; hinted: boolean; mult: number; gained: number }
 
-export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, revive, onSettleReady }: {
-  q: Question; index: number; total: number; onNext: () => void; onAnswered?: (o: Outcome) => void; onTag?: (label: string) => void; revive?: boolean
+export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, revive, study, onSettleReady }: {
+  q: Question; index: number; total: number; onNext: () => void; onAnswered?: (o: Outcome) => void; onTag?: (label: string) => void; revive?: boolean; study?: boolean
   /** the last question is answered (and tagged if wrong): the page's own 结算 button may light up */
   onSettleReady?: (ready: boolean) => void
 }) {
@@ -39,23 +39,25 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
     const correct = sel === q.answer
     setDone(true)
     let res = { gained: 0, mult: 1 }
-    if (revive) { reviveFn(q.id, correct); record(q.id, correct, { points: false, combo: false }) }
+    if (study) record(q.id,correct,{points:false,combo:false,hp:false})
+    else if (revive) { reviveFn(q.id, correct); record(q.id, correct, { points: false, combo: false }) }
     else {
       res = record(q.id, correct, { hinted: hint })
       if (correct) setFx(f => ({ id: f.id + 1, text: `+${res.gained}${res.mult > 1 ? ` x${res.mult}` : ''}`, color: 'var(--green)' }))
     }
-    if (!correct) { setFx(f => ({ id: f.id + 1, text: revive ? 'STILL DEAD' : '-1 HP', color: 'var(--red)' })); if (save.fx === 'full') shake.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: .35 } }) }
+    if (!correct && !study) { setFx(f => ({ id: f.id + 1, text: revive ? 'STILL DEAD' : '-1 HP', color: 'var(--red)' })); if (save.fx === 'full') shake.start({ x: [0, -8, 8, -6, 6, 0], transition: { duration: .35 } }) }
     onAnswered?.({ correct, choice: sel, hinted: hint, ...res })
-  }, [done, sel, q, hint, record, revive, reviveFn, shake, onAnswered, save.fx])
+  }, [done, sel, q, hint, record, study, revive, reviveFn, shake, onAnswered, save.fx])
 
   const pickTag = useCallback((t: ErrorTag) => { setTag(t); bury(q.id, t); onTag?.(ERROR_TAGS.find(x => x.id === t)!.label + '！') }, [bury, q.id, onTag])
-  const canNext = done && (sel === q.answer || !!tag)
+  const canNext = done && (study || sel === q.answer || !!tag)
   const last = index + 1 >= total
   useEffect(() => { onSettleReady?.(last && canNext) }, [last, canNext, onSettleReady])
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === 'TEXTAREA' || (e.target as HTMLElement)?.tagName === 'INPUT') return
+      const el=e.target as HTMLElement
+      if (el?.matches('textarea,input,select,summary') || (e.key==='Enter' && el?.closest('button:not(.opt),a'))) return
       const k = e.key.toLowerCase()
       if (!done && ['1', '2', '3', '4'].includes(k)) { const i = +k - 1; if (i < q.options.length && i !== gone) { setSel(i); sfx('key'); window.dispatchEvent(new CustomEvent('pdbm-ready')) } }
       else if (done && sel !== q.answer && ['5', '6', '7', '8'].includes(k)) pickTag(ERROR_TAGS[+k - 5].id)
@@ -81,7 +83,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
         <span className="badge text-[var(--muted)]">{q.origin === 'past_exam' ? '往年真题' : '生成题'}</span></div></details>
         <button className={`btn sm ml-auto ${fav ? 'amber' : ''}`} onClick={() => toggleFav(q.id)} title="F">{fav ? '★ 已收藏' : '☆ 收藏'}</button>
       </div>
-      {save.hp.value <= 0 && !revive && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">GAME OVER · CONTINUE?</span> 今天的 5 颗心用完了：继续答题照样记录进度和错题，但不再加分，明天恢复。</div>}
+      {save.hp.value <= 0 && !revive && !study && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">GAME OVER · CONTINUE?</span> 今天的 5 颗心用完了：继续答题照样记录进度和错题，但不再加分，明天恢复。</div>}
       <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}>{q.q}</h2>
       {q.img && <img src={SITE + q.img} alt="题目附图" loading="lazy" className="block max-w-full mb-4 rounded-xl border border-[var(--line)] bg-white" />}
       {q.zh && <div className="mb-4">
@@ -96,16 +98,16 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
         })}
       </div>
       {!done && save.notes[q.id] && <div className="vt text-[14px] text-[var(--cyan)] mt-3">📝 你给这题写过笔记，答完后显示</div>}
-      {hint && !done && <div className="frame amber p-3 mt-4 text-[14px]"><span className="px text-[13px] text-[var(--amber)]">HINT · 已划掉一个错误选项，本题得分减半</span><br />回看课件：{q.refs[0] ? `${q.refs[0].file} p.${q.refs[0].page}${q.refs[0].title ? `「${q.refs[0].title}」` : ''}` : q.source_file}，先想清楚这一页讲的定义，再看剩下三个选项。</div>}
+      {hint && !done && <div className="frame amber p-3 mt-4 text-[14px]"><span className="px text-[13px] text-[var(--amber)]">HINT · 已划掉一个错误选项，{study ? '可继续作答' : '本题得分减半'}</span><br />回看课件：{q.refs[0] ? `${q.refs[0].file} p.${q.refs[0].page}${q.refs[0].title ? `「${q.refs[0].title}」` : ''}` : q.source_file}，先想清楚这一页讲的定义，再看剩下三个选项。</div>}
       <div className="qactions flex flex-wrap gap-3 mt-5 items-center">
         {!done ? <>
           <button className="btn cyan" disabled={sel === null} onClick={submit}>确认答案</button>
           <button className="btn amber" disabled={hint} onClick={() => setHint(true)}>提示</button>
           
         </> : <>
-          {!last && <button className="btn green" disabled={!canNext} onClick={onNext}>下一题 →</button>}
+          {!last && !study && <button className="btn green" disabled={!canNext} onClick={onNext}>下一题 →</button>}
           {!canNext && <span className="vt text-[14px] text-[var(--red)]">请在下方选择错因，再继续练习</span>}
-          {last && canNext && <span className="vt text-[14px] text-[var(--green)]">已答完，点右上角「结束练习」查看结果</span>}
+          {last && canNext && !study && <span className="vt text-[14px] text-[var(--green)]">已答完，点右上角「结束练习」查看结果</span>}
           <span className="keyHint vt text-[14px] text-[var(--muted)]">N 写笔记</span>
         </>}
       </div>

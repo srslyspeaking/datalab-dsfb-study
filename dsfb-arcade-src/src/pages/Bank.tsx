@@ -1,0 +1,75 @@
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { STAGES, CHAPTER_LABEL } from '../lib/config'
+import { ORDERED, shuffle } from '../lib/data'
+import { useStore } from '../lib/store'
+import { QuestionCard } from '../components/QuestionCard'
+
+type Position = { ids?:string[]; cursor?:string }
+function read(key:string):Position {
+  try {return JSON.parse(localStorage.getItem(key)||'{}')||{}} catch {return {}}
+}
+export default function Bank() {
+  const [params,change]=useSearchParams()
+  const chapter=params.get('chapter'), stage=params.get('stage')
+  const scope=chapter||stage||'all'
+  const random=params.get('order')==='random'
+  const key='pdbm-sync-local-bank-'+scope+(random?'-random':'-seq')
+  const {save}=useStore()
+  const [deck,setDeck]=useState(()=>{
+    const pool=ORDERED.filter(q=>(!stage||q.stage===stage)&&(!chapter||q.chapter===chapter))
+    const {ids,cursor}=read(key)
+    const byId=new Map(pool.map(q=>[q.id,q]))
+    const valid=Array.isArray(ids)&&ids.length===pool.length&&new Set(ids).size===pool.length&&ids.every(id=>byId.has(id))
+    const list=random ? valid ? ids.map(id=>byId.get(id)!) : shuffle(pool) : pool
+    return {list,index:Math.max(0,list.findIndex(q=>q.id===cursor))}
+  })
+  const {list,index}=deck, q=list[index]
+  const [jump,setJump]=useState(String(index+1))
+  const [answered,setAnswered]=useState(false)
+  const [round,setRound]=useState(0)
+  useEffect(()=>{
+    if(!q) return
+    const cursor=answered && list[index+1]?list[index+1].id:q.id
+    try {localStorage.setItem(key,JSON.stringify({cursor,ids:random?list.map(item=>item.id):undefined}))} catch { /* session only */ }
+  },[answered,index,key,list,q,random])
+  function move(i:number,items=list) {
+    const next=Math.max(0,Math.min(items.length-1,i))
+    setAnswered(false); setJump(String(next+1)); setDeck({list:items,index:next}); setRound(n=>n+1)
+    window.scrollTo(0,0)
+  }
+  function select(unit:string,mixed:boolean) {
+    const p=new URLSearchParams()
+    if(unit!=='all')p.set(STAGES.some(s=>s.id===unit)?'stage':'chapter',unit)
+    if(mixed)p.set('order','random')
+    change(p)
+  }
+  const done=list.filter(item=>save.stats[item.id]).length
+  const unseen=list.findIndex(item=>!save.stats[item.id])
+  const title=CHAPTER_LABEL[scope]||STAGES.find(s=>s.id===scope)?.title||'全部题库'
+  return <section className="bank">
+    <div className="bankRow"><Link to="/">‹ 课程大纲</Link><span>已做 {done} / {list.length} 题</span></div>
+    <h1>{title}</h1>
+    <div className="bankRow bankTools">
+      <select aria-label="选择章节或单元" value={scope} onChange={e=>select(e.target.value,random)}>
+        <option value="all">全部题库</option>
+        {STAGES.map(s=><optgroup label={s.title} key={s.id}><option value={s.id}>{s.code} · 整章</option>
+          {s.chapters.map(ch=><option key={ch} value={ch}>{CHAPTER_LABEL[ch]}</option>)}</optgroup>)}
+      </select>
+      <div className="orderTabs">{['顺序','随机'].map((v,i)=><button key={v} aria-pressed={random===!!i} onClick={()=>select(scope,!!i)}>{v}</button>)}</div>
+    </div>
+    {!q ? <p>该单元没有匹配的题目，请重新选择。</p> : <>
+      <div className="bankRow bankJump">
+        <form onSubmit={e=>{e.preventDefault();move(Number(jump)-1)}}>第 <input type="number" aria-label="题号" min="1" max={list.length} required value={jump} onChange={e=>setJump(e.target.value)}/> 题 <button>跳转</button></form>
+        {unseen>=0 && <button onClick={()=>move(unseen)}>首道未做题</button>}
+        {random && <button onClick={()=>move(0,shuffle(list))}>重新洗牌</button>}
+      </div>
+      <QuestionCard key={round} study q={q} index={index} total={list.length} onAnswered={()=>setAnswered(true)} onNext={()=>move(index+1)}/>
+      <div className="bankRow bankFoot">
+        <button className="btn" disabled={!index} onClick={()=>move(index-1)}>上一题</button>
+        {index+1<list.length ? <button className="btn cyan" onClick={()=>move(index+1)}>{answered?'下一题 →':'跳过此题 →'}</button>
+        : unseen>=0 ? <button className="btn cyan" onClick={()=>move(unseen)}>继续未做题</button> : <Link className="btn cyan" to="/">完成 · 返回大纲</Link>}
+      </div>
+    </>}
+  </section>
+}
