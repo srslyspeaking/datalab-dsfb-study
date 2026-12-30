@@ -65,7 +65,7 @@ export function moveLayers(world: THREE.Group, time: number) {
 
 // Deterministic scenery on both banks. Three batches regardless of strip length.
 function dressVerge(id:string,world:THREE.Group,lite:boolean){
-  const wild=['forest','camp','mill','pines','snow','towers'].includes(id)
+  const wild=['forest','grove','camp','mill','pines','snow','towers'].includes(id)
   const snow=id==='snow', pine=id==='pines', dock=id==='harbor'
   const palette:Record<string,number[]>={
     arcade:[0x535184,0x68eafa,0xff85c4],space:[0x607a99,0xaefbff,0xe9eff5],

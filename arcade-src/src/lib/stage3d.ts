@@ -114,6 +114,18 @@ function rigPose(pose: string, t: number, style: FightStyle, W: 'L' | 'R', nativ
   return {}
 }
 
+function enemyActions(source:GLTF,id:string){
+  const clips:THREE.AnimationClip[]=[]
+  const fish=id==='angler'
+  const aliases=fish?{idle:'Swimming_Normal',run:'Swimming_Fast',hurt:'Swimming_Impulse',bite:'Attack',static:'Swimming_Normal'}:
+    {idle:'Flying',run:'Flying',hurt:'HitRecieve',bite:'Bite_Front',static:'Flying'}
+  for(const [name,alias] of Object.entries(aliases)){
+    const clip=source.animations.find(c=>c.name.split('|').pop()===alias)?.clone()
+    if(clip){clip.name=name;clips.push(clip)}
+  }
+  return clips
+}
+
 class Actor {
   root = new THREE.Group(); mixer: THREE.AnimationMixer; clips: Record<string, THREE.AnimationClip> = {}; current?: THREE.AnimationAction
   mats: THREE.MeshStandardMaterial[] = []; home = new THREE.Vector3(); baseScale = 1; body: THREE.Object3D; dead = false
@@ -136,6 +148,46 @@ class Actor {
   private smgLift=0
   private gunLift = 0
   private sag = 0
+  winged=false
+  private wingTime=0
+  private wings?:number[]
+  private flame?:THREE.MeshStandardMaterial
+  private clearance=0
+  setupGuest(info:FoeInfo,ground:number){
+    this.winged=!!info.winged
+    if(info.id==='scrap'||info.id==='seraph')this.body.children[0].name='motion'
+    if(info.animated||info.id==='seraph'||info.id==='scrap')this.body.position.y=-ground
+    this.clearance=this.body.position.y
+    if(info.id==='seraph'||info.id==='scrap')this.body.traverse(node=>{
+      if(!(node instanceof THREE.Mesh))return
+      if(info.id==='seraph'){
+        const m:THREE.MeshStandardMaterial=node.material
+        this.flame=m
+        // Only the amber fire in the censer shines through the carved stone.
+        m.emissiveMap=m.map
+        m.emissive.setHex(0xffc258)
+        m.onBeforeCompile=shader=>{
+          shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+            #include <emissivemap_fragment>
+            totalEmissiveRadiance*=smoothstep(.15,.43,diffuseColor.r-diffuseColor.b);
+          `)
+        }
+      }else{
+        const geo:THREE.BufferGeometry=node.geometry
+        if(!geo.morphAttributes.position){
+          const p=geo.getAttribute('position'),flex=new THREE.BufferAttribute(new Float32Array(p.count*3),3)
+          for(let i=0;i<p.count;i++){
+            const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+            const f=THREE.MathUtils.smoothstep(Math.abs(x),.105,.39)*THREE.MathUtils.smoothstep(y,.21,.38)*(1-THREE.MathUtils.smoothstep(z,-.1,.04))
+            flex.setXYZ(i,-Math.sign(x)*.013*f,.055*f,.103*f)
+          }
+          geo.morphTargetsRelative=true;geo.morphAttributes.position=[flex]
+        }
+        node.updateMorphTargets()
+        this.wings=node.morphTargetInfluences
+      }
+    })
+  }
   airborne=false
   private drift=0
   private drop=0
@@ -175,7 +227,11 @@ class Actor {
       const m = o as THREE.Mesh
       if (m.isMesh) {
         m.castShadow = true; m.receiveShadow = true
-        const mat = (m.material as THREE.MeshStandardMaterial).clone(); mat.emissive = new THREE.Color(0); m.material = mat; this.mats.push(mat)
+        const src=m.material as THREE.MeshStandardMaterial
+        // Unlit visitors need a material with a real emissive channel for hit flashes.
+        const mat=src instanceof THREE.MeshBasicMaterial?
+          new THREE.MeshStandardMaterial({color:src.color,map:src.map,side:src.side,roughness:.88}):src.clone()
+        mat.emissive = new THREE.Color(0); m.material = mat; this.mats.push(mat)
       }
     })
     this.body = obj; this.root.add(obj)
@@ -193,7 +249,14 @@ class Actor {
     return clip.duration / (opt.speed || 1)
   }
   update(dt: number) {
-    this.mixer.update(dt); if (!this.statue) return
+    this.mixer.update(dt)
+    if(this.winged){
+      const t=this.wingTime+=dt
+      this.body.position.y=this.clearance+(.21+.052*Math.sin(3.1*t)+.014*Math.sin(6.2*t-.44))/this.baseScale
+      if(this.wings)this.wings[0]=Math.sin(t*7.4)
+      if(this.flame)this.flame.emissiveIntensity=1.36+.17*Math.sin(11*t)+.13*Math.sin(19*t)
+    }
+    if (!this.statue) return
     this.poseT+=dt
     // A real hit, not a block, loosens the grip. Keep it through the landing
     // and injured idle. Preparing the next answer deliberately re-grips.
@@ -1094,7 +1157,7 @@ export class Stage3D {
     if(!this.hero) { try { this.wounded=localStorage.getItem(wearKey)==='1' } catch { /* memory only */ } }
     a.enableWear()
     a.wear.value=Number(this.wounded)
-    a.draped=['summer','queen','merc','ruby'].includes(h.id)
+    a.draped=['summer','queen','merc','ruby','ravenyth'].includes(h.id)
     a.dealer=h.id==='bunny'
     a.carried=({sorceress:[.17,-.11,-.68],snowqueen:[-.16,.10,-.27],neon:[.13,-.04,-.23]} as Record<string,E3>)[h.id]
     a.fitted=h.id==='ivory'
@@ -1132,8 +1195,8 @@ export class Stage3D {
           tip.position.set(-.036,.14,0)
           obj.add(tip)
           built={obj,tip,hold:'one'}
-        } else if ((wp.id === 'stm556'||wp.id==='rosebolt'||wp.id==='matchax') && wg) {
-          const rose=wp.id==='rosebolt', matcha=wp.id==='matchax'
+        } else if ((wp.id === 'stm556'||wp.id==='aether'||wp.id==='rosebolt'||wp.id==='matchax') && wg) {
+          const rose=wp.id==='rosebolt', matcha=wp.id==='matchax', bull=wp.id==='aether'
           const obj=new THREE.Group(), rifle=wg.scene.clone(true)
           const size=({ivory:.78,visor:.77,sol:.74,alf:.75,phoenix:.71,bentham:.68,mielsie:.87,ruby:.87} as Record<string,number>)[h.id]??.81
           // The imported rifle shares the dual grip frame. Use its actual handguard and muzzle.
@@ -1152,6 +1215,24 @@ export class Stage3D {
               `)
             }
           })
+          if(bull)rifle.traverse(o=>{
+            if(!(o instanceof THREE.Mesh)||!['Front','Back'].includes(o.material.name))return
+            const m:THREE.MeshStandardMaterial=o.material=o.material.clone()
+            m.onBeforeCompile=shader=>{
+              shader.vertexShader='varying vec3 vPanel;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vPanel=position;')
+              shader.fragmentShader='varying vec3 vPanel;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+                #include <map_fragment>
+                vec3 ink=diffuseColor.rgb;
+                float shade=dot(ink,vec3(.2126,.7152,.0722));
+                float paint=smoothstep(.010,.022,shade)*(1.-smoothstep(.24,.50,shade));
+                float panel=step(-.270,vPanel.y)*step(vPanel.x,.0395)*step(-.028,vPanel.x);
+                float rail=step(.024,vPanel.x)*step(.093,vPanel.y);
+                float insert=step(.125,vPanel.y)*step(vPanel.x,.012)*step(-.006,vPanel.x);
+                vec3 sky=vec3(.242281,.617207,.830770)*clamp(pow(max(.0001,shade)/.031,.64),.46,1.35);
+                diffuseColor.rgb=mix(ink,sky,panel*paint*(1.-max(rail,insert)));
+              `)
+            }
+          })
           obj.add(rifle)
           if(rose){
             // Bridge the compact receiver to the existing shoulder pad.
@@ -1160,12 +1241,12 @@ export class Stage3D {
             obj.add(stock)
           }
           const tip=new THREE.Object3D()
-          tip.position.set(matcha?-.003:-.012,matcha?.528:.446,0)
+          tip.position.set(bull?0:matcha?-.003:-.012,bull?.323:matcha?.528:.446,0)
           obj.add(tip)
           obj.scale.setScalar(size)
-          built={obj,tip,hold:'long',butt:(matcha?-.112:-.182)*size,fore:(matcha?.286:rose?.313:.185)*size}
+          built={obj,tip,hold:'long',butt:(bull?-.307:matcha?-.112:-.182)*size,fore:(bull?.142:matcha?.286:rose?.313:.185)*size}
         } else if (wp.proc) {
-          built = buildWeapon(wp.proc,a.dancer||h.id==='bentham'||(wp.proc==='rifle'&&h.id==='mielsie'))
+          built = buildWeapon(wp.proc,a.dancer||h.id==='bentham'||(wp.proc==='rifle'&&h.id==='mielsie'),wp.id==='starlace'?wg?.scene:undefined)
           if (built.hold==='long') {
             const size=h.id==='bentham'||a.dancer?.62:.78
             built.obj.scale.setScalar(size)
@@ -1205,7 +1286,9 @@ export class Stage3D {
         inner.add(w); w.position.set(-(wb.min.x + wb.max.x) / 2, -wb.min.y - len * (wm.grip ?? 0.12), -(wb.min.z + wb.max.z) / 2)
         // The handle centre is 0.0895 above the pan base before its X rotation.
         if(a.pan) w.position.z = .0895
-        if(wm.m.startsWith('relics:')){
+        if(wm.id==='wildaxe'||wm.id==='moonfang'){
+          w.position.x=w.position.z=0
+        }else if(wm.m.startsWith('relics:')){
           // The source origin lies on the handle, even on asymmetric staff heads.
           w.position.set(0,0,0)
           const accent=wm.id==='ember'?0xff4400:wm.id==='tempest'?0x22beff:0xb34eff
@@ -1281,33 +1364,45 @@ export class Stage3D {
     this.petClock = 0
     const token = ++this.spawnToken
     const source=await load(info.file)
-    const g=info.custom?{scene:source.scene,animations:guestClips(info.id,source.scene)}:source
+    const g=info.custom?{scene:source.scene,animations:info.animated?enemyActions(source,info.id):guestClips(info.id,source.scene)}:source
     await this.ready
     while(this.inCombat && this.foe && !this.foe.dead && token===this.spawnToken)await sleep(35)
     if (token !== this.spawnToken) return
     this.lastTier=tier
     if (this.foe) { this.foe.root.removeFromParent(); this.foe.dispose() }
-    const a = new Actor(g, info.file.includes('character-') || !!info.statue, !!info.statue)
+    const a = new Actor(g, info.file.includes('character-') || !!info.statue || !!info.animated, !!info.statue)
     const bb = boxOf(a.root), hgt = Math.max(0.01, bb.max.y - bb.min.y)
     a.baseScale = (info.statue ? info.scale : TIER_H[tier] * (info.custom ? info.scale*(tier===1?1.27:tier===2?1.16:1.05) : info.scale > 1.4 ? 1.1 : 1)) / hgt
     a.root.scale.setScalar(a.baseScale)
     a.root.position.set(info.id==='bat'?.81:info.id==='flan'?.92:1.1, 0, 0.45); a.root.rotation.y = (info.yaw ?? Math.PI / 2) + Math.PI + 0.45; a.home.copy(a.root.position)
+    a.setupGuest(info,bb.min.y)
+    a.update(0)
     if(!info.statue)a.jelly=new Jelly(a.root,a.body,!!info.custom)
     this.scene.add(a.root); this.foe = a; this.foeInfo = info
     this.bossLight.intensity = tier === 3 ? 6 : 0
     this.fogTarget.copy(this.themeFog); if (tier === 3) this.fogTarget.lerp(this.moodBoss, .26)
     a.play('idle')
     if (this.lite) return
-    a.root.position.y = 2.2
+    a.root.position.x += 1.65
+    if(a.winged)a.root.position.y=.48
+    if(a.clips.run)a.play('run')
     const entryAction=this.actionId
     const entering=()=>token===this.spawnToken&&this.foe===a&&entryAction===this.actionId
-    await this.tween(260, t => { if(!entering())return; a.root.position.y = 2.2 * (1 - ease.in(t)); a.root.scale.set(a.baseScale * .85, a.baseScale * 1.2, a.baseScale * .85) })
+    await this.tween(330,t=>{
+      if(!entering())return
+      a.root.position.x=a.home.x+1.65*(1-ease.out(t))
+      if(a.winged)a.root.position.y=.48*(1-ease.inOut(t))
+    })
+    if(a.winged&&entering()){
+      a.play('idle',{fade:.12})
+      return
+    }
     if(!entering())return
     this.tread(true,1.08)
     this.burst(a.root.position.clone().add(new THREE.Vector3(0, 0.05, 0)), 8, [0x9a93b0, 0x6e6a80], -1, 0.6, 0.55, Math.PI)
     await this.tween(200, t => { if(!entering())return;const k = Math.sin(t * Math.PI) * 0.25; a.root.scale.set(a.baseScale * (1 + k), a.baseScale * (1 - k), a.baseScale * (1 + k)) })
     if(!entering())return
-    a.root.scale.setScalar(a.baseScale);a.jelly?.kick(-4.4,1.8);a.play('positive', { loop: false }); setTimeout(() => entering() && a.play('idle'), 300)
+    a.root.scale.setScalar(a.baseScale);a.jelly?.kick(-4.4,1.8);a.play('idle',{fade:.12})
   }
 
   setWarn(w: boolean) { this.warn = w }
@@ -1476,7 +1571,7 @@ export class Stage3D {
           this.plantStep(H,step,back)
         }
         if (F && F === this.foe && !F.dead) {
-          if (!leapt && phase > 0 && !this.lite && F.clips.jump) {
+          if (F.winged && !leapt && phase > 0 && !this.lite && F.clips.jump) {
             leapt = true
             F.play('jump', {loop:false, fade:.07, speed: F.clips.jump.duration / (ms * .00056)})
           }
@@ -1485,10 +1580,10 @@ export class Stage3D {
             this.tread(true,1.08)
           }
           const pawPhase=Math.abs(dist*e)/.47, beat=Math.floor(pawPhase)
-          if(beat!==paw&&arc<.04)this.tread(true,.73,beat%2?-1:1)
+          if(!F.winged&&beat!==paw)this.tread(true,.73,beat%2?-1:1)
           paw=beat
           const spring=Math.abs(Math.sin(Math.PI*pawPhase))*Math.min(1,(1-t)*7)
-          F.root.position.y = arc * .22 + spring * .042
+          F.root.position.y = F.winged ? arc*.17 + spring*.038 : 0
         }
       })
       if(this.inCombat||this.hero!==H){H.root.rotation.y=yaw0;break}
@@ -1509,12 +1604,12 @@ export class Stage3D {
   private rush?:{actor:Actor;x:number;distance:number;step:number}
   private lastTread=[-Infinity,-Infinity]
   private tread(foe=false,force=1,side=1) {
-    if(this.sky&&!foe)return
+    if(foe?this.foe?.winged:this.sky)return
     if(!this.visible||document.hidden)return
     const n=Number(foe),now=performance.now()
     if(now-this.lastTread[n]<(force>1.1?55:82))return
     this.lastTread[n]=now
-    footfall(foe,force,side,!['forest','camp','pines','mill','snow'].includes(this.themeId))
+    footfall(foe,force,side,!['forest','grove','camp','pines','mill','snow'].includes(this.themeId))
   }
   private plantStep(H:Actor,step:number,back=false){
     if(H.airborne)return
@@ -1693,7 +1788,7 @@ export class Stage3D {
   private sweep?: (cancel?:boolean)=>void
   private skill(){
     return ({alf:'volley',maid:'volley',bentham:'cross',neon:'cross',shinobi:'cross',
-      ruby:'cleave',merc:'cleave',summer:'tide',queen:'void',bunny:'void',snowqueen:'frost',mielsie:'frost',
+      ruby:'cleave',merc:'cleave',summer:'tide',queen:'void',bunny:'void',snowqueen:'frost',sylvaris:'frost',vaelshira:'cleave',ravenyth:'flare',mielsie:'frost',
       sol:'bloom',ivory:'void',visor:'volley',phoenix:'flare',sorceress:'flare'} as Record<string,string>)[this.heroId] || 'cleave'
   }
   private element(){
@@ -2076,15 +2171,16 @@ export class Stage3D {
     const reach = F.home.x - H.home.x - 0.95
     this.readyTarget = 0
     F.jelly?.kick(-4.3,2.4)
-    F.play(F.clips['jump'] ? 'jump' : 'attack-melee-right', { loop: false, fade: 0.05, speed: 1.6 })
+    F.play(F.clips.bite?'bite':F.winged&&F.clips.jump?'jump':F.clips['attack-melee-right']?'attack-melee-right':'run', { loop: false, fade: 0.05, speed: 1.6 })
     let g = 0; const glow = setInterval(() => F.glow(0xff2a3a, 0.35 + 0.35 * Math.sin((g += 0.6))), 30)
-    await this.tween(this.lite ? 80 : 105, t => { F.root.position.x = F.home.x + 0.2 * ease.out(t); F.root.position.y = 0.35 * Math.sin(t * Math.PI / 2) }); clearInterval(glow); F.glow(0, 0)
+    const lift=F.winged?.35:0
+    await this.tween(this.lite ? 80 : 105, t => { F.root.position.x = F.home.x + 0.2 * ease.out(t); F.root.position.y = lift*Math.sin(t*Math.PI/2) }); clearInterval(glow); F.glow(0, 0)
     if (!alive()) return
     this.cue('whoosh')
-    const meet=this.sky?.lift.position.y??0
+    const meet=F.winged?(this.sky?.lift.position.y??0):0
     await this.tween(85, t => {
       F.root.position.x = F.home.x + .2 - (reach + .2) * ease.in(t)
-      F.root.position.y = .35 + (meet-.35)*t*t
+      F.root.position.y = lift + (meet-lift)*t*t
     })
     if (!alive()) return
     if(!H.airborne)this.tread(true,1.23)
@@ -2093,7 +2189,7 @@ export class Stage3D {
       this.cue('impact'); this.cue('blocked')
       this.shieldPulse = 1; this.ring(at, 0x7fdcff); this.burst(at, 14, [0x7fdcff, 0xffffff], 1, 2.2)
       this.shake(0.04, 140, 1)
-      await this.tween(380, t => { F.root.position.y = meet*(1-t*t)+(this.lite ? 0 : .38 * 4 * t * (1-t)); F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
+      await this.tween(380, t => { F.root.position.y = meet*(1-t*t)+(this.lite||!F.winged ? 0 : .38 * 4 * t * (1-t)); F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
       if (alive()) {this.tread(true);F.play('idle', { fade: 0.2 })}
       return
     }
@@ -2107,7 +2203,7 @@ export class Stage3D {
     this.shake(H.airborne?.049:.11,H.airborne?145:260,-1)
     this.sky?.burst()
     const flight=this.launch(H,-1,false,false,alive)
-    await this.tween(320, t => { F.root.position.y = meet*(1-t*t)+(this.lite ? 0 : .25 * 4*t*(1-t)); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
+    await this.tween(320, t => { F.root.position.y = meet*(1-t*t)+(this.lite||!F.winged ? 0 : .25 * 4*t*(1-t)); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
     if (!alive()) return
     this.tread(true,.96,-1)
     await flight; if(!alive()) return
@@ -2156,7 +2252,7 @@ export class Stage3D {
         this.petClock += live
         if (this.petClock > 3.8) {
           this.petClock = 0
-          const tricks = ['head-tilt','jump','look-around','wave','sniff']
+          const tricks = pet.winged?['head-tilt','jump','look-around','wave','sniff']:['head-tilt','look-around','wave','sniff']
           const trick = tricks[this.petTurn++ % tricks.length]
           if (pet.clips[trick]) pet.play(trick, {loop:false, fade:.11})
         }

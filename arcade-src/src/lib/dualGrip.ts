@@ -123,7 +123,7 @@ export class DualGrip {
     this.holder=holder
     this.built=built
     this.bow=built.hold==='bow'
-    const rose=weapon==='rosebolt', matcha=weapon==='matchax', imported=matcha||rose||weapon==='stm556'
+    const rose=weapon==='rosebolt', matcha=weapon==='matchax', bull=weapon==='aether', imported=bull||matcha||rose||weapon==='stm556'
     this.shotgun=matcha
     if(matcha){
       // Corrections in bind space for the thicker, shorter shotgun stock.
@@ -141,14 +141,19 @@ export class DualGrip {
     if(this.bow){
       this.sockets.L.set(.009,-.036,-.025)
     }else{
-      this.pad.set((matcha?.066:imported?.019:.009)*built.obj.scale.y,built.butt!,0)
+      this.pad.set((bull?.027:matcha?.066:imported?.019:.009)*built.obj.scale.y,built.butt!,0)
       // A rubber shoulder pad spans the stock face, including slim stocks
       // whose rear polygon is narrower than the shoulder seam.
       const rubber=new T.Mesh(new T.BoxGeometry(.061,.014,.032),new T.MeshStandardMaterial({color:0x332c38,roughness:.88}))
       rubber.position.copy(this.pad)
-      holder.add(rubber)
+      if(!bull)holder.add(rubber)
       this.sockets.R.set(imported?.065:.051,this.grip-.032,.021)
       this.sockets.L.set(rose?.077:imported?.031:.039,this.fore-.050,this.dancer?-.049:-.033)
+      if(bull){
+        const scale=built.obj.scale.y
+        this.sockets.R.set(.085*scale+.018,-.015*scale-.032,.021)
+        this.sockets.L.x=.039*scale+.024
+      }
       if(matcha){
         // The fore-end underside is 0.053 below the bore, the top of
         // the cupped palm is 0.025 above the wrist. Scale only the gun.

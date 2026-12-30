@@ -175,7 +175,7 @@ export default function Settings() {
                 {THEMES.map(t => (
                   <button key={t.id} className={`btn sm text-left ${save.scene === t.id ? 'cyan' : ''}`} onClick={() => setLook({ scene: t.id })} style={{ justifyContent: 'flex-start' }}>
                     <span style={{ width: 18, height: 18, flex: 'none', background: `linear-gradient(${t.bg[0]}, ${t.bg[1]})`, boxShadow: '0 0 0 2px #000' }} />
-                    <span>{t.zh} <small className="opacity-70">· {t.chapters.map(c => c.replace('ch', 'Ch')).join('/')} {chapterName(t.chapters[0])}</small></span>
+                    <span>{t.zh} <small className="opacity-70">· {t.chapters.map(c => c.replace('ch', 'Ch')).join('/')} {t.chapters.length?chapterName(t.chapters[0]):'幻想秘境'}</small></span>
                   </button>))}
               </div>
               <p className="m-0 text-[var(--muted)] text-[13px]">每组换景会在新题组开始时切换场景和配乐。选中具体场景可固定使用。</p>

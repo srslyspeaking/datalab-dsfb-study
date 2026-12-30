@@ -86,6 +86,36 @@ export function duckMusic(){
   const t=context.currentTime,g=bus.gain
   g.cancelScheduledValues(t);g.setTargetAtTime(.32,t,.033);g.setTargetAtTime(1,t+.52,.23)
 }
+// Eight bars of plucked strings, wood bells and a quiet fifth under the grove.
+async function groveLoop(){
+  const sr=24000, beat=.75, period=32*beat
+  const c=new OfflineAudioContext(2,period*sr,sr)
+  function tone(key:number,when:number,level:number,tail:number,pan:number,soft=false){
+    const freq=440*2**((key-69)/12)
+    const p=c.createStereoPanner()
+    p.pan.value=pan;p.connect(c.destination)
+    for(const [ratio,amp] of (soft?[[1,1],[2,.14]]:[[1,1],[2.003,.25],[3.01,.07]])){
+      const osc=c.createOscillator(),gain=c.createGain(),t=when*beat
+      osc.frequency.value=freq*ratio
+      gain.gain.setValueAtTime(0,t)
+      gain.gain.linearRampToValueAtTime(level*amp,t+(soft?.31:.013))
+      gain.gain.exponentialRampToValueAtTime(.00002,t+tail/Math.sqrt(ratio))
+      osc.connect(gain);gain.connect(p);osc.start(t);osc.stop(t+tail)
+    }
+  }
+  const bass=[50,45,47,43,50,45,43,45]
+  const tune=[74,78,81,83,81,76,73,69,71,74,78,81,79,74,71,69,74,78,81,86,85,81,76,73,71,74,79,83,81,76,73,69]
+  for(let i=0;i<8;i++){
+    tone(bass[i],i*4,.098,2.95,-.13,true)
+    tone(bass[i]+7,i*4+.08,.055,2.8,.22,true)
+    for(let n=0;n<4;n++){
+      const at=i*4+n, note=tune[at]
+      tone(note,at,n%2?.052:.09,Math.min(1.86,(32-at)*beat-.03),.33*Math.sin(at))
+      if(n===1||n===2)tone(note+12,at+.5,.023,.82,-.42)
+    }
+  }
+  return c.startRendering()
+}
 export function useScore(scene:string,on:boolean,level:number){
   const audible=on&&level>0
   const loud=useRef(level), adjust=useRef<(()=>void)|null>(null)
@@ -109,11 +139,14 @@ export function useScore(scene:string,on:boolean,level:number){
         const c=musicContext()
         let buffer=lastTrack?.scene===scene?lastTrack.buffer:undefined
         if(!buffer){
-          const res=await fetch(import.meta.env.BASE_URL+'assets/bgm/'+scene+'.mp3',{signal:ctrl.signal})
-          if(!res.ok||cancelled)return
-          const data=await res.arrayBuffer()
-          if(cancelled)return
-          buffer=await c.decodeAudioData(data)
+          if(scene==='grove')buffer=await groveLoop()
+          else{
+            const res=await fetch(import.meta.env.BASE_URL+'assets/bgm/'+scene+'.mp3',{signal:ctrl.signal})
+            if(!res.ok||cancelled)return
+            const data=await res.arrayBuffer()
+            if(cancelled)return
+            buffer=await c.decodeAudioData(data)
+          }
           if(cancelled)return
           lastTrack={scene,buffer}
         }

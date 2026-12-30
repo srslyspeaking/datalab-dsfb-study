@@ -35,8 +35,8 @@ export function guestClips(id:string,model:Object3D){
       })))
     }
     const arc=(p:number)=>Math.sin(Math.PI*p)**2
-    const hop=(p:number)=>run?.085*Math.sin(tau*p)**2:jump?.125*arc(p):0
-    const bob=(p:number)=>cat||still?0:(bat?.155:.095)+(bat?.045:.054)*Math.sin(tau*p*(idle?2:1))
+    const hop=(p:number)=>jump?.125*arc(p):0
+    const bob=(p:number)=>!bat||still?0:.155+.045*Math.sin(tau*p*(idle?2:1))
     vector('motion','position',p=>[0,bob(p)+hop(p),0])
     rotate('motion',p=>[
       (run?.14:bump?-.24*arc(p):name==='sniff'?.18*Math.sin(tau*p)**2:0),

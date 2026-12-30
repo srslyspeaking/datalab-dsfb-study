@@ -3,6 +3,8 @@ import * as T from 'three'
 // Artist-tuned directions from each wrist into its free palm, in rest space.
 // Never use the centre of a fused prop as the grip.
 const grips: Record<string, Partial<Record<string, number[]>>> = {
+  sylvaris:{L:[.004,-.027,-.004],R:[.004,-.027,.004]},vaelshira:{L:[.006,-.022,0],R:[.006,-.022,0]},
+  ravenyth:{L:[.011,.023,.009],R:[.007,-.026,.004]},
   alf:{L:[0,-.021,-.029],R:[0,-.021,.029]}, bentham:{L:[.002,-.023,-.026],R:[.002,-.023,.026]},
   summer:{L:[.008,-.026,-.006],R:[.009,-.026,.002]}, ruby:{L:[.01,-.023,-.007],R:[.01,-.023,.007]},
   merc:{L:[.014,-.031,-.007]}, queen:{L:[.015,-.019,-.02]},
@@ -42,7 +44,7 @@ export function fitCuff(body:T.Object3D,id:string,side:string,hand:T.Bone) {
       for(let c=0;c<4;c++)if(skinIndex.getComponent(i,c)===j)weight+=skinWeight.getComponent(i,c)
       if(weight<.22)continue
       p.fromBufferAttribute(position,i).applyMatrix4(basis)
-      const d=p.length(),along=id==='phoenix'&&side==='L'?d:p.dot(axis)
+      const d=p.length(),along=(id==='phoenix'&&side==='L')||id==='sylvaris'||id==='vaelshira'?d:p.dot(axis)
       if(d<.009 || d>.112 || along<-.012)continue
       const k=T.MathUtils.smoothstep(weight,.22,.59)*T.MathUtils.smoothstep(along,-.012,.012)
       p.multiplyScalar(1-k*(1-.009/d)).applyMatrix4(inv)

@@ -37,7 +37,7 @@ export class Edge {
   }
   static fit(frame:T.Object3D, id:string) {
     const roll=id==='eclipse'||id==='pan'?Math.PI/2:0
-    const cross=id==='ember'||id==='axe'||id==='pickaxe'||id==='hammer'
+    const cross=id==='wildaxe'||id==='ember'||id==='axe'||id==='pickaxe'||id==='hammer'
     const rot=new T.Quaternion().setFromAxisAngle(up,roll)
     const v=new V(), best=new V()
     let score=-Infinity

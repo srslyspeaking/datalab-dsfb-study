@@ -27,7 +27,7 @@ export interface BuiltWeapon {
   draw?: (nock: THREE.Vector3 | null) => void
 }
 
-export function buildWeapon(kind: ProcKind, compact=false): BuiltWeapon {
+export function buildWeapon(kind: ProcKind, compact=false, bowModel?:THREE.Group): BuiltWeapon {
   const g = new THREE.Group(), tip = new THREE.Object3D()
   const dark = std(0x2b2540, 0.6, 0.35), metal = std(0xc9cfe0, 0.9, 0.25), wood = std(0x8a5a35, 0.1, 0.7)
   // A full stock ends at the rear face of the rubber pad. The same point
@@ -67,9 +67,25 @@ export function buildWeapon(kind: ProcKind, compact=false): BuiltWeapon {
       const strM = std(0xffffff, 0, 0.9), seg = () => new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, 1, 4), strM)
       const s0 = seg(), s1 = seg(), up = new THREE.Vector3(0, 1, 0)
       const span = (m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3) => { m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.set(1, a.distanceTo(b), 1); m.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize()) }
+      if(bowModel){
+        const k=compact?.51:.59
+        const limbs=bowModel.clone(true)
+        limbs.rotation.z=-Math.PI/2
+        limbs.scale.setScalar(k)
+        limbs.position.set(-.572*k,-.039*k,0)
+        limbs.traverse(o=>{if(o instanceof THREE.Mesh)o.castShadow=true})
+        g.add(limbs)
+        // The source string is removed between the two decorative nocks.
+        p0.set(.321*k,-.186*k,0)
+        p1.set(-.321*k,-.186*k,0)
+        strM.color.set(0xffda83)
+        strM.emissive.set(0xf8bb4a)
+        strM.emissiveIntensity=.36
+      }
       const rest = p0.clone().add(p1).multiplyScalar(0.5)
       stringRest=-rest.y
-      g.add(limb, s0, s1, box(0.063, 0.021, 0.02, wood, .033, 0))
+      if(!bowModel)g.add(limb,box(0.063, 0.021, 0.02, wood, .033, 0))
+      g.add(s0,s1)
       // a nocked arrow on the string, pointing past the grip; hidden while it flies
       const ar = makeArrow(); g.add(ar); arrow = ar
       const head = 0.26 + 0.035

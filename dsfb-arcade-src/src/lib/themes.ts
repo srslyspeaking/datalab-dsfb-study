@@ -192,6 +192,24 @@ export const THEMES: Theme[] = [
       P('tower:enemy-ufo-c', 1.6, -1.4, 0.55, 0, { y: 2.1, bob: 0.12 }), P('tower:snow-detail-rocks', 2.5, 1.8, 0.3),
     ],
   },
+  {
+    id:'grove',zh:'浮光灵树',en:'LUMEN GROVE',chapters:[],
+    bg:['#b8f4ec','#6376a3'],fog:0x96dad9,ground:0x72a287,
+    hemi:[0xfffcf5,0xa6c0dc,1.58],sun:[0xffe6b6,1.86],
+    accent:{color:0x75fff1,power:4.7,pos:[.6,1.5,-.4]},
+    floor:{m:['forest:patch-grass','','forest:patch-grass'],rows:{0:['forest:patch-dirt']}},
+    back:[{m:['forest:tree-high','forest:tree'],mode:'scatter',h:2.9,step:1.55,z:-6.9}],
+    props:[
+      P('relics:dreamtree',-.17,-2.51,1.96,.21),P('relics:dreamtree',2.24,-3.04,2.5,-.83),
+      P('relics:dreamtree',-2.95,-3.14,2.62,1.18),P('forest:rocks-high',-2.27,-1.92,.8),
+      P('forest:rocks-low',1.64,-1.79,.48),P('forest:plant',-1.42,-1.57,.35),
+      P('forest:plant',2.4,-1.7,.54),P('forest:stones',.28,-1.58,.22),
+      P('forest:plant',-2.18,-1.58,.59,.22),
+      P('forest:plant',2.35,-1.52,.46,-.72),
+      P('forest:plant',-.49,-1.4,.31),P('forest:plant',.92,-1.6,.24),
+    ],
+    air:{kind:'sparkle',n:85,color:0xfff0a3},mood:{boss:0x8173ac},
+  },
 ]
 
 // depth layers + ambience, merged into the themes above
@@ -224,6 +242,10 @@ export const HEROES: Hero[] = [
   { id:'summer', zh:'夏日潮汐', en:'TIDE',  m:'anime:summer', preview:'heroes/summer.png?v=2', statue:true, h:1.56, yaw:0, style:'magic', fx:0x55dbff, by:'LessaB3D / 31_UserTs-', src:'https://sketchfab.com/models/f8cbafcf1c744bcd8e94e26c03261cae' },
   { id:'bentham', zh:'边沁', en:'BENTHAM', share:true, m:'anime:bentham', preview:'heroes/bentham.png', statue:true, h:1.56, yaw:0, style:'sword', fx:0xc1afff, by:'collector-x', src:'https://sketchfab.com/models/00cfc84c2a644a54893d2abf1970e7bf' },
   { id:'alf', zh:'阿尔芙', en:'ALF', share:true, m:'anime:alf', preview:'heroes/alf.png', statue:true, h:1.44, yaw:0, style:'gun', fx:0xff9476, by:'collector-x', src:'https://sketchfab.com/models/7980dd2cb5bd42249afb8922594b19e4' },
+  { id:'sylvaris', zh:'霜影之刃', en:'SYLVARIS', m:'anime:sylvaris', preview:'heroes/sylvaris.png', statue:true, h:1.55, yaw:0, style:'sword', cast:'R', fx:0x84e7ff, by:'用户提供 · Sylvaris – The Glacial Shadowblade' },
+  { id:'vaelshira', zh:'绯影之刃', en:'VAELSHIRA', m:'anime:vaelshira', preview:'heroes/vaelshira.png', statue:true, h:1.54, yaw:0, style:'sword', cast:'R', fx:0xff5569, by:'用户提供 · Vaelshira – The Crimson Shadowblade' },
+  { id:'ravenyth', zh:'鎏金夜后', en:'RAVENYTH', m:'anime:ravenyth', preview:'heroes/ravenyth.png', statue:true, h:1.58, yaw:0, style:'magic', cast:'R', fx:0xffbf55,
+    base:{UpperArmR:[.18,0,.07],LowerArmR:[-.21,0,-.36],UpperArmL:[-.35,0,.07],LowerArmL:[0,0,-2.86]}, by:'用户提供 · Ravenyth – The Gilded Night Empress' },
   { id: 'neon', busy: ['L'], zh: '霓虹赛车少女', en: 'NEON', m: 'anime:neon', preview: 'heroes/neon.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xff7ad9, by: 'hfischer7', src: 'https://sketchfab.com/3d-models/neon-racer-girl-image-to-3d-snapshapy-1733723cb5a0410e90fca9a55667d4d1' },
   { id: 'shinobi', zh: '紫发忍者', en: 'SHINOBI', m: 'anime:shinobi', preview: 'heroes/shinobi.png', statue: true, h: 1.55, yaw: 0, style: 'sword', fx: 0xb388ff, by: 'saramarin', src: 'https://sketchfab.com/3d-models/purple-haired-shinobi-0bd8e186912a422c83164f143f427ffc' },
   { id: 'maid', busy: ['R'], zh: '猫耳女仆枪手', en: 'MAID', m: 'anime:maid', preview: 'heroes/maid.png', statue: true, h: 1.5, yaw: 0, style: 'gun', fx: 0xffd36e, by: 'benvidal18', src: 'https://sketchfab.com/3d-models/cat-eared-maid-gunner-png-to-stl-snapshapy-f5ef3c1dab814f798a510010f5b2022e' },
@@ -255,6 +277,10 @@ export const WEAPONS: Weapon[] = [
   { id:'ember',zh:'炎狱战斧',kind:'melee',m:'relics:axe',len:1.06,grip:.2003,icon:'🪓' },
   { id:'tempest',zh:'霆光裂刃',kind:'melee',m:'relics:blade',len:1.16,grip:.2200,icon:'⚡' },
   { id:'eclipse',zh:'蚀月法杖',kind:'magic',m:'relics:staff',len:1.29,grip:.4027,icon:'🔮' },
+  { id:'moonfang',zh:'夜牙匕首',m:'relics:moonfang',len:1.1,grip:.195,kind:'melee' },
+  { id:'wildaxe',zh:'荒林战斧',m:'relics:wildaxe',len:1.52,grip:.215,kind:'melee' },
+  { id:'starlace',zh:'星弦长弓',m:'relics:starlace',len:.65,grip:.5,two:true,kind:'bow',proc:'bow' },
+  { id:'aether',zh:'天蓝无托步枪',m:'relics:aether',len:.63,grip:0,two:true,kind:'gun' },
   { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.32, grip: 0.15, tilt: [-Math.PI / 2, 0, 0], kind: 'melee' },
   // ranged weapons (built from shapes in weapons3d.ts; for the anime heroines)
   { id: 'pistol', zh: '手枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'pistol', icon: '🔫' },
