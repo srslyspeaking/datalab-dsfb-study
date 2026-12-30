@@ -1079,7 +1079,7 @@ export class Stage3D {
     const wp0 = selected.kind !== 'own' ? selected : h.id === 'visor' ? WEAPON_BY_ID.stm556 : h.id === 'ivory' ? WEAPON_BY_ID.eclipse : selected
 
     // block figures can only swing the melee models; the heroines can use anything
-    let wp = !h.statue && (!wp0.m || wp0.two) ? WEAPON_BY_ID.sword : wp0
+    let wp = !h.statue && wp0.kind !== 'melee' ? WEAPON_BY_ID.sword : wp0
     // "自带" for a sword heroine means her usual short sword
     if (!canHold(h, wp)) wp = WEAPON_BY_ID.own   // both hands needed, but one is busy
     const wm = h.id==='merc' && wp.kind==='own' ? wp : wp.kind === 'own' && (h.style || 'sword') === 'sword' ? WEAPON_BY_ID.sword : wp
@@ -1124,7 +1124,14 @@ export class Stage3D {
       else {
         a.native = false; a.cast = free[0]
         a.style = wp.kind === 'gun' ? 'gun' : wp.kind === 'bow' ? 'bow' : wp.kind === 'magic' ? 'magic' : 'sword'
-        if ((wp.id === 'stm556'||wp.id==='rosebolt'||wp.id==='matchax') && wg) {
+        if (wp.id === 'glock19' && wg) {
+          // Authored in palm space. Keep the muzzle attached through recoil and flight.
+          const obj=wg.scene.clone(true), tip=new THREE.Object3D()
+          shadowy(obj)
+          tip.position.set(-.036,.14,0)
+          obj.add(tip)
+          built={obj,tip,hold:'one'}
+        } else if ((wp.id === 'stm556'||wp.id==='rosebolt'||wp.id==='matchax') && wg) {
           const rose=wp.id==='rosebolt', matcha=wp.id==='matchax'
           const obj=new THREE.Group(), rifle=wg.scene.clone(true)
           const size=({ivory:.78,visor:.77,sol:.74,alf:.75,phoenix:.71,bentham:.68,mielsie:.87,ruby:.87} as Record<string,number>)[h.id]??.81

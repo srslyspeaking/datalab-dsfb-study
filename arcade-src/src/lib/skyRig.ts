@@ -5,7 +5,7 @@ import * as T from 'three'
 export class SkyRig {
   readonly lift=new T.Group()
   private drive:T.Group
-  private fins:T.Object3D[]
+  private fins:T.Mesh[]
   private jets:T.Mesh[]=[]
   private geo=new T.ConeGeometry(.022,1,7)
   private flame=new T.MeshBasicMaterial({color:0x79faff,transparent:true,opacity:.75,blending:T.AdditiveBlending,depthWrite:false})
@@ -52,7 +52,20 @@ export class SkyRig {
   }
   constructor(model:T.Group){
     this.drive=model.clone(true)
-    this.fins=['FinL','FinR'].map(n=>this.drive.getObjectByName(n)!)
+    this.fins=['FinL','FinR'].map(n=>this.drive.getObjectByName(n) as T.Mesh)
+    // Only flex the distal plates. Keep the root and the pack rigid and share the textures.
+    for(const fin of this.fins){
+      const geo=fin.geometry=fin.geometry.clone(), pos=geo.getAttribute('position')
+      const flex=new T.BufferAttribute(new Float32Array(pos.count*3),3)
+      for(let j=0;j<pos.count;j++){
+        const x=pos.getX(j),y=pos.getY(j)
+        const w=T.MathUtils.smoothstep(Math.hypot(x,y),.16,.94)
+        flex.setXYZ(j,.043*w*Math.sign(x),.019*w,.056*w)
+      }
+      geo.morphTargetsRelative=true
+      geo.morphAttributes.position=[flex]
+      fin.updateMorphTargets()
+    }
     const plate=new T.Mesh(this.bar,this.shell)
     plate.position.z=-.064
     this.drive.add(plate)
@@ -107,13 +120,23 @@ export class SkyRig {
     // the slipstream without letting them cross the shoulder line.
     const yaw=a+root.rotation.y+(rigged?body.rotation.y-Math.PI/2:-Math.PI)
     const back=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw))
-    p.addScaledVector(back,rigged?.165:.18)
-    this.drive.scale.setScalar(rigged?1.03:.78)
+    p.addScaledVector(back,rigged?.165:.275)
+    this.drive.scale.setScalar(rigged?1.03:1.04)
     this.bank=(hit?-.21:.12)*e
     this.drive.rotation.set(-.16-.13*e,yaw,.034*Math.sin(t*2.33)*k+this.bank,'YXZ')
+    // A continuous beat with a quicker downstroke. Bracing dampens the stroke
+    // without pausing its clock when the hero raises a weapon.
+    const phase=t*4.66-.62+.095*Math.sin(t*1.52)
+    const beat=Math.sin(phase)+.15*Math.sin(2*phase+.3)
+    const sweep=Math.sin(phase-.85), amplitude=k*(1-.63*e)
+    const fan=(rigged?.30:.49)+amplitude*.126*beat+k*(hit?-.23:.37)*e
+    const fold=(rigged?.23:.55)+.18*e+.112*amplitude*sweep
+    const flex=amplitude*Math.sin(phase-1.09)
     for(let i=0;i<2;i++){
       const side=i?1:-1
-      this.fins[i].rotation.set(0,-side*(.21+.18*e),side*(.30+k*(.045*Math.sin(t*2.33-.58)+(hit?-.23:.37)*e)),'YZX')
+      const fin=this.fins[i]
+      fin.rotation.set(-.064*amplitude*sweep,-side*fold,side*fan,'YZX')
+      fin.morphTargetInfluences![0]=flex
       const jet=this.jets[i],len=.18+.25*e+.022*Math.sin(t*16+side)
       jet.scale.set(1+.36*e,len,1+.36*e)
       jet.position.y=-.075-len*.42
@@ -124,6 +147,7 @@ export class SkyRig {
   dispose(){
     this.lift.removeFromParent()
     this.drive.removeFromParent()
+    for(const fin of this.fins)fin.geometry.dispose()
     this.geo.dispose();this.flame.dispose();this.shell.dispose();this.bar.dispose()
   }
 }
