@@ -15,6 +15,7 @@ export class SkyRig {
   private energy=0
   private target=0
   private bank=0
+  private reaction=0
   private impulse=0
   attack=0
   spin=0
@@ -93,13 +94,14 @@ export class SkyRig {
     this.time+=dt
     const t=this.time
     this.impulse*=Math.exp(-dt*5)
-    this.energy+=(Math.max(this.target,this.impulse,hit?.76:moving?.54:.05)-this.energy)*(1-Math.exp(-dt*15))
+    this.reaction+=(Number(hit)-this.reaction)*(1-Math.exp(-dt*(hit?13:6)))
+    this.energy+=(Math.max(this.target,this.impulse,hit?.34:moving?.54:.05)-this.energy)*(1-Math.exp(-dt*10))
     const bob=(lite?.013:.058)*(Math.sin(t*2.33)+.14*Math.sin(t*4.66-.65))
     this.lift.position.y=.36+bob+this.attack*(lite?.37:1)
     this.lift.rotation.y=0;this.lift.position.x=this.lift.position.z=0
     this.lift.updateWorldMatrix(true,false)
   }
-  follow(root:T.Object3D,body:T.Object3D,bones:Record<string,T.Bone>,hit:boolean,lite:boolean){
+  follow(root:T.Object3D,body:T.Object3D,bones:Record<string,T.Bone>,_hit:boolean,lite:boolean){
     const t=this.time,e=this.energy,k=lite?.38:1
     const rigged=!!(bones.UpperArmR&&bones.UpperArmL)
     // Apply the stunt after solving both grips, about the actor, not the scene origin.
@@ -122,14 +124,14 @@ export class SkyRig {
     const back=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw))
     p.addScaledVector(back,rigged?.165:.275)
     this.drive.scale.setScalar(rigged?1.03:1.04)
-    this.bank=(hit?-.21:.12)*e
+    this.bank=(.12-.33*this.reaction)*e
     this.drive.rotation.set(-.16-.13*e,yaw,.034*Math.sin(t*2.33)*k+this.bank,'YXZ')
     // A continuous beat with a quicker downstroke. Bracing dampens the stroke
     // without pausing its clock when the hero raises a weapon.
     const phase=t*4.66-.62+.095*Math.sin(t*1.52)
     const beat=Math.sin(phase)+.15*Math.sin(2*phase+.3)
     const sweep=Math.sin(phase-.85), amplitude=k*(1-.63*e)
-    const fan=(rigged?.30:.49)+amplitude*.126*beat+k*(hit?-.23:.37)*e
+    const fan=(rigged?.30:.49)+amplitude*.126*beat+k*(.37-.60*this.reaction)*e
     const fold=(rigged?.23:.55)+.18*e+.112*amplitude*sweep
     const flex=amplitude*Math.sin(phase-1.09)
     for(let i=0;i<2;i++){

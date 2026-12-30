@@ -355,15 +355,16 @@ class Actor {
         tgt.HandR=[0,0,.10+.29*sweep]
         tgt.UpperArmL=[.13,0,-.18];tgt.LowerArmL=[0,0,.42]
       }
-      if(this.airborne&&!this.tuck&&!this.trail&&!this.contact){
+      if(this.airborne){
         const beat=Math.sin(this.drift*2.33-.58)
-        const rush=this.drive
-        tgt.UpperLegL=[-.074,.025,.24+.09*beat+.25*rush]
-        tgt.LowerLegL=[0,0,-.43-.12*beat-.24*rush]
-        tgt.UpperLegR=[.082,-.042,-.075-.04*beat-.22*rush]
-        tgt.LowerLegR=[0,0,-.23+.085*beat-.18*rush]
-        tgt.FootL=[0,0,-.16-.07*beat]
-        tgt.FootR=[0,0,-.24+.04*beat]
+        // Keep the floating pose underneath the impulse, including the last frame.
+        const rush=this.drive, knee=this.tuck, lag=this.trail
+        tgt.UpperLegL=[-.074-.093*knee,.025,.24+.09*beat+.25*rush+.71*knee-.17*lag]
+        tgt.LowerLegL=[0,0,-.43-.12*beat-.24*rush-.72*knee-.18*lag]
+        tgt.UpperLegR=[.082+.07*lag,-.042,-.075-.04*beat-.22*rush+.53*lag]
+        tgt.LowerLegR=[0,0,-.23+.085*beat-.18*rush-.68*lag]
+        tgt.FootL=[0,0,-.16-.07*beat+.22*knee]
+        tgt.FootR=[0,0,-.24+.04*beat-.15*lag]
         if(!this.cut)lean-=.14*rush
       }
       const k = 1-Math.exp(-dt*(this.contact?35:fast?30:this.runningPose?19:10)), q = new THREE.Quaternion(), eu = new THREE.Euler()
@@ -1533,10 +1534,11 @@ export class Stage3D {
   private async launch(actor:Actor,dir:1|-1,heavy:boolean,ko:boolean,alive:()=>boolean) {
     const root=actor.root, home=actor.home
     const hero=dir<0, reduced=this.lite, powered=heavy||(hero&&this.revivePending)
-    const peak=reduced?.24:hero&&this.sky?(powered?1.77:1.32):powered?1.64:hero?1.18:ko?1.33:1.04
+    const drift=hero&&actor.airborne
+    const peak=reduced?.24:drift?(powered?1.12:.84):powered?1.64:hero?1.18:ko?1.33:1.04
     const dx=reduced?.42:powered?2.02:hero?1.34:ko?1.52:1.22
-    const airTime=reduced?.33:hero&&this.sky?.94:powered?.99:hero?.85:.75
-    const settle=reduced?.20:hero?.42:.35
+    const airTime=drift?(reduced?.84:powered?1.82:1.66):reduced?.33:powered?.99:hero?.85:.75
+    const settle=drift?0:reduced?.20:hero?.42:.35
     const travel=hero?Math.min(dx,Math.max(0,this.scroll+6)):0
     const landingSpeed=6.8*peak/airTime
     const fiery=dir>0?[0xff782f,0xffdb77,0xfff6cf]:[0xff6542,0xffaf47,0xffefbf]
@@ -1545,7 +1547,7 @@ export class Stage3D {
       this.burst(p,heavy?14:8,fiery,dir,2.7,.052,.56)
     }
     const jet=new THREE.Group()
-    if(!this.lite){
+    if(!this.lite&&!drift){
       for(let i=0;i<7;i++){
         const mat=this.glowMat(i%2?0xff9632:0xff4a0b,.75)
         const plume=new THREE.Mesh(new THREE.ConeGeometry(.035+(i%3)*.016,.37+.09*(i%4),5),mat)
@@ -1566,6 +1568,29 @@ export class Stage3D {
     const smooth=THREE.MathUtils.smoothstep
     const frame=(t:number)=>{
       const sec=t*duration/1000,u=Math.min(1,sec/airTime),ground=Math.max(0,sec-airTime)
+      if(drift){
+        // Horizontal momentum ebbs before the vertical crest. The rig coasts
+        // through its neutral height, then damps the last few cm of heave.
+        const phase=t*Math.PI, fade=1-smooth(t,.31,1)
+        const recoil=1.932*Math.sin(phase)*Math.cos(phase*.5)**4
+        const rise=Math.sin(phase*1.43)*fade
+        const roll=smooth(t,0,.19)*(1-smooth(t,.2,.83))
+        const lag=smooth(t,.10,.46)*(1-smooth(t,.48,1))
+        const weight=reduced?.3:1
+        const track=travel*smooth(t,.02,.95), delta=track-follow
+        this.scroll-=delta
+        this.dist=Math.max(0,this.dist-delta)
+        this.world.position.x=-this.scroll
+        follow=track
+        this.flightX=-.81*dx*recoil
+        this.flightY=peak*rise
+        root.position.set(home.x+this.flightX,home.y+this.flightY,home.z+.14*weight*lag)
+        root.rotation.z=weight*((powered?.38:.30)*roll-.09*lag)
+        actor.tuck=weight*.84*smooth(t,.025,.28)*(1-smooth(t,.30,.90))
+        actor.trail=weight*.88*lag
+        actor.floorBlend=actor.contact=0
+        return
+      }
       // Warp ballistic time, not the pose clock. Near the apex gravity appears
       // lighter while the body keeps drifting and the trailing leg catches up.
       const x=2*u-1, clock=x*(.65+.35*x*x)
@@ -1586,7 +1611,7 @@ export class Stage3D {
       }
       root.position.x=home.x+offset
       const hop=THREE.MathUtils.clamp((ground-.07)/(settle-.07),0,1)
-      root.position.y=home.y+height+(reduced?0:(hero?.21:heavy?.28:.18)*4*hop*(1-hop))
+      root.position.y=home.y+height+(reduced||hero?0:(heavy?.28:.18)*4*hop*(1-hop))
       if(hero){
         const weight=reduced?.42:1
         const rise=smooth(u,0,.34),drop=smooth(u,.59,1)
@@ -1620,11 +1645,6 @@ export class Stage3D {
       if(!hero&&!reduced&&!ko&&t===1&&landed)this.tread(true,.71,-1)
       if(u===1&&!landed){
         landed=true
-        if(hero&&this.sky){
-          this.sky.burst()
-          if(!this.lite)this.ring(root.getWorldPosition(new THREE.Vector3()),0x77edff)
-          return
-        }
         this.tread(!hero,heavy?1.64:1.35)
         actor.jelly?.kick(heavy?-8:-6.6,heavy?4.8:3.3)
         if(!hero)specialSound('',true)
@@ -2061,14 +2081,19 @@ export class Stage3D {
     await this.tween(this.lite ? 80 : 105, t => { F.root.position.x = F.home.x + 0.2 * ease.out(t); F.root.position.y = 0.35 * Math.sin(t * Math.PI / 2) }); clearInterval(glow); F.glow(0, 0)
     if (!alive()) return
     this.cue('whoosh')
-    await this.tween(85, t => { F.root.position.x = F.home.x + 0.2 - (reach + 0.2) * ease.in(t); F.root.position.y = 0.35 * (1 - t) }); if (!alive()) return
-    this.tread(true,1.23)
+    const meet=this.sky?.lift.position.y??0
+    await this.tween(85, t => {
+      F.root.position.x = F.home.x + .2 - (reach + .2) * ease.in(t)
+      F.root.position.y = .35 + (meet-.35)*t*t
+    })
+    if (!alive()) return
+    if(!H.airborne)this.tread(true,1.23)
     const at = this.head(H)
     if (blocked) { // the shield takes it: bright blue burst, monster bounces off
       this.cue('impact'); this.cue('blocked')
       this.shieldPulse = 1; this.ring(at, 0x7fdcff); this.burst(at, 14, [0x7fdcff, 0xffffff], 1, 2.2)
       this.shake(0.04, 140, 1)
-      await this.tween(380, t => { F.root.position.y = this.lite ? 0 : .38 * 4 * t * (1-t); F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
+      await this.tween(380, t => { F.root.position.y = meet*(1-t*t)+(this.lite ? 0 : .38 * 4 * t * (1-t)); F.root.position.x = F.home.x - reach * (1 - ease.out(t)) + Math.sin(t * Math.PI) * 0.25 })
       if (alive()) {this.tread(true);F.play('idle', { fade: 0.2 })}
       return
     }
@@ -2077,12 +2102,12 @@ export class Stage3D {
     this.markWounded(true); this.cue('heavy'); this.cue('hurt')
     this.flash(H, 0xffedcb, 85); this.ring(at, 0xffdc98)
     this.burst(at, 10, [0xcabea7, 0xffffff], -1)
-    this.burst(new THREE.Vector3(H.root.position.x, 0.08, H.root.position.z), 9, [0x8d88a0, 0x5f5a70], -1, 1.2, 0.12, Math.PI / 1.5)
+    if(!H.airborne)this.burst(new THREE.Vector3(H.root.position.x, 0.08, H.root.position.z), 9, [0x8d88a0, 0x5f5a70], -1, 1.2, 0.12, Math.PI / 1.5)
     H.play('emote-no', { loop: false, fade: 0.03, speed: 1.3 })
-    this.shake(0.11, 260, -1)
+    this.shake(H.airborne?.049:.11,H.airborne?145:260,-1)
     this.sky?.burst()
     const flight=this.launch(H,-1,false,false,alive)
-    await this.tween(320, t => { F.root.position.y = this.lite ? 0 : .25 * 4*t*(1-t); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
+    await this.tween(320, t => { F.root.position.y = meet*(1-t*t)+(this.lite ? 0 : .25 * 4*t*(1-t)); F.root.position.x = F.home.x - reach * (1 - ease.inOut(t)) })
     if (!alive()) return
     this.tread(true,.96,-1)
     await flight; if(!alive()) return

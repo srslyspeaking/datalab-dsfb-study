@@ -79,7 +79,8 @@ function dressVerge(id:string,world:THREE.Group,lite:boolean){
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
   const batches:[THREE.Matrix4,THREE.Color][][]=Array.from({length:9},()=>[])
   function add(k:number,x:number,y:number,z:number,w:number,h:number,d:number,c:number,angle=0){
-    batches[k+(Math.abs(z)<4?0:z<0?3:6)].push([new THREE.Matrix4().makeRotationY(angle).scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z),new THREE.Color(c).multiplyScalar(.82+.28*rnd())])
+    // The nearest wall trim is at 4.4 - .65. Cull it with its wall on camera pans.
+    batches[k+(Math.abs(z)<3.5?0:z<0?3:6)].push([new THREE.Matrix4().makeRotationY(angle).scale(new THREE.Vector3(w,h,d)).setPosition(x,y,z),new THREE.Color(c).multiplyScalar(.82+.28*rnd())])
   }
   for(const sign of [-1,1]){
     for(let i=0;i<78;i++){
