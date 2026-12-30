@@ -1,3 +1,4 @@
+import { CopyQuestion } from './CopySupport'
 import { MathText } from './MathText'
 import {useState} from 'react'
 import type {Question} from '../lib/types'
@@ -20,6 +21,7 @@ export function useHistory(deck:Question[], current:number, answers:(number|null
       <button className="btn sm cyan ml-auto" onClick={()=>to(null)}>返回当前题</button>
     </nav>
     {timed&&<p className="text-sm text-[var(--muted)]">回看期间已暂停计时</p>}
+    <CopyQuestion key={q.id} q={q}/>
     <h2 className="text-[17px] leading-relaxed mb-4"><MathText text={q.q}/></h2>
     {q.zh&&<details className="mb-3"><summary>中文翻译</summary><MathText text={q.zh}/></details>}
     <div className="grid gap-3">{q.options.map((o,k)=><div key={k} className={'opt '+(k===q.answer?'right':choice===k?'wrong':'')}>

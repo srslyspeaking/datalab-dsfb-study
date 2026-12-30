@@ -1,0 +1,8 @@
+main .opt,main .opt>span:last-child,main .tok,main .questionPane h2{-webkit-user-select:text;user-select:text}
+main .opt>span:last-child{cursor:text}
+main .opt .key{-webkit-user-select:none;user-select:none}
+.questionCopy{float:right;margin:0 0 4px 10px;position:relative;z-index:1}
+.questionCopy button{color:var(--cyan);font:500 13px/1.5 var(--read);display:inline-flex;align-items:center;gap:4px;padding:4px 5px;cursor:pointer;user-select:none}
+.questionCopy button:hover,.questionCopy button:focus-visible{background:var(--panel2)}
+.manualCopy{position:absolute;top:100%;right:0;width:min(320px,74vw);padding:12px;background:var(--panel);border:1px solid var(--line);font-size:13px}
+.manualCopy textarea{display:block;width:100%;height:130px;margin-block:8px;color:var(--text);background:var(--panel2);padding:6px}

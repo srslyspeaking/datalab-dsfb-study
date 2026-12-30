@@ -1,3 +1,4 @@
+import { CopySupport } from './components/CopySupport'
 import { useEffect, useRef } from 'react'
 import { HashRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { StoreProvider, useStore } from './lib/store'
@@ -69,6 +70,7 @@ export default function App() {
         <main className="max-w-6xl mx-auto px-4 py-8">
           <Remember />
           <UiSounds />
+          <CopySupport />
           <Routes>
             <Route path="/" element={<Lobby />} />
             <Route path="/sql" element={<SqlLab />} />

@@ -1,3 +1,4 @@
+import { CopyQuestion } from '../components/CopySupport'
 import { ArcadeReview } from '../components/ArcadeReview'
 import { beginSet } from '../lib/score'
 import { MathText } from '../components/MathText'
@@ -124,6 +125,7 @@ export default function Blitz() {
       </div>
       <div className={`bar ${warn ? 'warn' : ''} mb-5`}><i style={{ width: `${(left / (secs * 10)) * 100}%` }} /></div>
       {q && <>
+        <CopyQuestion key={q.id} q={q}/>
         <h2 className="text-[17px] font-bold m-0 mb-4"><MathText text={q.q}/></h2>
         <div className="grid gap-3">{q.options.map((o, k) => {
           const cls = flash ? (k === q.answer ? 'right' : k === flash.pick ? 'wrong' : '') : ''

@@ -1,3 +1,4 @@
+import { CopySupport } from './components/CopySupport'
 import { useEffect, lazy, Suspense } from 'react'
 import { HashRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { StoreProvider, useStore } from './lib/store'
@@ -73,6 +74,7 @@ export default function App() {
         <main className="max-w-6xl mx-auto px-4 py-8">
           <Remember />
           <UiSounds />
+          <CopySupport />
           <Suspense fallback={<div className="p-4 text-[var(--muted)]" role="status">正在加载…</div>}>
           <Routes>
             <Route path="/" element={<Lobby />} />
