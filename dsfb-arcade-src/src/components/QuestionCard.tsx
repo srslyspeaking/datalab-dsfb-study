@@ -99,7 +99,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
         <button className={`btn sm ml-auto ${fav ? 'amber' : ''}`} onClick={() => toggleFav(q.id)} title="F">{fav ? '★ 已收藏' : '☆ 收藏'}</button>
       </div>
       {save.hp.value <= 0 && !revive && !study && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">♥ 0 / 5</span> 当前没有爱心。答对一题即可恢复 1 颗，下一题起继续计分。</div>}
-      <CopyQuestion key={q.id} q={q}/>
+      <CopyQuestion key={'copy-'+q.id} q={q}/>
       <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}><MathText text={q.q}/></h2>
       <SourceFigure q={q}/>
       {q.zh && <div className="translation mb-4">

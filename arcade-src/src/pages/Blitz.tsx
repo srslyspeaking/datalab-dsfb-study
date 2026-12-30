@@ -126,9 +126,9 @@ export default function Blitz() {
       </div>
       <div className={`bar ${warn ? 'warn' : ''} mb-5`}><i style={{ width: `${(left / (secs * 10)) * 100}%` }} /></div>
       {q && <>
-        <CopyQuestion key={q.id} q={q}/>
+        <CopyQuestion key={'copy-'+q.id} q={q}/>
         <h2 className="text-[17px] font-bold m-0 mb-4"><MathText text={q.q}/></h2>
-      <QuestionMedia key={q.id} id={q.id}/>
+      <QuestionMedia key={'media-'+q.id} id={q.id}/>
         <div className="grid gap-3">{q.options.map((o, k) => {
           const cls = flash ? (k === q.answer ? 'right' : k === flash.pick ? 'wrong' : '') : ''
           return <button key={k} className={`opt ${cls}`} onClick={() => answer(k)} disabled={!!flash}><span className="key">{k + 1}</span><span><MathText text={o.text}/></span></button>

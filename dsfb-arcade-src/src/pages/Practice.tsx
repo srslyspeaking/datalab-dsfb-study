@@ -17,7 +17,7 @@ type Filter = { stage: string; kind: string; diff: string; origin: string; scope
 export default function Practice() {
   const [params,setParams] = useSearchParams()
   const { save, setRunState } = useStore()
-  const [f, setF] = useState<Filter>({ stage: params.get('stage') || 'ALL', kind: 'ALL', diff: 'ALL', origin: 'ALL', scope: params.get('scope') || 'all', order: 'seq', n: 0 })
+  const [f, setF] = useState<Filter>({ stage: params.get('stage') || 'ALL', kind: 'ALL', diff: 'ALL', origin: 'ALL', scope: params.get('scope') || 'all', order: 'random', n: 10 })
   const [run, setRun] = useState<Question[] | null>(null)
   const [i, setI] = useState(0)
   const [log, setLog] = useState<Outcome[]>([])
@@ -86,7 +86,7 @@ export default function Practice() {
     if (!run) return
     if (ready) return next()
     const n = log.length, left = run.length - n
-    if (!n) { if (confirm('还一题都没答，直接结束这一局？')) { setRunState(null); setRun(null) }; return }
+    if (!n) { if (confirm('还一题都没答，直接结束这一局？')) { setRunState(null); setParams({new:'1'}, {replace:true}) }; return }
     if (!confirm(`还有 ${left} 题没做，现在就结算前 ${n} 题？没做的题不算错。`)) return
     setRun(run.slice(0, n)); setI(n)
   }
@@ -111,7 +111,7 @@ export default function Practice() {
       <h2 className="px text-[23px] text-[var(--green)]">STAGE CLEAR</h2>
       <p className="px text-[17px]">{c} / {run.length} 正确</p>
       <p className="text-[var(--muted)]">答错的题都进了复活队列，按间隔重复再挑战。</p>
-      <div className="flex justify-center gap-3 mt-4"><button className="btn cyan" disabled={!pool.length} onClick={start}>{round.restart ? "开启下一轮" : count ? "继续练习 · 剩余 "+round.available.length+" 题" : "暂无更多题目"}</button><button className="btn" onClick={() => { setRunState(null); setRun(null) }}>换筛选条件</button></div>
+      <div className="flex justify-center gap-3 mt-4"><button className="btn cyan" disabled={!pool.length} onClick={start}>{round.restart ? "开启下一轮" : count ? "继续练习 · 剩余 "+round.available.length+" 题" : "暂无更多题目"}</button><button className="btn" onClick={() => { setRunState(null); setParams({new:'1'}, {replace:true}) }}>换筛选条件</button></div>
     </section></div>
   }
   return (
@@ -121,7 +121,7 @@ export default function Practice() {
       {save.run && save.run.i<save.run.ids.length && <button className="btn sm mb-4" onClick={()=>setParams({resume:'1'})}>继续原题组 · 第 {save.run.i+1} 题</button>}
       <div className="practiceForm">
         <div className="setupGrid">
-        <Sel k="stage" label="关卡" opts={[['ALL', '全部关卡'], ...STAGES.map(s => [s.id, `${s.code} ${s.title}`] as [string, string])]} />
+        <Sel k="stage" label="章节" opts={[['ALL', '全部章节'], ...STAGES.map(s => [s.id, `${s.code} ${s.title}`] as [string, string])]} />
         <Sel k="n" label="题数" opts={[['10', '10 题'], ['15', '15 题'], ['30', '30 题'], ['0', '全部']]} />
         <Sel k="order" label="顺序" opts={[['random', '随机'], ['seq', '按章节顺序']]} />
         </div>
