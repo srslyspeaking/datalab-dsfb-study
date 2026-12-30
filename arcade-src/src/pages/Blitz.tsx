@@ -1,3 +1,4 @@
+import { QuestionMedia } from '../components/QuestionMedia'
 import { CopyQuestion } from '../components/CopySupport'
 import { ArcadeReview } from '../components/ArcadeReview'
 import { beginSet } from '../lib/score'
@@ -127,6 +128,7 @@ export default function Blitz() {
       {q && <>
         <CopyQuestion key={q.id} q={q}/>
         <h2 className="text-[17px] font-bold m-0 mb-4"><MathText text={q.q}/></h2>
+      <QuestionMedia key={q.id} id={q.id}/>
         <div className="grid gap-3">{q.options.map((o, k) => {
           const cls = flash ? (k === q.answer ? 'right' : k === flash.pick ? 'wrong' : '') : ''
           return <button key={k} className={`opt ${cls}`} onClick={() => answer(k)} disabled={!!flash}><span className="key">{k + 1}</span><span><MathText text={o.text}/></span></button>

@@ -11,6 +11,7 @@ const setup = new Map([
   ['c17-27','c17-26'], ['c17-28','c17-26'],
 ])
 export const QUESTIONS = bank.map(q=>{
+  if(q.id==='z7-5')return {...q,q:q.q.replace('同上数据','产品 0178 的价格为 NULL、16.99、17.99、16.99、18.00')}
   const id=setup.get(q.id)
   if(!id)return q
   const source=bank.find(item=>item.id===id)

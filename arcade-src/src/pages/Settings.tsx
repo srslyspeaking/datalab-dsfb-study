@@ -10,7 +10,8 @@ const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
 
 /** A small live 3D preview of the chosen hero, weapon and scene. */
 function Preview({ hero, weapon, theme, look }: { look:string; hero: string; weapon: string; theme: string }) {
-  const colors=useStore().save.weaponColors
+  const {weaponColors:colors,skyArmor}=useStore().save
+  const armored=useRef(false);armored.current=!!skyArmor
   const latest=useRef(colors);latest.current=colors
   const pet=encounter(3,0,0,look,'')
   const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), st = useRef<Stage3D | null>(null)
@@ -25,10 +26,12 @@ function Preview({ hero, weapon, theme, look }: { look:string; hero: string; wea
       if (gone || !cv.current || !box.current) return
       try { s = new Stage3D(cv.current, want.current) } catch { return }
       s.setWeaponColors(latest.current)
+      void s.setArmor(armored.current)
       st.current = s; ro.observe(box.current);io.observe(box.current);document.addEventListener('visibilitychange',vis);void s.spawn(want.current.pet,3)
     })
     return () => { gone = true; ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',vis);s?.dispose(); st.current = null }
   }, [])
+  useEffect(()=>{void st.current?.setArmor(!!skyArmor)},[skyArmor])
   useEffect(()=>{st.current?.setWeaponColors(colors)},[colors])
   useEffect(() => { st.current?.setHero(hero, weapon) }, [hero, weapon])
   useEffect(() => { st.current?.setTheme(theme) }, [theme])
@@ -112,6 +115,15 @@ export default function Settings() {
                     <span>{h.zh} <small className="opacity-70">{h.en}</small></span>
                   </button>))}
               </div>
+            </div>
+            <div className="grid gap-2">
+              <h2 className="px text-[14px] text-[var(--amber)] m-0">背部装备</h2>
+              <button type="button" className={'btn flex items-center gap-3 '+(save.skyArmor?'cyan':'')} aria-pressed={!!save.skyArmor}
+                style={{justifyContent:'flex-start',textAlign:'left'}} onClick={()=>setLook({skyArmor:!save.skyArmor})}>
+                <img src={ASSETS+'previews/weapons/skywing.png'} width={52} height={52} alt=""/>
+                <span>飞行战甲<small className="block opacity-80">全角色通用 · 保留当前武器</small></span>
+                <span className="ml-auto">{save.skyArmor?'已装备 · 卸下':'装备'}</span>
+              </button>
             </div>
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">武器</h2>

@@ -1,3 +1,4 @@
+import { QuestionMedia } from '../components/QuestionMedia'
 import { MathText } from '../components/MathText'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -70,6 +71,7 @@ export default function Notes() {
               <span className="vt text-[13px] text-[var(--muted)] ml-auto">{new Date(save.notes[id].at).toLocaleDateString()}</span>
             </div>
             <div className="text-[15px] font-bold"><MathText text={q.q}/></div>
+      <QuestionMedia key={q.id} id={q.id}/>
             <div className="text-[14px] text-[var(--green)]">{q.answer<0?<details><summary>SQL 参考答案</summary><pre className="whitespace-pre-wrap">{q.oneLine}</pre></details>:<>正确答案：{L[q.answer]}. <MathText text={q.options[q.answer].text}/></>}</div>
             <NoteBox compact open q={q} />
           </article>)

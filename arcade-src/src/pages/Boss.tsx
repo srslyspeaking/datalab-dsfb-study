@@ -1,3 +1,4 @@
+import { QuestionMedia } from '../components/QuestionMedia'
 import { CopyQuestion } from '../components/CopySupport'
 import { NoteBox } from '../components/NoteBox'
 import { beginSet } from '../lib/score'
@@ -108,6 +109,7 @@ export default function Boss() {
           <div className="flex justify-between mb-2 flex-wrap gap-2"><span className="px text-[14px] text-[var(--violet)]">Q {cur + 1}/{exam.length}</span><span className="vt text-[14px] text-[var(--muted)]">本题已用 {time[cur] || 0}s</span></div>
           <CopyQuestion key={q.id} q={q}/>
           <h2 className="text-[17px] font-bold m-0 mb-4"><MathText text={q.q}/></h2>
+      <QuestionMedia key={q.id} id={q.id}/>
           <div className="grid gap-3">{q.options.map((o, k) => <button key={k} className={`opt ${ans[cur] === k ? 'sel' : ''}`} onClick={() => setAns(a => { const c = a.slice(); c[cur] = a[cur] === k ? null : k; return c })}><span className="key">{k + 1}</span><span><b className="text-[var(--muted)] mr-2">{L[k]}.</b><MathText text={o.text}/></span></button>)}</div>
           <div className="flex gap-3 mt-5 flex-wrap">
             <button className="btn" disabled={cur === 0} onClick={() => setCur(cur - 1)}>◀ 上一题</button>

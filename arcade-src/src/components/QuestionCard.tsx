@@ -1,3 +1,4 @@
+import { QuestionMedia } from '../components/QuestionMedia'
 import { CopyQuestion } from './CopySupport'
 import { MathText } from './MathText'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -100,6 +101,7 @@ export function QuestionCard({ q, index, total, onNext, onAnswered, onTag, reviv
       {save.hp.value <= 0 && !revive && !study && <div className="frame red p-2 mb-3 text-[14px]"><span className="px text-[13px] text-[var(--red)]">♥ 0 / 5</span> 当前没有爱心。答对一题即可恢复 1 颗，下一题起继续计分。</div>}
       <CopyQuestion key={q.id} q={q}/>
       <h2 className={`text-[17px] leading-relaxed font-bold m-0 ${q.zh ? 'mb-2' : 'mb-4'}`}><MathText text={q.q}/></h2>
+      <QuestionMedia key={q.id} id={q.id}/>
       {q.zh && <div className="translation mb-4">
         <button className="btn sm" aria-expanded={zh} onClick={() => setZh(!zh)}>{zh ? '收起中文' : '中文翻译'} <span className="text-[var(--muted)]">T</span></button>
         {zh && <p className="mt-2 mb-0 pl-3 border-l-2 border-[var(--cyan)] text-[15px] leading-relaxed text-[var(--muted)]"><MathText text={q.zh}/></p>}

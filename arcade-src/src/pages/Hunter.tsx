@@ -1,3 +1,4 @@
+import { QuestionMedia } from '../components/QuestionMedia'
 import { CopyQuestion } from '../components/CopySupport'
 import { ArcadeReview } from '../components/ArcadeReview'
 import { beginSet } from '../lib/score'
@@ -156,6 +157,7 @@ export default function Hunter() {
           ? <span key={k} onClick={() => clickTok(s, k)} className={`tok ${s.key && found.includes(s.key) ? 'hit' : ''} ${miss === k ? 'miss' : ''}`}>{s.text}</span>
           : <span key={k}>{s.text}</span>)}
       </h2>
+      <QuestionMedia key={q.id} id={q.id}/>
       <div className="grid gap-3">{q?.options.map((o, k) => {
         const cls = stage === 'judged' ? (k === q.answer ? 'right' : k === pick ? 'wrong' : '') : ''
         return <button key={k} className={`opt ${cls}`} disabled={stage !== 'answer'} onClick={() => judge(k)} style={{ filter: stage === 'find' ? 'blur(3px)' : 'none' }}><span className="key">{k + 1}</span><span><MathText text={o.text}/></span></button>
