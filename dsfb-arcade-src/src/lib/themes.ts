@@ -258,6 +258,7 @@ export const WEAPONS: Weapon[] = [
   { id: 'pan', zh: '平底锅', m: 'food:frying-pan', len: 0.32, grip: 0.15, tilt: [-Math.PI / 2, 0, 0], kind: 'melee' },
   // ranged weapons (built from shapes in weapons3d.ts; for the anime heroines)
   { id: 'pistol', zh: '手枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'pistol', icon: '🔫' },
+  { id: 'rosebolt', two: true, zh: '樱粉重炮 · Rosebolt', m: 'relics:rosebolt', len: .63, grip: 0, kind: 'gun' },
   { id: 'stm556', two: true, zh: 'STM-556 步枪', m: 'relics:stm556', len: .63, grip: 0, kind: 'gun' },
   { id: 'rifle', two: true, zh: '步枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'rifle', icon: '︻' },
   { id: 'blaster', zh: '光线枪', m: '', len: 0, grip: 0, kind: 'gun', proc: 'blaster', icon: '⚡' },

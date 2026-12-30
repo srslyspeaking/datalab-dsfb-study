@@ -1069,17 +1069,24 @@ export class Stage3D {
       else {
         a.native = false; a.cast = free[0]
         a.style = wp.kind === 'gun' ? 'gun' : wp.kind === 'bow' ? 'bow' : wp.kind === 'magic' ? 'magic' : 'sword'
-        if (wp.id === 'stm556' && wg) {
+        if ((wp.id === 'stm556'||wp.id==='rosebolt') && wg) {
+          const rose=wp.id==='rosebolt'
           const obj=new THREE.Group(), rifle=wg.scene.clone(true)
           const size=({ivory:.78,visor:.77,sol:.74,alf:.75,phoenix:.71,bentham:.68,mielsie:.87,ruby:.87} as Record<string,number>)[h.id]??.81
           // The imported rifle shares the dual grip frame. Use its actual handguard and muzzle.
           shadowy(rifle)
           obj.add(rifle)
+          if(rose){
+            // Bridge the compact receiver to the existing shoulder pad.
+            const stock=new THREE.Mesh(new THREE.BoxGeometry(.061,.121,.040),new THREE.MeshStandardMaterial({color:0xffc0cb,metalness:.24,roughness:.54}))
+            stock.position.set(.019,-.122,0)
+            obj.add(stock)
+          }
           const tip=new THREE.Object3D()
           tip.position.set(-.012,.446,0)
           obj.add(tip)
           obj.scale.setScalar(size)
-          built={obj,tip,hold:'long',butt:-.182*size,fore:.185*size}
+          built={obj,tip,hold:'long',butt:-.182*size,fore:(rose?.313:.185)*size}
         } else if (wp.proc) {
           built = buildWeapon(wp.proc,a.dancer||h.id==='bentham'||(wp.proc==='rifle'&&h.id==='mielsie'))
           if (built.hold==='long') {
@@ -1186,13 +1193,17 @@ export class Stage3D {
     if (had) { a.play('emote-yes', { loop: false }); setTimeout(() => this.hero === a && a.play('idle', { fade: 0.2 }), 650) }
   }
 
-  async spawn(info: FoeInfo, tier: Tier) {
+  private spawning?:Promise<void>
+  spawn(info: FoeInfo, tier: Tier) {
+    return this.spawning=this.spawnActor(info,tier)
+  }
+  private async spawnActor(info: FoeInfo, tier: Tier) {
     this.petClock = 0
     const token = ++this.spawnToken
     const source=await load(info.file)
     const g=info.custom?{scene:source.scene,animations:guestClips(info.id,source.scene)}:source
     await this.ready
-    while(this.inCombat && !this.foe?.dead && token===this.spawnToken)await sleep(35)
+    while(this.inCombat && this.foe && !this.foe.dead && token===this.spawnToken)await sleep(35)
     if (token !== this.spawnToken) return
     this.lastTier=tier
     if (this.foe) { this.foe.root.removeFromParent(); this.foe.dispose() }
@@ -1444,7 +1455,7 @@ export class Stage3D {
     const peak=reduced?.24:powered?1.64:hero?1.18:ko?1.33:1.04
     const dx=reduced?.42:powered?2.02:hero?1.34:ko?1.52:1.22
     const airTime=reduced?.33:powered?.99:hero?.85:.75
-    const settle=reduced?.20:hero?.32:.35
+    const settle=reduced?.20:hero?.42:.35
     const travel=hero?Math.min(dx,Math.max(0,this.scroll+6)):0
     const landingSpeed=6.8*peak/airTime
     const fiery=dir>0?[0xff782f,0xffdb77,0xfff6cf]:[0xff6542,0xffaf47,0xffefbf]
@@ -1494,7 +1505,7 @@ export class Stage3D {
       }
       root.position.x=home.x+offset
       const hop=THREE.MathUtils.clamp((ground-.07)/(settle-.07),0,1)
-      root.position.y=home.y+height+(hero||reduced?0:(heavy?.28:.18)*4*hop*(1-hop))
+      root.position.y=home.y+height+(reduced?0:(hero?.21:heavy?.28:.18)*4*hop*(1-hop))
       if(hero){
         const weight=reduced?.42:1
         const rise=smooth(u,0,.34),drop=smooth(u,.59,1)
@@ -1635,7 +1646,15 @@ export class Stage3D {
     }
   }
   private async strikeAnim(crit: boolean, ko: boolean) {
-    await this.ready; const H = this.hero!, F = this.foe; if (!F) return
+    const action=this.actionId
+    await this.ready
+    while(!this.foe && this.spawning){
+      const pending=this.spawning
+      await pending
+      if(pending===this.spawning)break
+    }
+    const H=this.hero, F=this.foe
+    if(!H||!F||action!==this.actionId)return
     const id = ++this.run, alive = () => id === this.run, heavy = crit || ko
     this.sweep?.(true)
     H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home);F.root.scale.setScalar(F.baseScale); F.root.rotation.z = 0
@@ -1888,11 +1907,20 @@ export class Stage3D {
     }   // a wrong answer: pushed back, the scene scrolls left
   }
   private async counterAnim(blocked = false) {
-    await this.ready; const H = this.hero!, F = this.foe; if (!F) return
+    const action=this.actionId
+    await this.ready
+    while(!this.foe && this.spawning){
+      const pending=this.spawning
+      await pending
+      if(pending===this.spawning)break
+    }
+    const H=this.hero, F=this.foe
+    if(!H||!F||action!==this.actionId)return
     const id = ++this.run, alive = () => id === this.run
     if(H.sol)H.sol.progress=0
     this.rush=undefined;H.drive=0
     this.sweep?.(true)
+    H.followTime=1
     H.special='';this.heroInFlight=false;H.floorBlend=H.contact=H.tuck=H.trail=0;this.revivePending=false;this.flightX=this.flightY=0
     H.root.rotation.order=F.root.rotation.order='XYZ';H.root.rotation.z=0; F.root.rotation.z=0; H.root.position.copy(H.home); F.root.position.copy(F.home);F.root.scale.setScalar(F.baseScale)
     const reach = F.home.x - H.home.x - 0.95
@@ -2012,7 +2040,7 @@ export class Stage3D {
       if (this.hero) this.hero.body.position.y = -0.03 * k
       if (this.weapon) this.weapon.rotation.x = THREE.MathUtils.lerp(0.5, W[3] ?? 0.5, k)   // blade tips up in the stance
     }
-    if(!cutting&&this.hero?.edge&&this.hero.rigged&&!this.hero.drive&&this.hero.followTime<.32){
+    if(!this.heroInFlight&&!cutting&&this.hero?.edge&&this.hero.rigged&&!this.hero.drive&&this.hero.followTime<.32){
       const h=this.hero
       const feet=Math.min(h.bonePos('FootL').y,h.bonePos('FootR').y)-(h.ankleHeight??.053)*h.baseScale
       h.root.position.y-=feet*(1-THREE.MathUtils.smoothstep(h.followTime,.05,.32))

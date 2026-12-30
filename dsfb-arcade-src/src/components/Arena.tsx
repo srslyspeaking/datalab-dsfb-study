@@ -77,6 +77,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const theme = save.scene === 'chapter' ? THEMES[group.index] : save.scene === 'shuffle' ? THEMES[(s.kos + SEED) % THEMES.length] : (THEME_BY_ID[save.scene] || themeForChapter(chapter))
   const live = useRef({ ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
   live.current = { ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
+  const queuedCounter=useRef<boolean|null>(null)
   const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
   useEffect(() => { const f = () => { blockedAt.current = Date.now() }; window.addEventListener('pdbm-shield', f); return () => window.removeEventListener('pdbm-shield', f) }, [])
   // picking an answer puts the hero in battle stance
@@ -104,6 +105,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
       stage.current = st
       try { sessionStorage.removeItem('arena-reload') } catch { /* storage off */ }
       setup(st)
+      if(queuedCounter.current!==null){void st.counter(queuedCounter.current);queuedCounter.current=null}
       ro.observe(holder); io.observe(holder); document.addEventListener('visibilitychange', vis)
     }, () => {   // an old cached page asks for a script file that a newer deploy replaced: reload once to get the new one
       try { if (!sessionStorage.getItem('arena-reload')) { sessionStorage.setItem('arena-reload', '1'); location.reload(); return } } catch { /* storage off */ }
@@ -169,7 +171,11 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
 
   useEffect(() => {
     const ev = s.event, st = stage.current
-    if (ev.id === 0 || fx === 'off' || !st) return
+    if (ev.id === 0 || fx === 'off') return
+    const blocked=ev.kind==='counter' && Date.now()-blockedAt.current<2500
+    if(ev.kind==='counter')blockedAt.current=0
+    queuedCounter.current=!st&&ev.kind==='counter'?blocked:null
+    if(!st)return
     setShopOpen(false)
     if(['attack','counter','crit','ko'].includes(ev.kind))duckMusic()
     if(ev.kind==='crit' || (ev.kind==='ko' && s.combo>0 && s.combo%2===0 && ev.text!=='K.O.')){
@@ -180,7 +186,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
     if (ev.kind === 'attack') st.strike(false, false)
     else if (ev.kind === 'crit') st.strike(true, false)
     else if (ev.kind === 'ko') st.strike(s.combo>0 && s.combo%2===0 && ev.text!=='K.O.', true)
-    else if (ev.kind === 'counter') st.counter(Date.now() - blockedAt.current < 2500)
+    else if (ev.kind === 'counter') st.counter(blocked)
     else if (ev.kind === 'taunt' && ev.text) setBubble({ id: Date.now(), text: ev.text })
   }, [s.event, fx])
 
