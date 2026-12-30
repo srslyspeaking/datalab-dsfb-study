@@ -1150,6 +1150,8 @@ export class Stage3D {
     const token = ++this.heroToken
     if(h.id===this.heroId&&wp.id===this.weaponId)return
     const [g, wg] = await Promise.all([load(h.m), wm.m ? load(wm.m) : Promise.resolve(null)])
+    // Load in parallel, then release the old rig only after its current move.
+    while(this.hero && (this.inCombat||this.running) && token===this.heroToken)await sleep(42)
     if (token !== this.heroToken) return
     this.finish.clear()
     this.heroId = h.id; this.weaponId = wp.id
@@ -2410,5 +2412,5 @@ export class Stage3D {
     this.camera.aspect = w / h
     const k = Math.max(1, 1.56 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
-  dispose() { this.skyToken++;this.sky?.dispose();this.finish.clear();cancelAnimationFrame(this.raf); this.run++;this.spawnToken++;this.visible = false; this.flightStep?.(true);this.sweep?.(true);this.sparks.dispose();this.glowProgram.dispose();this.lootProgram.dispose();this.ringGeometry.dispose();for(const p of this.rings)p.m.material.dispose();this.elements.dispose();this.hero?.dispose();this.foe?.dispose();this.sun.shadow.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
+  dispose() { this.heroToken++;this.skyToken++;this.sky?.dispose();this.finish.clear();cancelAnimationFrame(this.raf); this.run++;this.spawnToken++;this.visible = false; this.flightStep?.(true);this.sweep?.(true);this.sparks.dispose();this.glowProgram.dispose();this.lootProgram.dispose();this.ringGeometry.dispose();for(const p of this.rings)p.m.material.dispose();this.elements.dispose();this.hero?.dispose();this.foe?.dispose();this.sun.shadow.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
 }

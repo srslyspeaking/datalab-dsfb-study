@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, ShoppingBag } from 'lucide-react'
 import { encounter, type Tier } from '../lib/foes3d'
 import { THEMES, themeForChapter, FOOD_BY_ID, HERO_BY_ID, WEAPON_BY_ID, THEME_BY_ID } from '../lib/themes'
+import { QuickLook } from './QuickLook'
 import type { Stage3D } from '../lib/stage3d'
 import type { BattleState } from '../lib/battle'
 import { useStore, SHOP, CHP_MAX, type ShopItem } from '../lib/store'
@@ -183,7 +184,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
     setShopOpen(false)
     if(['attack','counter','crit','ko'].includes(ev.kind))duckMusic()
     if(ev.kind==='crit' || (ev.kind==='ko' && s.combo>0 && s.combo%2===0 && ev.text!=='K.O.')){
-      const moves:Record<string,string>={alf:'过载齐射',bentham:'月弧十字',summer:'潮汐回响',merc:'裂地斩',queen:'暗星坠落',ruby:'绯红断刃',maid:'脉冲连射',neon:'霓光交错',shinobi:'影切',snowqueen:'冰晶风暴',mielsie:'雪莓星雨',sol:'流光花舞',ivory:'绯樱月华',visor:'白夜连射',phoenix:'焰羽',sorceress:'流火',bunny:'王牌星阵'}
+      const moves:Record<string,string>={ravenyth:'鎏金焰雨',sylvaris:'霜影风暴',vaelshira:'绯影斩',alf:'过载齐射',bentham:'月弧十字',summer:'潮汐回响',merc:'裂地斩',queen:'暗星坠落',ruby:'绯红断刃',maid:'脉冲连射',neon:'霓光交错',shinobi:'影切',snowqueen:'冰晶风暴',mielsie:'雪莓星雨',sol:'流光花舞',ivory:'绯樱月华',visor:'白夜连射',phoenix:'焰羽',sorceress:'流火',bunny:'王牌星阵'}
       setBubble({id:Date.now(),text:moves[hero.id]||'破阵'})
     }
     if(ev.kind==='pose'){st.setReady(false);st.setReady(true);return}
@@ -219,6 +220,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
       </div>
       <div className="stage stage3d" ref={box} style={{ background: `radial-gradient(120% 90% at 50% 20%, ${scene.bg[0]} 0%, ${scene.bg[1]} 72%)`, transition: 'background .4s' }}>
         {failed ? <div className="vt text-[14px] text-[var(--muted)] m-auto">3D 场景加载失败 · 题目不受影响</div> : <canvas ref={canvas} aria-hidden="true" className={hidden ? 'fading' : ''} />}
+        {!failed && <QuickLook hero={hero} weapon={weapon} stage={stage}/>}
         <div className="scene-tag px">{scene.zh}{dist > 0 ? ` · ▶ ${dist}M` : ""}</div>
         {!failed && <button className="view-tip vt" onClick={() => stage.current?.resetView()} title="拖动旋转视角，滚轮或双指缩放，双击画面复位">复位</button>}
         {bubble && <div className="bubble" key={bubble.id}>{bubble.text}</div>}
