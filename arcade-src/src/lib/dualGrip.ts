@@ -79,10 +79,12 @@ export function fitSidearm(frame:T.Group,gun:T.Group,side:Side,blaster:boolean){
   const sign=side==='L'?-1:1
   hand.scale.z=sign
   gun.position.set(-wrist.x-(blaster?.030:.021),-wrist.y+(blaster?0:.005),-wrist.z*sign)
+  hand.traverse(o=>{o.userData.glove=true})
   frame.add(hand)
 }
 
 export class DualGrip {
+  private shotgun=false
   private lift=0
   turn=0
   private motion=0
@@ -122,6 +124,18 @@ export class DualGrip {
     this.built=built
     this.bow=built.hold==='bow'
     const rose=weapon==='rosebolt', matcha=weapon==='matchax', imported=matcha||rose||weapon==='stm556'
+    this.shotgun=matcha
+    if(matcha){
+      // Corrections in bind space for the thicker, shorter shotgun stock.
+      const fit:Record<string,[number,number,number]>={
+        ruby:[.031,.003,-.010],summer:[.033,.013,-.009],bentham:[.026,.004,-.010],
+        alf:[.032,.003,.004],shinobi:[.044,-.020,.001],sol:[.040,.015,.010],
+        ivory:[.030,.015,-.005],visor:[.050,.013,.008],phoenix:[.076,.023,.023],
+        mielsie:[.046,.018,.010],
+      }
+      const seat=fit[id]
+      if(seat)[this.depth,this.outset,this.height]=seat
+    }
     this.fore=built.fore??0
     this.grip=imported?-.006:this.bow||built.tip.position.y>.3?0:-.02*built.obj.scale.y
     if(this.bow){
@@ -134,7 +148,14 @@ export class DualGrip {
       rubber.position.copy(this.pad)
       holder.add(rubber)
       this.sockets.R.set(imported?.065:.051,this.grip-.032,.021)
-      this.sockets.L.set(matcha?.063:rose?.077:imported?.031:.039,this.fore-.050,this.dancer?-.049:-.033)
+      this.sockets.L.set(rose?.077:imported?.031:.039,this.fore-.050,this.dancer?-.049:-.033)
+      if(matcha){
+        // The fore-end underside is 0.053 below the bore, the top of
+        // the cupped palm is 0.025 above the wrist. Scale only the gun.
+        const k=built.obj.scale.y
+        this.sockets.L.x=.053*k+.024
+        this.sockets.R.set(.081*k+.018,-.012*k-.032,.021)
+      }
     }
     const palmR=V(.018,-.032,.021),palmL=this.bow?this.sockets.L:V(.039,-.050,this.sockets.L.z)
     this.gloves={R:glove('grip',palmR),L:glove(this.bow?'string':'support',palmL)}
@@ -218,7 +239,7 @@ export class DualGrip {
     }else{
       // The rear face pivots on the moving deltoid. Recoil compresses the
       // shoulder pocket by a few millimetres, never translates the gun away.
-      const seat=upper.R.clone().addScaledVector(front,this.depth-.004*kick)
+      const seat=upper.R.clone().addScaledVector(front,this.depth-(this.shotgun?.007:.004)*kick)
         .addScaledVector(right,this.outset).addScaledVector(up,this.height)
       // Pivot the stance to meet the shot line. Solve from the actual butt
       // and the height of the bore instead of aiming from the torso centre.
@@ -228,7 +249,7 @@ export class DualGrip {
       const pitchToTarget=Math.atan2(ray.y,Math.hypot(ray.x,ray.z))-Math.asin(T.MathUtils.clamp(bore/Math.max(.1,ray.length()),-.3,.3))
       const roll=-.27*(1-raise)
       const pitch=((-.55+.06*pump)+.012*Math.sin(3*this.motion))*(1-raise)+
-        T.MathUtils.clamp(pitchToTarget,-.54,.48)*raise+.116*kick
+        T.MathUtils.clamp(pitchToTarget,-.54,.48)*raise+(this.shotgun?.135:.116)*kick
       const desiredYaw=az-Math.sin(roll)*bore/Math.max(.15,Math.hypot(ray.x,ray.z))
       const cross=this.angle
       const turn=T.MathUtils.clamp(this.turn+yaw0-desiredYaw-cross,-.37,.64)

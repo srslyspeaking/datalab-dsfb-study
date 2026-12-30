@@ -75,8 +75,8 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
   const [look]=useState(()=>preference(creatureKey,'mix'))
   const foeInfo=encounter(foeTier,SEED+group.serial,s.kos,look,hero.m)
   const theme = save.scene === 'chapter' ? THEMES[group.index] : save.scene === 'shuffle' ? THEMES[(s.kos + SEED) % THEMES.length] : (THEME_BY_ID[save.scene] || themeForChapter(chapter))
-  const live = useRef({ ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
-  live.current = { ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
+  const live = useRef({ ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, colors:save.weaponColors, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 })
+  live.current = { ev: s.event, foeHp:s.foeHp, foeTier, combo: s.combo, tier: s.tier as Tier, foeInfo, theme: theme.id, hero: hero.id, weapon: weapon.id, colors:save.weaponColors, setChp, chp: save.chp ?? CHP_MAX, shield: save.shield || 0 }
   const queuedCounter=useRef<boolean|null>(null)
   const blockedAt = useRef(0)   // a shield was used for the latest wrong answer
   useEffect(() => { const f = () => { blockedAt.current = Date.now() }; window.addEventListener('pdbm-shield', f); return () => window.removeEventListener('pdbm-shield', f) }, [])
@@ -102,6 +102,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
       const L = live.current
       setShown(L.theme)
       try { st = new Stage3D(el, { theme: L.theme, hero: L.hero, weapon: L.weapon }) } catch { setFailed(true); return }
+      st.setWeaponColors(L.colors)
       stage.current = st
       try { sessionStorage.removeItem('arena-reload') } catch { /* storage off */ }
       setup(st)
@@ -165,6 +166,7 @@ export function Arena({ s, warn, note, chapter, visualOnly=false }: { visualOnly
     st.spawn(foeInfo, foeTier)
   }, [foeInfo.id, foeTier, s.kos, fx]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const st = stage.current; if (st && st.themeId && theme.id !== st.themeId) { st.setTheme(theme.id); setShown(theme.id) } }, [save.scene,theme.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>{stage.current?.setWeaponColors(save.weaponColors)},[save.weaponColors])
   useEffect(() => { stage.current?.setHero(hero.id, weapon.id) }, [hero.id, weapon.id])
   useEffect(() => { stage.current?.setWarn(!!warn && s.foeHp > 0) }, [warn, s.foeHp])
   useEffect(() => { stage.current?.setShield(save.shield || 0) }, [save.shield, stage.current])

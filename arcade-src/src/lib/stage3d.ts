@@ -1,3 +1,5 @@
+import { mendCap } from './mendCap'
+import { WeaponFinish } from './weaponFinish'
 import { guestClips } from './plush'
 import { batchWorld, splitVerge } from './batchWorld'
 import { SolDance } from './solDance'
@@ -740,7 +742,7 @@ class Actor {
       mesh.geometry.dispose()
       for(const m of [mesh.material].flat())m.dispose()
     })
-    this.mixer.stopAllAction(); this.body.traverse(o=>{const mesh=o as THREE.SkinnedMesh;if(mesh.userData.uniqueGrip){mesh.geometry.dispose();mesh.skeleton.dispose()}}); for (const m of this.mats) m.dispose() }
+    this.mixer.stopAllAction(); this.body.traverse(o=>{const mesh=o as THREE.SkinnedMesh;if(mesh.userData.capPatch&&!mesh.userData.uniqueGrip)mesh.geometry.dispose();if(mesh.userData.uniqueGrip){mesh.geometry.dispose();mesh.skeleton.dispose()}}); for (const m of this.mats) m.dispose() }
 }
 
 const wearKey = 'pdbm-arcade:bruised:v1'
@@ -1022,18 +1024,27 @@ export class Stage3D {
     for(const m of materials)m.dispose()
   }
 
+  private colors:Record<string,string>={}
+  private finish=new WeaponFinish()
+  private finishId=''
+  setWeaponColors(colors?:Record<string,string>){
+    this.colors=colors??{}
+    this.finish.apply(this.weapon,this.colors[this.finishId])
+  }
   async setHero(heroId: string, weaponId: string) {
     const h = HERO_BY_ID[heroId] || HEROES[0], selected = WEAPON_BY_ID[weaponId] || WEAPON_BY_ID.sword
     const wp0 = selected.kind !== 'own' ? selected : h.id === 'visor' ? WEAPON_BY_ID.stm556 : h.id === 'ivory' ? WEAPON_BY_ID.eclipse : selected
-    if (h.id === this.heroId && wp0.id === this.weaponId) return
+
     // block figures can only swing the melee models; the heroines can use anything
     let wp = !h.statue && (!wp0.m || wp0.two) ? WEAPON_BY_ID.sword : wp0
     // "自带" for a sword heroine means her usual short sword
     if (!canHold(h, wp)) wp = WEAPON_BY_ID.own   // both hands needed, but one is busy
     const wm = h.id==='merc' && wp.kind==='own' ? wp : wp.kind === 'own' && (h.style || 'sword') === 'sword' ? WEAPON_BY_ID.sword : wp
     const token = ++this.heroToken
+    if(h.id===this.heroId&&wp.id===this.weaponId)return
     const [g, wg] = await Promise.all([load(h.m), wm.m ? load(wm.m) : Promise.resolve(null)])
     if (token !== this.heroToken) return
+    this.finish.clear()
     this.heroId = h.id; this.weaponId = wp.id
     const a = new Actor(g, true, !!h.statue)
     if(!this.hero) { try { this.wounded=localStorage.getItem(wearKey)==='1' } catch { /* memory only */ } }
@@ -1049,6 +1060,7 @@ export class Stage3D {
     a.carvedSword=h.id==='merc' && wp.kind==='own'
     a.staffRoll=wm.id==='eclipse'?Math.PI/2:0
     if(h.id==='alf' && wp.kind==='own') wp=WEAPON_BY_ID.blaster
+    this.finishId=wp.kind==='own'?wm.id:wp.id
     let built: BuiltWeapon | undefined
     if (h.statue) {
       a.busy = h.busy || []; this.heroFx = h.fx || 0
@@ -1084,8 +1096,8 @@ export class Stage3D {
                 #include <map_fragment>
                 vec3 coat=diffuseColor.rgb;
                 float paint=smoothstep(.018,.085,coat.r-coat.b)*smoothstep(.005,.035,coat.r-coat.g);
-                vec3 matcha=vec3(.381326,.496933,.187821);
-                diffuseColor.rgb=mix(coat,matcha*(min(1.48,coat.r/.48)),paint);
+                vec3 white=vec3(1.0);
+                diffuseColor.rgb=mix(coat,white*clamp(coat.r/.52,.25,1.0),paint);
               `)
             }
           })
@@ -1113,6 +1125,7 @@ export class Stage3D {
       }
     }
     if(a.dancer)fitPhoenixSleeve(a.body)
+    if(h.id==='mielsie')mendCap(a.body)
     const bb = boxOf(a.root); a.baseScale = (h.h || HERO_H) / Math.max(0.01, bb.max.y - bb.min.y); a.root.scale.setScalar(a.baseScale)
     a.root.position.set(-1.05, 0, 0.45); a.root.rotation.y = (h.yaw ?? Math.PI / 2) - 0.45; a.home.copy(a.root.position)
     if (h.statue) {
@@ -1187,7 +1200,8 @@ export class Stage3D {
         this.weaponTip = tp
       }
       if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
-      this.scene.add(a.root); this.hero = a;if(had)this.warm(); a.play(had && !a.dual ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.pose==='emote-yes' && a.play('idle'), 650)
+      this.finish.apply(this.weapon,this.colors[this.finishId])
+    this.scene.add(a.root); this.hero = a;if(had)this.warm(); a.play(had && !a.dual ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.pose==='emote-yes' && a.play('idle'), 650)
       return
     }
     // weapon in the right hand: normalise length along +y, put the grip at the hand
@@ -1203,6 +1217,7 @@ export class Stage3D {
     this.armL = hand; this.weapon = holder; this.torso = undefined; a.root.traverse(o => { if (o.name === 'torso') this.torso = o })
     const had = !!this.hero
     if (this.hero) { this.scene.remove(this.hero.root); this.hero.dispose() }
+    this.finish.apply(this.weapon,this.colors[this.finishId])
     this.scene.add(a.root); this.hero = a;if(had)this.warm(); a.play('idle')
     if (had) { a.play('emote-yes', { loop: false }); setTimeout(() => this.hero === a && a.play('idle', { fade: 0.2 }), 650) }
   }
@@ -1732,6 +1747,10 @@ export class Stage3D {
       if(heavy)for(const y of [-.14,.14])void this.fireArrow(from,at.clone().add(new THREE.Vector3(0,y,0)),tint)
       if(arrow)setTimeout(()=>{arrow.visible=true},310)
       await impact
+    } else if (H.style==='gun' && this.weaponId==='matchax'){
+      const from=this.tipPos(H)
+      H.fire(1.10)
+      this.scatterShot(from,at,heavy)
     } else if (H.style === 'gun') {
       // The first tracer is the hit. Follow-up rounds track the airborne target.
       const round=()=>{
@@ -1750,7 +1769,8 @@ export class Stage3D {
     if(!alive())return
     if(crit&&!this.lite){
       if(kind==='volley'){
-        H.fire(1.18);for(let i=-1;i<=1;i++)this.muzzle(this.tipPos(H),at.clone().add(new THREE.Vector3(0,i*.24,0)),tint)
+        if(this.weaponId==='matchax')this.ring(at,tint)
+        else {H.fire(1.18);for(let i=-1;i<=1;i++)this.muzzle(this.tipPos(H),at.clone().add(new THREE.Vector3(0,i*.24,0)),tint)}
       }else if(kind==='cross'||kind==='cleave'){
         this.slashArc(at,tint,-1,ranged?1.7:.97)
         if(kind==='cross')this.slashArc(at,0xffffff,1,ranged?1.45:.86)
@@ -1857,6 +1877,41 @@ export class Stage3D {
     this.scene.remove(orb); halo.geometry.dispose(); core.geometry.dispose()
   }
   /** muzzle flash + tracer for the gunner */
+  private scatterShot(from:THREE.Vector3,to:THREE.Vector3,heavy:boolean){
+    // A single, short fan of pellets. The centre travels down the sight line.
+    const axis=to.clone().sub(from),distance=axis.length()
+    if(distance<.001)return
+    axis.normalize()
+    const right=axis.clone().cross(new THREE.Vector3(0,1,0)).normalize()
+    const up=right.clone().cross(axis)
+    const count=this.lite?5:heavy?13:9
+    const radius=THREE.MathUtils.clamp(distance*.21,.18,heavy?.47:.36)
+    const geo=new THREE.CylinderGeometry(.0045,.009,1,5)
+    const pellets=new THREE.InstancedMesh(geo,this.glowMat(heavy?0xffd065:0xffefbb,1),count)
+    const flash=new THREE.Mesh(new THREE.OctahedronGeometry(.095),this.glowMat(0xfff6df,1))
+    flash.position.copy(from)
+    const temp=new THREE.Object3D(),Y=new THREE.Vector3(0,1,0)
+    for(let i=0;i<count;i++){
+      const angle=i*2.399963,span=radius*Math.sqrt(i/(count-1))
+      const d=to.clone().addScaledVector(right,span*Math.cos(angle)).addScaledVector(up,span*Math.sin(angle)).sub(from)
+      temp.position.copy(from).addScaledVector(d,.5)
+      temp.scale.y=d.length()
+      temp.quaternion.setFromUnitVectors(Y,d.normalize())
+      temp.updateMatrix()
+      pellets.setMatrixAt(i,temp.matrix)
+    }
+    pellets.instanceMatrix.needsUpdate=true
+    this.scene.add(pellets,flash)
+    if(!this.lite)this.burst(to,9,[0xffd981,0xffffff],1,2.1,.035,Math.PI)
+    void this.tween(this.lite?102:155,t=>{
+      flash.scale.setScalar(Math.max(0,1.35-2.5*t))
+      pellets.material.opacity=1-t*t
+    }).then(()=>{
+      this.scene.remove(pellets,flash)
+      pellets.dispose();geo.dispose();pellets.material.dispose()
+      flash.geometry.dispose();flash.material.dispose()
+    })
+  }
   private muzzle(from: THREE.Vector3, to: THREE.Vector3, color: number) {
     const flashM = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), this.glowMat(0xffffff, 1)); flashM.position.copy(from); flashM.scale.set(1.6, 0.8, 0.8)
     const d = to.clone().sub(from), len = d.length(), tr = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 5), this.glowMat(color, 0.9))
@@ -2169,5 +2224,5 @@ export class Stage3D {
     this.camera.aspect = w / h
     const k = Math.max(1, 1.56 / Math.max(0.6, w / h)); this.camBase.set(0.15 * k, 1.9 + 0.45 * k, 4.3 * k); this.camera.updateProjectionMatrix()
   }
-  dispose() { cancelAnimationFrame(this.raf); this.run++;this.spawnToken++;this.visible = false; this.flightStep?.(true);this.sweep?.(true);this.sparks.dispose();this.glowProgram.dispose();this.lootProgram.dispose();this.ringGeometry.dispose();for(const p of this.rings)p.m.material.dispose();this.elements.dispose();this.hero?.dispose();this.foe?.dispose();this.sun.shadow.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
+  dispose() { this.finish.clear();cancelAnimationFrame(this.raf); this.run++;this.spawnToken++;this.visible = false; this.flightStep?.(true);this.sweep?.(true);this.sparks.dispose();this.glowProgram.dispose();this.lootProgram.dispose();this.ringGeometry.dispose();for(const p of this.rings)p.m.material.dispose();this.elements.dispose();this.hero?.dispose();this.foe?.dispose();this.sun.shadow.dispose(); this.orbitOff?.(); if (this.world) this.disposeTree(this.world); this.renderer.dispose() }
 }

@@ -69,7 +69,7 @@ interface Ctx {
   setBest: (k: string, v: number) => void
   addBoss: (r: BossRun) => void
   addScore: (n: number) => void
-  setLook: (l: Partial<Pick<Save, 'hero' | 'weapon' | 'scene'>>) => void
+  setLook: (l: Partial<Pick<Save, 'hero' | 'weapon' | 'weaponColors' | 'scene'>>) => void
   grantHit: (gold:number,heal:number,food?:string)=>boolean
   addFood: (id: string) => void
   setNote: (qid: string, text: string) => void

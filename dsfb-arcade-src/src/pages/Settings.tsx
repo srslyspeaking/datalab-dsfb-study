@@ -10,6 +10,8 @@ const ASSETS = `${import.meta.env.BASE_URL}assets/3d/`
 
 /** A small live 3D preview of the chosen hero, weapon and scene. */
 function Preview({ hero, weapon, theme, look }: { look:string; hero: string; weapon: string; theme: string }) {
+  const colors=useStore().save.weaponColors
+  const latest=useRef(colors);latest.current=colors
   const pet=encounter(3,0,0,look,'')
   const cv = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), st = useRef<Stage3D | null>(null)
   const want = useRef({ hero, weapon, theme, pet }); want.current = { hero, weapon, theme, pet }
@@ -22,10 +24,12 @@ function Preview({ hero, weapon, theme, look }: { look:string; hero: string; wea
     import('../lib/stage3d').then(({ Stage3D }) => {
       if (gone || !cv.current || !box.current) return
       try { s = new Stage3D(cv.current, want.current) } catch { return }
+      s.setWeaponColors(latest.current)
       st.current = s; ro.observe(box.current);io.observe(box.current);document.addEventListener('visibilitychange',vis);void s.spawn(want.current.pet,3)
     })
     return () => { gone = true; ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',vis);s?.dispose(); st.current = null }
   }, [])
+  useEffect(()=>{st.current?.setWeaponColors(colors)},[colors])
   useEffect(() => { st.current?.setHero(hero, weapon) }, [hero, weapon])
   useEffect(() => { st.current?.setTheme(theme) }, [theme])
   useEffect(()=>{void st.current?.spawn(pet,3)},[pet])
@@ -37,6 +41,51 @@ function Preview({ hero, weapon, theme, look }: { look:string; hero: string; wea
       <div className="px absolute left-2 bottom-2 text-[12px] text-white opacity-80">{t.en} · {t.zh}</div>
     </div>
   )
+}
+
+const swatches=[['纯白','#ffffff'],['墨黑','#15171b'],['樱粉','#ffc0cb'],['抹茶','#a6bb78'],['天蓝','#76c9ff'],['紫罗兰','#a98aff'],['朱红','#ec5146'],['琥珀','#ffbf48']]
+function WeaponPalette(){
+  const {save,setLook}=useStore()
+  const items=WEAPONS.filter(w=>w.kind!=='own')
+  const [picked,pick]=useState('')
+  const w=items.find(v=>v.id===(picked||save.weapon))??items.find(v=>v.id==='matchax')!
+  const color=save.weaponColors?.[w.id]
+  const [draft,edit]=useState('')
+  useEffect(()=>{edit(color?.toUpperCase()??'')},[w.id,color])
+  const equip=canHold(HERO_BY_ID[save.hero],w)&&(HERO_BY_ID[save.hero]?.statue||w.kind==='melee')
+  const change=(value:string)=>{
+    const weaponColors={...save.weaponColors}
+    if(value)weaponColors[w.id]=value.toLowerCase()
+    else delete weaponColors[w.id]
+    setLook({weaponColors,...(equip?{weapon:w.id}:{})})
+  }
+  const commit=()=>{
+    const hex=draft.trim().replace(/^#/,'')
+    if(/^[a-f0-9]{6}$/i.test(hex))change('#'+hex)
+    else edit(color?.toUpperCase()??'')
+  }
+  return <section aria-label="武器纯色涂装" style={{borderTop:'1px solid var(--line)',paddingTop:12,marginTop:6,display:'grid',gap:10}}>
+    <div className="flex flex-wrap gap-2 items-center">
+      <strong style={{fontSize:14}}>纯色涂装</strong>
+      <select aria-label="选择上色武器" className="btn sm" style={{maxWidth:'100%',colorScheme:save.theme==='night'?'dark':'light'}}
+        value={w.id} onChange={e=>pick(e.target.value)}>
+        {items.map(item=><option key={item.id} value={item.id}>{item.zh}</option>)}
+      </select>
+      <button className="btn sm" disabled={!color} onClick={()=>change('')}>恢复原色</button>
+    </div>
+    <div className="flex flex-wrap gap-2 items-center">
+      {swatches.map(([name,hex])=><button type="button" aria-label={name} title={name} key={hex} aria-pressed={color===hex}
+        style={{width:29,height:29,borderRadius:'50%',border:'1px solid #8886',background:hex,cursor:'pointer',outline:color===hex?'2px solid currentColor':'none',outlineOffset:2}}
+        onClick={()=>change(hex)}/>)}
+      <label style={{display:'inline-flex',alignItems:'center',gap:5,fontSize:13}}>自选
+        <input aria-label="自选颜色" type="color" value={color||'#ffffff'} onChange={e=>change(e.target.value)} style={{width:35,height:30,border:0,padding:0,background:'none',cursor:'pointer'}}/>
+      </label>
+      <input aria-label="十六进制色值" value={draft} placeholder="原色" spellCheck={false} maxLength={7}
+        onChange={e=>edit(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}
+        style={{width:94,padding:'6px 8px',border:'1px solid #8887',borderRadius:7,background:'transparent',color:'inherit',fontFamily:'monospace'}}/>
+    </div>
+    <small style={{color:'var(--muted)'}}>{!equip?'当前角色无法装备，可先保存配色。':w.id!==save.weapon?'选色后将装备这件武器。':'每件武器单独保存配色。'}{w.id==='matchax'?' 默认白漆保留黑色部件，选纯白可覆盖整把枪。':''}</small>
+  </section>
 }
 
 export default function Settings() {
@@ -69,15 +118,16 @@ export default function Settings() {
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">武器</h2>
               <p className="m-0 text-[13px] text-[var(--muted)]">{HERO_BY_ID[save.hero]?.statue
-                ? '近战会冲上去砍，枪会开火，弓会射箭，法杖和魔杖会放法术。“自带”= 她原本的打法。步枪、长弓、弩要双手操作；手里本来拿着东西（头盔、宝珠、自己的枪）的主角腾不出手，这三样就用不了。'
+                ? '近战会冲上去砍，枪会开火，弓会射箭，法杖和魔杖会放法术。“自带”= 她原本的打法。步枪、霰弹枪、长弓和弩要双手操作；手里本来拿着东西（头盔、宝珠、自己的枪）的主角腾不出手，就用不了双手武器。'
                 : '方块小人只能用近战武器；枪、弓和法杖给二次元主角用。'}</p>
               <div className="flex gap-2 flex-wrap">
                 {WEAPONS.filter(w => HERO_BY_ID[save.hero]?.statue || w.kind === 'melee').map(w => (
                   <button key={w.id} className={`btn sm ${save.weapon === w.id && canHold(HERO_BY_ID[save.hero], w) ? 'cyan' : ''} flex items-center gap-2`} disabled={!canHold(HERO_BY_ID[save.hero], w)} title={canHold(HERO_BY_ID[save.hero], w) ? undefined : '要双手，她有一只手拿着东西'} style={canHold(HERO_BY_ID[save.hero], w) ? undefined : { opacity: 0.4 }} onClick={() => setLook({ weapon: w.id })} aria-pressed={save.weapon === w.id}>
-                    {w.m && !w.icon ? <img src={`${ASSETS}previews/weapons/${w.id}.png`} alt="" width={28} height={28} /> : <span className="text-[20px] leading-none w-[28px] text-center">{w.icon}</span>}{w.zh}
+                    {w.m && !w.icon ? <img src={`${ASSETS}previews/weapons/${w.id==='matchax'?'white-x':w.id}.png`} alt="" width={28} height={28} /> : <span className="text-[20px] leading-none w-[28px] text-center">{w.icon}</span>}{w.zh}
                     <small className="opacity-60">{w.two ? '双手 · ' : ''}{w.kind === 'gun' ? '射击' : w.kind === 'bow' ? '弓箭' : w.kind === 'magic' ? '法术' : w.kind === 'own' ? '' : '近战'}</small>
                   </button>))}
               </div>
+              <WeaponPalette key={save.weapon}/>
             </div>
             <div className="grid gap-2">
               <h2 className="px text-[14px] text-[var(--amber)] m-0">对战伙伴</h2>
