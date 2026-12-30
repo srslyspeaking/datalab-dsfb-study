@@ -1069,12 +1069,26 @@ export class Stage3D {
       else {
         a.native = false; a.cast = free[0]
         a.style = wp.kind === 'gun' ? 'gun' : wp.kind === 'bow' ? 'bow' : wp.kind === 'magic' ? 'magic' : 'sword'
-        if ((wp.id === 'stm556'||wp.id==='rosebolt') && wg) {
-          const rose=wp.id==='rosebolt'
+        if ((wp.id === 'stm556'||wp.id==='rosebolt'||wp.id==='matchax') && wg) {
+          const rose=wp.id==='rosebolt', matcha=wp.id==='matchax'
           const obj=new THREE.Group(), rifle=wg.scene.clone(true)
           const size=({ivory:.78,visor:.77,sol:.74,alf:.75,phoenix:.71,bentham:.68,mielsie:.87,ruby:.87} as Record<string,number>)[h.id]??.81
           // The imported rifle shares the dual grip frame. Use its actual handguard and muzzle.
           shadowy(rifle)
+          // Repaint warm lacquer only. Preserve the neutral metal and black rubber.
+          if(matcha)rifle.traverse(o=>{
+            if(!(o instanceof THREE.Mesh))return
+            const m:THREE.MeshStandardMaterial=o.material=o.material.clone()
+            m.onBeforeCompile=shader=>{
+              shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+                #include <map_fragment>
+                vec3 coat=diffuseColor.rgb;
+                float paint=smoothstep(.018,.085,coat.r-coat.b)*smoothstep(.005,.035,coat.r-coat.g);
+                vec3 matcha=vec3(.381326,.496933,.187821);
+                diffuseColor.rgb=mix(coat,matcha*(min(1.48,coat.r/.48)),paint);
+              `)
+            }
+          })
           obj.add(rifle)
           if(rose){
             // Bridge the compact receiver to the existing shoulder pad.
@@ -1083,10 +1097,10 @@ export class Stage3D {
             obj.add(stock)
           }
           const tip=new THREE.Object3D()
-          tip.position.set(-.012,.446,0)
+          tip.position.set(matcha?-.003:-.012,matcha?.528:.446,0)
           obj.add(tip)
           obj.scale.setScalar(size)
-          built={obj,tip,hold:'long',butt:-.182*size,fore:(rose?.313:.185)*size}
+          built={obj,tip,hold:'long',butt:(matcha?-.112:-.182)*size,fore:(matcha?.286:rose?.313:.185)*size}
         } else if (wp.proc) {
           built = buildWeapon(wp.proc,a.dancer||h.id==='bentham'||(wp.proc==='rifle'&&h.id==='mielsie'))
           if (built.hold==='long') {

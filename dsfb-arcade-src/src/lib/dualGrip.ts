@@ -121,20 +121,20 @@ export class DualGrip {
     this.holder=holder
     this.built=built
     this.bow=built.hold==='bow'
-    const rose=weapon==='rosebolt', imported=rose||weapon==='stm556'
+    const rose=weapon==='rosebolt', matcha=weapon==='matchax', imported=matcha||rose||weapon==='stm556'
     this.fore=built.fore??0
     this.grip=imported?-.006:this.bow||built.tip.position.y>.3?0:-.02*built.obj.scale.y
     if(this.bow){
       this.sockets.L.set(.009,-.036,-.025)
     }else{
-      this.pad.set((imported?.019:.009)*built.obj.scale.y,built.butt!,0)
+      this.pad.set((matcha?.066:imported?.019:.009)*built.obj.scale.y,built.butt!,0)
       // A rubber shoulder pad spans the stock face, including slim stocks
       // whose rear polygon is narrower than the shoulder seam.
       const rubber=new T.Mesh(new T.BoxGeometry(.061,.014,.032),new T.MeshStandardMaterial({color:0x332c38,roughness:.88}))
       rubber.position.copy(this.pad)
       holder.add(rubber)
       this.sockets.R.set(imported?.065:.051,this.grip-.032,.021)
-      this.sockets.L.set(rose?.077:imported?.031:.039,this.fore-.050,this.dancer?-.049:-.033)
+      this.sockets.L.set(matcha?.063:rose?.077:imported?.031:.039,this.fore-.050,this.dancer?-.049:-.033)
     }
     const palmR=V(.018,-.032,.021),palmL=this.bow?this.sockets.L:V(.039,-.050,this.sockets.L.z)
     this.gloves={R:glove('grip',palmR),L:glove(this.bow?'string':'support',palmL)}
