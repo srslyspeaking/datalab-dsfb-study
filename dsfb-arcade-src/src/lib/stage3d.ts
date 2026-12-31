@@ -126,6 +126,8 @@ function enemyActions(source:GLTF,id:string){
   return clips
 }
 
+const KICK_TIMES=[.254,.518,.805]
+
 class Actor {
   root = new THREE.Group(); mixer: THREE.AnimationMixer; clips: Record<string, THREE.AnimationClip> = {}; current?: THREE.AnimationAction
   mats: THREE.MeshStandardMaterial[] = []; home = new THREE.Vector3(); baseScale = 1; body: THREE.Object3D; dead = false
@@ -191,6 +193,7 @@ class Actor {
   airborne=false
   private balance=0
   private stepWidth=new THREE.Vector3()
+  hitTime=-1
   private drift=0
   private drop=0
   get limp(){return Math.max(this.drop,THREE.MathUtils.smoothstep(this.sag,0,1))}
@@ -282,7 +285,7 @@ class Actor {
     }
     // Move the pelvis along the line between the feet. Pause slightly on each
     // support leg and let the shoulders follow a fraction of a beat later.
-    const standing=!this.airborne&&!this.tuck&&!this.trail&&!this.contact&&!this.drive&&!this.sol?.progress
+    const standing=!this.kicks&&this.hitTime<0&&!this.airborne&&!this.tuck&&!this.trail&&!this.contact&&!this.drive&&!this.sol?.progress
       && /^(idle|static|holding-left)$/.test(this.pose)
     const weight=standing?(this.pose==='holding-left'?.34:1):0
     this.balance+=(weight-this.balance)*(1-Math.exp(-dt*(weight?6:15)))
@@ -448,7 +451,52 @@ class Actor {
         tgt.FootR=[0,0,-.24+.04*beat-.15*lag]
         if(!this.cut)lean-=.14*rush
       }
-      const k = 1-Math.exp(-dt*(this.contact?35:fast?30:this.runningPose?19:10)), q = new THREE.Quaternion(), eu = new THREE.Euler()
+      if(this.bones.Sash){
+        const trailing=this.kicks?Math.sin(this.kicks.phase*Math.PI):0
+        tgt.Sash=[-.045-.034*Math.sin(2.15*this.drift),-.12*trailing,
+          -.046-.058*Math.sin(this.drift*2.7)-.46*this.drive-.18*trailing-.11*this.tuck]
+      }
+      if(this.hitTime>=0){
+        // The belt takes the impulse first. The leading foot whips forwards,
+        // both knees gather, and one leg opens early to catch the ground.
+        const u=this.hitTime, s=THREE.MathUtils.smoothstep
+        const lag=s(u,0,.15)*(1-s(u,.18,.53))
+        const lead=s(u,.055,.35)*(1-s(u,.45,.82))
+        const fold=s(u,.25,.58)*(1-s(u,.62,.97))
+        const turn=s(u,0,.26)*(1-s(u,.34,.95))
+        const gather=s(u,.47,.69)*(1-s(u,.69,1))
+        const fade=1-s(u,.72,.99)
+        const mix=(name:string,goal:E3)=>{
+          const current=tgt[name]??[0,0,0]
+          tgt[name]=current.map((x,i)=>lerp(x,goal[i],fade)) as E3
+        }
+        mix('UpperLegL',[-.14*turn,.08*turn,.19+.94*lead+1.23*fold])
+        mix('LowerLegL',[0,0,-.17-.31*lag-.84*fold-.45*gather])
+        mix('UpperLegR',[.16*turn,-.15*turn,.06+.57*lead+1.03*fold])
+        mix('LowerLegR',[0,0,-.28-.9*lag-.49*fold+.22*gather])
+        mix('FootL',[0,0,.26*lead-.16*fold])
+        mix('FootR',[0,0,-.41*lag+.18*fold])
+        mix('Spine',[.09*turn,-.16*turn,.18*lag-.34*fold])
+        mix('Chest',[-.05*turn,.26*turn,.12*lag-.29*fold])
+        mix('Head',[.08*turn,-.09*turn,.13*lag-.32*lead+.06*gather])
+      }
+      if(this.kicks){
+        const {phase:t}=this.kicks
+        const pulse=(p:number)=>THREE.MathUtils.smoothstep(t,p-.18,p-.064)*(1-THREE.MathUtils.smoothstep(t,p+.025,p+.19))
+        const left=pulse(KICK_TIMES[0])+pulse(KICK_TIMES[2]),right=pulse(KICK_TIMES[1])
+        const tilt=left-right,air=Math.sin(t*Math.PI)
+        tgt.Spine=[-.042*tilt,.20*tilt,.21*air]
+        tgt.Chest=[.06*tilt,-.36*tilt,.072*air]
+        tgt.Head=[0,.14*tilt,-.24*air]
+        tgt.UpperLegL=[-.074,.1*air,1.35*left+.31*air-.13*right]
+        tgt.LowerLegL=[0,0,-.96*air-.67*left]
+        tgt.UpperLegR=[.082,-.10*air,1.36*right+.24*air-.22*left]
+        tgt.LowerLegR=[0,0,-1.02*air-.62*right]
+        tgt.FootL=[0,0,-.21*air+.41*left]
+        tgt.FootR=[0,0,-.21*air+.41*right]
+        lean=.04*air;sy=sx=1
+      }
+      const k = 1-Math.exp(-dt*(this.kicks?33:this.contact?35:fast?30:this.runningPose?19:10)), q = new THREE.Quaternion(), eu = new THREE.Euler()
       for (const n of new Set([...Object.keys(tgt), ...Object.keys(this.cur), ...Object.keys(this.base)])) {
         const bone = this.bones[n]; if (!bone) continue
         const c = this.cur[n] || [0, 0, 0], g = tgt[n] || [0, 0, 0]
@@ -476,8 +524,8 @@ class Actor {
     }
     const pace=this.pose==='sprint'?1:this.drive
     const support=this.fitted||this.dancer||this.boots||standing
-    const landing=support&&this.floorBlend>0 && this.contact>0 && !this.trail && this.tuck<.04
-    if(!this.airborne&&this.rigged && (landing || ((pace>0||support) && !this.trail && !this.contact && !this.tuck &&
+    const landing=this.floorBlend>0 && this.contact>0 && !this.trail && this.tuck<.04
+    if(!this.kicks&&!this.airborne&&this.rigged && (landing || ((pace>0||support) && !this.trail && !this.contact && !this.tuck &&
       (pace>0||/idle|static|holding|crouch|attack|emote-no/.test(this.pose)))) && !this.sol?.progress){
       // Inhale through the spine instead of lifting both shoes off the floor.
       if(landing)b.position.y=-.014-.155*this.contact
@@ -698,6 +746,21 @@ class Actor {
       this.turnWorld(foot,q.multiply(foot.getWorldQuaternion(new THREE.Quaternion()).invert()))
     }
   }
+  kicks?:{phase:number;beat:number}
+  extendKick(side:string,point:THREE.Vector3,amount:number){
+    const hip=this.bonePos('UpperLeg'+side),ankle=this.bonePos('Foot'+side)
+    const knee=this.bonePos('LowerLeg'+side),length=hip.distanceTo(knee)+knee.distanceTo(ankle)
+    const delta=point.clone().sub(hip)
+    const span=.979*length+(this.feet[side]?.toe??.05)*this.baseScale
+    const reach=Math.sqrt(Math.max(.04,span*span-delta.y**2-delta.z**2))
+    const offset=new THREE.Vector3(THREE.MathUtils.clamp(delta.x-reach,-.39,.38)*amount,0,0)
+    this.root.position.add(offset)
+    ankle.add(offset)
+    const axis=delta.sub(offset).normalize()
+    const target=point.clone().addScaledVector(axis,-(this.feet[side]?.toe??.05)*this.baseScale)
+    const pole=new THREE.Vector3(.5,1,side==='L'?-.26:.26)
+    this.reach(side,ankle.lerp(target,amount),pole,1,undefined,true)
+  }
   private get runningPose() { return /sprint|run|walk/.test(this.pose) }
   stride=0
   recoil=0
@@ -753,6 +816,9 @@ class Actor {
     const target=s.clone().addScaledVector(f,len*(.43+.24*r+.19*reach-.055*raise+.16*pump))
       .addScaledVector(up,len*(-.70+.32*r+.14*pump+.59*raise+.035*Math.sin(t*3)-.08*swing))
       .addScaledVector(lateral,len*(.28+.1*raise+(this.runningPose?.10:0)))
+    if(this.kicks){
+      target.addScaledVector(lateral,.17*len).addScaledVector(up,.34*len)
+    }
     const pole=lateral.clone().multiplyScalar(.72).addScaledVector(up,-1).addScaledVector(f,-.32)
 
     if(cut){
@@ -765,6 +831,7 @@ class Actor {
     // Keep the wrist close to its natural forearm direction; orient the blade around the grip.
     this.followTime+=dt
     let tip=this.style==='magic'?1.24-.24*r:.29+.34*r+.78*raise-.98*swing+.13*pump+(this.pan?.12:0)+.025*Math.sin(t*3)
+    if(this.kicks)tip=1.12+.32*Math.sin(this.kicks.phase*Math.PI)
     if(attack&&!cut&&this.followTime<.28){
       const q=this.followTime/.28
       tip=lerp(this.followPitch,tip,ease.inOut(q))-.18*Math.sin(Math.PI*q)
@@ -1731,11 +1798,12 @@ export class Stage3D {
     const smooth=THREE.MathUtils.smoothstep
     const frame=(t:number)=>{
       const sec=t*duration/1000,u=Math.min(1,sec/airTime),ground=Math.max(0,sec-airTime)
+      if(hero)actor.hitTime=reduced?-1:u
       if(drift){
         // Horizontal momentum ebbs before the vertical crest. The rig coasts
         // through its neutral height, then damps the last few cm of heave.
         const phase=t*Math.PI, fade=1-smooth(t,.31,1)
-        const recoil=1.932*Math.sin(phase)*Math.cos(phase*.5)**4
+        const recoil=1.92*Math.sin(phase)*Math.cos(phase*.5)**4
         const rise=Math.sin(phase*1.43)*fade
         const roll=smooth(t,0,.19)*(1-smooth(t,.2,.83))
         const lag=smooth(t,.10,.46)*(1-smooth(t,.48,1))
@@ -1748,7 +1816,10 @@ export class Stage3D {
         this.flightX=-.81*dx*recoil
         this.flightY=peak*rise
         root.position.set(home.x+this.flightX,home.y+this.flightY,home.z+.14*weight*lag)
-        root.rotation.z=weight*((powered?.38:.30)*roll-.09*lag)
+        root.rotation.z=weight*((powered?.56:.44)*roll-.155*lag)
+        const pivot=actor.baseScale*.51
+        root.position.x+=pivot*Math.sin(root.rotation.z)
+        root.position.y+=pivot*(1-Math.cos(root.rotation.z))
         actor.tuck=weight*.84*smooth(t,.025,.28)*(1-smooth(t,.30,.90))
         actor.trail=weight*.88*lag
         actor.floorBlend=actor.contact=0
@@ -1756,9 +1827,9 @@ export class Stage3D {
       }
       // Warp ballistic time, not the pose clock. Near the apex gravity appears
       // lighter while the body keeps drifting and the trailing leg catches up.
-      const x=2*u-1, clock=x*(.65+.35*x*x)
+      const x=2*u-1, clock=x*(.82+.18*x*x)
       const height=peak*(1-clock*clock)
-      const progress=1-(1-u)**1.68
+      const progress=1-(1-u)**1.93
       const returnK=smooth(ground,.07,settle)
       let offset=dx*progress*(1-returnK)
       if(hero){
@@ -1785,8 +1856,12 @@ export class Stage3D {
         const bend=.58*smooth(ground,0,.085)
         actor.contact=weight*(preload+bend)*(1-smooth(ground,.085,settle))
         actor.floorBlend=smooth(u,.80,1)*(1-smooth(ground,settle*.60,settle))
-        root.rotation.z=reduced?0:(powered?.39:.30)*smooth(u,0,.24)*(1-smooth(u,.27,.87))
-          -.065*actor.contact
+        root.rotation.z=reduced?0:(powered?.64:.52)*smooth(u,0,.29)*(1-smooth(u,.34,.87))
+          -.10*actor.contact
+        // Rotate about the pelvis instead of swinging the entire body about the heels.
+        root.position.x+=actor.baseScale*.51*Math.sin(root.rotation.z)
+        root.position.y+=actor.baseScale*.51*(1-Math.cos(root.rotation.z))
+        root.position.z=home.z+.095*weight*Math.sin(u*Math.PI)**2
       }else{
         const pulse=(actor.jelly?.56:1)*landingSpeed*ground*Math.exp(-10*ground)*Math.sin(22*ground)
         const stretch=.16*Math.sin(Math.PI*u)+.055*Math.sin(3*Math.PI*u)
@@ -1842,6 +1917,7 @@ export class Stage3D {
     })
     jet.removeFromParent()
     for(const o of jet.children){const m=o as THREE.Mesh;m.geometry.dispose();(m.material as THREE.Material).dispose()}
+    actor.hitTime=-1
     if(alive())root.rotation.order=order
     if(alive()){
       root.scale.setScalar(actor.baseScale)
@@ -1874,6 +1950,68 @@ export class Stage3D {
     try{this.elements.prepare(this.element(),this.camera,this.renderer)}
     finally{retain.removeFromParent()}
     void load('dungeon:coin').catch(()=>undefined)
+  }
+  // Three alternating contacts, then leave the finish to the equipped edge.
+  private async flurry(H:Actor,F:Actor,alive:()=>boolean,tint:number){
+    if(!H.edge)return
+    this.sweep?.(true)
+    const target=new MeleeCut(H.edge,H.root,F.root,H.carvedSword)
+    const start=H.root.position.clone(),s=THREE.MathUtils.smoothstep
+    const action=H.kicks={phase:0,beat:0}
+    H.drive=0
+    H.play('holding-left')
+    let last=performance.now(),point=target.kickPoint(.44),anchor=point.clone()
+    const heights=[.44,.63,.77]
+    let lastPoint:THREE.Vector3|undefined
+    const range=Math.min(.84,H.baseScale*.54)
+    await new Promise<void>(resolve=>{
+      this.sweep=(cancel=false)=>{
+        const valid=!cancel&&alive()&&this.hero===H&&this.foe===F
+        const now=performance.now(),step=Math.min(.054,(now-last)/1000)/.79
+        last=now
+        if(valid){
+          const beat=action.beat,contact=KICK_TIMES[beat]??1
+          // Hold a contact frame even when an expensive draw spans the beat.
+          const t=action.phase=Math.min(contact,action.phase+step)
+          const hit=beat<3&&t>=contact
+          const arc=Math.sin(Math.PI*t)
+          const advance=s(t,0,.255),exit=s(t,.84,1)
+          const aim=this.head(F)
+          const peak=THREE.MathUtils.clamp(aim.y*.43,.14,.42)
+          const lift=this.sky?.lift.position.y??0
+          const floor=H.airborne?Math.max(-.12,-.43*lift):0
+          const x=anchor.x-range+.025*t
+          H.root.position.set(lerp(start.x,x,advance)-.08*exit,
+            lerp(start.y,floor,advance)+arc*(peak*(H.airborne?.57:1))-.035*Math.sin(Math.PI*s(t,0,.13)),
+            lerp(start.z,anchor.z-.035,advance))
+          if(lastPoint&&beat>0){
+            const after=t-KICK_TIMES[beat-1]
+            if(after<.109)H.extendKick(beat===2?'R':'L',lastPoint,1-s(after,0,.109))
+          }
+          if(beat<3){
+            if(hit)point=target.kickPoint(heights[beat])
+            const side=beat===1?'R':'L'
+            const extend=s(t,contact-.141,contact)
+            if(extend>0)H.extendKick(side,point,extend)
+            if(hit){
+              F.jelly?.kick(3.2+beat*.55,-2.85)
+              this.impact(point,tint,false,1)
+              this.cue('impact')
+              this.shake(.021+.006*beat,68,1)
+              lastPoint=point.clone()
+              action.beat++
+              if(action.beat<3)point=target.kickPoint(heights[action.beat])
+            }
+          }
+          if(t<1)return
+        }
+        if(H.kicks===action)H.kicks=undefined
+        this.sweep=undefined
+        if(cancel&&alive()){H.root.position.copy(H.home);H.play('idle')}
+        resolve()
+      }
+      if(!this.visible)this.sweep(true)
+    })
   }
   private swing(H:Actor,F:Actor,alive:()=>boolean,crit:boolean,tint:number,heavy:boolean) {
     this.sweep?.(true)
@@ -1953,14 +2091,15 @@ export class Stage3D {
       this.ring(H.home.clone().setY(.82),tint)
       this.burst(H.home.clone().setY(.52),14,[tint,0xffffff],1,1.3,.04,Math.PI*2)
     }
-    const dance=!this.sky&&crit&&H.sol
+    const kicks=crit&&!ranged&&!this.lite&&H.rigged&&!!H.edge&&!!H.bones.FootL&&!!H.bones.FootR
+    const dance=!kicks&&!this.sky&&crit&&H.sol
     if(H.sol)H.sol.progress=0
-    const windup=this.sky?(this.lite?222:crit?640:282):dance?(this.lite?680:1020):crit?258:ranged?236:213
+    const windup=kicks?182:this.sky?(this.lite?222:crit?640:282):dance?(this.lite?680:1020):crit?258:ranged?236:213
     const ramp=THREE.MathUtils.smoothstep
     let paw=0
     await this.tween(windup,t=>{
       if(!alive())return
-      const w=this.sky?this.sky.wind(t,crit,ranged,this.lite):dance?ramp(t,0,.26):t*t*(2-t)
+      const w=this.sky?this.sky.wind(t,crit&&!kicks,ranged,this.lite):dance?ramp(t,0,.26):t*t*(2-t)
       H.drive=ramp(t,0,dance?.12:.38)*(dance||aerial?1-ramp(t,.12,.43):1)
       H.root.position.x=H.home.x+(this.sky?(ranged?.34:.53):ranged?.22:.32)*w
       travel((ranged?.63:.42)*Math.max(0,w))
@@ -1972,6 +2111,10 @@ export class Stage3D {
         H.root.position.y=.37*THREE.MathUtils.smoothstep(t,.12,.68)*(ranged?1:1-THREE.MathUtils.smoothstep(t,.74,1))
       }
     }); if (!alive()) return
+    if(kicks){
+      await this.flurry(H,F,alive,tint)
+      if(!alive())return
+    }
     this.cue('whoosh')
     H.play(crit&&kind==='cleave'?'attack-melee-right':'attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
     let at = this.head(F)

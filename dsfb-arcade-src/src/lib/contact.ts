@@ -89,6 +89,8 @@ export class Edge {
 // Trace the moving torso itself. A world-space AABB overestimates the reach
 // of a rounded/rotated Cube Pet, particularly around ears and outstretched wings.
 export class MeleeCut {
+  private readonly foe:T.Object3D
+  private posed?:Float32Array
   readonly body:T.Mesh
   readonly surface=new V()
   readonly bounds=new T.Box3()
@@ -113,6 +115,7 @@ export class MeleeCut {
       if(volume>largest){largest=volume;torso=m}
     })
     this.origin=actor.position.clone()
+    this.foe=foe
     this.body=torso
     this.measure()
     this.height=this.bounds.min.y+(this.bounds.max.y-this.bounds.min.y)*.71
@@ -121,18 +124,58 @@ export class MeleeCut {
   }
   private measure(){
     const m=this.body
-    m.updateWorldMatrix(true,false)
-    if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
-    this.bounds.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld)
+    if((m as T.SkinnedMesh).isSkinnedMesh){
+      // A posed pet may be much narrower than its bind box. Read current
+      // bone matrices before rendering; bound the work on dense guest rigs.
+      this.foe.updateMatrixWorld(true)
+      const n=m.geometry.attributes.position.count, stride=Math.max(1,Math.ceil(n/3072))
+      const cloud=this.posed??=new Float32Array(3*Math.ceil(n/stride))
+      const v=new V()
+      this.bounds.makeEmpty()
+      for(let i=0,j=0;i<n;i+=stride,j+=3){
+        m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld)
+        this.bounds.expandByPoint(v)
+        v.toArray(cloud,j)
+      }
+    }else{
+      m.updateWorldMatrix(true,false)
+      if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
+      this.bounds.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld)
+    }
     this.bounds.getCenter(this.ref)
   }
   private trace(y:number,z:number){
+    if(this.posed){
+      let best=Infinity
+      const p=this.posed, x=this.bounds.min.x
+      for(let i=0;i<p.length;i+=3){
+        const d=(p[i+1]-y)**2+(p[i+2]-z)**2+.29*(p[i]-x)**2
+        if(d<best){best=d;this.surface.fromArray(p,i)}
+      }
+      return best<Infinity
+    }
     bodyRay.ray.origin.set(this.bounds.min.x-1,y,z)
     contacts.length=0
     bodyRay.intersectObject(this.body,false,contacts)
     if(!contacts.length)return false
     this.surface.copy(contacts[0].point)
     return true
+  }
+  // Narrow silhouettes can miss a centre ray. Use a real surface vertex.
+  private nearest(y:number,z:number){
+    const pos=this.body.geometry.attributes.position, v=new V()
+    let best=Infinity
+    for(let i=0;i<pos.count;i++){
+      v.fromBufferAttribute(pos,i).applyMatrix4(this.body.matrixWorld)
+      const d=(v.y-y)**2+(v.z-z)**2+.08*(v.x-this.bounds.min.x)**2
+      if(d<best){best=d;this.surface.copy(v)}
+    }
+  }
+  kickPoint(fraction:number){
+    this.measure()
+    const y=T.MathUtils.lerp(this.bounds.min.y,this.bounds.max.y,fraction)
+    if(!this.trace(y,this.ref.z)&&!this.trace(this.ref.y,this.ref.z))this.nearest(y,this.ref.z)
+    return this.surface.clone()
   }
   // The wrist stays attached. Turn the edge in its cutting plane and move the
   // feet into range; the last rendered frame lands exactly on a mesh triangle.
@@ -150,17 +193,7 @@ export class MeleeCut {
     const goal=clamp(this.height,this.ref.y-.19*size.y,this.ref.y+.36*size.y)
     const y=clamp(goal,grip.y-span*.83,grip.y+span*.71)
     const z=this.ref.z+size.z*.045
-    if(!this.trace(y,z)&&!this.trace(goal,this.ref.z)&&!this.trace(this.ref.y,this.ref.z)){
-      // Very thin sections and cutouts can miss the centre ray. Select an
-      // actual surface vertex, never the centre of an empty bounding volume.
-      const pos=this.body.geometry.attributes.position, v=new V()
-      let best=Infinity
-      for(let i=0;i<pos.count;i++){
-        v.fromBufferAttribute(pos,i).applyMatrix4(this.body.matrixWorld)
-        const d=(v.y-y)**2+(v.z-z)**2+.08*(v.x-this.bounds.min.x)**2
-        if(d<best){best=d;this.surface.copy(v)}
-      }
-    }
+    if(!this.trace(y,z)&&!this.trace(goal,this.ref.z)&&!this.trace(this.ref.y,this.ref.z))this.nearest(y,z)
     const slope=Math.asin(clamp((this.surface.y-grip.y)/span,-.96,.96))
     const finish=slope+bias
     const slice=smooth((t-.18)/.94)
