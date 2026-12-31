@@ -2023,9 +2023,11 @@ export class Stage3D {
         const valid=!cancel&&alive()&&this.hero===H&&this.foe===F
         if(valid){
           const feet=H.rigged?Math.min(H.bonePos('FootL').y,H.bonePos('FootR').y):0
-          const stand=H.airborne||H.drive>0?0:H.rigged?H.root.position.y+(H.ankleHeight??.053)*H.baseScale-feet:0
-          H.followPitch=cut.place(stand)
-          if(H.airborne)H.root.position.y=Math.max(-.052,H.root.position.y)
+          const floor=H.rigged?H.root.position.y+(H.ankleHeight??.053)*H.baseScale-feet:0
+          H.followPitch=cut.place(H.airborne||H.drive>0?0:floor)
+          // Bent knees leave room for a deeper dive with short weapons.
+          // Keep clearance under the soles, independent of the rig origin.
+          if(H.airborne)H.root.position.y=Math.max(H.rigged?floor+.076:-.052,H.root.position.y)
           if(cut.progress<1)return
           this.impact(cut.surface,tint,heavy,1)
           H.followTime=0
