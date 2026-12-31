@@ -95,7 +95,7 @@ export function buildWeapon(kind: ProcKind, compact=false, bowModel?:THREE.Group
         ar.position.copy(n); ar.scale.set(1, len / head, 1); ar.quaternion.setFromUnitVectors(up, new THREE.Vector3(-n.x, 0.07 - n.y, -.018-n.z).normalize())
       }
       draw(null); hold = 'bow'
-      tip.position.set(0, 0.06, 0); break
+      tip.position.set(0, .07, -.018); break
     }
     case 'crossbow': {
       g.add(box(0.03, 0.26, 0.03, wood, 0, 0.06), box(0.05, 0.026, 0.02, dark, 0.03, -0.02))

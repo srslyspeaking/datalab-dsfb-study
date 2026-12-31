@@ -57,7 +57,7 @@ export class Jelly {
     this.speed=T.MathUtils.clamp(this.speed+force,-9,9)
     this.drift=T.MathUtils.clamp(this.drift+lean,-7,7)
   }
-  update(dt:number,lite:boolean) {
+  update(dt:number,lite:boolean,grounded=false) {
     this.time+=dt
     const steps=Math.max(1,Math.ceil(dt*120)),h=dt/steps
     for(let i=0;i<steps;i++){
@@ -69,7 +69,7 @@ export class Jelly {
     const sway=Math.sin(this.time*4.6)
     const stretch=1+(lite?.22:1)*(.032*sway+this.stretch)
     const width=1/Math.sqrt(stretch)
-    const lean=(lite?.15:1)*(this.shear+.022*Math.sin(this.time*3.1))
+    const lean=(lite?.15:1)*(this.shear+.022*Math.sin(this.time*3.1)+(grounded?.047*Math.sin(this.time*1.87):0))
     this.wrap.matrix.makeScale(width,stretch,width)
     // Shear along the lane in world space even for a pet turned to the side.
     const yaw=this.wrap.parent?.rotation.y??0

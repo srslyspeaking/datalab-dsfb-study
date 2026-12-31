@@ -189,6 +189,8 @@ class Actor {
     })
   }
   airborne=false
+  private balance=0
+  private stepWidth=new THREE.Vector3()
   private drift=0
   private drop=0
   get limp(){return Math.max(this.drop,THREE.MathUtils.smoothstep(this.sag,0,1))}
@@ -278,6 +280,14 @@ class Actor {
       case 'hurt': case 'emote-no': { const k = Math.exp(-t * 7); lean = 0.28 * k; sway = 0.05 * Math.sin(t * 40) * k; break }
       case 'emote-yes': case 'positive': { const k = Math.min(1, t / 0.6); y = Math.sin(k * P) * 0.18; spin = ease.inOut(k) * P * 2; sy = 1 + 0.05 * Math.sin(k * P); break }
     }
+    // Move the pelvis along the line between the feet. Pause slightly on each
+    // support leg and let the shoulders follow a fraction of a beat later.
+    const standing=!this.airborne&&!this.tuck&&!this.trail&&!this.contact&&!this.drive&&!this.sol?.progress
+      && /^(idle|static|holding-left)$/.test(this.pose)
+    const weight=standing?(this.pose==='holding-left'?.34:1):0
+    this.balance+=(weight-this.balance)*(1-Math.exp(-dt*(weight?6:15)))
+    const cycle=this.drift*1.72+.24*Math.sin(this.drift*.81)
+    const shift=Math.tanh(1.46*Math.sin(cycle)) * this.balance
     if (this.rigged) {   // the skeleton carries the motion; the whole body only bobs and hops
       lean *= 0.25; if (this.pose === 'attack-melee-left' || this.wpn || this.blade) spin = 0
       const tgt = rigPose(this.pose, t, this.style, this.cast, this.native,this.recoil), fast = /attack|hurt|emote-no/.test(this.pose)
@@ -418,6 +428,14 @@ class Actor {
         tgt.HandR=[0,0,.10+.29*sweep]
         tgt.UpperArmL=[.13,0,-.18];tgt.LowerArmL=[0,0,.42]
       }
+      if(standing){
+        const hip=tgt.Hips??(tgt.Hips=[0,0,0])
+        const back=tgt.Spine??(tgt.Spine=[0,0,0])
+        const neck=tgt.Neck??(tgt.Neck=[0,0,0])
+        hip[0]-=.036*shift
+        back[0]+=.058*Math.sin(cycle-.21)*this.balance
+        neck[0]-=.02*Math.sin(cycle-.35)*this.balance
+      }
       if(this.airborne){
         const beat=Math.sin(this.drift*2.33-.58)
         // Keep the floating pose underneath the impulse, including the last frame.
@@ -457,7 +475,7 @@ class Actor {
       b.scale.setScalar(1)
     }
     const pace=this.pose==='sprint'?1:this.drive
-    const support=this.fitted||this.dancer||this.boots
+    const support=this.fitted||this.dancer||this.boots||standing
     const landing=support&&this.floorBlend>0 && this.contact>0 && !this.trail && this.tuck<.04
     if(!this.airborne&&this.rigged && (landing || ((pace>0||support) && !this.trail && !this.contact && !this.tuck &&
       (pace>0||/idle|static|holding|crouch|attack|emote-no/.test(this.pose)))) && !this.sol?.progress){
@@ -466,6 +484,11 @@ class Actor {
       else if(support&&!this.dancer)b.position.y=-.014-.04*this.stance-.007*this.recoil
       b.position.y=lerp(b.position.y,-.072+.019*Math.cos((this.stride+.044)*4*P),pace)
       b.scale.setScalar(1)
+      if(standing){
+        b.position.addScaledVector(this.stepWidth,shift)
+        b.position.y-=.006*this.balance*(1-Math.abs(shift))
+        if(this.dancer)b.position.y-=.012*this.balance
+      }
       this.plantFeet(dt,pace)
     }
     this.sol?.update(dt,b,this.pose,this.native,this.cast,!!this.dual)
@@ -480,6 +503,10 @@ class Actor {
       this.root.position.y+=(this.root.position.y-foot)*this.floorBlend
     }
     if(this.rigged&&!this.dual&&!(this.sol&&this.native))this.keepHandsInFront(t)
+    if(!this.dual&&this.aim&&!this.limp&&(this.style==='gun'||this.style==='magic')){
+      const frame=this.wpn?.holder??this.blade
+      if(frame)this.alignEmitter(frame,this.aim,this.style==='gun'?this.gunLift:this.raised)
+    }
     if(this.smgBind)this.sculptedGun(dt,t)
     for (const [k,grip] of Object.entries(this.grips)) {
       const active=!!(this.wpn||this.blade)
@@ -487,6 +514,33 @@ class Actor {
     }
   }
 
+  // A wind-up tween can move the wrist between the last draw and launch.
+  sightAtRelease(mark:THREE.Vector3){
+    const frame=this.wpn?.holder??this.blade
+    if(!this.dual&&frame&&(this.style==='gun'||this.style==='magic'))this.alignEmitter(frame,mark,1)
+  }
+  // The barrel or spell emitter can be offset from the palm. Rotate about
+  // the *final* grip, with no translation of the hand after collision checks.
+  private alignEmitter(frame:THREE.Object3D,mark:THREE.Vector3,lift:number){
+    const blend=THREE.MathUtils.smoothstep(lift,.08,.91)
+    if(!blend||!frame.parent||!frame.children[0])return
+    const rig=frame.parent
+    const target=mark.clone()
+    if(this.style==='gun'&&this.recoil>0){
+      const origin=frame.getWorldPosition(new THREE.Vector3())
+      const side=new THREE.Vector3().crossVectors(target.clone().sub(origin),new THREE.Vector3(0,1,0)).normalize()
+      target.sub(origin).applyAxisAngle(side,.21*this.recoil).add(origin)
+    }
+    // Solve in parent space: wind-up and impact squash can scale the axes differently.
+    const ray=rig.worldToLocal(target).sub(frame.position)
+    const axis=new THREE.Vector3(0,1,0).applyQuaternion(frame.children[0].quaternion).applyQuaternion(frame.quaternion)
+    const offset=this.emitter?rig.worldToLocal(this.emitter.getWorldPosition(new THREE.Vector3())).sub(frame.position):new THREE.Vector3()
+    offset.addScaledVector(axis,-axis.dot(offset))
+    const from=offset.clone().addScaledVector(axis,Math.sqrt(Math.max(.000001,ray.lengthSq()-offset.lengthSq())))
+    const correction=new THREE.Quaternion().setFromUnitVectors(from.normalize(),ray.normalize())
+    frame.quaternion.slerp(correction.multiply(frame.quaternion),blend)
+  }
+  emitter?:THREE.Object3D
   // Use the animated shoulder plane, even when the spine turns or the actor runs backwards.
   private keepHandsInFront(t:number){
     const B=this.bones
@@ -576,8 +630,8 @@ class Actor {
     const pump=this.runningPose?.10*Math.sin(t*12-.54):0
     arm.quaternion.copy(rotation(yaw,-.45+.40*r-.48*k+.26*a+pump)).multiply(rotation(.89,-.14).invert())
     const aim=this.aim?this.root.worldToLocal(this.aim.clone()).sub(this.root.worldToLocal(arm.getWorldPosition(new THREE.Vector3()))):new THREE.Vector3(1,0,0)
-    const angle=THREE.MathUtils.clamp(Math.atan2(aim.y,Math.hypot(aim.x,aim.z)),-.25,.12)
-    const target=rotation(.03+(.08+Math.atan2(aim.z,aim.x))*r+.21*k,
+    const angle=THREE.MathUtils.clamp(Math.atan2(aim.y,Math.hypot(aim.x,aim.z)),-1.12,.52)
+    const target=rotation(.03*(1-r)+Math.atan2(aim.z,aim.x)*r+.21*k,
       -.48*(1-r)+angle*r+.17*this.recoil-.73*k+.28*a+pump)
     const world=this.root.getWorldQuaternion(new THREE.Quaternion()).multiply(target)
     hand.quaternion.copy(hand.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world))
@@ -605,6 +659,10 @@ class Actor {
       const toe=ball[id]?.[side==='L'?0:1]??.055
       const sole=this.fitted?.09781:id==='visor'?(side==='R'?.096:.103):id==='merc'?rest.y-(side==='R'?.005:.001):rest.y
       this.feet[side]={rest,angle,toe,sole}
+    }
+    if(this.feet.R && this.feet.L){
+      this.stepWidth.copy(this.feet.R.rest).sub(this.feet.L.rest).setY(0)
+      this.stepWidth.clampLength(.082,.19).multiplyScalar(.235)
     }
     const soles=Object.values(this.feet)
     if(soles.length===2)this.ankleHeight=Math.min(...soles.map(f=>f.sole))
@@ -712,6 +770,10 @@ class Actor {
       tip=lerp(this.followPitch,tip,ease.inOut(q))-.18*Math.sin(Math.PI*q)
     }
     const direction=f.clone().multiplyScalar(Math.cos(tip)).addScaledVector(up,Math.sin(tip)).normalize()
+    if(!cut&&this.aim&&this.style==='magic'){
+      const point=this.aim.clone().sub(target).normalize()
+      direction.lerp(point,THREE.MathUtils.smoothstep(r,.06,.93)).normalize()
+    }
     this.reach(W,target,pole,1)
     // Keep the entire shaft clear, including the pommel. Move the arm with the grip.
     const sc=hand.getWorldScale(new THREE.Vector3()).x
@@ -746,8 +808,8 @@ class Actor {
     const V = () => new THREE.Vector3(), wp = (n: string) => B[n].getWorldPosition(V())
     const up = new THREE.Vector3(0, 1, 0)
     const sW = wp('UpperArm' + W), sO = wp('UpperArm' + O), sc = B['Hand' + W].getWorldScale(V()).x
-    const fwd = this.runningPose ? new THREE.Vector3(1,0,0).applyQuaternion(this.root.quaternion) : this.aim ? this.aim.clone().sub(sW) : new THREE.Vector3(1, 0, 0)
-    const pitch = Math.max(-0.25, Math.min(0.2, Math.atan2(fwd.y, Math.hypot(fwd.x, fwd.z))))
+    const fwd = this.aim ? this.aim.clone().sub(sW) : new THREE.Vector3(1, 0, 0)
+    const pitch = THREE.MathUtils.clamp(Math.atan2(fwd.y,Math.hypot(fwd.x,fwd.z)),-1.18,.68)
     fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(1, 0, 0); fwd.normalize()
     const side = sW.clone().sub(sO); side.addScaledVector(up, -side.dot(up)); side.addScaledVector(fwd, -side.dot(fwd))
     if (side.lengthSq() < 1e-8) side.crossVectors(fwd, up); side.normalize()
@@ -763,6 +825,7 @@ class Actor {
     const armW = wp('LowerArm' + W).distanceTo(sW) + wp('Hand' + W).distanceTo(wp('LowerArm' + W)) 
     const grip = sW.clone().addScaledVector(fwd, armW * (.56+.28*wr-.14*kick+.12*pump)).addScaledVector(side, (.31-.22*wr)*shw).addScaledVector(up, (-.55*(1-wr)+.11*pump)*armW-.02*sc)
     const q=frame(dir).multiply(inner.clone().invert())
+    // Re-aim from the real muzzle after the raised wrist has reached its limit.
     this.reach(W,grip,side.clone().addScaledVector(up,-.8),1,q)
     holder.quaternion.copy(B['Hand'+W].getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q))
   }
@@ -1200,7 +1263,9 @@ export class Stage3D {
         } else if ((wp.id === 'stm556'||wp.id==='aether'||wp.id==='rosebolt'||wp.id==='matchax') && wg) {
           const rose=wp.id==='rosebolt', matcha=wp.id==='matchax', bull=wp.id==='aether'
           const obj=new THREE.Group(), rifle=wg.scene.clone(true)
-          const size=({ivory:.78,visor:.77,sol:.74,alf:.75,phoenix:.71,bentham:.68,mielsie:.87,ruby:.87} as Record<string,number>)[h.id]??.81
+          const normal=({ivory:.78,visor:.77,sol:.74,alf:.75,phoenix:.71,bentham:.68,mielsie:.87,ruby:.87} as Record<string,number>)[h.id]??.81
+          const size=bull?(({sylvaris:.51,bentham:.58,visor:.65} as Record<string,number>)[h.id]??normal):
+            rose&&h.id==='sylvaris'?.70:normal
           // The imported rifle shares the dual grip frame. Use its actual handguard and muzzle.
           shadowy(rifle)
           // Repaint warm lacquer only. Preserve the neutral metal and black rubber.
@@ -1337,7 +1402,8 @@ export class Stage3D {
       }
       if (this.hero) { this.hero.root.removeFromParent(); this.hero.dispose() }
       this.finish.apply(this.weapon,this.colors[this.finishId])
-    this.scene.add(a.root); this.hero = a;this.mountFlight(a);if(had)this.warm(); a.play(had && !a.dual ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.pose==='emote-yes' && a.play('idle'), 650)
+    a.emitter=this.weaponTip
+    this.scene.add(a.root); this.hero = a;this.mountFlight(a);if(had)this.warm(); a.play(this.readyTarget?'holding-left':had && !a.dual ? 'emote-yes' : 'idle'); if (had) setTimeout(() => this.hero === a && a.pose==='emote-yes' && a.play('idle'), 650)
       return
     }
     // weapon in the right hand: normalise length along +y, put the grip at the hand
@@ -1909,6 +1975,7 @@ export class Stage3D {
     this.cue('whoosh')
     H.play(crit&&kind==='cleave'?'attack-melee-right':'attack-melee-left', { loop: false, fade: 0.04, speed: 1.3 })
     let at = this.head(F)
+    if(ranged)H.sightAtRelease(at)
     if (!ranged) {
       const point=await this.swing(H,F,alive,crit,tint,heavy)
       if(!alive()||!point)return
@@ -2229,7 +2296,10 @@ export class Stage3D {
     this.shadowSkip=!this.renderer.shadowMap.needsUpdate
     this.flightStep?.()
     this.sky?.advance(live,this.lite,this.heroInFlight,this.running)
-    if (this.hero && this.foe) this.hero.aim = this.head(this.foe)
+    // Sample the same pose for the visual target and the IK pass.
+    this.foe?.update(live)
+    this.foe?.jelly?.update(live,this.lite,!this.foe.winged&&!this.running&&!this.inCombat)
+    if(this.hero)this.hero.aim=this.foe?this.head(this.foe):undefined
     const cutting=this.hero?.cut
     if(cutting)cutting.progress=Math.min(1,cutting.progress+live/cutting.duration)
     // Include the sword lunge and camera travel in the same stride clock.
@@ -2244,8 +2314,7 @@ export class Stage3D {
         this.plantStep(H,beat)
       }
     }
-    this.hero?.update(live);this.foe?.update(live)
-    this.foe?.jelly?.update(live,this.lite)
+    this.hero?.update(live) // after the target
     if (this.world) moveLayers(this.world, performance.now() / 1000)
     const pet = this.foe
     if (pet && !pet.dead && !this.running && !this.inCombat && !this.lite && !this.heroInFlight && !this.warn) {

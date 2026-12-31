@@ -115,11 +115,11 @@ export class DualGrip {
     // In bind space the deltoid thickness and collar angle differ considerably.
     // Forward travel of the left clavicle lets the elbow pass outside the ribs.
     this.shoulder=hands.UpperArmL.position.clone()
-    this.reachForward=({ivory:.039,visor:.046,phoenix:.057,mielsie:.038,shinobi:.035} as Record<string,number>)[id]??.029
-    this.depth=({visor:.043,ivory:.022,sol:.030,phoenix:.046,mielsie:.034,summer:.027,shinobi:.016,bentham:.021,ruby:.022} as Record<string,number>)[id]??.027
-    this.outset=({ivory:.023,visor:.019,sol:.022,shinobi:-.012,phoenix:.026,summer:.021,mielsie:.024} as Record<string,number>)[id]??.012
+    this.reachForward=({ivory:.039,visor:.046,phoenix:.057,mielsie:.038,shinobi:.035,sylvaris:.041} as Record<string,number>)[id]??.029
+    this.depth=({visor:.043,ivory:.022,sol:.030,phoenix:.046,mielsie:.034,summer:.027,shinobi:.030,bentham:.021,ruby:.022} as Record<string,number>)[id]??.027
+    this.outset=({ivory:.023,visor:.019,sol:.022,shinobi:.023,phoenix:.026,summer:.021,mielsie:.024} as Record<string,number>)[id]??.012
     this.angle=id==='visor'?.405:this.dancer?.21:.29
-    this.height=({shinobi:.003,ruby:.004,summer:.006,phoenix:.029,bentham:.004} as Record<string,number>)[id]??.012
+    this.height=({shinobi:.012,ruby:.004,summer:.006,phoenix:.029,bentham:.004} as Record<string,number>)[id]??.012
     this.holder=holder
     this.built=built
     this.bow=built.hold==='bow'
@@ -129,7 +129,7 @@ export class DualGrip {
       // Corrections in bind space for the thicker, shorter shotgun stock.
       const fit:Record<string,[number,number,number]>={
         ruby:[.031,.003,-.010],summer:[.033,.013,-.009],bentham:[.026,.004,-.010],
-        alf:[.032,.003,.004],shinobi:[.044,-.020,.001],sol:[.040,.015,.010],
+        alf:[.032,.003,.004],shinobi:[.035,.022,.013],sol:[.040,.015,.010],
         ivory:[.030,.015,-.005],visor:[.050,.013,.008],phoenix:[.076,.023,.023],
         mielsie:[.046,.018,.010],
       }
@@ -202,10 +202,11 @@ export class DualGrip {
     this.motion+=dt
     this.lift+=((aiming?1:0)-this.lift)*(1-Math.exp(-dt*(aiming?13:9)))
     const raise=this.lift,pump=running?Math.sin(this.motion*12):0
-    const d=aim&&!running?root.worldToLocal(aim.clone()).sub(center):V(1,0,0)
+    const mark=aim?root.worldToLocal(aim.clone()):undefined
+    const d=mark?mark.clone().sub(center):V(1,0,0)
     const smooth=1-Math.exp(-dt*17)
     this.yaw+=(T.MathUtils.clamp(Math.atan2(d.z,d.x),-.67,.22)*(1-.18*tuck)-this.yaw)*smooth
-    this.pitch+=(T.MathUtils.clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-.24,.17)-this.pitch)*smooth
+    this.pitch+=(T.MathUtils.clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-1.15,.59)-this.pitch)*smooth
     const up=V(0,1,0)
     const yaw0=Math.atan2(front.z,front.x)
     const bob=.004*Math.sin(this.motion*3.1)+.012*pump
@@ -220,7 +221,7 @@ export class DualGrip {
     }
     const offset=(s:Side)=>sockets[s].clone().applyQuaternion(holder.quaternion)
     if(bow){
-      const yaw=this.fitted?-.06:this.yaw-.09*(1-raise)-.09*tuck
+      const yaw=this.yaw-.09*(1-raise)-.09*tuck
       const f=V(Math.cos(yaw),0,Math.sin(yaw)),side=f.clone().cross(up)
       holder.quaternion.copy(orient(yaw,.16*(1-raise)+this.pitch*raise*.23+.065*kick+.13*tuck,this.fitted?-.55:.19))
       const fired=built.arrow?.visible===false
@@ -231,15 +232,23 @@ export class DualGrip {
       sockets.L.set(.009,nock.y-.036,nock.z-.025)
       built.draw?.(nock)
       pos.addScaledVector(f,arm*(1.015+.125*raise)).addScaledVector(up,-.040+.036*raise+bob+(this.dancer?.030:0)).addScaledVector(side,this.dancer?.100:.048)
-      const delta={R:offset('R'),L:offset('L')}
-      if(this.fitted)pos.copy(center).add(V(.192,.04+.015*raise,.070)).sub(delta.R)
-      for(let i=0;i<8;i++){
-        let changed=false
-        for(const s of sides){
-          const diff=pos.clone().add(delta[s]).sub(upper[s]),r=length[s]*(this.fitted?.95:s==='R'?.985:.965)
-          if(diff.lengthSq()>r*r){pos.addScaledVector(diff,r/diff.length()-1);changed=true}
+      if(this.fitted)pos.copy(center).add(V(.192,.04+.015*raise,.070)).sub(offset('R'))
+      // Aim along the nocked shaft. The string and shelf sit off the bow centreline.
+      // Re-project both grips after each correction, including during a steep dive.
+      const shaft=V(0,.07,-.018).sub(nock).normalize()
+      const lock=T.MathUtils.smoothstep(raise,.08,.91)*(1-this.release)
+      const base=holder.quaternion.clone()
+      for(let i=0;i<5;i++){
+        if(mark&&lock>0){
+          const dir=shaft.clone().applyQuaternion(base)
+          const line=mark.clone().sub(pos).sub(nock.clone().applyQuaternion(holder.quaternion)).normalize()
+          const target=new T.Quaternion().setFromUnitVectors(dir,line).multiply(base)
+          holder.quaternion.copy(base).slerp(target,lock)
         }
-        if(!changed)break
+        for(const s of sides){
+          const diff=pos.clone().add(offset(s)).sub(upper[s]),r=length[s]*(this.fitted?.95:s==='R'?.985:.965)
+          if(diff.lengthSq()>r*r)pos.addScaledVector(diff,r/diff.length()-1)
+        }
       }
     }else{
       // The rear face pivots on the moving deltoid. Recoil compresses the
@@ -248,28 +257,26 @@ export class DualGrip {
         .addScaledVector(right,this.outset).addScaledVector(up,this.height)
       // Pivot the stance to meet the shot line. Solve from the actual butt
       // and the height of the bore instead of aiming from the torso centre.
-      const ray=aim&&!running?root.worldToLocal(aim.clone()).sub(seat):V(2,0,0)
+      const ray=mark?mark.clone().sub(seat):V(2,0,0)
       const az=Math.atan2(ray.z,Math.max(.15,ray.x))
       const bore=this.pad.x-built.tip.position.x*built.obj.scale.y
       const pitchToTarget=Math.atan2(ray.y,Math.hypot(ray.x,ray.z))-Math.asin(T.MathUtils.clamp(bore/Math.max(.1,ray.length()),-.3,.3))
       const roll=-.27*(1-raise)
       const pitch=((-.55+.06*pump)+.012*Math.sin(3*this.motion))*(1-raise)+
-        T.MathUtils.clamp(pitchToTarget,-.54,.48)*raise+(this.shotgun?.135:.116)*kick
+        T.MathUtils.clamp(pitchToTarget,-1.15,.64)*raise+(this.shotgun?.135:.116)*kick
       const desiredYaw=az-Math.sin(roll)*bore/Math.max(.15,Math.hypot(ray.x,ray.z))
       const cross=this.angle
       const turn=T.MathUtils.clamp(this.turn+yaw0-desiredYaw-cross,-.37,.64)
       this.turn+=((running?0:turn*(1-limp))-this.turn)*(1-Math.exp(-dt*24))
-      // Rotate about the pad until the palm lies inside the off-arm reach
-      // sphere. In plan view this is a circle intersection (law of cosines).
-      const base=seat.clone().sub(upper.L)
-      const v=sockets.L.clone().sub(this.pad).applyQuaternion(orient(0,pitch,roll))
-      const r=length.L*.965
-      const cos=(r*r-base.lengthSq()-v.lengthSq()-2*base.y*v.y)/
-        Math.max(1e-6,2*Math.hypot(base.x,base.z)*Math.hypot(v.x,v.z))
-      const limit=Math.atan2(base.z,base.x)-Math.atan2(v.z,v.x)-Math.acos(T.MathUtils.clamp(cos,-1,1))
-      const yaw=Math.min(limit,T.MathUtils.clamp(desiredYaw,yaw0-(this.dancer?.43:.55),yaw0+.12))
+      // Lock the stock to the shoulder. Slide the support palm along the rail
+      // when the far socket is out of reach, without steering the barrel off target.
+      const yaw=T.MathUtils.clamp(desiredYaw,yaw0-.98,yaw0+.65)
       holder.quaternion.copy(orient(yaw,pitch,roll))
       pos.copy(seat).sub(this.pad.clone().applyQuaternion(holder.quaternion))
+      const palm=upper.L.clone().sub(pos).applyQuaternion(holder.quaternion.clone().invert())
+      const lateral=(palm.x-sockets.L.x)**2+(palm.z-sockets.L.z)**2
+      const slide=Math.sqrt(Math.max(0,(length.L*.975)**2-lateral))
+      sockets.L.y=T.MathUtils.clamp(palm.y+slide,Math.min(.014,this.fore-.050),this.fore-.050)
     }
     const wrist={R:pos.clone().add(offset('R')),L:pos.clone().add(offset('L'))}
     if(limp>0){
